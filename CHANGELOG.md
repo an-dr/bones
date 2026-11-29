@@ -12,6 +12,11 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Changed
 
 - **The folder action is optional.** `desktop::Integration::open_label` is an `Option<&str>`: `None` registers no "Open in" folder action, removes one an earlier registration wrote, and on Linux leaves the app out of the folder "Open With" list. Existing callers wrap their label in `Some`.
+- **The `draw-target` contract is premultiplied.** `UiVertex` colours and `set_ui_texture` and `update_ui_texture_region` pixels are premultiplied-alpha RGBA, egui's own form, and the renderer blends them with SDL's premultiplied mode. A custom `DrawTarget` blends them that way too.
+
+### Fixed
+
+- **Rounded corners.** Buttons, check boxes, and every other rounded ui shape no longer show grey arcs at their corners: edges faded toward transparent black instead of toward the shape's colour.
 
 ## engine 5.1.0
 

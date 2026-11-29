@@ -15,7 +15,7 @@ use crate::input_translation::{compute_modifiers, translate_key, translate_mouse
 use crate::kind::Kind;
 use crate::look::NativeLook;
 use crate::native_door::{upsert, ImageOp, NativeDoor};
-use crate::output_translation::{compute_texture_key, convert_color_image_to_straight_rgba};
+use crate::output_translation::{color_image_to_premultiplied_rgba, compute_texture_key};
 use crate::platform_output;
 use crate::registry::{DrawProblem, Registry};
 use crate::tree::{draw_spec, Images, Outcome};
@@ -309,7 +309,7 @@ impl Ui {
 
         for (id, delta) in &full_output.textures_delta.set {
             let egui::ImageData::Color(image) = &delta.image;
-            let rgba = convert_color_image_to_straight_rgba(image);
+            let rgba = color_image_to_premultiplied_rgba(image);
             let key = compute_texture_key(*id);
             let width = image.size[0] as u32;
             let height = image.size[1] as u32;
@@ -337,7 +337,7 @@ impl Ui {
                     .vertices
                     .iter()
                     .map(|vertex| {
-                        let [r, g, b, a] = vertex.color.to_srgba_unmultiplied();
+                        let [r, g, b, a] = vertex.color.to_array();
                         UiVertex {
                             x: vertex.pos.x * ppp,
                             y: vertex.pos.y * ppp,
