@@ -119,6 +119,17 @@ pub mod wasm {
     pub use bones_module_wasm::{Permissions, Wasm};
 }
 
+/// The Lua guest host (ADR-051): guests as folders of Luau source, with the
+/// WASM host's contract, edited in any text editor and reloaded in place.
+/// Compose it with `.module(...)`; its [`LuaControl`](lua::LuaControl)
+/// reloads, enables, and reports guests from the application.
+#[cfg(feature = "lua")]
+pub mod lua {
+    pub use bones_module_lua::{
+        GuestRecord, GuestState, LogLine, LuaControl, LuaHost, Permissions,
+    };
+}
+
 /// The message bus, and the traits a native module implements to join it.
 pub mod bus {
     pub use bones_kernel_infra::bus::{

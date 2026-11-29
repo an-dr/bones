@@ -15,8 +15,8 @@ use crate::lifecycle::{self, Event};
 use crate::loading::{
     attach_extension, derive_extension_name, find_wasm_files, read_file_mtime, ENGINE_SENDER,
 };
-use crate::permissions::Permissions;
 use crate::supervisor::{OwnedCommand, Supervisor, TrackedExtension};
+use bones_kernel_infra::permissions::Permissions;
 
 /// The bus endpoint the module answers on: runtime commands arrive here on
 /// `core/extensions/*`. Guests address runtime commands to this name.

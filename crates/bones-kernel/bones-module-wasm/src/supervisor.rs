@@ -19,7 +19,7 @@ use bones_kernel_infra::bus::{BudgetLimits, Bus, Registry};
 use bones_kernel_infra::logging::Logger;
 
 use crate::loading::{attach_extension, read_file_mtime, ENGINE_SENDER};
-use crate::permissions::Permissions;
+use bones_kernel_infra::permissions::Permissions;
 use quarantine_message::quarantine_message;
 
 pub use owned_command::OwnedCommand;
