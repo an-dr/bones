@@ -27,6 +27,9 @@ devtools = ["dep:bones-module-devtools"]
 # nothing a guest may reach starts programs or watches folders.
 launch = ["dep:bones-kernel-launch"]
 watch = ["dep:bones-kernel-watch"]
+# What a guest may do, asked of the user: requests in a guest manifest become
+# the deny-list its host enforces (ADR-050).
+consent = ["dep:bones-kernel-consent"]
 # Off by default (ADR-040): the extension host and the WASM runtime it brings.
 # An application with no extensions leaves it off and links no wasmtime.
 wasm = ["dep:bones-module-wasm"]
@@ -50,6 +53,7 @@ bones-module-wasm = { path = "./bones-module-wasm", optional = true }
 # application depends on bones-kernel alone.
 bones-kernel-launch = { path = "./bones-kernel-launch", optional = true }
 bones-kernel-watch = { path = "./bones-kernel-watch", optional = true }
+bones-kernel-consent = { path = "./bones-kernel-consent", optional = true }
 
 [dev-dependencies]
 tempfile = "3.20"

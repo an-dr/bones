@@ -57,6 +57,7 @@ Most readers want the [architecture chapter](../architecture/index.md) instead. 
 | [047](ADR-047-bones-develop-installs-engines-by-tag.md) | bones-develop installs engines by tag | active — supersedes the rest of 043 |
 | [048](ADR-048-one-widget-tree-for-native-modules-and-extensions.md) | One widget tree for native modules and extensions | active — extends 005 |
 | [049](ADR-049-the-ui-module-follows-the-desktop-look.md) | The ui module follows the desktop look | active |
+| [050](ADR-050-guests-request-capabilities-and-the-user-grants-them.md) | Guests request capabilities and the user grants them | active — extends 042 |
 
 ## The two reversals
 

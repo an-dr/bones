@@ -1,0 +1,20 @@
+[package]
+name = "bones-kernel-consent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Capabilities a guest requests and the user grants, turned into the guest host's deny-list; settings a guest declares in its manifest."
+publish.workspace = true
+
+# A kernel library with no bus: the composition root asks the user and hands
+# the result to whichever guest host it composes (ADR-050).
+[dependencies]
+bones-messages = { path = "../../bones-messages" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3.20"

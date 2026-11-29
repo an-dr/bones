@@ -9,6 +9,10 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased (engine)
 
+### Added
+
+- **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, merged with the user's stored values.
+
 ### Changed
 
 - **The folder action is optional.** `desktop::Integration::open_label` is an `Option<&str>`: `None` registers no "Open in" folder action, removes one an earlier registration wrote, and on Linux leaves the app out of the folder "Open With" list. Existing callers wrap their label in `Some`.
