@@ -91,7 +91,7 @@ fn set_a_kinds_round_trip() {
     });
     round_trips(IconButton::new("download", "Save").primary(true));
     round_trips(TitleBar {
-        title: "crossWall".into(),
+        title: "Library".into(),
         icon: 1,
     });
     round_trips(Toast {

@@ -1,5 +1,5 @@
-//! The media containers, generalised from crossWall: a `tile` showing an
-//! image with actions on hover, and a full-window `stage` previewing one.
+//! The media containers: a `tile` showing an image with actions on hover,
+//! and a full-window `stage` previewing one.
 
 use bones_messages::ui::icons;
 
