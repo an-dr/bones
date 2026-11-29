@@ -9,6 +9,7 @@ use bones_messages::lifecycle::LifecycleEvent;
 use bones_messages::os::{Reply as OsReply, Result as OsResult};
 use bones_messages::renderer::{Captured, DisplayChanged, LogicalCanvas};
 use bones_messages::tick::Tick;
+use bones_messages::tray::Selected as TraySelected;
 use bones_messages::ui::{
     Appeared, Changed, Clicked, Dropped, KeyPressed, ReachedEnd, Selected, Submitted, Toggled,
     ValueChanged,
@@ -94,6 +95,8 @@ pub enum Inbound<'a> {
     Collision(Collision),
     /// `instance/launched`.
     Launched(Launched<'a>),
+    /// `tray/selected`.
+    TraySelected(TraySelected<'a>),
     /// `desktop/result`.
     DesktopResult(DesktopResult<'a>),
     /// `os/result`.
@@ -156,6 +159,7 @@ impl<'a> Inbound<'a> {
             EntityTransform::TOPIC => as_(payload, Self::EntityTransform),
             Collision::TOPIC => as_(payload, Self::Collision),
             Launched::TOPIC => as_(payload, Self::Launched),
+            TraySelected::TOPIC => as_(payload, Self::TraySelected),
             DesktopResult::TOPIC => as_(payload, Self::DesktopResult),
             OsResult::TOPIC => as_(payload, Self::OsResult),
             OsReply::TOPIC => as_(payload, Self::OsReply),

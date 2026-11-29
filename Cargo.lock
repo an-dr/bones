@@ -485,6 +485,7 @@ dependencies = [
  "bones-module-os",
  "bones-module-renderer",
  "bones-module-single-instance",
+ "bones-module-tray",
  "bones-module-ui",
  "bones-module-upgrade",
  "bones-module-wasm",
@@ -617,7 +618,7 @@ dependencies = [
  "bones-kernel-infra",
  "bones-messages",
  "epaint_default_fonts",
- "png",
+ "png 0.18.1",
  "raw-window-handle",
  "sdl3",
  "send_wrapper",
@@ -634,6 +635,17 @@ dependencies = [
  "libc",
  "tempfile",
  "windows 0.61.3",
+]
+
+[[package]]
+name = "bones-module-tray"
+version = "5.1.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "png 0.17.16",
+ "sdl3",
+ "send_wrapper",
 ]
 
 [[package]]
@@ -698,7 +710,7 @@ dependencies = [
  "bones-build",
  "bones-kernel",
  "bones-messages",
- "png",
+ "png 0.18.1",
  "sdl3",
 ]
 
@@ -2383,7 +2395,7 @@ dependencies = [
  "byteorder-lite",
  "moxcms",
  "num-traits",
- "png",
+ "png 0.18.1",
  "tiff",
 ]
 
@@ -3519,6 +3531,19 @@ name = "pkg-config"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
+
+[[package]]
+name = "png"
+version = "0.17.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526"
+dependencies = [
+ "bitflags 1.3.2",
+ "crc32fast",
+ "fdeflate",
+ "flate2",
+ "miniz_oxide",
+]
 
 [[package]]
 name = "png"

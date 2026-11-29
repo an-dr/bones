@@ -8,7 +8,9 @@
 //! - [`explain`] turns a failure into a line a person or an agent can act on.
 //! - [`closest`] names the core topic a misspelt one most likely meant.
 
-use crate::{audio, desktop, extension_control, game_core, gfx, input, instance, lifecycle, os};
+use crate::{
+    audio, desktop, extension_control, game_core, gfx, input, instance, lifecycle, os, tray,
+};
 use crate::{persistence, renderer, tick, ui, upgrader, web, window};
 use crate::{DecodeError, DecodeMessage, Message};
 
@@ -73,6 +75,8 @@ pub const TOPICS: &[&str] = &[
     web::PanelFailed::TOPIC,
     web::PageMessage::TOPIC,
     instance::Launched::TOPIC,
+    tray::Menu::TOPIC,
+    tray::Selected::TOPIC,
     desktop::Request::TOPIC,
     desktop::Result::TOPIC,
     os::Request::TOPIC,
@@ -148,6 +152,8 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         web::PanelFailed::TOPIC => check::<web::PanelFailed>(payload),
         web::PageMessage::TOPIC => check::<web::PageMessage>(payload),
         instance::Launched::TOPIC => check::<instance::Launched>(payload),
+        tray::Menu::TOPIC => check::<tray::Menu>(payload),
+        tray::Selected::TOPIC => check::<tray::Selected>(payload),
         desktop::Request::TOPIC => check::<desktop::Request>(payload),
         desktop::Result::TOPIC => check::<desktop::Result>(payload),
         os::Request::TOPIC => check::<os::Request>(payload),

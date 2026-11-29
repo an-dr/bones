@@ -1,0 +1,19 @@
+[package]
+name = "bones-module-tray"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "The application's tray icon on SDL's tray API: a menu set over tray/menu, picks published on tray/selected."
+publish.workspace = true
+
+[dependencies]
+# `platform` for the raw window events `filter_event` is offered.
+bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false, features = ["platform"] }
+bones-messages = { path = "../../bones-messages" }
+# The same SDL the platform links: the tray needs its video subsystem.
+sdl3 = { version = "0.18.4", features = ["build-from-source-static"] }
+png = "0.17"
+# SDL's tray handles are main-thread only, and a module must be `Send`.
+send_wrapper = "0.6.0"

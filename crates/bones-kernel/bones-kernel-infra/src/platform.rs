@@ -299,7 +299,8 @@ impl Platform {
 fn window_control(id: u32) -> crate::window_control::WindowControl {
     crate::window_control::WindowControl::new(move || {
         use sdl3::sys::video::{
-            SDL_GetWindowFromID, SDL_RaiseWindow, SDL_RestoreWindow, SDL_WindowID,
+            SDL_GetWindowFromID, SDL_RaiseWindow, SDL_RestoreWindow, SDL_ShowWindow,
+            SDL_WindowID,
         };
         // SAFETY: the handle is used only if SDL still knows the id, and
         // `WindowControl` documents that calls come from the frame thread,
@@ -309,6 +310,8 @@ fn window_control(id: u32) -> crate::window_control::WindowControl {
             if window.is_null() {
                 return Err(format!("no window with id {id}"));
             }
+            // A hidden window, such as one closed to the tray, comes back first.
+            SDL_ShowWindow(window);
             SDL_RestoreWindow(window);
             if SDL_RaiseWindow(window) {
                 Ok(())

@@ -263,6 +263,14 @@ pub mod instance {
     pub use bones_module_single_instance::{claim, Claim, Handoff, Primary};
 }
 
+/// The application's tray icon (ADR-052): compose
+/// [`Tray`](tray::Tray) with `.module(...)` after `.window(...)`, set its menu
+/// over `tray/menu`, and read picks from `tray/selected`.
+#[cfg(feature = "tray")]
+pub mod tray {
+    pub use bones_module_tray::Tray;
+}
+
 /// Desktop registration (ADR-036): what [`Kernel::desktop`] registers, and
 /// where, plus the functions an application's own `--install` calls
 /// directly, before or without a kernel.

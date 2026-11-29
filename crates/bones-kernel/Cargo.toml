@@ -21,6 +21,8 @@ game-core = ["dep:bones-module-game-core"]
 # is by default.
 instance = ["dep:bones-module-single-instance"]
 desktop = ["dep:bones-module-desktop"]
+# A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.
+tray = ["presentation", "dep:bones-module-tray"]
 upgrade = ["dep:bones-module-upgrade"]
 devtools = ["dep:bones-module-devtools"]
 # Plain libraries for an application's own native code, with no bus module:
@@ -48,6 +50,7 @@ bones-module-audio = { path = "./bones-module-audio", optional = true }
 bones-module-game-core = { path = "./bones-module-game-core", optional = true }
 bones-module-single-instance = { path = "./bones-module-single-instance", optional = true }
 bones-module-desktop = { path = "./bones-module-desktop", optional = true }
+bones-module-tray = { path = "./bones-module-tray", optional = true }
 bones-module-upgrade = { path = "./bones-module-upgrade", optional = true }
 bones-module-devtools = { path = "./bones-module-devtools", optional = true }
 bones-module-wasm = { path = "./bones-module-wasm", optional = true }
