@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -906,6 +906,45 @@
               { "name": "cwd", "type": "str", "meaning": "the launching process's working directory" },
               { "name": "count", "type": "u16", "meaning": "number of arguments that follow" },
               { "name": "args", "type": { "list": "str", "count": "count" }, "meaning": "the arguments, without the program name, in order" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "tray/*",
+      "description": "The application's tray icon menu (ADR-052). Whoever owns the menu publishes `tray/menu`; the tray module shows it and publishes `tray/selected` when the user picks an entry. The icon is fixed when the module is built.",
+      "entries": [
+        {
+          "topics": ["tray/menu"],
+          "payload": {
+            "fields": [
+              { "name": "tooltip", "type": "str", "meaning": "shown when the pointer rests on the icon" },
+              { "name": "count", "type": "u16", "meaning": "number of entries that follow" },
+              { "name": "items", "type": { "list": "item", "count": "count" }, "meaning": "the entries, top to bottom; each message replaces the whole menu" }
+            ]
+          },
+          "types": [
+            {
+              "name": "item",
+              "description": "One menu entry.",
+              "payload": {
+                "fields": [
+                  { "name": "id", "type": "str", "meaning": "echoed by `tray/selected`" },
+                  { "name": "label", "type": "str" },
+                  { "name": "kind", "type": "u8", "meaning": "0 an action, 1 an entry with a check mark, 2 a separator, whose other fields are ignored" },
+                  { "name": "checked", "type": "bool", "meaning": "the check mark, for kind 1" },
+                  { "name": "enabled", "type": "bool", "meaning": "a disabled entry is greyed and cannot be picked" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "topics": ["tray/selected"],
+          "payload": {
+            "fields": [
+              { "name": "id", "type": "str", "meaning": "the picked entry's id" }
             ]
           }
         }

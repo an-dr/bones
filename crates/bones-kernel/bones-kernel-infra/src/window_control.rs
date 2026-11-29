@@ -35,8 +35,8 @@ impl WindowControl {
         }
     }
 
-    /// Un-minimises, raises, and focuses the window, where the platform
-    /// allows it.
+    /// Shows, un-minimises, raises, and focuses the window, where the
+    /// platform allows it.
     ///
     /// Windows refuses to move focus to a process the user is not already
     /// using unless that process was granted it, which is why a second launch

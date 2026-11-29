@@ -11,6 +11,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **A tray icon.** The `tray` feature adds `bones_kernel::tray::Tray`, a module on SDL's tray API for Windows, macOS, and Linux desktops with a StatusNotifierItem tray. Its menu is set over `tray/menu` and picks arrive on `tray/selected`; it can keep the application running with the window closed or started hidden, and without a tray on the desktop it does nothing (ADR-052).
+- **`window-control` shows a hidden window.** `WindowControl::raise` shows the window before restoring and raising it.
 - **Lua guests.** The `lua` feature adds `bones_kernel::lua`: guests as folders of Luau source, edited in any text editor and reloaded in place, with the WASM host's contract — lifecycle, watchdog, quarantine, hot reload, and deny-lists (ADR-051).
 - **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, merged with the user's stored values.
 
@@ -22,6 +24,12 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Fixed
 
 - **Rounded corners.** Buttons, check boxes, and every other rounded ui shape no longer show grey arcs at their corners: edges faded toward transparent black instead of toward the shape's colour.
+
+## Unreleased (ABI)
+
+### Added
+
+- **`tray/*`.** `tray/menu` sets the tray icon's tooltip and entries, and `tray/selected` names the entry the user picked (ADR-052). Additive: no existing message changes.
 
 ## engine 5.1.0
 

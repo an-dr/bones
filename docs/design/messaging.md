@@ -22,7 +22,7 @@ Core-defined payloads (input, tick, lifecycle, draw commands, widgets, web panel
 | --- | --- | --- |
 | `input/*` | core → ext | Keyboard, mouse, controller events (post-focus, see [ADR-008](../adr/ADR-008-layered-input-focus.md)) |
 | `window/*` | core → ext | Window events: resize, close request, DPI |
-| `tray/*` | core → ext | Tray icon events: click, menu selection |
+| `tray/*` | both | The tray icon's menu in, the picked entry out (ADR-052) |
 | `core/tick` | core → ext | Frame tick with delta time (subscription = opt-in to a frame loop) |
 | `core/lifecycle` | core → ext | Extension state changes: loaded, faulted, reloaded |
 | `renderer/*` | core → ext | Physical display changes and the fixed logical canvas |

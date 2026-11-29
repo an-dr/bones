@@ -59,6 +59,7 @@ Most readers want the [architecture chapter](../architecture/index.md) instead. 
 | [049](ADR-049-the-ui-module-follows-the-desktop-look.md) | The ui module follows the desktop look | active |
 | [050](ADR-050-guests-request-capabilities-and-the-user-grants-them.md) | Guests request capabilities and the user grants them | active — extends 042 |
 | [051](ADR-051-lua-guests-share-the-extension-contract.md) | Lua guests share the extension contract | active — extends 040 |
+| [052](ADR-052-the-tray-is-an-optional-module-on-sdl.md) | The tray is an optional module on SDL | active |
 
 ## The two reversals
 

@@ -160,6 +160,10 @@ persistence/save 010203 bytes=010203
 
 instance/launched 08002f686f6d652f6d65020003002d2d78010079 cwd=/home/me;count=2;args=--x,y
 
+tray/menu 03004170700100040073686f77040053686f77010101 tooltip=App;count=1;items=show(Show,1,1,1)
+
+tray/selected 040073686f77 id=show
+
 desktop/request 0100000000 request_id=1;action=0
 
 desktop/request 0200000002 request_id=2;action=2

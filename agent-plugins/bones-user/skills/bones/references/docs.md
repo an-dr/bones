@@ -556,7 +556,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -1366,6 +1366,36 @@ Published by the instance module when a later launch of a single-instance applic
 | `cwd` | `str` | the launching process's working directory |
 | `count` | `u16` | number of arguments that follow |
 | `args` | `count` × `str` | the arguments, without the program name, in order |
+
+## `tray/*`
+
+The application's tray icon menu (ADR-052). Whoever owns the menu publishes `tray/menu`; the tray module shows it and publishes `tray/selected` when the user picks an entry. The icon is fixed when the module is built.
+
+### `tray/menu`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `tooltip` | `str` | shown when the pointer rests on the icon |
+| `count` | `u16` | number of entries that follow |
+| `items` | `count` × item | the entries, top to bottom; each message replaces the whole menu |
+
+#### item
+
+One menu entry.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | echoed by `tray/selected` |
+| `label` | `str` | |
+| `kind` | `u8` | 0 an action, 1 an entry with a check mark, 2 a separator, whose other fields are ignored |
+| `checked` | `bool` | the check mark, for kind 1 |
+| `enabled` | `bool` | a disabled entry is greyed and cannot be picked |
+
+### `tray/selected`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | the picked entry's id |
 
 ## `desktop/*`
 

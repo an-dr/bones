@@ -387,6 +387,11 @@ export interface WebPageMessage {
   json: string;
 }
 
+/** `tray/selected` */
+export interface TraySelected {
+  id: string;
+}
+
 /** `desktop/request` */
 export interface DesktopRequest {
   request_id: number;
@@ -485,6 +490,7 @@ export interface Messages {
   "web/panel-closed": WebPanelClosed;
   "web/panel-failed": WebPanelFailed;
   "web/page-message": WebPageMessage;
+  "tray/selected": TraySelected;
   "desktop/request": DesktopRequest;
   "os/request": OsRequest;
   "os/result": OsResult;
@@ -550,6 +556,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "web/panel-closed": [["owner", "str"], ["panel", "str-rest"]],
   "web/panel-failed": [["owner", "str"], ["panel", "str"], ["reason", "str-rest"]],
   "web/page-message": [["owner", "str"], ["panel", "str"], ["json", "str-rest"]],
+  "tray/selected": [["id", "str"]],
   "desktop/request": [["request_id", "u32"], ["action", "u8"]],
   "os/request": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],

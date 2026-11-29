@@ -19,6 +19,7 @@ pub mod os;
 pub mod persistence;
 pub mod renderer;
 pub mod tick;
+pub mod tray;
 pub mod ui;
 pub mod upgrader;
 pub mod web;

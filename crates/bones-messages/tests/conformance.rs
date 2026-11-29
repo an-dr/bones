@@ -46,6 +46,9 @@ use bones_messages::os::{
 use bones_messages::persistence::Save;
 use bones_messages::renderer::{Capture, Captured, DisplayChanged, LogicalCanvas, Scope};
 use bones_messages::tick::Tick;
+use bones_messages::tray::{
+    Item as TrayItem, ItemKind as TrayItemKind, Menu as TrayMenu, Selected as TraySelected,
+};
 use bones_messages::ui::kinds::{Button, Label, TextEdit};
 use bones_messages::ui::{
     Appeared, Changed, Clicked, Dropped, FreeImage, KeyPressed, Layout, Node, PanelSide,
@@ -585,6 +588,21 @@ fn vectors() -> Vec<Vector> {
             },
             "cwd=/home/me;count=2;args=--x,y",
         ),
+        // -- tray ---------------------------------------------------------
+        vector(
+            &TrayMenu {
+                tooltip: "App",
+                items: vec![TrayItem {
+                    id: "show",
+                    label: "Show",
+                    kind: TrayItemKind::Check,
+                    checked: true,
+                    enabled: true,
+                }],
+            },
+            "tooltip=App;count=1;items=show(Show,1,1,1)",
+        ),
+        vector(&TraySelected { id: "show" }, "id=show"),
         // -- desktop ------------------------------------------------------
         vector(
             &DesktopRequest {
