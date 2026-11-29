@@ -37,11 +37,13 @@ impl Scratch {
             classes_key: self.classes_key.clone(),
             start_menu: self.dir.path().join("Programs"),
             desktop: self.dir.path().join("Desktop"),
+            run_key: format!(r"{}\Run", self.classes_key),
         };
         #[cfg(target_os = "linux")]
         return Locations {
             data_home: self.dir.path().to_path_buf(),
             refresh_caches: false,
+            config_home: self.dir.path().join("config"),
         };
     }
 

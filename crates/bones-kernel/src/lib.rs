@@ -273,10 +273,13 @@ pub mod tray {
 
 /// Desktop registration (ADR-036): what [`Kernel::desktop`] registers, and
 /// where, plus the functions an application's own `--install` calls
-/// directly, before or without a kernel.
+/// directly, before or without a kernel, and starting the application with
+/// the user's session.
 #[cfg(feature = "desktop")]
 pub mod desktop {
-    pub use bones_module_desktop::{is_registered, register, unregister, Integration, Locations};
+    pub use bones_module_desktop::{
+        is_autostart, is_registered, register, set_autostart, unregister, Integration, Locations,
+    };
 }
 
 /// Application-side upgrading (ADR-039): what [`Kernel::upgrade`] updates

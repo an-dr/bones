@@ -13,8 +13,8 @@ use windows::Win32::System::Com::{
     COINIT_APARTMENTTHREADED,
 };
 use windows::Win32::System::Registry::{
-    RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegGetValueW, RegSetValueExW, HKEY,
-    HKEY_CURRENT_USER, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ, RRF_RT_REG_SZ,
+    RegCloseKey, RegCreateKeyExW, RegDeleteKeyValueW, RegDeleteTreeW, RegGetValueW, RegSetValueExW,
+    HKEY, HKEY_CURRENT_USER, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ, RRF_RT_REG_SZ,
 };
 use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
 
@@ -77,6 +77,50 @@ fn verb_is_current(verb: &Verb, classes_key: &str) -> bool {
     get_value(&key, None).as_deref() == Some(label.as_str())
         && get_value(&key, Some("Icon")).as_deref() == Some(verb.icon.as_str())
         && get_value(&format!(r"{key}\command"), None).as_deref() == Some(verb.command.as_str())
+}
+
+pub(crate) fn set_autostart(
+    integration: &Integration,
+    locations: &Locations,
+    args: Option<&[&str]>,
+) -> Result<(), String> {
+    match args {
+        Some(args) => set_value(
+            &locations.run_key,
+            Some(integration.id),
+            &autostart_command(integration, args),
+        ),
+        None => delete_value(&locations.run_key, integration.id),
+    }
+}
+
+pub(crate) fn is_autostart(integration: &Integration, locations: &Locations) -> bool {
+    get_value(&locations.run_key, Some(integration.id)).is_some()
+}
+
+/// The command line the session runs: the executable and each argument,
+/// quoted when it holds a space.
+pub(crate) fn autostart_command(integration: &Integration, args: &[&str]) -> String {
+    let mut command = format!("\"{}\"", integration.executable.display());
+    for arg in args {
+        command.push(' ');
+        if arg.contains(' ') {
+            command.push_str(&format!("\"{arg}\""));
+        } else {
+            command.push_str(arg);
+        }
+    }
+    command
+}
+
+/// Deletes one value; a missing key or value is not an error.
+fn delete_value(key: &str, name: &str) -> Result<(), String> {
+    let status =
+        unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(key), &HSTRING::from(name)) };
+    if status == ERROR_FILE_NOT_FOUND {
+        return Ok(());
+    }
+    check(status, || format!(r"could not delete HKCU\{key}\{name}"))
 }
 
 /// Writes a `REG_SZ` value; `None` is the key's default value.

@@ -59,9 +59,20 @@ With `open_label` set to `None`, `register` writes no action keys and deletes an
 
 Both shortcuts start the executable in its own directory and take their icon from it. `is_registered` compares both actions' values with what `register` would write (or, without `open_label`, checks that both are absent), and checks that both shortcuts exist.
 
+## Starting with the session
+
+`set_autostart(integration, locations, Some(args))` starts the application at login with `args`, and `set_autostart(..., None)` stops it; `is_autostart` reports whether the session starts it. Per user, with no administrator rights, and setting it again replaces the entry, so an executable that moved heals.
+
+| Platform | Entry |
+| --- | --- |
+| Windows | A value named after `id` under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` (`Locations::run_key`): the quoted executable and its arguments. The Startup apps page lists it |
+| Linux | `$XDG_CONFIG_HOME/autostart/<id>.desktop` (`Locations::config_home`), hidden from menus, which GNOME, KDE Plasma, and COSMIC start at login |
+
+An application that should start in its tray passes the argument that tells it so, and keeps its window hidden when it sees it.
+
 ## macOS
 
-Not supported: `register` and `unregister` return an error, and `is_registered` reports `false`.
+Not supported: `register`, `unregister`, and `set_autostart` return an error, and `is_registered` and `is_autostart` report `false`.
 
 ## Over the bus
 

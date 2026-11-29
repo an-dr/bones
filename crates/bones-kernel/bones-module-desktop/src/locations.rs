@@ -15,6 +15,10 @@ pub struct Locations {
     /// where the caches being refreshed would be the real ones.
     #[cfg(target_os = "linux")]
     pub refresh_caches: bool,
+    /// The freedesktop.org config directory (`$XDG_CONFIG_HOME`), whose
+    /// `autostart` folder the session reads at login.
+    #[cfg(target_os = "linux")]
+    pub config_home: PathBuf,
     /// Registry key under `HKEY_CURRENT_USER` that holds file classes.
     #[cfg(windows)]
     pub classes_key: String,
@@ -24,6 +28,10 @@ pub struct Locations {
     /// The desktop folder.
     #[cfg(windows)]
     pub desktop: PathBuf,
+    /// Registry key under `HKEY_CURRENT_USER` whose values the session starts
+    /// at login.
+    #[cfg(windows)]
+    pub run_key: String,
 }
 
 impl Locations {
@@ -35,12 +43,14 @@ impl Locations {
         return Some(Self {
             data_home: dirs::data_dir()?,
             refresh_caches: true,
+            config_home: dirs::config_dir()?,
         });
         #[cfg(windows)]
         return Some(Self {
             classes_key: String::from(r"Software\Classes"),
             start_menu: dirs::data_dir()?.join(r"Microsoft\Windows\Start Menu\Programs"),
             desktop: dirs::desktop_dir()?,
+            run_key: String::from(r"Software\Microsoft\Windows\CurrentVersion\Run"),
         });
         #[cfg(not(any(target_os = "linux", windows)))]
         return None;

@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **Start with the session.** `desktop::set_autostart` starts an application at login with the arguments it chooses, such as one that keeps it in the tray, and `desktop::is_autostart` reports it: the per-user `Run` key on Windows, an XDG autostart entry on Linux.
 - **A tray icon.** The `tray` feature adds `bones_kernel::tray::Tray`, a module on SDL's tray API for Windows, macOS, and Linux desktops with a StatusNotifierItem tray. Its menu is set over `tray/menu` and picks arrive on `tray/selected`; it can keep the application running with the window closed or started hidden, and without a tray on the desktop it does nothing (ADR-052).
 - **`window-control` shows a hidden window.** `WindowControl::raise` shows the window before restoring and raising it.
 - **Lua guests.** The `lua` feature adds `bones_kernel::lua`: guests as folders of Luau source, edited in any text editor and reloaded in place, with the WASM host's contract — lifecycle, watchdog, quarantine, hot reload, and deny-lists (ADR-051).
