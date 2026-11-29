@@ -14,8 +14,10 @@
 //! contract without `ui` changing at all.
 
 /// One vertex of a textured triangle mesh: position and UV in the same
-/// units the producing module used (physical pixels), color as straight
-/// (non-premultiplied) RGBA.
+/// units the producing module used (physical pixels), color as
+/// premultiplied-alpha RGBA. Premultiplied, because egui feathers every edge
+/// toward transparent: in straight alpha that is transparent black, and
+/// interpolating toward it darkens the edge of every shape.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct UiVertex {
     pub x: f32,
@@ -53,7 +55,7 @@ pub trait DrawTarget: Send {
     /// own output to match without holding a window handle.
     fn size(&self) -> (u32, u32);
 
-    /// Registers or fully replaces the RGBA8 (straight alpha) texture the
+    /// Registers or fully replaces the RGBA8 (premultiplied alpha) texture the
     /// consumer addresses as `id` in `UiMesh::texture`. `rgba.len()` must
     /// be `width * height * 4`.
     fn set_ui_texture(

@@ -415,7 +415,7 @@ impl Inner {
             .texture_creator
             .create_texture_streaming(PixelFormat::RGBA32, width, height)
             .map_err(|e| e.to_string())?;
-        texture.set_blend_mode(sdl3::render::BlendMode::Blend);
+        set_premultiplied_blend(&mut texture)?;
         texture
             .update(None, rgba, width as usize * 4)
             .map_err(|e| e.to_string())?;
@@ -509,3 +509,22 @@ fn retain_completed_batches(
 
 #[cfg(test)]
 mod tests;
+
+/// Ui textures and vertex colours are premultiplied (the `draw-target`
+/// contract), so they blend as `src + dst * (1 - src.a)`. The safe `sdl3`
+/// wrapper has no variant for SDL's premultiplied mode, hence the raw call.
+fn set_premultiplied_blend(texture: &mut sdl3::render::Texture) -> Result<(), String> {
+    // SAFETY: `texture.raw()` is a live texture owned by `texture`, and the
+    // mode is one of SDL's own constants.
+    let set = unsafe {
+        sdl3::sys::render::SDL_SetTextureBlendMode(
+            texture.raw(),
+            sdl3::sys::blendmode::SDL_BLENDMODE_BLEND_PREMULTIPLIED,
+        )
+    };
+    if set {
+        Ok(())
+    } else {
+        Err(sdl3::get_error().to_string())
+    }
+}

@@ -7,14 +7,19 @@ pub(crate) fn compute_texture_key(id: egui::TextureId) -> u64 {
     }
 }
 
-/// `Color32` is always premultiplied-alpha (epaint's own convention, both
-/// for mesh vertex colors and image pixel data); converted to straight
-/// alpha here so the renderer can use SDL's standard (non-premultiplied)
-/// alpha-blend mode consistently for every ui draw call.
-pub(crate) fn convert_color_image_to_straight_rgba(image: &egui::ColorImage) -> Vec<u8> {
+/// `Color32` is premultiplied-alpha (epaint's own convention, for mesh
+/// vertex colours and image pixels alike), and so is the `draw-target`
+/// contract: the bytes pass through unchanged, and the renderer blends them
+/// premultiplied. Converting to straight alpha instead turned egui's
+/// transparent edge feathering into transparent black, which darkened the
+/// rounded corners of every shape.
+pub(crate) fn color_image_to_premultiplied_rgba(image: &egui::ColorImage) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(image.pixels.len() * 4);
     for pixel in &image.pixels {
-        bytes.extend_from_slice(&pixel.to_srgba_unmultiplied());
+        bytes.extend_from_slice(&pixel.to_array());
     }
     bytes
 }
+
+#[cfg(test)]
+mod tests;
