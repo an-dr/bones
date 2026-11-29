@@ -70,7 +70,7 @@ fn integration(executable: &Path) -> Integration<'static> {
         id: "bones-module-desktop-sample",
         name: "BonesModuleDesktopSample",
         comment: "A sample application",
-        open_label: "Open in Sample",
+        open_label: Some("Open in Sample"),
         categories: "Development;",
         executable: executable.to_path_buf(),
         icon_png: b"\x89PNG not really",
@@ -191,4 +191,21 @@ fn the_crate_api_does_the_same_directly() {
     assert!(crate::is_registered(&app, &locations));
     crate::unregister(&app, &locations).unwrap();
     assert!(!crate::is_registered(&app, &locations));
+}
+
+#[test]
+fn registering_without_an_open_label_removes_an_earlier_folder_action() {
+    let scratch = Scratch::new("no-open");
+    let with_action = integration(&scratch.installed());
+    let without_action = Integration {
+        open_label: None,
+        ..with_action.clone()
+    };
+    let locations = scratch.locations();
+
+    crate::register(&with_action, &locations).unwrap();
+    assert!(!crate::is_registered(&without_action, &locations));
+    crate::register(&without_action, &locations).unwrap();
+    assert!(crate::is_registered(&without_action, &locations));
+    assert!(!crate::is_registered(&with_action, &locations));
 }

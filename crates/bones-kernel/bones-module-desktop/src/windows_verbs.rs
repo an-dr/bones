@@ -12,8 +12,9 @@ use crate::Integration;
 pub(crate) struct Verb {
     /// Path relative to the classes key.
     pub key: String,
-    /// The label shown in the context menu (the key's default value).
-    pub label: String,
+    /// The label shown in the context menu (the key's default value), or
+    /// `None` when the verb must not exist.
+    pub label: Option<String>,
     /// The `Icon` value.
     pub icon: String,
     /// The `command` subkey's default value.
@@ -26,7 +27,7 @@ pub(crate) fn verbs(integration: &Integration) -> [Verb; 2] {
     let executable = integration.executable.to_string_lossy();
     let verb = |parent: &str, placeholder: &str| Verb {
         key: format!(r"{parent}\shell\{}", integration.id),
-        label: integration.open_label.to_string(),
+        label: integration.open_label.map(str::to_string),
         icon: executable.to_string(),
         command: format!("\"{executable}\" \"{placeholder}\""),
     };

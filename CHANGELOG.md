@@ -9,6 +9,10 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased (engine)
 
+### Changed
+
+- **The folder action is optional.** `desktop::Integration::open_label` is an `Option<&str>`: `None` registers no "Open in" folder action, removes one an earlier registration wrote, and on Linux leaves the app out of the folder "Open With" list. Existing callers wrap their label in `Some`.
+
 ## engine 5.1.0
 
 Animated, steadier standard widgets, and agents that verify visual work by looking at it; the ABI stays at 2.0.0.

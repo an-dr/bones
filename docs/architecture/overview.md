@@ -73,7 +73,7 @@ Ten modules ship first-party. An embedder may replace any of them or add their o
 - **game-core** — a 2D simulation: entities, collision, tilemaps, sprite animation. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
-- **desktop** — registers the application in the system's application list and as "Open in" on folders, for the one application the composition names ([ADR-036](../adr/ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md)).
+- **desktop** — registers the application in the system's application list and, optionally, as "Open in" on folders, for the one application the composition names ([ADR-036](../adr/ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md)).
 - **upgrader** — checks, stages, and installs releases of the application on a page's or guest's behalf ([ADR-037](../adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)).
 - **devtools** — an opt-in, loopback-only channel that drives the real application from a test or an agent: post a page message, read back the bus.
 

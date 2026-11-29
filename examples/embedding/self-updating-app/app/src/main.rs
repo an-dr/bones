@@ -228,7 +228,7 @@ fn registration() -> Result<(Integration<'static>, Locations), String> {
             id: "bones-demo-app",
             name: "Bones Demo App",
             comment: "The bones self-updating example",
-            open_label: "Open in Bones Demo App",
+            open_label: Some("Open in Bones Demo App"),
             categories: "Development;",
             executable: install_dir.join(identity.launcher_exe()),
             icon_png: ICON_PNG,

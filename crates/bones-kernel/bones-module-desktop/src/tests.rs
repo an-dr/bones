@@ -10,7 +10,7 @@ fn integration(executable: &str) -> Integration<'static> {
         id: "sample",
         name: "Sample",
         comment: "A sample application",
-        open_label: "Open in Sample",
+        open_label: Some("Open in Sample"),
         categories: "Development;",
         executable: PathBuf::from(executable),
         icon_png: ICON,
@@ -22,7 +22,7 @@ fn windows_verbs_open_the_clicked_folder_and_the_background_folder() {
     let [folder, background] = verbs(&integration(r"C:\Users\me\.sample\app\sample.exe"));
 
     assert_eq!(folder.key, r"Directory\shell\sample");
-    assert_eq!(folder.label, "Open in Sample");
+    assert_eq!(folder.label.as_deref(), Some("Open in Sample"));
     assert_eq!(folder.icon, r"C:\Users\me\.sample\app\sample.exe");
     assert_eq!(
         folder.command,
@@ -34,6 +34,19 @@ fn windows_verbs_open_the_clicked_folder_and_the_background_folder() {
         background.command,
         r#""C:\Users\me\.sample\app\sample.exe" "%V""#
     );
+}
+
+#[test]
+fn windows_verbs_without_an_open_label_are_marked_for_removal() {
+    let without = Integration {
+        open_label: None,
+        ..integration(r"C:\sample.exe")
+    };
+    let [folder, background] = verbs(&without);
+    assert_eq!(folder.key, r"Directory\shell\sample");
+    assert_eq!(folder.label, None);
+    assert_eq!(background.key, r"Directory\Background\shell\sample");
+    assert_eq!(background.label, None);
 }
 
 #[test]
@@ -65,6 +78,17 @@ mod linux {
         assert!(entry.contains("\nIcon=sample\n"));
         assert!(entry.contains("\nMimeType=inode/directory;\n"));
         assert!(entry.contains("\nCategories=Development;\n"));
+    }
+
+    #[test]
+    fn desktop_entry_without_an_open_label_is_not_offered_for_folders() {
+        let entry = desktop_entry(&Integration {
+            open_label: None,
+            ..integration("/home/user/.sample/app/sample")
+        });
+        assert!(entry.contains("\nExec=\"/home/user/.sample/app/sample\"\n"));
+        assert!(!entry.contains("MimeType"));
+        assert!(entry.ends_with("\nCategories=Development;\n"));
     }
 
     #[test]

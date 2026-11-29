@@ -9,8 +9,9 @@ pub struct Integration<'a> {
     pub name: &'a str,
     /// One-line description shown beside the name.
     pub comment: &'a str,
-    /// Label of the "open this folder" action.
-    pub open_label: &'a str,
+    /// Label of the "open this folder" action, or `None` to offer no such
+    /// action: registering then also removes one an earlier registration left.
+    pub open_label: Option<&'a str>,
     /// freedesktop.org menu categories, each followed by `;` — for example
     /// `Development;` or `Development;RevisionControl;`. Linux only.
     pub categories: &'a str,

@@ -24,7 +24,12 @@ use crate::{Integration, Locations};
 pub(crate) fn register(integration: &Integration, locations: &Locations) -> Result<(), String> {
     for verb in verbs(integration) {
         let key = format!(r"{}\{}", locations.classes_key, verb.key);
-        set_value(&key, None, &verb.label)?;
+        let Some(label) = &verb.label else {
+            // No folder action: remove one an earlier registration wrote.
+            delete_tree(&key)?;
+            continue;
+        };
+        set_value(&key, None, label)?;
         set_value(&key, Some("Icon"), &verb.icon)?;
         set_value(&format!(r"{key}\command"), None, &verb.command)?;
     }
@@ -65,7 +70,11 @@ pub(crate) fn is_registered(integration: &Integration, locations: &Locations) ->
 
 fn verb_is_current(verb: &Verb, classes_key: &str) -> bool {
     let key = format!(r"{classes_key}\{}", verb.key);
-    get_value(&key, None).as_deref() == Some(verb.label.as_str())
+    let Some(label) = &verb.label else {
+        return get_value(&format!(r"{key}\command"), None).is_none()
+            && get_value(&key, None).is_none();
+    };
+    get_value(&key, None).as_deref() == Some(label.as_str())
         && get_value(&key, Some("Icon")).as_deref() == Some(verb.icon.as_str())
         && get_value(&format!(r"{key}\command"), None).as_deref() == Some(verb.command.as_str())
 }

@@ -52,18 +52,23 @@ pub(crate) fn is_registered(integration: &Integration, locations: &Locations) ->
 /// `MimeType=inode/directory;` is what offers the application in a file
 /// manager's "Open With" list for folders; `%f` receives that folder, and
 /// is empty when the application is started from the application list.
+/// Without an `open_label` the entry offers neither.
 pub(crate) fn desktop_entry(integration: &Integration) -> String {
+    let (field_code, mime_type) = match integration.open_label {
+        Some(_) => (" %f", "MimeType=inode/directory;\n"),
+        None => ("", ""),
+    };
     format!(
         "[Desktop Entry]\n\
          Type=Application\n\
          Version=1.5\n\
          Name={name}\n\
          Comment={comment}\n\
-         Exec={exec} %f\n\
+         Exec={exec}{field_code}\n\
          Icon={id}\n\
          Terminal=false\n\
          Categories={categories}\n\
-         MimeType=inode/directory;\n",
+         {mime_type}",
         name = escape_string(integration.name),
         comment = escape_string(integration.comment),
         categories = escape_string(integration.categories),

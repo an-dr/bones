@@ -31,7 +31,7 @@ All feature-flagged and individually optional; embedders may add their own.
 | web | wry panels, bus ↔ page JSON bridge | bus; `window-surface` service |
 | os | Desktop capabilities the sandbox denies a guest — clipboard, browser, native file dialogs, HTTPS fetch — over `os/request`/`os/result`, each request off the frame thread behind an `OsBackend` seam | bus |
 | instance | Claims the application's `app_uid` before the kernel starts, or hands the launch to the instance that holds it; publishes each later launch as `instance/launched` and raises the window (ADR-035) | bus; `window-control` service |
-| desktop | Registers an installed application in the application list and as "Open in" on folders — directly from an installer, or over `desktop/request`/`desktop/result` for one composition-fixed application (ADR-036) | bus |
+| desktop | Registers an installed application in the application list and, optionally, as "Open in" on folders — directly from an installer, or over `desktop/request`/`desktop/result` for one composition-fixed application (ADR-036) | bus |
 | upgrade | Owns checks, downloads, installation and rollback; exposes the existing `upgrader/*` bus contract; reports the version an update replaced (ADR-039) | bus; `registry` service; versioning |
 | devtools | An opt-in, loopback-only HTTP channel for end-to-end tests and agents driving the real application: injects page messages and any other message, records bus traffic, reports extension states and the log, and issues runtime extension commands | bus |
 
