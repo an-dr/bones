@@ -18,7 +18,7 @@ An `Integration` describes the application:
 | `id` | Stable machine name, used for file and key names (`commits`) |
 | `name` | Name shown in the application list (`Commits`) |
 | `comment` | One-line description shown beside the name |
-| `open_label` | Label of the folder action (`Open in Commits`) |
+| `open_label` | Label of the folder action (`Some("Open in Commits")`), or `None` for an application that offers no folder action |
 | `categories` | freedesktop.org menu categories, each followed by `;` (`Development;RevisionControl;`); Linux only |
 | `executable` | Absolute path of the program to start; a folder is passed as its only argument |
 | `icon_png` | PNG bytes of the application icon |
@@ -38,7 +38,7 @@ Registration follows the freedesktop.org specifications, per user and with no el
 | Desktop entry | `$XDG_DATA_HOME/applications/<id>.desktop` |
 | Icon | `$XDG_DATA_HOME/icons/hicolor/256x256/apps/<id>.png` |
 
-`$XDG_DATA_HOME` defaults to `~/.local/share`. The desktop entry makes the application appear in the application list, and its `MimeType=inode/directory;` makes it an "Open With" choice for folders in file managers that read desktop entries, including GNOME Files (Ubuntu, Pop!_OS 22.04) and COSMIC Files (Pop!_OS 24.04). `Exec` passes the chosen folder as `%f`, and starting the application from the list passes nothing.
+`$XDG_DATA_HOME` defaults to `~/.local/share`. The desktop entry makes the application appear in the application list, and, when `open_label` is set, its `MimeType=inode/directory;` makes it an "Open With" choice for folders in file managers that read desktop entries, including GNOME Files (Ubuntu, Pop!_OS 22.04) and COSMIC Files (Pop!_OS 24.04). `Exec` passes the chosen folder as `%f`, and starting the application from the list passes nothing. With `open_label` set to `None`, the entry has neither `MimeType` nor `%f`: the application appears in the list only.
 
 After writing or removing the entry, the crate runs `update-desktop-database` on the applications directory, and `gtk-update-icon-cache` on the icon theme when that theme already has a cache, so file managers see the change without a new login. A cache is never created where there was none, since it would hide icons that other applications install later without refreshing it. Both tools are best effort: a desktop without them still reads the files directly, so a missing tool is not an error.
 
@@ -55,7 +55,9 @@ Registration is per user, under `HKEY_CURRENT_USER`, and needs no administrator 
 
 Each action key's default value is `open_label`, its `Icon` value is the executable, and its `command` subkey runs `"<executable>" "%1"` for a folder or `"<executable>" "%V"` for the folder whose background was clicked. These are classic shell verbs: Windows 10 shows them directly, and Windows 11 shows them under "Show more options". A top-level Windows 11 entry needs a packaged application with a COM handler, which this crate does not provide.
 
-Both shortcuts start the executable in its own directory and take their icon from it. `is_registered` compares both actions' values with what `register` would write, and checks that both shortcuts exist.
+With `open_label` set to `None`, `register` writes no action keys and deletes any an earlier registration left, and `is_registered` checks that both are absent.
+
+Both shortcuts start the executable in its own directory and take their icon from it. `is_registered` compares both actions' values with what `register` would write (or, without `open_label`, checks that both are absent), and checks that both shortcuts exist.
 
 ## macOS
 

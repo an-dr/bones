@@ -137,7 +137,7 @@ fn desktop_registers_its_endpoint() {
             id: "bones-kernel-test",
             name: "Bones Kernel Test",
             comment: "",
-            open_label: "Open in Bones Kernel Test",
+            open_label: Some("Open in Bones Kernel Test"),
             categories: "Development;",
             executable: std::env::temp_dir().join("nothing.exe"),
             icon_png: &[],
