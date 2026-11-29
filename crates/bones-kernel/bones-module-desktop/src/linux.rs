@@ -47,6 +47,55 @@ pub(crate) fn is_registered(integration: &Integration, locations: &Locations) ->
     matches!((entry, icon), (Ok(entry), Ok(icon)) if entry == desktop_entry(integration) && icon == integration.icon_png)
 }
 
+/// Where the session's autostart entry for `integration` lives.
+fn autostart_path(integration: &Integration, locations: &Locations) -> PathBuf {
+    locations
+        .config_home
+        .join("autostart")
+        .join(format!("{}.desktop", integration.id))
+}
+
+pub(crate) fn set_autostart(
+    integration: &Integration,
+    locations: &Locations,
+    args: Option<&[&str]>,
+) -> Result<(), String> {
+    let path = autostart_path(integration, locations);
+    match args {
+        Some(args) => write_file(&path, autostart_entry(integration, args).as_bytes()),
+        None => remove_file(&path),
+    }
+}
+
+pub(crate) fn is_autostart(integration: &Integration, locations: &Locations) -> bool {
+    autostart_path(integration, locations).is_file()
+}
+
+/// The autostart entry: the application entry's identity, started with
+/// `args` and never shown in a menu.
+pub(crate) fn autostart_entry(integration: &Integration, args: &[&str]) -> String {
+    let mut exec = quote_exec_argument(&integration.executable.to_string_lossy());
+    for arg in args {
+        exec.push(' ');
+        exec.push_str(&quote_exec_argument(arg));
+    }
+    format!(
+        "[Desktop Entry]
+         Type=Application
+         Version=1.5
+         Name={name}
+         Exec={exec}
+         Icon={id}
+         Terminal=false
+         NoDisplay=true
+         X-GNOME-Autostart-enabled=true
+",
+        name = escape_string(integration.name),
+        exec = escape_string(&exec),
+        id = integration.id,
+    )
+}
+
 /// The desktop entry for `integration`.
 ///
 /// `MimeType=inode/directory;` is what offers the application in a file

@@ -65,8 +65,30 @@ mod linux {
         let locations = Locations {
             data_home: dir.path().to_path_buf(),
             refresh_caches: false,
+            config_home: dir.path().join("config"),
         };
         (dir, locations)
+    }
+
+    #[test]
+    fn autostart_writes_a_hidden_entry_with_the_arguments_and_removes_it() {
+        let (dir, locations) = scratch();
+        let app = integration("/home/user/.sample/app/sample");
+        assert!(!crate::is_autostart(&app, &locations));
+        crate::set_autostart(&app, &locations, Some(&["--minimized"])).unwrap();
+        let entry =
+            std::fs::read_to_string(dir.path().join("config/autostart/sample.desktop")).unwrap();
+        assert!(entry.contains(
+            "Exec=\"/home/user/.sample/app/sample\" \"--minimized\"
+"
+        ));
+        assert!(entry.contains(
+            "NoDisplay=true
+"
+        ));
+        assert!(crate::is_autostart(&app, &locations));
+        crate::set_autostart(&app, &locations, None).unwrap();
+        assert!(!crate::is_autostart(&app, &locations));
     }
 
     #[test]
@@ -208,6 +230,10 @@ mod windows {
                 classes_key: format!(r"Software\BonesDesktopTest-{name}-{}", std::process::id()),
                 start_menu: dir.path().join("Programs"),
                 desktop: dir.path().join("Desktop"),
+                run_key: format!(
+                    r"Software\BonesDesktopTest-{name}-{}-Run",
+                    std::process::id()
+                ),
             };
             Self { dir, locations }
         }
@@ -216,6 +242,7 @@ mod windows {
     impl Drop for Scratch {
         fn drop(&mut self) {
             let _ = crate::windows::delete_tree(&self.locations.classes_key);
+            let _ = crate::windows::delete_tree(&self.locations.run_key);
         }
     }
 
@@ -224,6 +251,23 @@ mod windows {
         std::fs::create_dir_all(executable.parent().unwrap()).unwrap();
         std::fs::write(&executable, b"binary").unwrap();
         integration(executable.to_str().unwrap())
+    }
+
+    #[test]
+    fn autostart_writes_the_quoted_command_and_removes_it() {
+        let scratch = Scratch::new("autostart");
+        let app = app(&scratch);
+        assert!(!crate::is_autostart(&app, &scratch.locations));
+        crate::set_autostart(&app, &scratch.locations, Some(&["--minimized", "a b"])).unwrap();
+        assert!(crate::is_autostart(&app, &scratch.locations));
+        let command = crate::windows::autostart_command(&app, &["--minimized", "a b"]);
+        assert!(
+            command.ends_with("sample.exe\" --minimized \"a b\""),
+            "{command}"
+        );
+        crate::set_autostart(&app, &scratch.locations, None).unwrap();
+        assert!(!crate::is_autostart(&app, &scratch.locations));
+        crate::set_autostart(&app, &scratch.locations, None).unwrap();
     }
 
     #[test]
