@@ -1,5 +1,5 @@
-//! Justified rows, from crossWall: items keep their shape, and each full
-//! row fills the width.
+//! Justified rows: items keep their shape, and each full row fills the
+//! width.
 
 const MIN_ASPECT: f32 = 0.5;
 const MAX_ASPECT: f32 = 2.6;
