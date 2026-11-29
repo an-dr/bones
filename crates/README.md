@@ -38,6 +38,7 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 | --- | --- |
 | [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md) | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature |
 | [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md) | Watch folders and report debounced changes; the kernel's `watch` feature |
+| [bones-kernel-consent](bones-kernel/bones-kernel-consent/README.md) | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature |
 
 ## Self-update
 

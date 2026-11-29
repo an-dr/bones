@@ -14,7 +14,7 @@ Component names below are logical. The crates implementing them all carry a `bon
 | persistence | Save/load of any endpoint's own state, and reads inside an optionally granted directory (`files`); unconditional, so native modules and extensions alike can rely on it (ADR-020, ADR-040) | bus, logging |
 | platform | SDL window, tray, input sources, timing, event pump; headless mode; provides `window-surface` and `window-control` | logging |
 | runner | Frame-phase loop skeleton — module-agnostic, so it sits in the kernel infrastructure (ADR-031); calls the module frame and shutdown hooks without naming any module (ADR-040) | bus, logging |
-| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/renderer/ui/audio/game-core/web/os/instance/desktop/upgrade/devtools/launch/watch |
+| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/renderer/ui/audio/game-core/web/os/instance/desktop/upgrade/devtools/launch/watch/consent |
 | logging | Structured sink and per-extension tagging | — |
 
 ## Native modules (first-party)
@@ -46,12 +46,13 @@ Both stay in the module's crate: every caller is a bones application that links 
 
 ## Kernel libraries
 
-Plain libraries under the kernel, reached through its `launch` and `watch` features, with no bus module:
+Plain libraries under the kernel, reached through its `launch`, `watch`, and `consent` features, with no bus module:
 
 | Library | Responsibility |
 | --- | --- |
 | launch (`bones-kernel-launch`) | Resolve a program on `PATH`, start it detached, open a terminal at a folder |
 | watch (`bones-kernel-watch`) | Watch folders and report debounced changes on its own thread |
+| consent (`bones-kernel-consent`) | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
 
 They have no module on purpose: their consumers are an application's native code, and a guest-facing "start any program" action would widen the trust boundary ADR-034 draws with no caller asking for it.
 
@@ -121,6 +122,7 @@ graph TD
     subgraph Libraries["kernel libraries (no bus)"]
         Launch["launch"]
         Watch["watch"]
+        Consent["consent"]
     end
     Versioning["versioning (pure)"]
     Launcher["bones-launcher"] --> Versioning
@@ -130,6 +132,8 @@ graph TD
     TestHarness --> Build
     Facade --> Launch
     Facade --> Watch
+    Facade --> Consent
+    Consent --> Messages
     Wasm --> Bus
     Wasm --> Contract["contract (WIT)"]
     Renderer --> Bus
@@ -156,7 +160,7 @@ graph TD
 - **logging is a universal leaf**: anyone may depend on it (edges omitted above for readability); it depends on nothing.
 - **Every module in the optional, consumer-composed set is optional**; the kernel infrastructure must build and run with zero of them registered (headless configuration). `persistence` is `Module`-shaped but kernel-infrastructure-tier, not a member of that set — see ADR-020.
 - **`bones-build` depends on no bones crate**; `bones-develop`, `bones-test`, and `xtask` depend on it.
-- **Kernel libraries depend on no bones crate**, and nothing but the kernel crate depends on them. `bones-launcher` depends only on `bones-versioning`, which contains pure version semantics and depends on no bones crate (ADR-039).
+- **Kernel libraries depend on no bones crate** other than the `bones-messages` vocabulary, and nothing but the kernel crate depends on them. `bones-launcher` depends only on `bones-versioning`, which contains pure version semantics and depends on no bones crate (ADR-039).
 - **Nothing depends on app**, and app has no access embedders lack. This is now a graph constraint rather than a convention: `bones` depends on `bones-kernel` and nothing else among these crates.
 - Extensions depend only on the **ABI** — `wit/` and the message vocabulary, reached through `bones-wasm-sdk` in Rust — never on core internals.
 
@@ -179,7 +183,8 @@ bones/
 │   │   ├── bones-module-upgrade/     #  self-update over the bus
 │   │   ├── bones-module-devtools/      #  opt-in loopback devtools channel
 │   │   ├── bones-kernel-launch/       #  start programs and terminals; no bus
-│   │   └── bones-kernel-watch/        #  debounced folder watching; no bus
+│   │   ├── bones-kernel-watch/        #  debounced folder watching; no bus
+│   │   └── bones-kernel-consent/      #  guest capability consent and manifest settings; no bus
 │   ├── bones/                         #  the engine executable (default composition)
 │   ├── bones-messages/                #  crate both host and WASM guest code depend on
 │   ├── bones-launcher/                #  selects and starts an installed application

@@ -17,7 +17,7 @@ That distinction is enforced by the dependency graph rather than by convention. 
 - `audio`, `game_core` — the optional native modules, behind features of the same name.
 - `window_control` — `WindowControl`, the `window-control` service a module reads to bring the window to the front without owning it.
 - `instance`, `desktop`, `upgrade`, `devtools` — what the application-shell builder methods take, behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.desktop(integration)`, `.upgrade(config)`, and `.devtools_from_env(variable)`.
-- `launch`, `watch` — plain libraries for an application's native code, behind features of the same name: starting programs and terminals, and debounced folder watching. No bus module.
+- `launch`, `watch`, `consent` — plain libraries for an application's native code, behind features of the same name: starting programs and terminals, debounced folder watching, and asking the user what a guest may do. No bus module.
 
 The surface is curated, not a glob. Adding to it is deliberate: what appears here is what the engine promises to keep working. Every public item carries documentation, and `missing_docs` is enabled so a new one cannot arrive without it.
 
@@ -33,4 +33,4 @@ When adding a public signature that mentions a type from a crate beneath this on
 
 `messages` re-exports a crate on the **ABI version line**, not this crate's engine version. `bones-messages` moves only when the guest contract changes, which is why a native module and a WASM guest can share one vocabulary.
 
-Feature gates are forwarded, not redefined. `presentation` and `web` map straight onto `bones-kernel-infra`'s own gates (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `launch`, and `watch` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.
+Feature gates are forwarded, not redefined. `presentation` and `web` map straight onto `bones-kernel-infra`'s own gates (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `launch`, `watch`, and `consent` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.

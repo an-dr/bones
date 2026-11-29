@@ -472,6 +472,7 @@ name = "bones-kernel"
 version = "5.1.0"
 dependencies = [
  "anyhow",
+ "bones-kernel-consent",
  "bones-kernel-infra",
  "bones-kernel-launch",
  "bones-kernel-watch",
@@ -489,6 +490,17 @@ dependencies = [
  "bones-module-web",
  "sdl3",
  "tempfile",
+]
+
+[[package]]
+name = "bones-kernel-consent"
+version = "5.1.0"
+dependencies = [
+ "bones-messages",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml 0.8.2",
 ]
 
 [[package]]

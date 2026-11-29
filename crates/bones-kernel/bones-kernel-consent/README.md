@@ -1,0 +1,37 @@
+# bones-kernel-consent
+
+Turns what a guest requests into what it may do ([ADR-050](../../../docs/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md)). A kernel library with no bus, reached through `bones-kernel`'s `consent` feature as `bones_kernel::consent`. It names no guest runtime, so the WASM host and the Lua host use it alike.
+
+- The composition root declares **capabilities**: an id, a sentence the user reads, and the bus patterns it covers.
+- A guest's `manifest.toml` **requests** capability ids, and may declare **settings**:
+
+  ```toml
+  description = "Tiles windows"
+  requests = ["windows", "hotkeys", "overlays"]
+
+  [[settings]]
+  id = "gap"
+  label = "Gap between windows"
+  kind = "number"
+  default = 8
+  ```
+
+- The user's answer is stored per guest. An unchanged request keeps its answer; a changed one asks again.
+- `Consent::deny_list` gives the patterns of every capability not granted, ready for the host's ADR-042 deny-list. A guest waiting for an answer is denied every capability.
+- `Consent::prompt` builds the approval prompt as a widget subtree, and `PromptAnswer::from_event` reads the user's click.
+- `values` merges the user's stored values over a manifest's setting defaults, and `nest` turns dotted keys into the nested table a host hands its guest.
+
+## API
+
+| Item | Does |
+| --- | --- |
+| `Capability::new(id, label, patterns)` | One power the application guards |
+| `Manifest::read(dir)` | Reads a guest's `manifest.toml`: description, requests, settings |
+| `Consent::open(path, capabilities)` | Opens the stored answers |
+| `Consent::status(guest, manifest)` | `Answered { granted }` for the manifest's current request, or `Pending` |
+| `Consent::answer(guest, manifest, granted)` | Records the user's answer; only requested ids can be granted |
+| `Setting::accept(value)` | Checks and normalises a value the user entered |
+| `Consent::deny_list(guest, manifest)` | The patterns the guest may not reach |
+| `values(settings, stored)`, `nest(values)` | Setting values for the guest |
+
+Run the tests with `cargo test -p bones-kernel-consent`.
