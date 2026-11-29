@@ -11,9 +11,9 @@ use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
 use crate::host::{DisplayInfo, ExtensionTimeouts, Host};
-use crate::permissions::Permissions;
 use bones_kernel_infra::bus::{BudgetLimits, Bus, Endpoint, EndpointBudget, Registry};
 use bones_kernel_infra::logging::Logger;
+use bones_kernel_infra::permissions::Permissions;
 
 pub use shared_host::SharedHost;
 

@@ -14,7 +14,7 @@ Component names below are logical. The crates implementing them all carry a `bon
 | persistence | Save/load of any endpoint's own state, and reads inside an optionally granted directory (`files`); unconditional, so native modules and extensions alike can rely on it (ADR-020, ADR-040) | bus, logging |
 | platform | SDL window, tray, input sources, timing, event pump; headless mode; provides `window-surface` and `window-control` | logging |
 | runner | Frame-phase loop skeleton — module-agnostic, so it sits in the kernel infrastructure (ADR-031); calls the module frame and shutdown hooks without naming any module (ADR-040) | bus, logging |
-| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/renderer/ui/audio/game-core/web/os/instance/desktop/upgrade/devtools/launch/watch/consent |
+| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/lua/renderer/ui/audio/game-core/web/os/instance/desktop/upgrade/devtools/launch/watch/consent |
 | logging | Structured sink and per-extension tagging | — |
 
 ## Native modules (first-party)
@@ -24,6 +24,7 @@ All feature-flagged and individually optional; embedders may add their own.
 | Module | Responsibility | Uses (kernel infrastructure + services) |
 | --- | --- | --- |
 | wasm | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020) | bus; `registry` service; contract (`wit/`) |
+| lua | The Lua guest host (ADR-051): guests as folders of Luau source, each on its own bus endpoint, with the wasm host's lifecycle, watchdog, quarantine, hot reload, and deny-lists | bus |
 | renderer | Executes gfx batches, presents; provides `draw-target` | bus; `window-surface` service |
 | ui | egui integration: widget specs → draw data, events back | bus; `draw-target` service |
 | audio | Plays sound effects and music via `audio/*`, backed by `kira` | bus |
@@ -108,6 +109,7 @@ graph TD
     Persistence --> Bus
     subgraph Modules["native modules (optional, consumer-injectable)"]
         Wasm["wasm (extension host)"]
+        Lua["lua (Lua guest host)"]
         Renderer["renderer"]
         UI["ui"]
         Audio["audio"]
@@ -135,6 +137,7 @@ graph TD
     Facade --> Consent
     Consent --> Messages
     Wasm --> Bus
+    Lua --> Bus
     Wasm --> Contract["contract (WIT)"]
     Renderer --> Bus
     UI --> Bus
@@ -172,6 +175,7 @@ bones/
 │   ├── bones-kernel/                  # the public surface embedders depend on; holds the composition root — the builder (ADR-030, ADR-031)
 │   │   ├── bones-kernel-infra/        #  bus, logging, platform, persistence, runner: always-present and module-agnostic
 │   │   ├── bones-module-wasm/         #  the opt-in extension host: wasmtime, the WIT host side, supervision (ADR-040)
+│   │   ├── bones-module-lua/          #  the opt-in Lua guest host: Luau, the same contract (ADR-051)
 │   │   ├── bones-module-renderer/     #  first-party native modules, each its own crate (ADR-030)
 │   │   ├── bones-module-ui/           #
 │   │   ├── bones-module-audio/        #

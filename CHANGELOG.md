@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **Lua guests.** The `lua` feature adds `bones_kernel::lua`: guests as folders of Luau source, edited in any text editor and reloaded in place, with the WASM host's contract — lifecycle, watchdog, quarantine, hot reload, and deny-lists (ADR-051).
 - **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, merged with the user's stored values.
 
 ### Changed

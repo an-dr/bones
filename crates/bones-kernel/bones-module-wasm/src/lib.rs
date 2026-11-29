@@ -16,7 +16,7 @@
 //!   callers name.
 
 mod contract;
-mod permissions;
+
 mod wasm;
 
 pub mod host;
@@ -24,5 +24,5 @@ pub mod lifecycle;
 pub mod loading;
 pub mod supervisor;
 
-pub use permissions::Permissions;
+pub use bones_kernel_infra::permissions::Permissions;
 pub use wasm::Wasm;

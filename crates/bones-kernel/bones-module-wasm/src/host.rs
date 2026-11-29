@@ -20,9 +20,9 @@ use crate::contract::bones::extension::host_api::{
     DisplayMode, Host as HostApiImports, Level, SendError,
 };
 use crate::contract::Extension;
-use crate::permissions::Permissions;
 use bones_kernel_infra::bus::{Bus, EndpointBudget, Envelope, Handler, Registry};
 use bones_kernel_infra::logging::Logger;
+use bones_kernel_infra::permissions::Permissions;
 use bones_messages::tick::Tick;
 use bones_messages::{DecodeMessage, Message};
 use wasmtime::component::{Component, HasSelf, Linker};

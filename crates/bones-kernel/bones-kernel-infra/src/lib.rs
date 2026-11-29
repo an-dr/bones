@@ -17,6 +17,7 @@ pub mod exit;
 pub mod files;
 pub mod frame_control;
 pub mod logging;
+pub mod permissions;
 pub mod persistence;
 pub mod runner;
 pub mod ui_port;

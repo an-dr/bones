@@ -15,7 +15,7 @@ ADR-042 lets the composition root deny a guest topics and endpoints, and rejects
 
 ## Rationale
 
-The manifest asks and the user decides, so the guard is still set by the composition root, on the user's behalf, and ADR-042's rule holds. The library names no guest runtime, so the WASM host and the Lua host (ADR-051) share it. It came from cozy-tools, where it guarded user-written desktop tools.
+The manifest asks and the user decides, so the guard is still set by the composition root, on the user's behalf, and ADR-042's rule holds. The library names no guest runtime, so the WASM host and the Lua host (ADR-051) share it.
 
 ## Rejected alternatives
 

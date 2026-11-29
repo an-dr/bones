@@ -33,6 +33,8 @@ consent = ["dep:bones-kernel-consent"]
 # Off by default (ADR-040): the extension host and the WASM runtime it brings.
 # An application with no extensions leaves it off and links no wasmtime.
 wasm = ["dep:bones-module-wasm"]
+# Off by default (ADR-051): the Lua guest host and the Luau engine it builds.
+lua = ["dep:bones-module-lua"]
 
 [dependencies]
 bones-kernel-infra = { path = "./bones-kernel-infra", default-features = false }
@@ -49,6 +51,7 @@ bones-module-desktop = { path = "./bones-module-desktop", optional = true }
 bones-module-upgrade = { path = "./bones-module-upgrade", optional = true }
 bones-module-devtools = { path = "./bones-module-devtools", optional = true }
 bones-module-wasm = { path = "./bones-module-wasm", optional = true }
+bones-module-lua = { path = "./bones-module-lua", optional = true }
 # Plain libraries reached through this crate's own re-exports, so an
 # application depends on bones-kernel alone.
 bones-kernel-launch = { path = "./bones-kernel-launch", optional = true }

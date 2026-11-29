@@ -1,0 +1,20 @@
+[package]
+name = "bones-module-lua"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Hosts Lua guests on the bus with the contract of the WASM extension host: lifecycle, watchdog, quarantine, hot reload, and deny-lists."
+publish.workspace = true
+
+[dependencies]
+bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
+bones-messages = { path = "../../bones-messages" }
+# Luau: no file, process, or network library, and an interrupt callback the
+# watchdog stops a runaway script with (ADR-051).
+mlua = { version = "0.10", features = ["luau", "send", "serialize"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3.20"
