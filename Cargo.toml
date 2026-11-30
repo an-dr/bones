@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
 members = ["crates/bones-kernel", "crates/bones-kernel/bones-kernel-infra", "crates/bones-kernel/bones-module-renderer", "crates/bones-kernel/bones-module-ui", "crates/bones-kernel/bones-module-audio", "crates/bones-kernel/bones-module-game-core", "crates/bones-kernel/bones-module-web", "crates/bones-kernel/bones-module-os", "crates/bones-kernel/bones-module-single-instance", "crates/bones-kernel/bones-module-install", "crates/bones-kernel/bones-module-devtools", "crates/bones-kernel/bones-module-wasm", "crates/bones-kernel/bones-module-lua", "crates/bones-kernel/bones-module-tray", "crates/bones-kernel/bones-module-window-manager", "crates/bones", "crates/bones-versioning", "crates/bones-launcher", "crates/bones-build", "crates/bones-test", "crates/bones-develop", "crates/bones-kernel/bones-kernel-launch", "crates/bones-kernel/bones-kernel-watch", "crates/bones-kernel/bones-kernel-consent", "xtask"]
-# bones-messages and bones-wasm-sdk must also compile for wasm32-wasip2 guests,
+# bones-messages must also compile for wasm32-wasip2 guests,
 # so they carry their own workspaces. vendor/pubsub-bus is a submodule: cargo
 # would otherwise adopt it as a member because a member depends on it by path,
 # which puts a vendored tree under `cargo fmt --all` and makes cargo warn that
 # its [profile] sections are ignored.
-exclude = ["crates/bones-messages", "crates/bones-wasm-sdk", "vendor/pubsub-bus"]
+exclude = ["crates/bones-messages", "vendor/pubsub-bus"]
 
 # The engine version line: every member below moves together, and one number
 # is what an embedder pins. The ABI line -- wit/extension.wit's `bones:extension` and

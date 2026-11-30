@@ -11,6 +11,8 @@ pub mod extension_control;
 pub mod files;
 pub mod game_core;
 pub mod gfx;
+#[cfg(feature = "guest")]
+pub mod guest;
 pub mod input;
 pub mod install;
 pub mod instance;

@@ -1,7 +1,7 @@
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, Level};
-use bones_wasm_sdk::messages::audio::{LoadSound, PlayMusic, PlaySound};
-use bones_wasm_sdk::messages::input::KeyDown;
-use bones_wasm_sdk::{bus, Guest, Inbound};
+use bones_messages::audio::{LoadSound, PlayMusic, PlaySound};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_messages::guest::{bus, Guest, Inbound};
+use bones_messages::input::KeyDown;
 
 const SFX_ID: u32 = 1;
 const MUSIC_ID: u32 = 2;
@@ -89,4 +89,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

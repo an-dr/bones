@@ -3,7 +3,7 @@
 Two independent version lines (ADR-029), so each entry says which one it belongs to:
 
 - **engine** — `bones` and `bones-kernel`, tagged `v<version>`. What an embedder links.
-- **ABI** — `bones:extension`, `bones-messages`, and `bones-wasm-sdk`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
+- **ABI** — `bones:extension` and `bones-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library.
 
@@ -42,6 +42,7 @@ A major version: two widget kinds carry a new field.
 
 ### Changed
 
+- **Rust guest package.** `bones-messages` now offers `guest` with the WIT bindings, typed bus calls, and inbound decoding. Rust extensions replace `bones-wasm-sdk` with `bones-messages` and enable `guest`; the wire contract does not change. The former shared `game_ui` helper lives in the game demo.
 - **Breaking:** `desktop/*` and `upgrader/*` become one `install/request` and `install/result` contract. Check, stage, install, last-applied, register, unregister, and registration-status share one correlated request.
 
 - **Breaking:** `text-edit` props end with `error`, the reason the text is refused: the field draws a red outline and shows it below. Empty keeps the field as before; rebuild extensions against the new SDK.

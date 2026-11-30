@@ -2,9 +2,9 @@
 
 use std::cell::Cell;
 
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, Level};
-use bones_wasm_sdk::messages::web::{Command, OpenPanel, PageMessage, PanelSource, SendJson};
-use bones_wasm_sdk::{bus, Guest, Inbound};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_messages::web::{Command, OpenPanel, PageMessage, PanelSource, SendJson};
+use bones_messages::guest::{bus, Guest, Inbound};
 
 const PANEL: &str = "main";
 const PAGE: &str = r#"<!doctype html>
@@ -57,4 +57,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

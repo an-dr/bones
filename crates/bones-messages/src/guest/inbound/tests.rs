@@ -1,6 +1,6 @@
 use super::*;
-use bones_messages::input::KeyDown;
-use bones_messages::EncodeMessage;
+use crate::input::KeyDown;
+use crate::EncodeMessage;
 
 #[test]
 fn a_core_topic_decodes_to_its_variant() {
@@ -64,7 +64,7 @@ fn os_reply_preserves_the_caller_identity() {
 fn install_result_decodes_to_its_variant() {
     let result = InstallResult {
         request_id: 7,
-        outcome: bones_messages::install::Outcome::Registered { registered: true },
+        outcome: crate::install::Outcome::Registered { registered: true },
     };
     let bytes = result.encode();
     assert_eq!(

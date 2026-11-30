@@ -9,7 +9,7 @@ fn the_abi_version_is_read_from_the_manifest() {
 }
 
 #[test]
-fn the_built_in_abi_version_matches_the_sdk() {
-    let sdk = include_str!("../../../bones-wasm-sdk/Cargo.toml");
-    assert_eq!(abi_from(sdk), Some(abi()));
+fn the_built_in_abi_version_matches_the_messages_package() {
+    let messages = include_str!("../../../bones-messages/Cargo.toml");
+    assert_eq!(abi_from(messages), Some(abi()));
 }

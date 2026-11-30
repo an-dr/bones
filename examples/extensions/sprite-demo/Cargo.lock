@@ -17,12 +17,7 @@ checksum = "b4388bee8683e3d04af747c73422af53102d2bd24d9eadb6cbc100baef4b43f8"
 [[package]]
 name = "bones-messages"
 version = "2.0.0"
-
-[[package]]
-name = "bones-wasm-sdk"
-version = "2.0.0"
 dependencies = [
- "bones-messages",
  "wit-bindgen",
 ]
 
@@ -186,7 +181,7 @@ dependencies = [
 name = "sprite-demo"
 version = "0.0.0"
 dependencies = [
- "bones-wasm-sdk",
+ "bones-messages",
 ]
 
 [[package]]

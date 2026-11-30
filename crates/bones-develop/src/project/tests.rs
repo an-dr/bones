@@ -7,7 +7,7 @@ fn scratch(name: &str) -> PathBuf {
     std::fs::write(dir.join("bones.toml"), "").unwrap();
     std::fs::write(
         dir.join("extension/Cargo.toml"),
-        "[package]\nname = \"pong-game\"\n\n[dependencies]\nbones-wasm-sdk = { git = \"x\", tag = \"abi-v1.3.0\" }\n",
+        "[package]\nname = \"pong-game\"\n\n[dependencies]\nbones-messages = { git = \"x\", tag = \"abi-v1.3.0\" }\n",
     )
     .unwrap();
     dir

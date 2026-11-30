@@ -16,9 +16,8 @@ use crate::Result;
 /// Excluded from the root workspace (see its Cargo.toml) because they must
 /// also compile for wasm32-wasip2 guests, so every check below runs them
 /// separately, from inside their own directories.
-const STANDALONE_CRATES: [&str; 3] = [
+const STANDALONE_CRATES: [&str; 2] = [
     "crates/bones-messages",
-    "crates/bones-wasm-sdk",
     // An example, but a wire contract too: it is the only place a custom
     // message vocabulary is defined, and it compiles without SDL, so checking
     // it costs seconds.
@@ -112,7 +111,7 @@ pub fn run() -> Result {
         &mut cargo(&root, &["test", "--workspace", "--all-features"]),
     )?;
     check_kernel_without_wasm(&root)?;
-    // --all-features so the SDK's optional game-ui module is covered too.
+    // --all-features also compiles and tests the guest bindings.
     run_in_standalone_crates(&root, "Running tests", &["test", "--all-features"])?;
 
     run_step(

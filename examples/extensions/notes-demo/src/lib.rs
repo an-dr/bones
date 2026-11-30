@@ -1,10 +1,10 @@
 use std::cell::RefCell;
 
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, Level};
-use bones_wasm_sdk::messages::tick::Tick;
-use bones_wasm_sdk::messages::ui::kinds::{Button, Label, TextEdit};
-use bones_wasm_sdk::messages::ui::{Changed, Clicked, Layout, Node, Root, Spec, WidgetProps};
-use bones_wasm_sdk::{bus, Guest, Inbound};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_messages::guest::{bus, Guest, Inbound};
+use bones_messages::tick::Tick;
+use bones_messages::ui::kinds::{Button, Label, TextEdit};
+use bones_messages::ui::{Changed, Clicked, Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
@@ -75,4 +75,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

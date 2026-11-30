@@ -1,6 +1,6 @@
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, publish, Level};
-use bones_wasm_sdk::messages::tick::Tick;
-use bones_wasm_sdk::{bus, Guest};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, publish, Level};
+use bones_messages::guest::{bus, Guest};
+use bones_messages::tick::Tick;
 
 const PUBLISHES_PER_TICK: u32 = 64;
 
@@ -25,4 +25,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

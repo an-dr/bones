@@ -64,15 +64,11 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 
 ## The shared contract
 
-[bones-messages](bones-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). It is excluded from the root workspace because it must also compile for `wasm32-wasip2` guests, so it cannot pull in wasmtime, SDL, or anything else host-only; `cargo xtask test` runs its tests in a separate pass for the same reason. It cannot be folded into the guest SDK below without inverting the dependency graph — the host links it directly, and a package that runs `wit_bindgen::generate!` cannot sit underneath the engine.
-
-## The guest SDK
-
-[bones-wasm-sdk](bones-wasm-sdk/README.md) is the Rust extension SDK: the WIT package, its generated bindings, a re-export of `bones-messages`, and the optional `game-ui` toolkit (ADR-025). An extension author's one dependency. Like `bones-messages`, it is excluded from the root workspace and tested separately, for the same `wasm32-wasip2` reason.
+[bones-messages](bones-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). Its default build stays small for native users; the optional `guest` feature adds WIT bindings, typed bus helpers, and inbound decoding for Rust WASM guests (ADR-055). It is excluded from the root workspace because it must also compile for `wasm32-wasip2` guests; `cargo xtask test` runs its tests separately.
 
 ## Rules
 
-- Extensions depend on the ABI only — through `bones-wasm-sdk` in Rust — never on the host crates above.
+- Extensions depend on the ABI only — through the `bones-messages` `guest` feature in Rust — never on the host crates above.
 - `bones-kernel-infra`'s bus and contract modules know nothing about presentation — messaging must stay usable headless.
 - `bones-kernel-infra`'s logging module is a universal leaf: anyone may depend on the crate for it, and the crate itself depends on no other crate here.
 - A native module never depends on another module's crate; it goes through a service in the registry `bones-kernel-infra`'s bus owns (ADR-031). `bones-kernel` is the sole exception, and only because composing them is its job.

@@ -21,7 +21,7 @@ fn every_placeholder_is_filled_in_every_kind() {
             // lowercase word between double braces.
             for placeholder in [
                 "{{name}}",
-                "{{sdk_dep}}",
+                "{{guest_dep}}",
                 "{{test_dep}}",
                 "{{kernel_dep}}",
                 "{{kind_config}}",

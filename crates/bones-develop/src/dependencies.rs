@@ -5,8 +5,8 @@ use crate::repository;
 /// The dependency lines a new project's manifests carry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dependencies {
-    /// For the extension: `bones-wasm-sdk`.
-    pub sdk: String,
+    /// For the extension: `bones-messages` with its guest bindings.
+    pub guest: String,
     /// For the checks: `bones-test`.
     pub test: String,
     /// For an `embed` project's app: `bones-kernel`.
@@ -20,7 +20,7 @@ impl Dependencies {
         let abi = format!("tag = \"abi-v{abi}\"");
         let repository = repository::url();
         Self {
-            sdk: format!("bones-wasm-sdk = {{ git = \"{repository}\", {abi} }}"),
+            guest: format!("bones-messages = {{ git = \"{repository}\", {abi}, features = [\"guest\"] }}"),
             test: format!("bones-test = {{ git = \"{repository}\", {engine} }}"),
             kernel: format!(
                 "bones-kernel = {{ git = \"{repository}\", {engine}, features = [\"wasm\", \"devtools\"] }}"
@@ -37,9 +37,9 @@ impl Dependencies {
                 .replace('\\', "/")
         };
         Self {
-            sdk: format!(
-                "bones-wasm-sdk = {{ path = \"{}\" }}",
-                path("crates/bones-wasm-sdk")
+            guest: format!(
+                "bones-messages = {{ path = \"{}\", features = [\"guest\"] }}",
+                path("crates/bones-messages")
             ),
             test: format!(
                 "bones-test = {{ path = \"{}\" }}",

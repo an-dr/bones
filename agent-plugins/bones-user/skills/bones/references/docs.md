@@ -213,80 +213,75 @@ shot.save("docs/media/title-screen.png").unwrap();
 - On the engine version line, consumed by git tag like `bones-kernel`.
 
 
-# crates/bones-wasm-sdk/README.md
+# crates/bones-messages/README.md
 
-# bones-wasm-sdk
+# bones-messages
 
-Everything needed to write a bones extension in Rust, as one dependency.
+Typed core-defined bus messages shared by native engine components and Rust WASM guests. Each exact topic has a message type implementing the common `Message`, `EncodeMessage`, and `DecodeMessage` interfaces. Decoding uses one structured `DecodeError` and may borrow strings or large byte fields from the payload.
 
-An extension is a WASM guest: it never touches the OS, never renders, and reaches the engine only through the calls declared in [`wit/extension.wit`](../../wit/README.md). This crate carries that WIT package, generates the guest bindings from it, and re-exports the shared message vocabulary — so a guest declares one dependency instead of hand-copying `extension.wit` into its own tree and hardcoding a path to it.
+The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used by those messages. Its default build needs no dependencies and works for native hosts and `wasm32-wasip2` guests. The encoding remains simple enough for guests in other languages to reproduce without Rust or serde.
 
-## Public shape
+## Rust WASM guests
 
-- `Guest` — the trait an extension implements: `init`, `shutdown`, `on_tick`, `on_message`.
-- `export!` — wires a `Guest` implementation up as the component's exports.
-- `bindings` — the generated module, including `bones::extension::host_api` with `log`, `subscribe`, `publish`, `send`, `request_exit`, and the display queries.
-- `messages` — `bones-messages`, re-exported: the typed payloads carried on core-defined topics.
-- `bus` — typed calls over those raw imports: `publish(&message)`, `subscribe::<Message>()`, and one call per core endpoint (`load_state`, `save_state`, `read_file`, `web`). The topic comes from the message type, so a misspelt topic is a compile error rather than a message nobody receives.
-- `Inbound` — every core topic an extension can receive, decoded from the `on_message` arguments in one call. Anything else, including an extension's own topics, arrives as `Inbound::Other`.
-- `game_ui` — behind the `game-ui` feature: logical-canvas geometry, vertical menu layout, keyboard selection, and mouse hit-testing for in-world UI (ADR-025).
+Enable `guest` to generate the WIT guest bindings and get typed bus helpers and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
-## Typed calls
-
-The raw imports take a topic string and a byte payload. Use them for an extension's own topics; for core topics, the typed layer removes the two mistakes that compile and then fail silently, a wrong topic string and a wrong decoder:
+```toml
+bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", features = ["guest"] }
+```
 
 ```rust
-use bones_wasm_sdk::bus;
-use bones_wasm_sdk::messages::gfx::Clear;
-use bones_wasm_sdk::messages::input::KeyDown;
-use bones_wasm_sdk::messages::tick::Tick;
-use bones_wasm_sdk::{Guest, Inbound};
+use bones_messages::guest::{bus, Guest, Inbound};
+use bones_messages::tick::Tick;
 
-struct Component;
+struct Extension;
 
-impl Guest for Component {
-    fn init() {
-        bus::subscribe::<Tick>();
-        bus::subscribe::<KeyDown>();
-    }
+impl Guest for Extension {
+    fn init() { bus::subscribe::<Tick>(); }
     fn shutdown() {}
-    fn on_tick(_dt: f32) {
-        bus::publish(&Clear { r: 0, g: 0, b: 0, a: 255 });
-    }
-    fn on_message(topic: String, sender: String, payload: Vec<u8>) -> Option<Vec<u8>> {
-        match Inbound::decode(&topic, &payload) {
-            Ok(Inbound::KeyDown(key)) => log(Level::Info, &format!("{} from {sender}", key.key)),
-            Ok(_) => {}
-            Err(error) => log(Level::Warn, &format!("bad {topic} payload: {error}")),
-        }
-        None
-    }
+    fn on_tick(_: f32) {}
+    fn on_message(_: String, _: String, _: Vec<u8>) -> Option<Vec<u8>> { None }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Extension);
 ```
 
-A payload that fails to decode is an `Err`, never silently skipped, so a version mismatch shows up in the log at the first message.
+The raw host imports are in `guest::bindings::bones::extension::host_api`; guests in other languages generate bindings from [`wit/extension.wit`](../../wit/extension.wit).
 
-## Constraints worth knowing
+`Writer::str` and `Writer::blob` state their length limits as preconditions and panic when one is broken, which suits the engine-controlled values the messages here carry. `try_str` and `try_blob` encode identically but report an `EncodeError` instead, for a host writing a value it did not choose -- a filesystem path, clipboard text, anything that arrived from outside the process.
 
-`export!` must be invoked in the `cdylib` crate that becomes the component. It cannot be a blanket impl, because the symbols it generates have to land in the final artifact.
+- `tick` — `Tick` on `core/tick`.
+- `lifecycle` — `LifecycleEvent` and `Event` on `core/lifecycle`.
+- `window` — `CloseRequested` on `window/close-requested`.
+- `os` — `Request` and `Result` on `os/*`: clipboard, browser, native file dialogs and HTTPS fetch, performed by the trusted `os` module on a sandboxed guest's behalf.
+- `instance` — `Launched` on `instance/launched`: a later launch of a single-instance application, with its arguments and working directory.
+- `window_manager` — the desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, and the `Snapshot` a direct send to the `window-manager` endpoint answers with.
+- `tray` — `Menu` on `tray/menu` sets the tray icon's tooltip and entries; `Selected` on `tray/selected` names the entry the user picked.
+- `install` — `Request` and `Result` on `install/*`: register the composition-fixed application, check and stage releases, install, or ask which version ran before this one.
+- `web` — direct commands to the `web` endpoint for panel lifecycle, navigation, and extension-to-page JSON; `web/*` lifecycle and page-message events back to guests.
+- `input` — `KeyDown` and `KeyUp` keyboard events.
+- `gfx` — `Clear`, `LoadSprite`, `DrawSprite`, `DrawRect`, `DrawLine`, `DrawCircle`, `DrawTriangle`, and `DrawText`, plus the wildcard-friendly `Command` dispatcher used by the renderer.
+- `game_core` — `EntityOp` simulation/presentation operations, tilemap loads, and collision events. Existing operation tags and payloads remain stable; richer behavior is added with new tags (ADR-023). Its non-wire `ObjectFacing` helper classifies 2D velocity into either four cardinal or eight octagonal directions for host and guest gameplay code.
 
-The bindings are generated inside a `bindings` module rather than at the crate root. `pub_export_macro` marks the export macros `#[macro_export]`, which hoists them to the crate root, and a sibling `pub use` would then collide with them there. The module keeps the two apart; generating at the root fails with `E0255`.
+With the `json` feature, `json::Catalogue` encodes and decodes every core topic between payload bytes and one JSON object of named fields, read from `wit/wire-format.json`: for tools that speak to the bus in JSON and for guest hosts whose guests read tables.
 
-This crate is on the **ABI version line**, together with `bones:extension` and `bones-messages`, and deliberately not on the engine's. It moves when the guest contract changes, never because the renderer did. A version mismatch is not advisory: wasmtime refuses to instantiate a component whose imported interface version differs from the host's, so an extension built against a bumped ABI stops loading rather than misbehaving.
+This is a standalone workspace, like each `extensions/*` crate, so both the main workspace and separately built extensions can depend on it.
 
-Guests in other languages do not use this crate. They take `extension.wit` and the message wire format directly.
+## Web guest protocol
 
-## Building
+Web commands use direct send rather than broadcast topics. Encode a `web::Command`, send it to `web::ENDPOINT`, and treat `UnknownEndpoint` as the optional module being unavailable. Panel ids are local to the sender:
 
-Extensions build for `wasm32-wasip2`:
+```rust
+use bones_messages::web::{Command, OpenPanel, PanelSource, ENDPOINT};
 
-```sh
-cargo build --target wasm32-wasip2 --release
+let request = Command::Open(OpenPanel {
+    panel: "status",
+    source: PanelSource::Html("<main id='app'></main>"),
+});
+let payload = request.encode();
+// bones::core::host_api::send(ENDPOINT, &payload)
 ```
 
-The `game_ui` module is pure geometry over `bones-messages`, so its tests run natively without a wasm target.
+Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageMessage`. Pub/sub is broadcast, so every event includes the host-derived `owner` as well as its owner-local `panel`; guests filter events to their own extension name. JSON strings are opaque to bones and are not validated by the codec.
 
 
 # docs/design/extensions.md
@@ -481,14 +476,14 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 
 ```json
 {
-  "topics": ["desktop/result"],
+  "topics": ["install/result"],
   "payload": {
     "fields": [{ "name": "request_id", "type": "u32", "meaning": "the request this answers" }],
     "union": {
       "tag": "tag",
       "variants": [
-        { "tag": 0, "name": "registered", "fields": [{ "name": "registered", "type": "bool" }] },
-        { "tag": 1, "name": "failed", "fields": [{ "name": "reason", "type": "str-rest" }] }
+        { "tag": 0, "name": "available", "fields": [{ "name": "version", "type": "str-rest" }] },
+        { "tag": 1, "name": "up-to-date", "fields": [] }
       ]
     }
   }

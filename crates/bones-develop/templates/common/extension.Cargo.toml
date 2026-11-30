@@ -8,4 +8,4 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-{{sdk_dep}}
+{{guest_dep}}
