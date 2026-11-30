@@ -15,7 +15,7 @@ An `Integration` describes the application:
 
 | Field | Meaning |
 | --- | --- |
-| `id` | Stable machine name, used for file and key names (`commits`) |
+| `id` | Stable machine name, used for file and key names (`commits`); the window reports it as its app id when the kernel composes the module, so the desktop matches the window with the entry |
 | `name` | Name shown in the application list (`Commits`) |
 | `comment` | One-line description shown beside the name |
 | `open_label` | Label of the folder action (`Some("Open in Commits")`), or `None` for an application that offers no folder action |

@@ -118,6 +118,8 @@ pub struct Kernel {
     #[cfg(feature = "presentation")]
     offscreen_variable: Option<String>,
     #[cfg(feature = "presentation")]
+    app_id: Option<String>,
+    #[cfg(feature = "presentation")]
     renderer_enabled: bool,
     #[cfg(feature = "presentation")]
     ui_enabled: bool,
@@ -175,6 +177,8 @@ impl Kernel {
             offscreen: false,
             #[cfg(feature = "presentation")]
             offscreen_variable: None,
+            #[cfg(feature = "presentation")]
+            app_id: None,
             #[cfg(feature = "presentation")]
             renderer_enabled: false,
             #[cfg(feature = "presentation")]
@@ -395,10 +399,28 @@ impl Kernel {
 
     /// Lets a page or guest register, unregister, or check this application's
     /// desktop registration over `desktop/*` (ADR-036). What is registered --
-    /// names, icon, executable -- is `integration`, fixed here.
+    /// names, icon, executable -- is `integration`, fixed here. The window
+    /// reports `integration.id` as its app id unless [`Kernel::app_id`] set
+    /// another, so the desktop shows the registered icon for it.
     #[cfg(feature = "desktop")]
-    pub fn desktop(self, integration: bones_module_desktop::Integration<'static>) -> Self {
+    pub fn desktop(mut self, integration: bones_module_desktop::Integration<'static>) -> Self {
+        #[cfg(feature = "presentation")]
+        if self.app_id.is_none() {
+            self.app_id = Some(integration.id.to_string());
+        }
         self.module(bones_module_desktop::DesktopModule::new(integration))
+    }
+
+    /// The id the window reports to the desktop: the Wayland app id and the
+    /// X11 window class. Desktops such as GNOME, KDE Plasma, and COSMIC match
+    /// it with the application's desktop entry, `<id>.desktop`, to show its
+    /// name and icon for the window, so it must equal the id the application
+    /// registers with (`desktop::Integration::id`). No effect without
+    /// `.window(...)`.
+    #[cfg(feature = "presentation")]
+    pub fn app_id(mut self, id: impl Into<String>) -> Self {
+        self.app_id = Some(id.into());
+        self
     }
 
     /// Lets a page or guest check for, stage, and install updates over
@@ -607,6 +629,11 @@ impl Kernel {
         #[cfg(feature = "presentation")]
         if offscreen {
             bones_kernel_infra::platform::Platform::select_offscreen_video_driver();
+        }
+        // Read by SDL when the window is created, so it is set before.
+        #[cfg(feature = "presentation")]
+        if let Some(id) = &self.app_id {
+            bones_kernel_infra::platform::Platform::set_app_id(id);
         }
         #[cfg(feature = "presentation")]
         let mut platform = match window {
