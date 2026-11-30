@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = [{{members}}]
+default-members = [{{default_member}}]
+
+[profile.release]
+# Keep generated application and guest builds compact.
+opt-level = "s"

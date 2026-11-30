@@ -7,128 +7,65 @@ Generated from the files named below by `cargo xtask plugin-docs`. Do not edit b
 
 # bones-develop manual
 
-`bones-develop` is the one tool you install to work with bones. It builds the engine, creates and runs products, lets an AI agent drive them, and moves a project to a new release. What each command is for, as goals, is in the [use cases](../use-cases/bones-develop.md); how the tool is built is in its [crate README](../../crates/bones-develop/README.md).
+`bones-develop` creates and runs products built on bones. Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
 
 ## Install
 
-You need Rust ([rustup.rs](https://rustup.rs)), `git`, a C compiler, and CMake, because the engine is built from source. On Debian or Ubuntu, also install the libraries the engine links — the list `cargo xtask linux-packages` prints in the bones repository:
-
-```sh
-sudo apt install pkg-config libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev \
-  libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev \
-  wayland-protocols libdecor-0-dev libegl1-mesa-dev libgl1-mesa-dev libgles2-mesa-dev libdrm-dev \
-  libgbm-dev libdbus-1-dev libudev-dev libibus-1.0-dev libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev
-```
-
-Then:
+Install Rust, Git, a C compiler, and CMake. On Linux, install the packages listed by `cargo xtask linux-packages` in the bones repository. Then run:
 
 ```sh
 cargo install --git https://github.com/an-dr/bones bones-develop
-rustup target add wasm32-wasip2   # extensions build for this target
-bones-develop doctor              # says what is still missing, and how to fix it
+bones-develop doctor
 ```
 
-A release's notes give the same command with `--tag`, to install that release's tool. `bones-develop self-update [--tag <tag>]` reinstalls it later.
+Install the `wasm32-wasip2` target with `rustup target add wasm32-wasip2` for a WASM starter. A release's notes give the same command with `--tag`. `bones-develop self-update [--tag <tag>]` reinstalls the tool later.
 
-## Quick start
+## Create and run a project
 
 ```sh
-bones-develop new pong --kind game   # a project pinned to the newest release
+bones-develop new pong
 cd pong
-bones-develop dev                    # builds the engine on first use, then runs the product
-cargo test                           # the headless checks
+bones-develop dev
+cargo test
 ```
 
-`dev` rebuilds the extension on every save and the running engine reloads it. The first `dev` of a release builds its engine, which takes a few minutes; later runs and other projects on that release reuse it.
-
-## Create a project
-
-`bones-develop new <name> [--kind <kind>] [--tag <tag>]` writes `./<name>`, pinned to the newest release unless `--tag` names another. Its templates, agent files, and ABI pin come from that release, so the project matches its engine.
-
-| Kind | Starts as |
-| --- | --- |
-| `game` | A square moved by the arrow keys, drawn with `gfx/*` |
-| `egui` | A counter with a button, as an egui widget panel |
-| `web` | An HTML page in a web panel that talks to the extension in JSON; uses the web-panel build of the engine |
-| `embed` | The `game` extension, loaded by the project's own native application instead of the stock engine |
+`new` pins the newest release unless `--tag <tag>` selects another. `--submodule [path]` keeps bones in the project; `--bones-path <checkout>` uses a local checkout. The default `app` kind is native. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; `embed` remains an alias for the game starter. All kinds generate an app and launcher.
 
 ```text
 pong/
-├── AGENTS.md              rules for an AI agent working here
-├── .mcp.json              registers bones-develop mcp with an agent
-├── bones.toml             the engine configuration for this product
-├── Cargo.toml             a workspace of the crates below
-├── extension/             the product: built for wasm32-wasip2
-└── checks/                native tests of the built extension, through bones-test
+├── app/                  editable application and launcher source
+├── extension/            optional WASM guest (game, egui, web kinds)
+├── checks/               optional native checks of that guest
+├── Cargo.toml            workspace containing app and optional guest packages
+├── AGENTS.md             product guidance for an AI agent
+└── .mcp.json             bones-develop MCP server configuration
 ```
 
-`cargo test` at the root runs `checks`; `bones-develop build` builds `extension` and puts it where the engine loads it. The `embed` kind adds `app/`, which `dev` runs instead of the stock engine.
+The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-kernel` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
 
-To use the engine as a library in a Rust program you already have, run `bones-develop add [--tag <tag>]` in its crate: it adds `bones-kernel` pinned to the release. [examples/embedding](../../examples/embedding) shows how to compose it.
+`bones-develop dev [--devtools <port>]` runs the app with devtools on port 8642 by default. It rebuilds and restarts the app when its Rust source changes. In a guest starter, it also rebuilds and hot-reloads the guest on its edits. `cargo test` runs the project's tests, including the headless guest checks when present.
 
-## Two ways to keep bones in a project
+`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-build` provides the shared Cargo artifact discovery used by this command.
 
-| | On this machine (default) | In the project (`--submodule [path]`) |
-| --- | --- | --- |
-| Where bones lives | `~/.bones`, shared by every project | a git submodule in the project, `./bones` unless given |
-| What the project pins | `v*` and `abi-v*` tags | the submodule's commit |
-| Where its engine is built | `~/.bones/engines/<tag>` | the project's `.bones/engine` |
-| Suits | several projects on one machine | a project that must build from its own clone: offline, CI, or a team |
+Existing projects with only a stock engine and extensions follow the [manual migration guide](migrate-to-app-executables.md). `bones-develop` does not rewrite their product logic automatically.
 
-`new` and `add` take `--submodule`. A clone of such a project needs `git clone --recursive`; every other command works the same for both.
-
-## Day to day
+## Other commands
 
 | Command | Does |
 | --- | --- |
-| `dev [--engine <path>] [--devtools <port>]` | Builds the extension, runs the project's engine with its `bones.toml` and the devtools channel open (port 8642 unless given), and rebuilds and reloads on every save. The engine log streams to the terminal |
-| `build` | Builds the extension and copies it into `.bones/extensions/` |
-| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]` | Runs the product without a window, presses each key for one frame, renders the given number of frames (1 unless given), and saves what the product shows as a PNG (`screenshot.png` unless given). `--window` captures a visible window instead, web panels included; a product with web panels needs it |
-| `doctor` | Checks the machine and the project and names the fix for each problem, including the engine the project uses and whether it is built |
+| `doctor` | Checks the machine and product prerequisites and names fixes. |
+| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]` | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
+| `upgrade <tag>` | Moves release pins or a submodule and refreshes the product's agent files. |
+| `add [--tag <tag>]` | Adds a `bones-kernel` dependency to an existing Rust crate. |
+| `mcp` | Serves the devtools channel to an AI agent over stdio. |
 
-`--engine <path>` or `BONES_ENGINE` runs a different engine than the project's. `dev` refuses to start when the devtools port is taken, usually by another engine, and says to pass `--devtools <port>`. Every command answers `--help`.
+The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 
-## Let an AI agent work on the product
+## Release pins
 
-A new project's `.mcp.json` registers `bones-develop mcp`, an MCP server an agent's client starts. Its tools let the agent run, observe, and steer the product without reading engine source, in the message format of the engine the project pins:
+The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends on `bones-messages` with its `guest` feature at an ABI tag (`abi-v*`). `bones-develop upgrade <tag>` moves both pins together. A local checkout or submodule uses path dependencies instead.
 
-| Tool | Does |
-| --- | --- |
-| `topics` | Lists core topics with their payload layout, optionally under a prefix |
-| `launch`, `stop` | Builds the project and runs its engine with devtools on, or stops it. `launch` with `offscreen: true` renders without a display |
-| `publish` | Publishes a message: `fields` as JSON for a core topic, or `hex` for any topic |
-| `send` | Makes a direct send to an endpoint or extension, as text or hex, and returns the reply |
-| `messages` | Recent bus traffic, each core payload decoded into fields |
-| `extensions`, `load`, `unload`, `reload` | Extension states, and runtime commands |
-| `logs` | Recent log lines, filtered by category and level |
-| `frame` | The draw commands of the last rendered frame, as text |
-| `screenshot` | What the product shows as an image: the canvas, or with `scope: "window"` the whole visible window. It says which it returned |
-| `pause`, `resume`, `step` | Hold the simulation and advance it a number of frames |
-
-Every core topic takes `fields`, such as `{"key": "Left"}` for `input/key-down`. A tagged union takes its tag as a field beside the variant's fields, as in `{"tag": 2, "entity_id": 7}` for a `game-core/entity-op` despawn, and a counted list is a JSON array without its count. Any other topic takes `hex`. The server talks to the channel on `BONES_DEVTOOLS_PORT`, or 8642.
-
-## Move to a new release
-
-`bones-develop upgrade <tag>` moves the project to the release `<tag>`: its pins and ABI line, or its submodule. It also rewrites `AGENTS.md` and `.mcp.json` from that release, so an agent's guidance always describes the engine the project runs. The next `dev` builds the new engine. Commit the result, including the submodule if the project has one.
-
-## Engines on this machine
-
-Engines are built from source and kept in `~/.bones` (`BONES_HOME` moves it):
-
-| Command | Does |
-| --- | --- |
-| `engine install <tag> [--web]` | Builds the engine of a release ahead of time, for example before working offline |
-| `engine list` | Shows the built engines and the releases available |
-| `engine remove <tag>` | Deletes a release's engines and source |
-
-Each project runs the engine of its own release, so projects on different releases work side by side. `BONES_REPOSITORY` takes bones from a mirror, a fork, or a local repository instead of GitHub.
-
-## Troubleshooting
-
-- **Start with `bones-develop doctor`.** It lists each missing prerequisite or mismatch with its fix.
-- **The engine build fails on Windows in a CMake compiler check.** `BONES_HOME` is inside the system temporary folder (`%TEMP%`), where MSVC's check fails; move it.
-- **A new project cannot resolve `bones-wasm-sdk`.** The release's matching `abi-v*` tag is missing from the repository it was taken from.
-- **An older project's `.mcp.json` names `bones-cli`.** That is the tool's former name: run `bones-develop upgrade` to a current release, or edit the command to `bones-develop`.
+`BONES_REPOSITORY` selects a mirror, fork, or local source repository. A product built with `--submodule` keeps its own source commit and can build offline after its dependencies are cached.
 
 
 # crates/bones-test/README.md
@@ -288,7 +225,7 @@ Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageM
 
 # Extensions and the extension host
 
-Detailed design of the extension model: the contract, the state machine, and what a fault or reload actually does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an engine built with it, which includes the shipped `bones` executable. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
+Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
 
 Decisions: [ADR-001](../adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) (the host is an opt-in module).
 
@@ -466,7 +403,7 @@ The extension ABI — the one contract between the native core and every WASM ex
 
 [`wire-format.json`](wire-format.json) declares **the bytes those calls carry** on core-owned topics: the primitive encodings, the framing rules, and every topic and endpoint with its payload. It is structured data, so tools read it directly. [`wire-format.md`](wire-format.md) is the same specification rendered for people, and machine-readable [conformance vectors](vectors/README.md) sit beside both.
 
-The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag, and the version of `bones-messages` and `bones-wasm-sdk` — moves whenever either half changes, including a new topic in `wire-format.md`.
+The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
 
 ## The specification as data
 
@@ -498,9 +435,9 @@ Generation fails when a field type names nothing, when a list's count is not an 
 
 ## What belongs here
 
-Only the contract. No implementation and no generated code: the host side is generated from `extension.wit` by wasmtime's `bindgen!` inside [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md), and the guest side by `wit_bindgen::generate!` in [`bones-wasm-sdk`](../crates/bones-wasm-sdk/README.md).
+Only the contract. No implementation and no generated code: the host side is generated from `extension.wit` by wasmtime's `bindgen!` inside [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md), and the Rust guest side by `wit_bindgen::generate!` in [`bones-messages::guest`](../crates/bones-messages/README.md).
 
-Those two crates are the only places in the repository that name this directory. Extensions do not: a Rust extension depends on `bones-wasm-sdk`, which carries the package and generates the bindings for it.
+Those two crates are the only places in the repository that name this directory. Extensions do not: a Rust extension depends on `bones-messages` with its `guest` feature, which carries the package and generates the bindings for it.
 
 The Rust *implementation* of the wire format does not belong here either — it lives in [`bones-messages`](../crates/bones-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
 
@@ -508,7 +445,7 @@ The Rust *implementation* of the wire format does not belong here either — it 
 
 Extension authors outside this repository need `extension.wit` to build against, whatever language they write in.
 
-- **Rust** — do not fetch it at all. Depend on `bones-wasm-sdk`, which carries this package and generates the bindings.
+- **Rust** — do not fetch it at all. Depend on `bones-messages` with its `guest` feature, which carries this package and generates the bindings.
 - **Any other language** — take this whole directory from a distribution built by `cargo xtask dist`, which copies it next to the engine binary it belongs to, or from the repository at the revision you are targeting. You need `extension.wit` to generate bindings, `wire-format.md` to build payloads (or `wire-format.json` to generate a codec), and `vectors/` to check that you built them correctly. [examples/extensions/ts-demo](../examples/extensions/ts-demo/README.md) is a worked TypeScript guest whose codec is generated from `wire-format.json` and checked against the vectors.
 
 Pin what you took. Record the `bones:extension@<version>` line from `extension.wit`'s first line alongside your own sources, and re-check it when you update the engine.

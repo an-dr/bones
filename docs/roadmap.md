@@ -31,7 +31,7 @@ Completion artifact: CI running an advisory and licence scan on every push, the 
 
 ## Message rustdoc checked against the specification
 
-`bones-messages` and `bones-wasm-sdk` document every public item, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
+`bones-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
 
 Completion artifact: a test that fails when a message field's rustdoc and its `wire-format.md` meaning disagree, or rustdoc generated from the catalogue.
 

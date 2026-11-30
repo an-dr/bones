@@ -443,15 +443,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones"
-version = "5.1.0"
-dependencies = [
- "bones-kernel",
- "serde",
- "toml 1.1.2+spec-1.1.0",
-]
-
-[[package]]
 name = "bones-build"
 version = "5.1.0"
 dependencies = [
@@ -463,8 +454,10 @@ name = "bones-develop"
 version = "5.1.0"
 dependencies = [
  "bones-build",
+ "bones-execs",
  "bones-messages",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -1677,6 +1670,15 @@ name = "extended"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "af9673d8203fcb076b19dfd17e38b3d4ae9f44959416ea532ce72415a6020365"
+
+[[package]]
+name = "extension-host"
+version = "5.1.0"
+dependencies = [
+ "bones-kernel",
+ "serde",
+ "toml 1.1.2+spec-1.1.0",
+]
 
 [[package]]
 name = "fastrand"

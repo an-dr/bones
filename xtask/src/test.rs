@@ -100,7 +100,7 @@ pub fn run() -> Result {
     )?;
 
     // Both feature sets, because they exercise different code: the default
-    // build is what a distribution ships, and --all-features is the only
+    // build exercises the usual composition, and --all-features is the only
     // thing that compiles and runs the optional wry web panels.
     run_step(
         "Running workspace tests (default features)",
@@ -150,8 +150,8 @@ fn workspace_members(root: &Path) -> Result<Vec<String>> {
 
 /// Extensions are opt-in (ADR-040), and only a build without them proves it.
 ///
-/// The workspace runs above always unify `wasm` on, because the `bones`
-/// executable enables it, so they cannot catch a kernel that has quietly
+/// The workspace runs above can unify `wasm` through the repository's
+/// composition example, so they cannot catch a kernel that has quietly
 /// started to need the extension host. This tests `bones-kernel` alone, with
 /// its own default features, and checks that wasmtime is not in its tree.
 fn check_kernel_without_wasm(root: &Path) -> Result {

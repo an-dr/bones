@@ -46,17 +46,17 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 
 [bones-launcher](bones-launcher/README.md) selects and starts an installed version. It depends only on [bones-versioning](bones-versioning/README.md), which supplies pure version semantics. The optional install module owns placement, registration, and updates (ADR-054).
 
-## The one binary
+## Application executables
 
-[bones](bones/README.md) is the shipped engine executable and the default composition. It has **no access an embedder lacks** — enforced by the dependency graph, not by convention, since it depends on `bones-kernel` and nothing else here. [examples/embedding/custom-engine](../examples/embedding/custom-engine/README.md) writes the same one dependency.
+[bones-execs](bones-execs/README.md) generates editable source for one product app and launcher. The app composes `bones-kernel`; the launcher links `bones-launcher`. [bones-build](bones-build/README.md) builds the two binaries together and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
 
 ## Developer tools
 
-[bones-develop](bones-develop/README.md) is the tool a user installs (ADR-047): it builds engines by tag, creates and upgrades product projects, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-messages` and `bones-build`, never on the kernel. Using it is in the [manual](../docs/manual/bones-develop.md).
+[bones-develop](../apps/bones-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-messages`, `bones-build`, and `bones-execs`, never on the kernel. Using it is in the [manual](../docs/manual/bones-develop.md).
 
 ## Building an extension
 
-[bones-build](bones-build/README.md) builds an extension crate for `wasm32-wasip2` and finds its `.wasm` in cargo's output. `cargo xtask`, `bones-develop`, and `bones-test` all use it, so the build is implemented once (ADR-043). It depends on no bones crate.
+[bones-build](bones-build/README.md) builds extension crates for `wasm32-wasip2` and app/launcher pairs, finding artifacts in Cargo's output. `cargo xtask`, `bones-develop`, and `bones-test` share its build mechanics (ADR-043, ADR-055). It depends on no bones crate.
 
 ## Testing an extension
 

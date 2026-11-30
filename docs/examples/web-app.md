@@ -8,7 +8,7 @@ A status dashboard rendered as a web page: an HTML/JS frontend in a wry panel, f
 cargo xtask example dashboard-demo
 ```
 
-Launch `examples/extensions/dashboard-demo/dist/bones(.exe)`. The package contains the app built with its `web` feature, `web = true` configuration, and both components.
+Launch `examples/extensions/dashboard-demo/dist/extension-host(.exe)`. The package contains the app built with its `web` feature, `web = true` configuration, and both components.
 
 ## Setup
 

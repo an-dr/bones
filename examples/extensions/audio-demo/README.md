@@ -10,4 +10,4 @@ cargo xtask example audio-demo
 
 Run it from the repository root. The component alone builds in this directory with `cargo build --target wasm32-wasip2 --release`; output: `target/wasm32-wasip2/release/audio_demo.wasm`.
 
-The command also builds the `bones` engine and assembles a runnable `dist/` next to this README — `dist/bones(.exe)`, `dist/extensions/ audio_demo.wasm`, and a `dist/bones.toml` with `audio = true` already set (`audio` defaults off — see `crates/bones`'s config), ready to run directly.
+The command also builds the extension host example and assembles a runnable `dist/` next to this README — `dist/extension-host(.exe)`, `dist/extensions/ audio_demo.wasm`, and a `dist/bones.toml` with `audio = true` already set (`audio` defaults off — see the extension host's configuration), ready to run directly.

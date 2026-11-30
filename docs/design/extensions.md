@@ -1,6 +1,6 @@
 # Extensions and the extension host
 
-Detailed design of the extension model: the contract, the state machine, and what a fault or reload actually does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an engine built with it, which includes the shipped `bones` executable. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
+Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
 
 Decisions: [ADR-001](../adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) (the host is an opt-in module).
 

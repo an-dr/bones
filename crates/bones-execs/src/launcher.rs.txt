@@ -10,7 +10,7 @@ fn main() {
         bones_launcher::report_error("could not resolve the launcher's directory\n");
         std::process::exit(1);
     };
-    let app_stem = concat!(env!("CARGO_PKG_NAME"), "-app");
+    let app_stem = "{{name}}-app";
     let app_exe = if cfg!(windows) {
         format!("{app_stem}.exe")
     } else {

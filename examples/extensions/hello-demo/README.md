@@ -10,9 +10,9 @@ This page doubles as the write-your-first-extension tutorial.
 cargo xtask example hello-demo
 ```
 
-Run it from the repository root. It checks that the `wasm32-wasip2` target is installed (and says how to add it if not), builds the component, then builds the engine and assembles a runnable `dist/` beside this README: `dist/bones(.exe)`, `dist/bones.toml`, and `dist/extensions/hello_demo.wasm`.
+Run it from the repository root. It checks that the `wasm32-wasip2` target is installed (and says how to add it if not), builds the component, then builds the engine and assembles a runnable `dist/` beside this README: `dist/extension-host(.exe)`, `dist/bones.toml`, and `dist/extensions/hello_demo.wasm`.
 
-Run `dist/bones(.exe)` and watch the log: `init`, then a `tick dt=...` line every frame.
+Run `dist/extension-host(.exe)` and watch the log: `init`, then a `tick dt=...` line every frame.
 
 **Always pass the target.** To build only the component, run `cargo build --target wasm32-wasip2 --release` in this directory. Plain `cargo build` does not error — it silently compiles a native `hello_demo.dll`/`.so` instead, because nothing in the crate says which platform you meant. The output you want is `target/wasm32-wasip2/release/hello_demo.wasm`, a WASM component loaded directly by `bones-kernel-infra`'s wasm_extensions module with no separate componentization step.
 
@@ -31,7 +31,7 @@ An extension that subscribes to nothing and skips `core/tick` costs nothing per 
 
 ## Walking through the source
 
-The whole extension is [`src/lib.rs`](src/lib.rs). It depends on `bones-wasm-sdk` alone, implements `Guest`, and hands the type to `export!`:
+The whole extension is [`src/lib.rs`](src/lib.rs). It depends on `bones-messages` with its `guest` feature, implements `Guest`, and hands the type to `export!`:
 
 ```rust
 use bones_wasm_sdk::{bus, Guest};

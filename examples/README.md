@@ -2,10 +2,10 @@
 
 Working code you can build and run. Each proves one engine capability end to end; none is part of a bones distribution.
 
-Two groups, because there are two ways to use bones:
+Two groups show guest behavior and native application composition:
 
-- [extensions/](extensions/) — WASM components loaded by the shipped engine. This is what most projects write.
-- [embedding/](embedding/) — a parent project that links the engine as a library and injects its own native module.
+- [extensions/](extensions/) — WASM components loaded by a repository example host.
+- [embedding/](embedding/) — applications that link `bones-kernel` and choose their own modules.
 
 Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete extension, and the place to start if you are writing your own.
 
@@ -29,15 +29,15 @@ Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete 
 
 | Example | Proves |
 | --- | --- |
-| [custom-engine](embedding/custom-engine/README.md) | Your own `bones` executable: the shipped stack plus a native module, plus a message vocabulary bones does not own, spoken by a WASM extension on the other side of the sandbox |
-| [self-updating-app](embedding/self-updating-app/README.md) | An application that replaces itself with a newer version through the kernel's `upgrader` module, and the launcher that starts whichever one is current — including rollback, and an `--install` that registers with the desktop |
+| [custom-engine](embedding/custom-engine/README.md) | An application executable with a native module and its own message vocabulary, spoken by a WASM guest |
+| [self-updating-app](embedding/self-updating-app/README.md) | An application that replaces itself through the kernel's `install` module and a launcher that starts the current version, including rollback |
 | [single-instance-app](embedding/single-instance-app/README.md) | One window per user: a second start hands its arguments to the running instance, which receives them as `instance/launched` and comes to the front |
 
 `custom-engine` is three crates rather than one, and that is the lesson rather than an accident: the vocabulary has to compile for the native host *and* for `wasm32-wasip2`, so it cannot live in either the binary or the guest. `self-updating-app` is two binaries from one package for a related reason — they must agree on an identity read at compile time.
 
 ## Your own extension project
 
-An example here builds against the SDK by path. Your own project lives outside this repository, so it depends on the ABI tag instead:
+An example here builds against the guest API by path. Your own WASM guest pins the ABI tag instead:
 
 ```toml
 [package]
@@ -49,10 +49,10 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-bones-wasm-sdk = { git = "https://github.com/an-dr/bones", tag = "abi-v1.3.0" }
+bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", features = ["guest"] }
 ```
 
-Build it with `cargo build --target wasm32-wasip2 --release` (after `rustup target add wasm32-wasip2` once), and copy `target/wasm32-wasip2/release/my_extension.wasm` into the `extensions/` folder of a [built engine](../README.md#building-the-engine). The file's stem is the extension's bus name, so choose one no native module uses.
+Build it with `cargo build --target wasm32-wasip2 --release` (after `rustup target add wasm32-wasip2` once), and copy `target/wasm32-wasip2/release/my_extension.wasm` into the application's configured extension folder. The file's stem is the extension's bus name, so choose one no native module uses.
 
 Then copy from the example closest to what you are building:
 
@@ -61,7 +61,7 @@ Then copy from the example closest to what you are building:
 | Anything — the smallest complete extension | [hello-demo](extensions/hello-demo/README.md) |
 | A game | [sprite-demo](extensions/sprite-demo/README.md), then [game-core-demo](extensions/game-core-demo/README.md) |
 | A tool with native widgets | [notes-demo](extensions/notes-demo/README.md) |
-| An app with an HTML interface | [dashboard-demo](extensions/dashboard-demo/README.md) — needs a `-web` build |
+| An app with an HTML interface | [dashboard-demo](extensions/dashboard-demo/README.md) — enable the kernel's `web` feature and compose `.web()` |
 | Something that remembers state | [persistence-demo](extensions/persistence-demo/README.md) |
 
 ## Why every name ends in -demo
@@ -70,18 +70,18 @@ An extension's bus endpoint name is the stem of its built `.wasm` file, and that
 
 ## Building one
 
-Each example builds from the repository root with one command, which builds the extension for `wasm32-wasip2`, builds the engine, and assembles a self-contained `dist/` beside the example. `cargo xtask example` with no name lists them all:
+Each extension example builds from the repository root with one command, which builds the extension for `wasm32-wasip2`, builds the repository's example host, and assembles a runnable `dist/` beside the example. Products created by `bones-develop` build their own executable pair. `cargo xtask example` with no name lists the examples:
 
 ```sh
 cargo xtask example sprite-demo
 ```
 
-Run the `dist/bones(.exe)` it produces. To build only an extension's `.wasm`, run `cargo build --target wasm32-wasip2 --release` in its directory.
+Run the example's `dist/extension-host(.exe)`. To build only an extension's `.wasm`, run `cargo build --target wasm32-wasip2 --release` in its directory.
 
 Two things to know before you copy this pattern:
 
 - **`dashboard-demo` and `metrics-demo` are a bound pair.** Building `dashboard-demo` reaches sideways for `metrics-demo` and packages both; building `metrics-demo` alone produces an extension with nothing to talk to.
-- **Examples are not in the distribution.** `cargo xtask dist` ships the engine, the ABI, and an empty `extensions/` folder; use `cargo xtask example <name>` to run one.
+- **Examples are not in the developer-tool bundle.** `cargo xtask dist` ships the tool, ABI, and product agent guidance; use `cargo xtask example <name>` to run an example.
 
 ## Running the whole test suite
 

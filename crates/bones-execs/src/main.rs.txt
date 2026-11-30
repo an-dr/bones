@@ -6,10 +6,10 @@ use bones_kernel::install::{AppIdentity, InstallConfig, InstallModule, ReleaseSo
 
 fn identity() -> AppIdentity {
     AppIdentity {
-        install_dir_name: concat!(".", env!("CARGO_PKG_NAME")),
+        install_dir_name: ".{{name}}",
         install_env_var: "{{install_env}}",
-        launcher_stem: env!("CARGO_PKG_NAME"),
-        app_stem: concat!(env!("CARGO_PKG_NAME"), "-app"),
+        launcher_stem: "{{name}}",
+        app_stem: "{{name}}-app",
     }
 }
 
@@ -32,11 +32,11 @@ fn main() {
             .rollback()
             .map(|_| ()),
         Some("--version") => {
-            println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+            println!("{{name}} {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         Some("--help") => {
-            println!("{} [--install | --rollback | --version]", env!("CARGO_PKG_NAME"));
+            println!("{{name}} [--install | --rollback | --version]");
             Ok(())
         }
         _ => app::run(install_config()),

@@ -37,8 +37,8 @@ commands:
   bench           prepare and score an agent benchmark task (tests/agent/README.md)
   check-commits   fail if a commit in a git log range credits an AI tool as an author
   doctor          check every prerequisite and say how to install what is missing
-  dist            build the engine into dist/ and a release archive
-                  (--no-archive: dist/ only; --features web: with web panels)
+  dist            bundle bones-develop, the guest ABI, and product guidance
+                  (--no-archive: dist/ only)
   example         build one example into its own dist/ (no name: list them)
   lucide          bring a Lucide release in from an unpacked lucide-static package
   linux-packages  print the Debian/Ubuntu packages a Linux build needs

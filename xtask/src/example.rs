@@ -124,13 +124,13 @@ fn build_extension_example(root: &Path, example: &ExtensionExample) -> Result {
         wasm.push(build_wasm(&extensions.join(companion), companion)?);
     }
 
-    let mut build = vec!["build", "-p", "bones", "--release"];
+    let mut build = vec!["build", "-p", "extension-host", "--release"];
     if example.web {
         build.extend(["--features", "web"]);
     }
-    run_step("Building bones", &mut cargo(root, &build))?;
+    run_step("Building the extension host", &mut cargo(root, &build))?;
 
-    let exe = exe_name("bones");
+    let exe = exe_name("extension-host");
     let dist = dir.join("dist");
     recreate_dir(&dist)?;
     create_dir(&dist.join("extensions"))?;

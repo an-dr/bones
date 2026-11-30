@@ -12,9 +12,9 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 | Path | Holds |
 | --- | --- |
 | `crates/bones-kernel/` | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging) |
-| `crates/bones-messages/`, `crates/bones-wasm-sdk/` | the ABI line: the message codec and the guest SDK, outside the root workspace so they build for `wasm32-wasip2` |
-| `crates/bones/` | the shipped engine executable |
-| `crates/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, the test harness, and the extension build they share (ADR-043) |
+| `crates/bones-messages/` | the ABI line: the message codec and optional Rust guest bindings, outside the root workspace so it builds for `wasm32-wasip2` |
+| `crates/bones-execs/` | editable app and launcher source generation |
+| `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics |
 | `wit/` | the extension ABI: `extension.wit`, `wire-format.json`, and the conformance vectors |
 | `xtask/` | every build, gate, and generator, as `cargo xtask <command>` |
 | `examples/`, `tests/agent/` | runnable examples, and the agent benchmark |
