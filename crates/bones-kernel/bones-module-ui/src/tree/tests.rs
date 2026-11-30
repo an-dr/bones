@@ -169,6 +169,7 @@ fn every_standard_kind_is_registered_and_draws() {
             value: 1.0,
             min: 0.0,
             max: 2.0,
+            suffix: String::new(),
         }
         .node(6),
         Separator.node(0),

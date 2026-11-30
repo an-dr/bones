@@ -389,6 +389,7 @@ How a container arranges its children.
 | `hint` | `str` | shown while empty; empty for none |
 | `disabled` | `bool` | |
 | `focused` | `bool` | takes the keyboard focus |
+| `error` | `str` | why the text is refused, shown below a red outline; empty while valid |
 
 #### button
 
@@ -454,13 +455,14 @@ How a container arranges its children.
 
 #### slider
 
-`props` of kind `slider`: a value between bounds; a drag publishes `ui/value`.
+`props` of kind `slider`: a value between bounds, with an optional unit after it; a drag publishes `ui/value`.
 
-| Field | Type |
-| --- | --- |
-| `value` | `f32` |
-| `min` | `f32` |
-| `max` | `f32` |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `value` | `f32` | |
+| `min` | `f32` | |
+| `max` | `f32` | |
+| `suffix` | `str` | drawn after the value, such as a unit; empty for none |
 
 #### color-picker
 

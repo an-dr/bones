@@ -76,6 +76,7 @@ fn set_a_kinds_round_trip() {
         value: 1.25,
         min: 0.5,
         max: 2.0,
+        suffix: String::new(),
     });
     round_trips(Separator);
     round_trips(Hyperlink {

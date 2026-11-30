@@ -18,7 +18,29 @@ impl Kind for TextEditKind {
             .desired_width(width)
             .hint_text(props.hint)
             .margin(egui::Margin::symmetric(10, 5));
-        let response = ui.add_enabled(!props.disabled, field);
+        let refused = !props.error.is_empty();
+        let response = ui
+            .scope(|ui| {
+                if refused {
+                    // The look's own red, on the outline in every state.
+                    let visuals = ui.visuals_mut();
+                    let outline = egui::Stroke::new(1.5_f32, visuals.error_fg_color);
+                    let widgets = &mut visuals.widgets;
+                    for state in [
+                        &mut widgets.inactive,
+                        &mut widgets.hovered,
+                        &mut widgets.active,
+                    ] {
+                        state.bg_stroke = outline;
+                    }
+                    visuals.selection.stroke = outline;
+                }
+                ui.add_enabled(!props.disabled, field)
+            })
+            .inner;
+        if refused {
+            ui.colored_label(ui.visuals().error_fg_color, props.error);
+        }
         if props.focused && !response.has_focus() && !response.lost_focus() {
             response.request_focus();
         }

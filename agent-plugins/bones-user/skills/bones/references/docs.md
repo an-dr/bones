@@ -913,6 +913,7 @@ How a container arranges its children.
 | 16 | submenu: inside a context-menu, named by its first child, a `label`; the others are its items | none |
 | 17 | gallery: justified rows; children keep their shape (a tile's width and height give it), full rows fill the width, and only rows on screen are drawn | `row_height`: `u16` — the height rows aim for, in points; `gap`: `u16` — between items and rows, in points |
 | 18 | tabs: pages behind a row of tabs; each child is a page whose `strong` or `label` first child names its tab; choosing one reports `ui/selected` with this id and the page index | none |
+| 19 | labelled: a settings row, the first child as its caption on the left and the others aligned to the right edge | none |
 
 #### label
 
@@ -932,6 +933,7 @@ How a container arranges its children.
 | `hint` | `str` | shown while empty; empty for none |
 | `disabled` | `bool` | |
 | `focused` | `bool` | takes the keyboard focus |
+| `error` | `str` | why the text is refused, shown below a red outline; empty while valid |
 
 #### button
 
@@ -997,13 +999,14 @@ How a container arranges its children.
 
 #### slider
 
-`props` of kind `slider`: a value between bounds; a drag publishes `ui/value`.
+`props` of kind `slider`: a value between bounds, with an optional unit after it; a drag publishes `ui/value`.
 
-| Field | Type |
-| --- | --- |
-| `value` | `f32` |
-| `min` | `f32` |
-| `max` | `f32` |
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `value` | `f32` | |
+| `min` | `f32` | |
+| `max` | `f32` | |
+| `suffix` | `str` | drawn after the value, such as a unit; empty for none |
 
 #### color-picker
 

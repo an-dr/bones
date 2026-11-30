@@ -50,6 +50,9 @@ pub struct Setting {
     pub max: Option<f64>,
     #[serde(default)]
     pub options: Vec<String>,
+    /// For a number: the unit shown after its value, such as `px`.
+    #[serde(default)]
+    pub unit: String,
 }
 
 impl Setting {
