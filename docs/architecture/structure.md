@@ -60,7 +60,7 @@ They have no module on purpose: their consumers are an application's native code
 
 ## Distributions
 
-The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](../adr/ADR-055-applications-own-executables-and-select-guest-hosts.md)).
+The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 | Artifact | Content | Audience |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Application executables
 
-Each product owns an editable application executable and a small launcher, generated together by `bones-execs` ([ADR-055](../adr/ADR-055-applications-own-executables-and-select-guest-hosts.md)).
+Each product owns an editable application executable and a small launcher, generated together by `bones-execs` ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 ## Generated package
 

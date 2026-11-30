@@ -1,6 +1,6 @@
 # ADR-030: Package structure follows consumer use cases
 
-Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md) for the executable and Rust guest package distributions.
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) for the executable and Rust guest package distributions.
 
 ## Problem
 

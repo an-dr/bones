@@ -1,6 +1,6 @@
 # bones-execs
 
-Generates an editable Cargo package with an application and launcher binary ([ADR-055](../../docs/adr/ADR-055-applications-own-executables-and-select-guest-hosts.md)). `bones-develop new` uses its files; a product keeps and edits the generated source. The generated binaries do not depend on `bones-execs` at runtime.
+Generates an editable Cargo package with an application and launcher binary ([ADR-055](../../docs/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)). `bones-develop new` uses its files; a product keeps and edits the generated source. The generated binaries do not depend on `bones-execs` at runtime.
 
 `Spec::new` takes a product name, window title, and the `bones-kernel` and `bones-launcher` dependency lines. `files` returns `Cargo.toml`, `src/main.rs`, `src/app.rs`, and `src/launcher.rs` as in-memory strings, so the caller chooses where to write them. `with_app_source` replaces the default `src/app.rs` composition for a project that needs different modules.
 

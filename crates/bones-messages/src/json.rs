@@ -1,7 +1,7 @@
 //! `wit/wire-format.json`, compiled in, as an encoder and decoder between
 //! JSON fields and payload bytes for every core topic (ADR-041), behind the
-//! `json` feature. Tools that speak to the bus in JSON, and guest hosts whose
-//! guests read tables, use it instead of the typed messages.
+//! `json` feature. Tools that speak to the bus in JSON, and extension hosts whose
+//! extensions read tables, use it instead of the typed messages.
 //!
 //! A payload's fields are one JSON object, keyed by field name:
 //!
