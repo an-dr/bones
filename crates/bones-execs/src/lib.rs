@@ -1,6 +1,9 @@
-//! Generates editable source for one bones application and its launcher.
+//! Generates editable source for one bones application and its launcher, and
+//! supplies the launcher's runtime in [`launcher`].
 
 #![warn(missing_docs)]
+
+pub mod launcher;
 
 /// A file the caller writes relative to the generated application package.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,20 +20,21 @@ pub struct Spec {
     name: String,
     title: String,
     kernel_dependency: String,
-    launcher_dependency: String,
+    execs_dependency: String,
     app_source: Option<String>,
 }
 
 impl Spec {
     /// Describes a generated application package.
     ///
-    /// `kernel_dependency` enables `install` and `presentation`. Both dependency
-    /// lines are complete TOML lines, pinned to the same engine source.
+    /// `kernel_dependency` enables `install` and `presentation`; the launcher
+    /// links only `execs_dependency`, the line for this crate. Both are complete
+    /// TOML lines, pinned to the same engine source.
     pub fn new(
         name: impl Into<String>,
         title: impl Into<String>,
         kernel_dependency: impl Into<String>,
-        launcher_dependency: impl Into<String>,
+        execs_dependency: impl Into<String>,
     ) -> Result<Self, String> {
         let name = name.into();
         if !valid_name(&name) {
@@ -42,7 +46,7 @@ impl Spec {
             name,
             title: title.into(),
             kernel_dependency: kernel_dependency.into(),
-            launcher_dependency: launcher_dependency.into(),
+            execs_dependency: execs_dependency.into(),
             app_source: None,
         })
     }
@@ -62,7 +66,7 @@ impl Spec {
         let install_env = format!("{}_INSTALL_DIR", name.replace('-', "_").to_uppercase());
         let manifest = format!(
             "[package]\nname = \"{name}-app\"\nversion = \"0.1.0\"\nedition = \"2021\"\npublish = false\n\n[[bin]]\nname = \"{name}-app\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"{name}-launcher\"\npath = \"src/launcher.rs\"\n\n[dependencies]\n{}\n{}\n",
-            self.kernel_dependency, self.launcher_dependency
+            self.kernel_dependency, self.execs_dependency
         );
         let main = include_str!("main.rs.txt")
             .replace("{{install_env}}", &install_env)
@@ -118,7 +122,7 @@ mod tests {
             "cozy-tools",
             "Cozy Tools",
             "bones-kernel = { path = \"bones-kernel\", features = [\"install\"] }",
-            "bones-launcher = { path = \"bones-launcher\" }",
+            "bones-execs = { path = \"bones-execs\" }",
         )
         .unwrap()
         .files();
@@ -141,16 +145,13 @@ mod tests {
     #[test]
     fn rejects_names_that_cannot_be_executable_stems() {
         for name in ["", "My App", "-app", "app-", "con", "com1"] {
-            assert!(
-                Spec::new(name, name, "kernel", "launcher").is_err(),
-                "{name}"
-            );
+            assert!(Spec::new(name, name, "kernel", "execs").is_err(), "{name}");
         }
     }
 
     #[test]
     fn an_application_can_replace_the_default_composition() {
-        let files = Spec::new("demo", "Demo", "kernel", "launcher")
+        let files = Spec::new("demo", "Demo", "kernel", "execs")
             .unwrap()
             .with_app_source("pub fn run() {}\n")
             .files();

@@ -4,7 +4,7 @@
 
 **Application** — a product-owned native executable. It composes `bones-kernel` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones-launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
 
 **Kernel** — the assembled system an application builds with `bones_kernel::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-kernel` is the public Rust composition API.
 

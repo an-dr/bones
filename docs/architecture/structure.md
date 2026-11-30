@@ -65,7 +65,7 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 | Artifact | Content | Audience |
 | --- | --- | --- |
 | Application | Product-owned executable composing `bones-kernel` modules. | Product users. |
-| Launcher | Product-owned stable entry point built from generated source and `bones-launcher`. | Installed product users. |
+| Launcher | Product-owned stable entry point built from generated source and `bones-execs`' launcher runtime. | Installed product users. |
 | Kernel | `bones-kernel`, the public Rust composition and module API. | Application authors. |
 | Executable scaffold | `bones-execs`, editable app and launcher source with one product identity. | Application authors and `bones-develop`. |
 | Build mechanics | `bones-build`, Cargo artifact discovery for native pairs and WASM guests. | Developer tools. |
@@ -94,8 +94,8 @@ bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", f
 ```mermaid
 graph TD
   Product["product app"] --> Kernel["bones-kernel"]
-  Product --> Launcher["bones-launcher"]
-  Generator["bones-execs"] --> Product
+  Product --> Execs["bones-execs"]
+  Execs --> Versioning["bones-versioning"]
   Develop["bones-develop"] --> Generator
   Develop --> Build["bones-build"]
   Guest["WASM guest"] --> Messages["bones-messages"]
@@ -117,8 +117,7 @@ bones/
 ├── crates/
 │   ├── bones-kernel/          public composition API, infrastructure, and optional modules
 │   ├── bones-messages/        shared message vocabulary and optional Rust guest bindings
-│   ├── bones-launcher/        installed-version selection and process start
-│   ├── bones-execs/           editable app and launcher source generator
+│   ├── bones-execs/           app and launcher source generator, and the launcher runtime
 │   ├── bones-build/           WASM and native Cargo build helpers
 │   ├── bones-test/            headless guest checks
 │   └── bones-versioning/      pure version semantics

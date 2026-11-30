@@ -24,4 +24,4 @@ path = "src/launcher.rs"
 # Headless: the update runs through the engine's `upgrader` module, as it
 # would for a page or extension, but this example opens no window.
 bones-kernel = { path = "../../../../crates/bones-kernel", default-features = false, features = ["install"] }
-bones-launcher = { path = "../../../../crates/bones-launcher" }
+bones-execs = { path = "../../../../crates/bones-execs" }

@@ -4,7 +4,7 @@ Each product owns an editable application executable and a small launcher, gener
 
 ## Generated package
 
-`bones-execs` produces source files and a manifest for one Cargo package with two binary targets. The application target owns `main`, composes `bones-kernel`, and enables installation commands. The launcher target links `bones-launcher` only; it selects an installed version and forwards the application's arguments. Applications may replace the generated application source and add modules without changing the launcher. `bones-build` builds both targets and returns their artifact paths.
+`bones-execs` produces source files and a manifest for one Cargo package with two binary targets. The application target owns `main`, composes `bones-kernel`, and enables installation commands. The launcher target links only `bones-execs`, whose `launcher` module selects an installed version and forwards the application's arguments. Applications may replace the generated application source and add modules without changing the launcher. `bones-build` builds both targets and returns their artifact paths.
 
 One generated identity names the application executable, launcher payload, per-user install folder, and install override variable. The manifest's binary names, the launcher's selected application name, and the application's `AppIdentity` derive from that identity. The app package is `<name>-app`, distinct from a WASM extension package named `<name>` in the same workspace. The generator rejects names that cannot be used as Cargo package and executable names before writing any file.
 

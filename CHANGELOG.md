@@ -30,7 +30,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Changed
 
 - **App-first development.** `bones-develop new`, `dev`, and `build` use the product's app; `build` assembles an app, launcher, and extension in `dist/`. `cargo xtask dist` bundles developer tools and contracts without a stock application binary. Existing stock-engine projects use the manual migration guide.
-- **No stock executable in the workspace.** The former `bones` binary crate is `examples/embedding/extension-host`, an example application the extension examples run on, never released. `bones-develop` moved to `apps/bones-develop`, as the one binary bones ships; `cargo install --git … bones-develop` is unchanged.
+- **No stock executable in the workspace.** The former `bones` binary crate is `examples/embedding/extension-host`, an example application the extension examples run on, never released. `bones-launcher` is merged into `bones-execs`: a launcher calls `bones_execs::launcher::run` and depends on `bones-execs`, and the stock `bones-launcher` binary with its `UPGRADER_LAUNCHER_ICON` setting is gone. `bones-develop` moved to `apps/bones-develop`, as the one binary bones ships; `cargo install --git … bones-develop` is unchanged.
 
 - **Installation composition.** `bones-module-desktop` and `bones-module-upgrade` are replaced by `bones-module-install`; `desktop` and `upgrade` kernel features and builder methods are replaced by `install`. Applications migrate to `InstallConfig` and `InstallModule`.
 
