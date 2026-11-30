@@ -28,7 +28,7 @@ fn starts_the_selected_executable_and_forwards_remaining_arguments() {
     let args = [
         "--previous",
         "--exact",
-        "tests::launch_probe",
+        "launcher::tests::launch_probe",
         "--nocapture",
     ]
     .map(str::to_string);
@@ -45,7 +45,7 @@ fn starts_the_selected_executable_and_forwards_remaining_arguments() {
     }
     assert_eq!(
         std::fs::read_to_string(output).unwrap(),
-        "--exact\ntests::launch_probe\n--nocapture"
+        "--exact\nlauncher::tests::launch_probe\n--nocapture"
     );
     assert!(dir.path().join("2.0.0").is_dir());
 }

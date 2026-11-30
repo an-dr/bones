@@ -11,7 +11,7 @@ pub struct Dependencies {
     pub test: String,
     /// For the application's native executable: `bones-kernel`.
     pub kernel: String,
-    /// For the stable launcher: `bones-launcher`.
+    /// For the stable launcher: `bones-execs`, which holds its runtime.
     pub launcher: String,
 }
 
@@ -27,7 +27,7 @@ impl Dependencies {
             kernel: format!(
                 "bones-kernel = {{ git = \"{repository}\", {engine}, features = [\"wasm\", \"devtools\", \"install\"] }}"
             ),
-            launcher: format!("bones-launcher = {{ git = \"{repository}\", {engine} }}"),
+            launcher: format!("bones-execs = {{ git = \"{repository}\", {engine} }}"),
         }
     }
 
@@ -53,8 +53,8 @@ impl Dependencies {
                 path("crates/bones-kernel")
             ),
             launcher: format!(
-                "bones-launcher = {{ path = \"{}\" }}",
-                path("crates/bones-launcher")
+                "bones-execs = {{ path = \"{}\" }}",
+                path("crates/bones-execs")
             ),
         }
     }

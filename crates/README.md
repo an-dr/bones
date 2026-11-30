@@ -44,11 +44,11 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 
 ## Self-update
 
-[bones-launcher](bones-launcher/README.md) selects and starts an installed version. It depends only on [bones-versioning](bones-versioning/README.md), which supplies pure version semantics. The optional install module owns placement, registration, and updates (ADR-054).
+A product's launcher selects and starts an installed version through `bones_execs::launcher`, which depends only on [bones-versioning](bones-versioning/README.md), the pure version semantics. The optional install module owns placement, registration, and updates (ADR-054).
 
 ## Application executables
 
-[bones-execs](bones-execs/README.md) generates editable source for one product app and launcher. The app composes `bones-kernel`; the launcher links `bones-launcher`. [bones-build](bones-build/README.md) builds the two binaries together and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
+[bones-execs](bones-execs/README.md) generates editable source for one product app and launcher, and holds the launcher's runtime. The app composes `bones-kernel`; the launcher links `bones-execs`, never the kernel. [bones-build](bones-build/README.md) builds the two binaries together and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
 
 ## Developer tools
 

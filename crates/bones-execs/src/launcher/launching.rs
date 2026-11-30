@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use crate::selection::{current_version_dir, previous_version_dir};
+use super::selection::{current_version_dir, previous_version_dir};
 
 /// Starts the latest installed application and forwards its arguments unchanged.
 ///

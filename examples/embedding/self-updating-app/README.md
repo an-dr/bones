@@ -8,7 +8,7 @@ This is the shape every desktop application shipping outside a store ends up nee
 
 An application cannot overwrite its own running executable. So the install has two parts:
 
-- `demo` — the launcher, at the install root. It never changes, it is the name users type, and its only job is to find the newest version folder and start the app inside it. `bones_launcher::run` is the entire implementation.
+- `demo` — the launcher, at the install root. It never changes, it is the name users type, and its only job is to find the newest version folder and start the app inside it. `bones_execs::launcher::run` is the entire implementation.
 - `demo-app` — the application, inside a version folder like `1.0.0/`. This is what gets replaced.
 
 An update never touches the running process. It unpacks a new version folder beside the current one, and the launcher picks it up on the next start. A failed update costs the update, not the installation.

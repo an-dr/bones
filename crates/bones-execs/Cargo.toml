@@ -6,7 +6,10 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 readme = "README.md"
-description = "Generate editable application and launcher source for a bones product."
+description = "Generate editable application and launcher source for a bones product, and run its launcher."
+
+[dependencies]
+bones-versioning = { path = "../bones-versioning" }
 
 [dev-dependencies]
 bones-build = { path = "../bones-build" }

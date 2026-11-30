@@ -25,7 +25,7 @@ fn generated_app_and_launcher_build_and_install_together() {
             "bones-kernel = {{ path = \"{}\", default-features = false, features = [\"presentation\", \"install\"] }}",
             path("bones-kernel")
         ),
-        format!("bones-launcher = {{ path = \"{}\" }}", path("bones-launcher")),
+        format!("bones-execs = {{ path = \"{}\" }}", path("bones-execs")),
     )
     .unwrap();
     let project = tempfile::tempdir().unwrap();
