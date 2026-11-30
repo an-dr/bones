@@ -2,7 +2,7 @@
 
 # bones
 
-**A native application core with a message bus, an optional WASM- and Lua-based extension subsystem, and tools for building an application and launcher.**
+**A native application core for desktop apps and games: a message bus, native modules, native and web UI, a 2D game engine, an optional WASM- and Lua-based extension subsystem, and tools for building and shipping self-updating applications.**
 
 [![CI](https://github.com/an-dr/bones/actions/workflows/ci.yml/badge.svg)](https://github.com/an-dr/bones/actions/workflows/ci.yml) [![engine](https://img.shields.io/github/v/tag/an-dr/bones?filter=v*&label=engine&color=2f6f5e)](CHANGELOG.md) [![ABI](https://img.shields.io/github/v/tag/an-dr/bones?filter=abi-v*&label=ABI&color=4a6fa5)](wit/README.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![AI Level 3](https://ai-level.dev/badge/standard/3.svg)](https://ai-level.dev/level-3)
 
@@ -14,7 +14,7 @@
 
 An application owns its executable and composes `bones-kernel` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-`bones-execs` generates editable application and launcher source with one product identity. The launcher selects an installed version and forwards arguments. The optional install module handles installation, upgrades, and rollback. `bones-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
+Applications built with bones upgrade themselves. `bones-execs` generates editable source for two binaries with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. `bones-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
 
 ```mermaid
 flowchart LR
