@@ -7,12 +7,12 @@
 pub mod audio;
 pub mod catalogue;
 pub mod codec;
-pub mod desktop;
 pub mod extension_control;
 pub mod files;
 pub mod game_core;
 pub mod gfx;
 pub mod input;
+pub mod install;
 pub mod instance;
 #[cfg(feature = "json")]
 pub mod json;
@@ -23,7 +23,6 @@ pub mod renderer;
 pub mod tick;
 pub mod tray;
 pub mod ui;
-pub mod upgrader;
 pub mod web;
 pub mod window;
 pub mod window_manager;

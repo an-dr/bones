@@ -9,9 +9,9 @@
 //! - [`closest`] names the core topic a misspelt one most likely meant.
 
 use crate::{
-    audio, desktop, extension_control, game_core, gfx, input, instance, lifecycle, os, tray,
+    audio, extension_control, game_core, gfx, input, install, instance, lifecycle, os, tray,
 };
-use crate::{persistence, renderer, tick, ui, upgrader, web, window, window_manager};
+use crate::{persistence, renderer, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
 /// Every core topic, in the order `wit/wire-format.md` specifies them.
@@ -102,13 +102,11 @@ pub const TOPICS: &[&str] = &[
     window_manager::SetOverlay::TOPIC,
     window_manager::Menu::TOPIC,
     window_manager::Snapshot::TOPIC,
-    desktop::Request::TOPIC,
-    desktop::Result::TOPIC,
     os::Request::TOPIC,
     os::Result::TOPIC,
     os::Reply::TOPIC,
-    upgrader::Request::TOPIC,
-    upgrader::Result::TOPIC,
+    install::Request::TOPIC,
+    install::Result::TOPIC,
     persistence::Save::TOPIC,
 ];
 
@@ -206,13 +204,11 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         window_manager::SetOverlay::TOPIC => check::<window_manager::SetOverlay>(payload),
         window_manager::Menu::TOPIC => check::<window_manager::Menu>(payload),
         window_manager::Snapshot::TOPIC => check::<window_manager::Snapshot>(payload),
-        desktop::Request::TOPIC => check::<desktop::Request>(payload),
-        desktop::Result::TOPIC => check::<desktop::Result>(payload),
         os::Request::TOPIC => check::<os::Request>(payload),
         os::Result::TOPIC => check::<os::Result>(payload),
         os::Reply::TOPIC => check::<os::Reply>(payload),
-        upgrader::Request::TOPIC => check::<upgrader::Request>(payload),
-        upgrader::Result::TOPIC => check::<upgrader::Result>(payload),
+        install::Request::TOPIC => check::<install::Request>(payload),
+        install::Result::TOPIC => check::<install::Result>(payload),
         persistence::Save::TOPIC => check::<persistence::Save>(payload),
         _ => return None,
     };

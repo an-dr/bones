@@ -12,7 +12,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `os/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -1154,29 +1154,6 @@ One monitor.
 | `work_h` | `i32` | |
 | `corner_radius` | `i32` | how round the desktop draws window corners here, in pixels; 0 where square |
 
-## `desktop/*`
-
-Request and result for registering one application with the desktop (ADR-036). Which application, and under which names, is fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
-
-### `desktop/request`
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `request_id` | `u32` | chosen by the caller, echoed on the result |
-| `action` | `u8` | `0` register, `1` unregister, `2` status |
-
-### `desktop/result`
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `request_id` | `u32` | the request this answers |
-| `tag` | `u8` | which variant follows, below |
-
-| Tag | Variant | Fields after the tag |
-| ---: | --- | --- |
-| 0 | registered | `registered`: `bool` — whether every part of the registration is now present |
-| 1 | failed | `reason`: `str-rest` |
-
 ## `os/*`
 
 Desktop OS capabilities. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
@@ -1208,23 +1185,26 @@ Desktop OS capabilities. Every completion is broadcast on os/reply with host-sta
 | `value` | `str` | the answer: clipboard text, a chosen path, or for a fetch `{content-type};base64,{data}` |
 | `error` | `str` | why the action failed; empty unless it did |
 
-## `upgrader/*`
+## `install/*`
 
-Request and result for self-update (ADR-037). Where releases come from is fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
+Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-054). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
 
-### `upgrader/request`
+### `install/request`
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `request_id` | `u32` | chosen by the caller, echoed on the result |
-| `action` | `u8` | `0` check, `1` stage, `2` install, `3` last-applied |
+| `action` | `u8` | `0` check, `1` stage, `2` install, `3` last-applied, `4` register, `5` unregister, `6` registration-status |
 
 - **check** reads the release manifest and reports whether it is newer than the running version.
 - **stage** downloads and verifies a newer release into its own version folder; the launcher starts it next time.
 - **install** copies the running build into the install location — the "install this portable copy" action.
 - **last-applied** reports the version that ran before this one, so an application can say it was just updated.
+- **register** writes the application's desktop registration: its entry in the application list and, when configured, its folder action.
+- **unregister** removes every part of it.
+- **registration-status** reports whether every part is present.
 
-### `upgrader/result`
+### `install/result`
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1239,6 +1219,7 @@ Request and result for self-update (ADR-037). Where releases come from is fixed 
 | 3 | installed | `fresh`: `bool` — true when nothing was installed before, so the files went straight to the install location |
 | 4 | last-applied | `has_previous`: `bool`; `previous`: `str`; `current`: `str-rest` |
 | 5 | failed | `reason`: `str-rest` |
+| 6 | registered | `registered`: `bool` — whether every part of the registration is now present |
 
 `has_previous` is false on the first run of an installed application and on every run outside an install; `previous` is then empty. An application shows "updated" only when `has_previous` is true and `previous` differs from `current`.
 

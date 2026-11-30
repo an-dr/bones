@@ -59,3 +59,16 @@ fn os_reply_preserves_the_caller_identity() {
         Ok(Inbound::OsReply(reply))
     );
 }
+
+#[test]
+fn install_result_decodes_to_its_variant() {
+    let result = InstallResult {
+        request_id: 7,
+        outcome: bones_messages::install::Outcome::Registered { registered: true },
+    };
+    let bytes = result.encode();
+    assert_eq!(
+        Inbound::decode(InstallResult::TOPIC, &bytes),
+        Ok(Inbound::InstallResult(result))
+    );
+}

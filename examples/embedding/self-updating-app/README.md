@@ -2,7 +2,7 @@
 
 An application that replaces itself with a newer copy, and the launcher that starts whichever copy is current.
 
-This is the shape every desktop application shipping outside a store ends up needing, and the upgrade module is the part of it that is the same for everyone: comparing versions, unpacking into version folders, replacing an entry point, rolling back. What an application supplies is its identity, a way to fetch bytes, and the decision about when to update.
+This is the shape every desktop application shipping outside a store ends up needing, and the install module is the part of it that is the same for everyone: comparing versions, unpacking into version folders, replacing an entry point, rolling back. What an application supplies is its identity, a way to fetch bytes, and the decision about when to update.
 
 ## Why two binaries
 
@@ -30,9 +30,9 @@ $env:DEMO_APP_INSTALL_DIR = '.../dist/app'   # PowerShell
 .../dist/app/demo --previous --rollback                 # back to 1.0.0
 ```
 
-The update runs through the kernel's `upgrade` module, the way a page or an extension would ask for one: the app builds a headless kernel with `.upgrade(config)`, publishes `upgrader/request` with the stage action, and waits for the `upgrader/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-037](../../../docs/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)).
+The update runs through the kernel's `install` module, the way a page or an extension would ask for one: the app builds a headless kernel with `.install(config)`, publishes `install/request` with the stage action, and waits for `install/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-054](../../../docs/adr/ADR-054-installation-is-one-optional-module.md)).
 
-The app fetches over `file://` rather than HTTPS, so the example needs no server: `UpgradeConfig::fetch` swaps in its own `Fetch`. `Fetch` is one method wide for exactly this reason. A real app leaves it unset and gets the module's HTTPS download.
+The app fetches over `file://` rather than HTTPS, so the example needs no server: `InstallConfig::fetch` supplies its own `Fetch`. A real app enables `install-download` and leaves it unset for HTTPS.
 
 ## Installing and registering
 
@@ -41,18 +41,18 @@ demo-app --install      # copy this build into the install location, then regist
 demo-app --unregister   # remove the registration; the installed files stay
 ```
 
-`--install` is what a real application's installer step looks like: `UpgradeModule::install` places the files — a fresh install, or a new version folder beside an existing one — and then `bones_module_desktop::register` adds the installed launcher to the application list and as "Open in Bones Demo App" on folders. Two crates called one after the other, because replacing versions and appearing on the desktop are separate jobs ([ADR-036](../../../docs/adr/ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md)). It registers on the real desktop, so run `--unregister` afterwards.
+`--install` uses `InstallModule::install` to place the files — a fresh install, or a new version folder beside an existing one — then the same module's plain `register` function adds the installed launcher to the application list and as "Open in Bones Demo App" on folders. It registers on the real desktop, so run `--unregister` afterwards.
 
 ## Identity
 
-The upgrade module spells no application into itself. The application composes its identity from four build-time names through `option_env!`, in [app/.cargo/config.toml](app/.cargo/config.toml):
+The install module spells no application into itself. The application composes its identity from four build-time names through `option_env!`, in [app/.cargo/config.toml](app/.cargo/config.toml):
 
-| Variable | This example | What it names |
-| --- | --- | --- |
-| `UPGRADER_INSTALL_DIR_NAME` | `.demo-app` | the folder under the user's home |
-| `UPGRADER_INSTALL_ENV_VAR` | `DEMO_APP_INSTALL_DIR` | the override, used here to install into `dist/` instead of `~` |
-| `UPGRADER_LAUNCHER_STEM` | `demo` | the entry point users run |
-| `UPGRADER_APP_STEM` | `demo-app` | the executable inside a version folder |
+| Variable                    | This example           | What it names                                                  |
+| --------------------------- | ---------------------- | -------------------------------------------------------------- |
+| `UPGRADER_INSTALL_DIR_NAME` | `.demo-app`            | the folder under the user's home                               |
+| `UPGRADER_INSTALL_ENV_VAR`  | `DEMO_APP_INSTALL_DIR` | the override, used here to install into `dist/` instead of `~` |
+| `UPGRADER_LAUNCHER_STEM`    | `demo`                 | the entry point users run                                      |
+| `UPGRADER_APP_STEM`         | `demo-app`             | the executable inside a version folder                         |
 
 Both binaries are built with matching executable names. The launcher uses its own directory as the installation root and reads no configuration file.
 
@@ -62,5 +62,5 @@ The xtask build also sets these as real environment variables. Cargo merges `[en
 
 - **The checksum is optional in the manifest format and supplied here.** `download_asset_verified` refuses a mismatch outright, treating a truncated download exactly like a network failure rather than unpacking it.
 - **`Ok(None)` is not an error.** A manifest that has not been published yet is a normal answer, which is why `Fetch::fetch_url` returns an `Option`.
-- **The launcher only selects and launches.** `--previous` selects the previous installed version without deleting anything. Application flags, including `--version`, `--help`, and `--rollback`, are forwarded. To recover, `demo --previous --rollback` starts the previous application and lets its upgrade module remove the newest version. The launcher detaches; run `demo-app` directly when a terminal needs to wait for command output.
+- **The launcher only selects and launches.** `--previous` selects the previous installed version without deleting anything. Application flags, including `--version`, `--help`, and `--rollback`, are forwarded. To recover, `demo --previous --rollback` starts the previous application and lets its install module remove the newest version. The launcher detaches; run `demo-app` directly when a terminal needs to wait for command output.
 - **`build.rs` declares `rerun-if-env-changed`.** `option_env!` is invisible to cargo, so without it, building 1.1.0 then 1.0.0 from one source tree silently reuses the first binary — and the example would demonstrate an update that never happened.

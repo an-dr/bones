@@ -1,5 +1,7 @@
 # ADR-039: Versioning is pure, the launcher launches, and the upgrade module owns installation
 
+Superseded by [ADR-054](ADR-054-installation-is-one-optional-module.md).
+
 ## Problem
 
 The self-update crate combines launching, installation, downloads, application identity, and version arithmetic. Moving those responsibilities into one module would still leave a standalone upgrading library behind a different name. The application and launcher need common version semantics, not a common update engine.

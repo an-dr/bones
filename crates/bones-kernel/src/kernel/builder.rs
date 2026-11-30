@@ -397,25 +397,11 @@ impl Kernel {
         self
     }
 
-    /// Lets a page or guest register, unregister, or check this application's
-    /// desktop registration over `desktop/*` (ADR-036). What is registered --
-    /// names, icon, executable -- is `integration`, fixed here. The window
-    /// reports `integration.id` as its app id unless [`Kernel::app_id`] set
-    /// another, so the desktop shows the registered icon for it.
-    #[cfg(feature = "desktop")]
-    pub fn desktop(mut self, integration: bones_module_desktop::Integration<'static>) -> Self {
-        #[cfg(feature = "presentation")]
-        if self.app_id.is_none() {
-            self.app_id = Some(integration.id.to_string());
-        }
-        self.module(bones_module_desktop::DesktopModule::new(integration))
-    }
-
     /// The id the window reports to the desktop: the Wayland app id and the
     /// X11 window class. Desktops such as GNOME, KDE Plasma, and COSMIC match
     /// it with the application's desktop entry, `<id>.desktop`, to show its
     /// name and icon for the window, so it must equal the id the application
-    /// registers with (`desktop::Integration::id`). No effect without
+    /// registers with (`install::Integration::id`). No effect without
     /// `.window(...)`.
     #[cfg(feature = "presentation")]
     pub fn app_id(mut self, id: impl Into<String>) -> Self {
@@ -423,12 +409,18 @@ impl Kernel {
         self
     }
 
-    /// Lets a page or guest check for, stage, and install updates over
-    /// `upgrader/*` (ADR-037). Where releases come from is `config`, fixed
-    /// here; a guest chooses only the action.
-    #[cfg(feature = "upgrade")]
-    pub fn upgrade(self, config: bones_module_upgrade::UpgradeConfig) -> Self {
-        self.module(bones_module_upgrade::UpgradeModule::new(config))
+    /// Installs, updates, and registers the composition-fixed application
+    /// over `install/*` (ADR-054). A guest chooses only the action.
+    #[cfg(feature = "install")]
+    #[allow(unused_mut)] // app_id is only present with presentation.
+    pub fn install(mut self, config: bones_module_lifecycle::InstallConfig) -> Self {
+        #[cfg(feature = "presentation")]
+        if self.app_id.is_none() {
+            if let Some(integration) = &config.integration {
+                self.app_id = Some(integration.id.to_string());
+            }
+        }
+        self.module(bones_module_lifecycle::InstallModule::new(config))
     }
 
     /// Opens the loopback devtools channel when the environment variable

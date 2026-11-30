@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -1799,44 +1799,6 @@
       ]
     },
     {
-      "name": "desktop/*",
-      "description": "Request and result for registering one application with the desktop (ADR-036). Which application, and under which names, is fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.",
-      "entries": [
-        {
-          "topics": ["desktop/request"],
-          "payload": {
-            "fields": [
-              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
-              {
-                "name": "action",
-                "type": "u8",
-                "values": [
-                  { "value": 0, "name": "register" },
-                  { "value": 1, "name": "unregister" },
-                  { "value": 2, "name": "status" }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "topics": ["desktop/result"],
-          "payload": {
-            "fields": [
-              { "name": "request_id", "type": "u32", "meaning": "the request this answers" }
-            ],
-            "union": {
-              "tag": "tag",
-              "variants": [
-                { "tag": 0, "name": "registered", "fields": [{ "name": "registered", "type": "bool", "meaning": "whether every part of the registration is now present" }] },
-                { "tag": 1, "name": "failed", "fields": [{ "name": "reason", "type": "str-rest" }] }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "os/*",
       "description": "Desktop OS capabilities. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.",
       "entries": [
@@ -1910,11 +1872,11 @@
       ]
     },
     {
-      "name": "upgrader/*",
-      "description": "Request and result for self-update (ADR-037). Where releases come from is fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.",
+      "name": "install/*",
+      "description": "Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-054). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.",
       "entries": [
         {
-          "topics": ["upgrader/request"],
+          "topics": ["install/request"],
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
@@ -1925,15 +1887,15 @@
                   { "value": 0, "name": "check" },
                   { "value": 1, "name": "stage" },
                   { "value": 2, "name": "install" },
-                  { "value": 3, "name": "last-applied" }
+                  { "value": 3, "name": "last-applied" }, { "value": 4, "name": "register" }, { "value": 5, "name": "unregister" }, { "value": 6, "name": "registration-status" }
                 ]
               }
             ]
           },
-          "notes": "- **check** reads the release manifest and reports whether it is newer than the running version.\n- **stage** downloads and verifies a newer release into its own version folder; the launcher starts it next time.\n- **install** copies the running build into the install location — the \"install this portable copy\" action.\n- **last-applied** reports the version that ran before this one, so an application can say it was just updated."
+          "notes": "- **check** reads the release manifest and reports whether it is newer than the running version.\n- **stage** downloads and verifies a newer release into its own version folder; the launcher starts it next time.\n- **install** copies the running build into the install location — the \"install this portable copy\" action.\n- **last-applied** reports the version that ran before this one, so an application can say it was just updated.\n- **register** writes the application's desktop registration: its entry in the application list and, when configured, its folder action.\n- **unregister** removes every part of it.\n- **registration-status** reports whether every part is present."
         },
         {
-          "topics": ["upgrader/result"],
+          "topics": ["install/result"],
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "the request this answers" }
@@ -1946,7 +1908,7 @@
                 { "tag": 2, "name": "staged", "fields": [{ "name": "version", "type": "str-rest", "meaning": "staged for the next start" }] },
                 { "tag": 3, "name": "installed", "fields": [{ "name": "fresh", "type": "bool", "meaning": "true when nothing was installed before, so the files went straight to the install location" }] },
                 { "tag": 4, "name": "last-applied", "fields": [{ "name": "has_previous", "type": "bool" }, { "name": "previous", "type": "str" }, { "name": "current", "type": "str-rest" }] },
-                { "tag": 5, "name": "failed", "fields": [{ "name": "reason", "type": "str-rest" }] }
+                { "tag": 5, "name": "failed", "fields": [{ "name": "reason", "type": "str-rest" }] }, { "tag": 6, "name": "registered", "fields": [{ "name": "registered", "type": "bool", "meaning": "whether every part of the registration is now present" }] }
               ]
             }
           },
