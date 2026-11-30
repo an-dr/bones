@@ -1,6 +1,6 @@
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, Level};
-use bones_wasm_sdk::messages::tick::Tick;
-use bones_wasm_sdk::{bus, Guest};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_messages::guest::{bus, Guest};
+use bones_messages::tick::Tick;
 
 struct Component;
 
@@ -29,4 +29,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn engine_and_abi_pins_move_and_other_lines_stay() {
     let manifest = "[dependencies]\n\
-        bones-wasm-sdk = { git = \"https://x\", tag = \"abi-v1.3.0\" }\n\
+        bones-messages = { git = \"https://x\", tag = \"abi-v1.3.0\" }\n\
         bones-test = { git = \"https://x\", tag = \"v3.1.0\" }\n\
         other = { git = \"https://y\", branch = \"main\" }\n\
         serde = \"1\"\n";
@@ -11,7 +11,7 @@ fn engine_and_abi_pins_move_and_other_lines_stay() {
     assert_eq!(
         updated,
         "[dependencies]\n\
-         bones-wasm-sdk = { git = \"https://x\", tag = \"abi-v1.4.0\" }\n\
+         bones-messages = { git = \"https://x\", tag = \"abi-v1.4.0\" }\n\
          bones-test = { git = \"https://x\", tag = \"v3.2.0\" }\n\
          other = { git = \"https://y\", branch = \"main\" }\n\
          serde = \"1\"\n"

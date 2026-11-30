@@ -19,7 +19,7 @@ pub const OUTPUT: &str = "agent-plugins/bones-user/skills/bones/references/docs.
 const SOURCES: [&str; 7] = [
     "docs/manual/bones-develop.md",
     "crates/bones-test/README.md",
-    "crates/bones-wasm-sdk/README.md",
+    "crates/bones-messages/README.md",
     "docs/design/extensions.md",
     "crates/bones-kernel/bones-module-devtools/README.md",
     "wit/README.md",

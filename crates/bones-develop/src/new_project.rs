@@ -259,7 +259,7 @@ impl Request {
         };
         template
             .replace("{{name}}", &self.name)
-            .replace("{{sdk_dep}}", &self.dependencies.sdk)
+            .replace("{{guest_dep}}", &self.dependencies.guest)
             .replace("{{test_dep}}", &self.dependencies.test)
             .replace("{{kernel_dep}}", &self.dependencies.kernel)
             .replace("{{kind_config}}", self.kind.config())

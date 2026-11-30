@@ -8,11 +8,11 @@
 //! The facts land on screen through the core `ui/*` vocabulary, so one panel
 //! shows a custom request/reply and a bones-owned message side by side.
 
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, send, Level};
-use bones_wasm_sdk::messages::ui::kinds::Label;
-use bones_wasm_sdk::messages::ui::{Layout, Node, Root, Spec, WidgetProps};
-use bones_wasm_sdk::messages::{DecodeMessage, EncodeMessage};
-use bones_wasm_sdk::{bus, Guest};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, send, Level};
+use bones_messages::guest::{bus, Guest};
+use bones_messages::ui::kinds::Label;
+use bones_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_messages::{DecodeMessage, EncodeMessage};
 use host_facts_messages::{Fact, FactsReply, FactsRequest, ENDPOINT};
 
 /// Asks the native module for one fact.
@@ -82,4 +82,4 @@ impl Guest for Component {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

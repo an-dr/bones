@@ -1,9 +1,4 @@
-//! Theme-free layout, interaction, and gfx command helpers for game UIs.
-//!
-//! Absorbed from the former `game-ui` crate (ADR-025). It stays optional
-//! behind the `game-ui` feature: a game chooses its own colors and flow while
-//! reusing the geometry and input behaviour, and an extension that renders no
-//! in-world UI never compiles it.
+//! Geometry and draw helpers used by this demo's in-world menu.
 
 mod button;
 mod button_layout;

@@ -6,7 +6,7 @@ pub const ENGINE: &str = env!("CARGO_PKG_VERSION");
 /// `bones-messages`'s manifest, which carries the ABI line's version.
 const MESSAGES_MANIFEST: &str = include_str!("../../bones-messages/Cargo.toml");
 
-/// The ABI line: the version `bones-messages` and `bones-wasm-sdk` carry.
+/// The ABI line: the version `bones-messages` carries.
 pub fn abi() -> &'static str {
     abi_from(MESSAGES_MANIFEST).expect("bones-messages/Cargo.toml has a version")
 }

@@ -1,13 +1,13 @@
 use std::cell::{Cell, RefCell};
 
-use bones_wasm_sdk::bindings::bones::extension::host_api::{
+use bones_messages::guest::bindings::bones::extension::host_api::{
     log, request_exit, send, subscribe, Level,
 };
-use bones_wasm_sdk::messages::web::{
+use bones_messages::guest::{bus, Guest, Inbound};
+use bones_messages::web::{
     ClosePanel, Command, OpenPanel, PageMessage, PanelClosed, PanelFailed, PanelOpened,
     PanelSource, SendJson,
 };
-use bones_wasm_sdk::{bus, Guest, Inbound};
 
 /// This extension's own name, as the host stamps it — the stem of the built
 /// `.wasm`, so it tracks the crate name rather than the directory.
@@ -161,4 +161,4 @@ fn send_web(command: Command<'_>) -> bool {
     }
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

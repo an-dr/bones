@@ -1,22 +1,22 @@
-use bones_messages::game_core::{Collision, EntityTransform};
-use bones_messages::input::{
+use crate::game_core::{Collision, EntityTransform};
+use crate::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, MouseWheel,
 };
-use bones_messages::install::Result as InstallResult;
-use bones_messages::instance::Launched;
-use bones_messages::lifecycle::LifecycleEvent;
-use bones_messages::os::{Reply as OsReply, Result as OsResult};
-use bones_messages::renderer::{Captured, DisplayChanged, LogicalCanvas};
-use bones_messages::tick::Tick;
-use bones_messages::tray::Selected as TraySelected;
-use bones_messages::ui::{
+use crate::install::Result as InstallResult;
+use crate::instance::Launched;
+use crate::lifecycle::LifecycleEvent;
+use crate::os::{Reply as OsReply, Result as OsResult};
+use crate::renderer::{Captured, DisplayChanged, LogicalCanvas};
+use crate::tick::Tick;
+use crate::tray::Selected as TraySelected;
+use crate::ui::{
     Appeared, Changed, Clicked, Dropped, KeyPressed, ReachedEnd, Selected, Submitted, Toggled,
     ValueChanged,
 };
-use bones_messages::web::{PageMessage, PanelClosed, PanelFailed, PanelOpened};
-use bones_messages::window::CloseRequested;
-use bones_messages::window_manager::{
+use crate::web::{PageMessage, PanelClosed, PanelFailed, PanelOpened};
+use crate::window::CloseRequested;
+use crate::window_manager::{
     DragEnded as WmDragEnded, DragStarted as WmDragStarted, Dragging as WmDragging,
     HotkeyPressed as WmHotkeyPressed, MenuChosen as WmMenuChosen,
     MonitorsChanged as WmMonitorsChanged, OverlayClicked as WmOverlayClicked,
@@ -24,7 +24,7 @@ use bones_messages::window_manager::{
     WindowMaximized as WmWindowMaximized, WindowMinimized as WmWindowMinimized,
     WindowMoved as WmWindowMoved, WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
 };
-use bones_messages::{DecodeError, DecodeMessage, Message};
+use crate::{DecodeError, DecodeMessage, Message};
 
 /// A message delivered to `on_message`, decoded by its topic.
 ///

@@ -22,9 +22,9 @@ fn a_submodule_pin_is_a_path_into_it_and_a_git_pin_names_the_tag() {
         ["bones-kernel", "--path", "bones/crates/bones-kernel"]
     );
     assert_eq!(
-        Pin::Git("https://x".into()).args("bones-wasm-sdk", "abi-v1.3.0"),
+        Pin::Git("https://x".into()).args("bones-messages", "abi-v1.3.0"),
         [
-            "bones-wasm-sdk",
+            "bones-messages",
             "--git",
             "https://x",
             "--tag",

@@ -2,10 +2,10 @@
 
 use std::cell::{Cell, RefCell};
 
-use bones_wasm_sdk::bindings::bones::extension::host_api::{log, subscribe, Level};
-use bones_wasm_sdk::messages::gfx::{Clear, DrawRect};
-use bones_wasm_sdk::messages::tick::Tick;
-use bones_wasm_sdk::{bus, Guest, Inbound};
+use bones_messages::guest::bindings::bones::extension::host_api::{log, subscribe, Level};
+use bones_messages::gfx::{Clear, DrawRect};
+use bones_messages::tick::Tick;
+use bones_messages::guest::{bus, Guest, Inbound};
 
 const SPEED: f32 = 240.0;
 const SIZE: u32 = 40;
@@ -90,4 +90,4 @@ fn hold(key: &str, amount: f32) {
     HELD.set(held);
 }
 
-bones_wasm_sdk::export!(Component);
+bones_messages::guest::export!(Component);

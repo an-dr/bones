@@ -16,13 +16,8 @@ checksum = "b4388bee8683e3d04af747c73422af53102d2bd24d9eadb6cbc100baef4b43f8"
 
 [[package]]
 name = "bones-messages"
-version = "1.3.0"
-
-[[package]]
-name = "bones-wasm-sdk"
-version = "1.3.0"
+version = "2.0.0"
 dependencies = [
- "bones-messages",
  "wit-bindgen",
 ]
 
@@ -87,7 +82,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 name = "level-demo"
 version = "0.0.0"
 dependencies = [
- "bones-wasm-sdk",
+ "bones-messages",
 ]
 
 [[package]]
