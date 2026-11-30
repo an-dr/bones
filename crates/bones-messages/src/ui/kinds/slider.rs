@@ -10,6 +10,8 @@ pub struct Slider {
     pub min: f32,
     /// The highest value.
     pub max: f32,
+    /// Drawn after the value, such as a unit: `px` or `%`; empty for none.
+    pub suffix: String,
 }
 
 impl WidgetProps for Slider {
@@ -20,6 +22,7 @@ impl WidgetProps for Slider {
             .f32(self.value)
             .f32(self.min)
             .f32(self.max)
+            .str(&self.suffix)
             .finish()
     }
 
@@ -28,7 +31,13 @@ impl WidgetProps for Slider {
         let value = reader.read_f32()?;
         let min = reader.read_f32()?;
         let max = reader.read_f32()?;
+        let suffix = reader.read_str()?.to_string();
         reader.finish()?;
-        Ok(Self { value, min, max })
+        Ok(Self {
+            value,
+            min,
+            max,
+            suffix,
+        })
     }
 }

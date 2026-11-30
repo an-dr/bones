@@ -10,10 +10,13 @@ Turns what a guest requests into what it may do ([ADR-050](../../../docs/adr/ADR
   requests = ["windows", "hotkeys", "overlays"]
 
   [[settings]]
-  id = "gap"
-  label = "Gap between windows"
-  kind = "number"
+  key = "gap"            # a dot nests: border.width
+  type = "int"           # bool, int, number, string, color, choice, keys
+  label = "Gap"
   default = 8
+  min = 0
+  max = 64
+  unit = "px"            # shown after a number's value
   ```
 
 - The user's answer is stored per guest. An unchanged request keeps its answer; a changed one asks again.

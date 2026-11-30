@@ -484,7 +484,7 @@
             {
               "name": "text-edit",
               "description": "`props` of kind `text-edit`: a one-line field; an edit publishes `ui/changed`, Enter `ui/submitted`.",
-              "payload": { "fields": [{ "name": "text", "type": "str" }, { "name": "hint", "type": "str", "meaning": "shown while empty; empty for none" }, { "name": "disabled", "type": "bool" }, { "name": "focused", "type": "bool", "meaning": "takes the keyboard focus" }] }
+              "payload": { "fields": [{ "name": "text", "type": "str" }, { "name": "hint", "type": "str", "meaning": "shown while empty; empty for none" }, { "name": "disabled", "type": "bool" }, { "name": "focused", "type": "bool", "meaning": "takes the keyboard focus" }, { "name": "error", "type": "str", "meaning": "why the text is refused, shown below a red outline; empty while valid" }] }
             },
             {
               "name": "button",
@@ -523,8 +523,8 @@
             },
             {
               "name": "slider",
-              "description": "`props` of kind `slider`: a value between bounds; a drag publishes `ui/value`.",
-              "payload": { "fields": [{ "name": "value", "type": "f32" }, { "name": "min", "type": "f32" }, { "name": "max", "type": "f32" }] }
+              "description": "`props` of kind `slider`: a value between bounds, with an optional unit after it; a drag publishes `ui/value`.",
+              "payload": { "fields": [{ "name": "value", "type": "f32" }, { "name": "min", "type": "f32" }, { "name": "max", "type": "f32" }, { "name": "suffix", "type": "str", "meaning": "drawn after the value, such as a unit; empty for none" }] }
             },
             { "name": "color-picker", "description": "`props` of kind `color-picker`: a colour swatch that opens a picker; a change publishes `ui/changed` with the colour as `#rrggbb`, or `#rrggbbaa` when `alpha` is on.", "payload": { "fields": [ { "name": "color", "type": "str", "meaning": "#rrggbb or #rrggbbaa" }, { "name": "alpha", "type": "bool", "meaning": "offer an opacity slider as well" } ] } },
             {

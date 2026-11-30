@@ -12,6 +12,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Added
 
 - **A colour picker.** The `color-picker` kind shows a swatch that opens a picker, with optional opacity, and reports a change as `ui/changed` with `#rrggbb` text.
+- **Refused text and units.** A `TextEdit` with `.error(...)` draws a red outline and the reason below it, and a `Slider` shows its `suffix` after the value.
 - **Settings rows.** A `Labelled` layout puts its first child, a caption, on the left and its controls on the right edge.
 - **Tabs.** A `Tabs` layout shows one page at a time behind a row of tabs named by each page's first `strong` or `label`, keeps the chosen page, and reports a change as `ui/selected`.
 - **Window management.** The `window-manager` feature adds `bones_kernel::window_manager`, a module that reports the desktop's windows and monitors and moves, focuses, minimizes, and restores windows, registers global hotkeys, and draws overlays and popup menus for guests, with backends for Windows, X11 sessions on Linux, KDE Plasma 6 on Wayland, and COSMIC, which reports windows and focuses, minimizes, and restores them but places them itself (ADR-053).
@@ -20,7 +21,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **A tray icon.** The `tray` feature adds `bones_kernel::tray::Tray`, a module on SDL's tray API for Windows, macOS, and Linux desktops with a StatusNotifierItem tray. Its menu is set over `tray/menu` and picks arrive on `tray/selected`; it can keep the application running with the window closed or started hidden, and without a tray on the desktop it does nothing (ADR-052).
 - **`window-control` shows a hidden window.** `WindowControl::raise` shows the window before restoring and raising it.
 - **Lua guests.** The `lua` feature adds `bones_kernel::lua`: guests as folders of Luau source, edited in any text editor and reloaded in place, with the WASM host's contract — lifecycle, watchdog, quarantine, hot reload, and deny-lists (ADR-051). `bones.encode` and `bones.decode` turn a core topic's payload into a table of its named fields and back.
-- **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, merged with the user's stored values.
+- **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, with an optional unit for numbers, merged with the user's stored values.
 
 ### Changed
 
@@ -32,6 +33,13 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **Rounded corners.** Buttons, check boxes, and every other rounded ui shape no longer show grey arcs at their corners: edges faded toward transparent black instead of toward the shape's colour.
 
 ## Unreleased (ABI)
+
+A major version: two widget kinds carry a new field.
+
+### Changed
+
+- **Breaking:** `text-edit` props end with `error`, the reason the text is refused: the field draws a red outline and shows it below. Empty keeps the field as before; rebuild extensions against the new SDK.
+- **Breaking:** `slider` props end with `suffix`, drawn after the value, such as a unit. Empty keeps the slider as before.
 
 ### Added
 

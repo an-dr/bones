@@ -3,8 +3,8 @@ use crate::{DecodeError, Reader, Writer};
 
 /// A single-line text field. Kind `"text-edit"`; an edit reports `Changed`
 /// with its id and the new text, and Enter reports `Submitted`. Build one
-/// with `TextEdit::new(text)`, then `.hint(...)`, `.disabled(...)`, or
-/// `.focused(true)` as needed.
+/// with `TextEdit::new(text)`, then `.hint(...)`, `.disabled(...)`,
+/// `.focused(true)`, or `.error(...)` as needed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextEdit {
     /// The field's current text.
@@ -15,6 +15,9 @@ pub struct TextEdit {
     pub disabled: bool,
     /// Takes the keyboard focus, as a dialog's first field does.
     pub focused: bool,
+    /// Why the text is refused: the field draws a red outline and shows this
+    /// below it. Empty while the text is valid.
+    pub error: String,
 }
 
 impl TextEdit {
@@ -25,6 +28,7 @@ impl TextEdit {
             hint: String::new(),
             disabled: false,
             focused: false,
+            error: String::new(),
         }
     }
 
@@ -37,6 +41,12 @@ impl TextEdit {
     /// Greys the field out when `disabled`.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Marks the text as refused, for `error`; empty clears it.
+    pub fn error(mut self, error: impl Into<String>) -> Self {
+        self.error = error.into();
         self
     }
 
@@ -56,6 +66,7 @@ impl WidgetProps for TextEdit {
             .str(&self.hint)
             .u8(u8::from(self.disabled))
             .u8(u8::from(self.focused))
+            .str(&self.error)
             .finish()
     }
 
@@ -66,6 +77,7 @@ impl WidgetProps for TextEdit {
             hint: reader.read_str()?.to_owned(),
             disabled: reader.read_u8()? != 0,
             focused: reader.read_u8()? != 0,
+            error: reader.read_str()?.to_owned(),
         };
         reader.finish()?;
         Ok(edit)
