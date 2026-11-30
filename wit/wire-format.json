@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -947,6 +947,851 @@
               { "name": "id", "type": "str", "meaning": "the picked entry's id" }
             ]
           }
+        }
+      ]
+    },
+    {
+      "name": "window-manager/*",
+      "description": "The desktop's windows, monitors, global hotkeys, overlays, and popup menus, as the `window-manager` module reports and controls them (ADR-053). Ids are `u32`, and 0 means none. A request the desktop does not allow is ignored; the snapshot's capabilities say which.",
+      "entries": [
+        {
+          "topics": [
+            "window-manager/window-opened"
+          ],
+          "description": "A window appeared, or came back from being minimized.",
+          "payload": {
+            "fields": [
+              {
+                "name": "window",
+                "type": "window"
+              }
+            ]
+          },
+          "types": [
+            {
+              "name": "window",
+              "description": "One top-level window.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32",
+                    "meaning": "stable while the window exists"
+                  },
+                  {
+                    "name": "title",
+                    "type": "str"
+                  },
+                  {
+                    "name": "class",
+                    "type": "str",
+                    "meaning": "the program's window class, or app id on Wayland"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the frame: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "monitor",
+                    "type": "u32",
+                    "meaning": "the monitor holding most of it"
+                  },
+                  {
+                    "name": "minimized",
+                    "type": "bool"
+                  },
+                  {
+                    "name": "maximized",
+                    "type": "bool"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "topics": [
+            "window-manager/window-closed",
+            "window-manager/window-focused",
+            "window-manager/window-minimized"
+          ],
+          "description": "A window closed, took the focus, or was minimized.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/window-moved"
+          ],
+          "description": "A window's position or size changed, for any reason.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "x",
+                "type": "i32",
+                "meaning": "the frame: left edge, in screen pixels"
+              },
+              {
+                "name": "y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "h",
+                "type": "i32",
+                "meaning": "height"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/window-settled"
+          ],
+          "description": "The frame a window took after a requested move, sent whether or not it matches: a window may refuse a size.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "x",
+                "type": "i32",
+                "meaning": "the frame: left edge, in screen pixels"
+              },
+              {
+                "name": "y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "h",
+                "type": "i32",
+                "meaning": "height"
+              },
+              {
+                "name": "requested_x",
+                "type": "i32",
+                "meaning": "the frame it was asked to take: left edge, in screen pixels"
+              },
+              {
+                "name": "requested_y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "requested_w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "requested_h",
+                "type": "i32",
+                "meaning": "height"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/window-maximized"
+          ],
+          "description": "A window was maximized or restored from maximized.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "maximized",
+                "type": "bool"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/drag-started"
+          ],
+          "description": "The user started dragging or resizing a window.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "cursor_x",
+                "type": "i32",
+                "meaning": "the pointer, in screen pixels"
+              },
+              {
+                "name": "cursor_y",
+                "type": "i32"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/dragging",
+            "window-manager/drag-ended"
+          ],
+          "description": "A drag or resize in progress, at most once a frame, and its end.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "x",
+                "type": "i32",
+                "meaning": "the frame: left edge, in screen pixels"
+              },
+              {
+                "name": "y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "h",
+                "type": "i32",
+                "meaning": "height"
+              },
+              {
+                "name": "cursor_x",
+                "type": "i32",
+                "meaning": "the pointer, in screen pixels"
+              },
+              {
+                "name": "cursor_y",
+                "type": "i32"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/monitors-changed"
+          ],
+          "description": "A monitor was connected, removed, moved, or rescaled.",
+          "payload": {
+            "fields": [
+              {
+                "name": "count",
+                "type": "u16",
+                "meaning": "number of monitors that follow"
+              },
+              {
+                "name": "monitors",
+                "type": {
+                  "list": "monitor",
+                  "count": "count"
+                },
+                "meaning": "every monitor now"
+              }
+            ]
+          },
+          "types": [
+            {
+              "name": "monitor",
+              "description": "One monitor.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the whole monitor: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "work_x",
+                    "type": "i32",
+                    "meaning": "the part panels and taskbars leave free"
+                  },
+                  {
+                    "name": "work_y",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_w",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_h",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "corner_radius",
+                    "type": "i32",
+                    "meaning": "how round the desktop draws window corners here, in pixels; 0 where square"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "topics": [
+            "window-manager/hotkey-pressed",
+            "window-manager/overlay-clicked"
+          ],
+          "description": "A registered hotkey was pressed, or an overlay's badge clicked.",
+          "payload": {
+            "fields": [
+              {
+                "name": "owner",
+                "type": "str",
+                "meaning": "the endpoint that registered it"
+              },
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the id it chose"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/menu-chosen"
+          ],
+          "description": "A popup menu closed.",
+          "payload": {
+            "fields": [
+              {
+                "name": "owner",
+                "type": "str",
+                "meaning": "the endpoint that opened it"
+              },
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the id it gave the menu"
+              },
+              {
+                "name": "chosen",
+                "type": "bool",
+                "meaning": "false when the menu was dismissed"
+              },
+              {
+                "name": "item",
+                "type": "u32",
+                "meaning": "the picked entry's id; 0 when dismissed"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/focus",
+            "window-manager/minimize",
+            "window-manager/restore"
+          ],
+          "description": "Gives a window the focus, bringing it to the front; minimizes it; or shows it at its normal size without the focus.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/move"
+          ],
+          "description": "Moves and resizes a window.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "u32",
+                "meaning": "the window"
+              },
+              {
+                "name": "x",
+                "type": "i32",
+                "meaning": "the frame to give it: left edge, in screen pixels"
+              },
+              {
+                "name": "y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "h",
+                "type": "i32",
+                "meaning": "height"
+              },
+              {
+                "name": "raise",
+                "type": "bool",
+                "meaning": "also bring it to the front"
+              },
+              {
+                "name": "delay",
+                "type": "u32",
+                "meaning": "milliseconds to wait first; 0 moves it at once"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/trace"
+          ],
+          "description": "Turns the module's trace file on or off for the sender; it records what it sees and does while any sender has it on.",
+          "payload": {
+            "fields": [
+              {
+                "name": "on",
+                "type": "bool"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/register-hotkey"
+          ],
+          "description": "Registers a global hotkey for the sender, or replaces its keys.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the sender's name for it"
+              },
+              {
+                "name": "keys",
+                "type": "str",
+                "meaning": "such as alt+shift+left or capslock"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/unregister-hotkey",
+            "window-manager/clear-overlay"
+          ],
+          "description": "Removes one of the sender's hotkeys or overlays.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the sender's id for it"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/set-overlay"
+          ],
+          "description": "Draws or replaces one of the sender's overlays: a border, optionally filled, or a round badge, above the windows, taking no input but a badge's click.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the sender's id for it"
+              },
+              {
+                "name": "x",
+                "type": "i32",
+                "meaning": "where; a height of 0 draws a horizontal line: left edge, in screen pixels"
+              },
+              {
+                "name": "y",
+                "type": "i32",
+                "meaning": "top edge"
+              },
+              {
+                "name": "w",
+                "type": "i32",
+                "meaning": "width"
+              },
+              {
+                "name": "h",
+                "type": "i32",
+                "meaning": "height"
+              },
+              {
+                "name": "color",
+                "type": "str",
+                "meaning": "#rrggbb"
+              },
+              {
+                "name": "width",
+                "type": "i32",
+                "meaning": "border thickness in pixels"
+              },
+              {
+                "name": "fill",
+                "type": "f32",
+                "meaning": "opacity of a fill inside the border, 0 to 1; 0 draws none"
+              },
+              {
+                "name": "radius",
+                "type": "i32",
+                "meaning": "corner radius of the border's inner edge; 0 is square"
+              },
+              {
+                "name": "badge",
+                "type": "str",
+                "meaning": "text in a filled circle that takes clicks; empty draws a border"
+              },
+              {
+                "name": "attach",
+                "type": "u32",
+                "meaning": "the window it sits just above, so windows in front of it cover it too; 0 floats it above every window"
+              },
+              {
+                "name": "fade_in",
+                "type": "u32",
+                "meaning": "fades a new border in over this many milliseconds; 0 shows it at once"
+              }
+            ]
+          }
+        },
+        {
+          "topics": [
+            "window-manager/menu"
+          ],
+          "description": "Opens a popup menu for the sender at a screen position.",
+          "payload": {
+            "fields": [
+              {
+                "name": "id",
+                "type": "str",
+                "meaning": "the sender's id for it"
+              },
+              {
+                "name": "at_x",
+                "type": "i32",
+                "meaning": "where its top-left corner goes"
+              },
+              {
+                "name": "at_y",
+                "type": "i32"
+              },
+              {
+                "name": "accent",
+                "type": "str",
+                "meaning": "#rrggbb marking the checked entry and the one under the pointer; empty for the desktop's own"
+              },
+              {
+                "name": "count",
+                "type": "u16",
+                "meaning": "number of entries that follow"
+              },
+              {
+                "name": "items",
+                "type": {
+                  "list": "item",
+                  "count": "count"
+                },
+                "meaning": "the entries, top to bottom"
+              }
+            ]
+          },
+          "types": [
+            {
+              "name": "item",
+              "description": "One menu entry.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32",
+                    "meaning": "echoed by window-manager/menu-chosen"
+                  },
+                  {
+                    "name": "label",
+                    "type": "str"
+                  },
+                  {
+                    "name": "checked",
+                    "type": "bool",
+                    "meaning": "marked as the current choice"
+                  },
+                  {
+                    "name": "window",
+                    "type": "u32",
+                    "meaning": "the window it stands for, whose icon and program it shows; 0 for none"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "topics": [
+            "window-manager/snapshot"
+          ],
+          "description": "The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.",
+          "payload": {
+            "fields": [
+              {
+                "name": "list",
+                "type": "bool",
+                "meaning": "capability: reports windows"
+              },
+              {
+                "name": "move_windows",
+                "type": "bool",
+                "meaning": "capability: moves and resizes windows"
+              },
+              {
+                "name": "focus",
+                "type": "bool",
+                "meaning": "capability: gives a window the focus"
+              },
+              {
+                "name": "minimize",
+                "type": "bool",
+                "meaning": "capability: minimizes and restores"
+              },
+              {
+                "name": "hotkeys",
+                "type": "bool",
+                "meaning": "capability: global hotkeys"
+              },
+              {
+                "name": "overlays",
+                "type": "bool",
+                "meaning": "capability: overlays"
+              },
+              {
+                "name": "menus",
+                "type": "bool",
+                "meaning": "capability: popup menus"
+              },
+              {
+                "name": "platform",
+                "type": "str",
+                "meaning": "the backend, such as windows, x11, kde, or cosmic; none with every capability off"
+              },
+              {
+                "name": "window_count",
+                "type": "u16"
+              },
+              {
+                "name": "windows",
+                "type": {
+                  "list": "window",
+                  "count": "window_count"
+                },
+                "meaning": "every top-level window"
+              },
+              {
+                "name": "monitor_count",
+                "type": "u16"
+              },
+              {
+                "name": "monitors",
+                "type": {
+                  "list": "monitor",
+                  "count": "monitor_count"
+                },
+                "meaning": "every monitor"
+              },
+              {
+                "name": "focused",
+                "type": "u32",
+                "meaning": "the focused window; 0 for none"
+              }
+            ]
+          },
+          "types": [
+            {
+              "name": "window",
+              "description": "One top-level window.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32",
+                    "meaning": "stable while the window exists"
+                  },
+                  {
+                    "name": "title",
+                    "type": "str"
+                  },
+                  {
+                    "name": "class",
+                    "type": "str",
+                    "meaning": "the program's window class, or app id on Wayland"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the frame: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "monitor",
+                    "type": "u32",
+                    "meaning": "the monitor holding most of it"
+                  },
+                  {
+                    "name": "minimized",
+                    "type": "bool"
+                  },
+                  {
+                    "name": "maximized",
+                    "type": "bool"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "monitor",
+              "description": "One monitor.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the whole monitor: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "work_x",
+                    "type": "i32",
+                    "meaning": "the part panels and taskbars leave free"
+                  },
+                  {
+                    "name": "work_y",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_w",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_h",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "corner_radius",
+                    "type": "i32",
+                    "meaning": "how round the desktop draws window corners here, in pixels; 0 where square"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },

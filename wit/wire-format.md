@@ -12,7 +12,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `desktop/*`, `os/*`, `upgrader/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -852,6 +852,294 @@ One menu entry.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `str` | the picked entry's id |
+
+## `window-manager/*`
+
+The desktop's windows, monitors, global hotkeys, overlays, and popup menus, as the `window-manager` module reports and controls them (ADR-053). Ids are `u32`, and 0 means none. A request the desktop does not allow is ignored; the snapshot's capabilities say which.
+
+### `window-manager/window-opened`
+
+A window appeared, or came back from being minimized.
+
+| Field | Type |
+| --- | --- |
+| `window` | window |
+
+#### window
+
+One top-level window.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | stable while the window exists |
+| `title` | `str` | |
+| `class` | `str` | the program's window class, or app id on Wayland |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `monitor` | `u32` | the monitor holding most of it |
+| `minimized` | `bool` | |
+| `maximized` | `bool` | |
+
+### `window-manager/window-closed`, `window-manager/window-focused`, `window-manager/window-minimized`
+
+A window closed, took the focus, or was minimized.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+
+### `window-manager/window-moved`
+
+A window's position or size changed, for any reason.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+
+### `window-manager/window-settled`
+
+The frame a window took after a requested move, sent whether or not it matches: a window may refuse a size.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `requested_x` | `i32` | the frame it was asked to take: left edge, in screen pixels |
+| `requested_y` | `i32` | top edge |
+| `requested_w` | `i32` | width |
+| `requested_h` | `i32` | height |
+
+### `window-manager/window-maximized`
+
+A window was maximized or restored from maximized.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `maximized` | `bool` | |
+
+### `window-manager/drag-started`
+
+The user started dragging or resizing a window.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `cursor_x` | `i32` | the pointer, in screen pixels |
+| `cursor_y` | `i32` | |
+
+### `window-manager/dragging`, `window-manager/drag-ended`
+
+A drag or resize in progress, at most once a frame, and its end.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `cursor_x` | `i32` | the pointer, in screen pixels |
+| `cursor_y` | `i32` | |
+
+### `window-manager/monitors-changed`
+
+A monitor was connected, removed, moved, or rescaled.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `count` | `u16` | number of monitors that follow |
+| `monitors` | `count` × monitor | every monitor now |
+
+#### monitor
+
+One monitor.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | |
+| `x` | `i32` | the whole monitor: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `work_x` | `i32` | the part panels and taskbars leave free |
+| `work_y` | `i32` | |
+| `work_w` | `i32` | |
+| `work_h` | `i32` | |
+| `corner_radius` | `i32` | how round the desktop draws window corners here, in pixels; 0 where square |
+
+### `window-manager/hotkey-pressed`, `window-manager/overlay-clicked`
+
+A registered hotkey was pressed, or an overlay's badge clicked.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `owner` | `str` | the endpoint that registered it |
+| `id` | `str` | the id it chose |
+
+### `window-manager/menu-chosen`
+
+A popup menu closed.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `owner` | `str` | the endpoint that opened it |
+| `id` | `str` | the id it gave the menu |
+| `chosen` | `bool` | false when the menu was dismissed |
+| `item` | `u32` | the picked entry's id; 0 when dismissed |
+
+### `window-manager/focus`, `window-manager/minimize`, `window-manager/restore`
+
+Gives a window the focus, bringing it to the front; minimizes it; or shows it at its normal size without the focus.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+
+### `window-manager/move`
+
+Moves and resizes a window.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | the window |
+| `x` | `i32` | the frame to give it: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `raise` | `bool` | also bring it to the front |
+| `delay` | `u32` | milliseconds to wait first; 0 moves it at once |
+
+### `window-manager/trace`
+
+Turns the module's trace file on or off for the sender; it records what it sees and does while any sender has it on.
+
+| Field | Type |
+| --- | --- |
+| `on` | `bool` |
+
+### `window-manager/register-hotkey`
+
+Registers a global hotkey for the sender, or replaces its keys.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | the sender's name for it |
+| `keys` | `str` | such as alt+shift+left or capslock |
+
+### `window-manager/unregister-hotkey`, `window-manager/clear-overlay`
+
+Removes one of the sender's hotkeys or overlays.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | the sender's id for it |
+
+### `window-manager/set-overlay`
+
+Draws or replaces one of the sender's overlays: a border, optionally filled, or a round badge, above the windows, taking no input but a badge's click.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | the sender's id for it |
+| `x` | `i32` | where; a height of 0 draws a horizontal line: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `color` | `str` | #rrggbb |
+| `width` | `i32` | border thickness in pixels |
+| `fill` | `f32` | opacity of a fill inside the border, 0 to 1; 0 draws none |
+| `radius` | `i32` | corner radius of the border's inner edge; 0 is square |
+| `badge` | `str` | text in a filled circle that takes clicks; empty draws a border |
+| `attach` | `u32` | the window it sits just above, so windows in front of it cover it too; 0 floats it above every window |
+| `fade_in` | `u32` | fades a new border in over this many milliseconds; 0 shows it at once |
+
+### `window-manager/menu`
+
+Opens a popup menu for the sender at a screen position.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `str` | the sender's id for it |
+| `at_x` | `i32` | where its top-left corner goes |
+| `at_y` | `i32` | |
+| `accent` | `str` | #rrggbb marking the checked entry and the one under the pointer; empty for the desktop's own |
+| `count` | `u16` | number of entries that follow |
+| `items` | `count` × item | the entries, top to bottom |
+
+#### item
+
+One menu entry.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | echoed by window-manager/menu-chosen |
+| `label` | `str` | |
+| `checked` | `bool` | marked as the current choice |
+| `window` | `u32` | the window it stands for, whose icon and program it shows; 0 for none |
+
+### `window-manager/snapshot`
+
+The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `list` | `bool` | capability: reports windows |
+| `move_windows` | `bool` | capability: moves and resizes windows |
+| `focus` | `bool` | capability: gives a window the focus |
+| `minimize` | `bool` | capability: minimizes and restores |
+| `hotkeys` | `bool` | capability: global hotkeys |
+| `overlays` | `bool` | capability: overlays |
+| `menus` | `bool` | capability: popup menus |
+| `platform` | `str` | the backend, such as windows, x11, kde, or cosmic; none with every capability off |
+| `window_count` | `u16` | |
+| `windows` | `window_count` × window | every top-level window |
+| `monitor_count` | `u16` | |
+| `monitors` | `monitor_count` × monitor | every monitor |
+| `focused` | `u32` | the focused window; 0 for none |
+
+#### window
+
+One top-level window.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | stable while the window exists |
+| `title` | `str` | |
+| `class` | `str` | the program's window class, or app id on Wayland |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `monitor` | `u32` | the monitor holding most of it |
+| `minimized` | `bool` | |
+| `maximized` | `bool` | |
+
+#### monitor
+
+One monitor.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | |
+| `x` | `i32` | the whole monitor: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `work_x` | `i32` | the part panels and taskbars leave free |
+| `work_y` | `i32` | |
+| `work_w` | `i32` | |
+| `work_h` | `i32` | |
+| `corner_radius` | `i32` | how round the desktop draws window corners here, in pixels; 0 where square |
 
 ## `desktop/*`
 

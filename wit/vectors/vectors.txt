@@ -160,6 +160,32 @@ persistence/save 010203 bytes=010203
 
 instance/launched 08002f686f6d652f6d65020003002d2d78010079 cwd=/home/me;count=2;args=--x,y
 
+window-manager/window-opened 0700000001007401006301000000020000000300000004000000090000000001 id=7;title=t;class=c;x=1;y=2;w=3;h=4;monitor=9;minimized=0;maximized=1
+
+window-manager/window-closed 07000000 id=7
+
+window-manager/window-settled 070000000100000002000000030000000400000001000000020000000300000004000000 id=7;x=1;y=2;w=3;h=4;requested_x=1;requested_y=2;requested_w=3;requested_h=4
+
+window-manager/window-maximized 0700000001 id=7;maximized=1
+
+window-manager/dragging 07000000010000000200000003000000040000000500000006000000 id=7;x=1;y=2;w=3;h=4;cursor_x=5;cursor_y=6
+
+window-manager/monitors-changed 010009000000010000000200000003000000040000000100000002000000030000000400000008000000 count=1;monitors=9(1,2,3,4,1,2,3,4,8)
+
+window-manager/hotkey-pressed 050074696c65720a00666f6375735f6c656674 owner=tiler;id=focus_left
+
+window-manager/menu-chosen 050074696c657201006d0102000000 owner=tiler;id=m;chosen=1;item=2
+
+window-manager/move 07000000010000000200000003000000040000000100000000 id=7;x=1;y=2;w=3;h=4;raise=1;delay=0
+
+window-manager/register-hotkey 0a00666f6375735f6c6566740800616c742b6c656674 id=focus_left;keys=alt+left
+
+window-manager/set-overlay 0500666f6375730100000002000000030000000400000007002330306263643403000000000000000800000000000700000000000000 id=focus;x=1;y=2;w=3;h=4;color=#00bcd4;width=3;fill=0;radius=8;badge=;attach=7;fade_in=0
+
+window-manager/menu 01006d050000000600000000000100020000000100770107000000 id=m;at_x=5;at_y=6;accent=;count=1;items=2(w,1,7)
+
+window-manager/snapshot 0100000000000003007831310000000000000000 list=1;move_windows=0;focus=0;minimize=0;hotkeys=0;overlays=0;menus=0;platform=x11;window_count=0;windows=;monitor_count=0;monitors=;focused=0
+
 tray/menu 03004170700100040073686f77040053686f77010101 tooltip=App;count=1;items=show(Show,1,1,1)
 
 tray/selected 040073686f77 id=show
