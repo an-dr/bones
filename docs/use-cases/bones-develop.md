@@ -51,9 +51,9 @@
 ### UC-DEV-04: Compose native modules in the application
 
 - **Actor**: application developer.
-- **Goal**: add native behavior or choose optional WASM and Lua hosts.
+- **Goal**: add native behavior or enable the WASM- and Lua-based extension subsystem.
 - **Flow**: edit the generated `app/src/app.rs` composition and its kernel features.
-- **Success**: the product builds and runs with the selected modules; no unused guest host is required.
+- **Success**: the product builds and runs with the selected modules; no unused part of the extension subsystem is required.
 
 ### UC-DEV-05: Add bones to an existing Rust program
 

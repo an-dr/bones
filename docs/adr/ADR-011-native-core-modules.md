@@ -1,6 +1,6 @@
 # ADR-011: Native core modules — kernel plus consumer-composed modules
 
-Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md) for the stock app distribution.
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) for the stock app distribution.
 
 ## Problem
 

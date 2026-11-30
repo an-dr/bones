@@ -10,7 +10,7 @@ That distinction is enforced by the dependency graph rather than by convention. 
 - `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-040).
 - `window_manager` (with `window-manager`) — `WindowManager`, the window management module, and `native_backend`; compose it with `.module(...)` (ADR-053).
 - `tray` (with `tray`) — `Tray`, the tray icon module; compose it with `.module(...)` after `.window(...)` (ADR-052).
-- `lua` (with `lua`) — `LuaHost`, the Lua guest host module, and `LuaControl`; compose it with `.module(...)` (ADR-051).
+- `lua` (with `lua`) — `LuaHost`, the Lua side of the extension subsystem, and `LuaControl`; compose it with `.module(...)` (ADR-051).
 - `exit`, `display` — `ExitRequest` and `DisplayInfo`, the `exit-request` and `display-info` services.
 - `bus` — `Module`, `ModuleContext`, `Handler`, `Envelope`, the service registry, the budget types, and (with `presentation`) `PlatformEvent` plus `offer_event`.
 - `platform` (with `presentation`) — `Platform`, and `WindowSurface` for the `window-surface` service.

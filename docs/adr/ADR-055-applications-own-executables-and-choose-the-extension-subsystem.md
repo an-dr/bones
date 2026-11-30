@@ -1,4 +1,4 @@
-# ADR-055: Applications own executables and select guest hosts
+# ADR-055: Applications own executables and choose the extension subsystem
 
 Supersedes the stock-app distribution in [ADR-011](ADR-011-native-core-modules.md), the guest game UI decision in [ADR-025](ADR-025-game-ui-is-a-theme-free-guest-toolkit.md), the package distribution in [ADR-030](ADR-030-package-structure-follows-consumer-use-cases.md), and stock-engine installation in [ADR-047](ADR-047-bones-develop-installs-engines-by-tag.md).
 
@@ -8,7 +8,7 @@ The stock `bones` executable makes extensions the default way to build an applic
 
 ## Decision
 
-Every bones application owns a native executable that composes the kernel and its modules. WASM and Lua guest hosts are optional capabilities chosen by that application; neither is required to implement its main behavior. Bones does not distribute a stock application executable.
+Every bones application owns a native executable that composes the kernel and its modules. The extension subsystem, which loads WASM and Lua extensions, is an optional capability chosen by that application; no extension is required to implement its main behavior. Bones does not distribute a stock application executable.
 
 `bones-execs` provides the application scaffold and build support for the application executable and its branded launcher. The scaffold owns the application identity, module choices, and release configuration. The launcher selects an installed version and forwards arguments; the optional install module performs installation, upgrade, and rollback. An application can use the kernel without either installation component.
 

@@ -1,6 +1,6 @@
 # ADR-025: Game UI is a theme-free guest toolkit
 
-Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md).
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md).
 
 ## Problem
 
