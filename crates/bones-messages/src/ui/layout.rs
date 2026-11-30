@@ -95,6 +95,9 @@ pub enum Layout {
     /// ui module keeps the chosen page per node id; choosing a tab reports
     /// `Selected` with this container's id and the page's index.
     Tabs,
+    /// A settings row: the first child, its caption, on the left, and the
+    /// others, its controls, aligned to the right edge.
+    Labelled,
 }
 
 const TAG_VERTICAL: u8 = 0;
@@ -116,6 +119,7 @@ const TAG_RIGHT_TO_LEFT: u8 = 15;
 const TAG_SUBMENU: u8 = 16;
 const TAG_GALLERY: u8 = 17;
 const TAG_TABS: u8 = 18;
+const TAG_LABELLED: u8 = 19;
 
 impl Layout {
     pub(super) fn encode_into(self, writer: Writer) -> Writer {
@@ -157,6 +161,7 @@ impl Layout {
             Layout::Submenu => writer.u8(TAG_SUBMENU),
             Layout::Gallery { row_height, gap } => writer.u8(TAG_GALLERY).u16(row_height).u16(gap),
             Layout::Tabs => writer.u8(TAG_TABS),
+            Layout::Labelled => writer.u8(TAG_LABELLED),
         }
     }
 
@@ -194,6 +199,7 @@ impl Layout {
             TAG_RIGHT_TO_LEFT => Layout::RightToLeft,
             TAG_SUBMENU => Layout::Submenu,
             TAG_TABS => Layout::Tabs,
+            TAG_LABELLED => Layout::Labelled,
             TAG_GALLERY => Layout::Gallery {
                 row_height: reader.read_u16()?,
                 gap: reader.read_u16()?,

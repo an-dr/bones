@@ -505,6 +505,20 @@ impl Walk<'_> {
                 self.tile(ui, id, state_id, image, size, badge, children);
             }
             Layout::Tabs => self.tabs(ui, id, state_id, children),
+            Layout::Labelled => {
+                let Some((caption, controls)) = children.split_first() else {
+                    return;
+                };
+                ui.horizontal(|ui| {
+                    self.node(ui, caption);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        // Right to left: the last control sits at the edge.
+                        for control in controls.iter().rev() {
+                            self.node(ui, control);
+                        }
+                    });
+                });
+            }
             Layout::Gallery { row_height, gap } => {
                 self.gallery(ui, f32::from(row_height), f32::from(gap), children);
             }

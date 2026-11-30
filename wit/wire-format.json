@@ -470,7 +470,8 @@
                       { "name": "row_height", "type": "u16", "meaning": "the height rows aim for, in points" },
                       { "name": "gap", "type": "u16", "meaning": "between items and rows, in points" }
                     ] },
-                  { "tag": 18, "name": "tabs: pages behind a row of tabs; each child is a page whose `strong` or `label` first child names its tab; choosing one reports `ui/selected` with this id and the page index", "fields": [] }
+                  { "tag": 18, "name": "tabs: pages behind a row of tabs; each child is a page whose `strong` or `label` first child names its tab; choosing one reports `ui/selected` with this id and the page index", "fields": [] },
+                  { "tag": 19, "name": "labelled: a settings row, the first child as its caption on the left and the others aligned to the right edge", "fields": [] }
                   ]
                 }
               }
