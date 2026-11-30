@@ -66,7 +66,7 @@ fn every_vector_without_a_list_encodes_and_decodes_exactly() {
             })
             .collect();
         let bytes = catalogue.encode(topic, &given).unwrap();
-        assert_eq!(crate::hex::format(&bytes), hex.replace('-', ""), "{line}");
+        assert_eq!(super::hex::format(&bytes), hex.replace('-', ""), "{line}");
         let decoded = catalogue.decode(topic, &bytes).unwrap();
         let again = catalogue.encode(topic, decoded.as_object().unwrap());
         assert_eq!(again.unwrap(), bytes, "{line}");
@@ -92,7 +92,7 @@ fn a_nested_widget_tree_encodes_from_json() {
         .unwrap();
     // The shipped vector for a screen with a left panel holding an empty grid.
     assert_eq!(
-        crate::hex::format(&bytes),
+        super::hex::format(&bytes),
         "0100030000000602010000000000000502000000"
     );
 }
@@ -105,7 +105,7 @@ fn a_list_of_strings_encodes_as_the_vector_says() {
         .encode("instance/launched", fields.as_object().unwrap())
         .unwrap();
     assert_eq!(
-        crate::hex::format(&bytes),
+        super::hex::format(&bytes),
         "08002f686f6d652f6d65020003002d2d78010079"
     );
     assert_eq!(catalogue.decode("instance/launched", &bytes), Some(fields));
@@ -152,11 +152,11 @@ fn a_missing_or_out_of_range_field_names_itself() {
 }
 
 #[test]
-fn an_application_topic_asks_for_hex() {
+fn an_application_topic_has_no_layout() {
     let error = Catalogue::load()
         .encode("app/score", &Map::new())
         .unwrap_err();
-    assert!(error.contains("hex"), "{error}");
+    assert!(error.contains("not a core topic"), "{error}");
 }
 
 #[test]

@@ -26,7 +26,7 @@ impl Tools {
                 .and_then(|project| {
                     engine::locate(None, Some(&project), engine::Build::CachedOnly).ok()
                 })
-                .map(|engine| Catalogue::beside(&engine))
+                .map(|engine| crate::catalogue::beside(&engine))
                 .unwrap_or_else(Catalogue::load),
             engine: None,
         }
@@ -175,7 +175,7 @@ impl Tools {
         let port = self.client.port.to_string();
         let mut child = dev::start(&project, engine, &port, dev::Output::StderrOnly, window)?;
         if let Ok(engine) = engine::locate(engine, Some(&project), engine::Build::CachedOnly) {
-            self.catalogue = Catalogue::beside(&engine);
+            self.catalogue = crate::catalogue::beside(&engine);
         }
         let ready = dev::wait_until_ready(&project, &self.client, &mut child);
         self.engine = Some(child);
@@ -199,11 +199,15 @@ impl Tools {
             (Some(fields), _) => {
                 let empty = Map::new();
                 self.catalogue
-                    .encode(topic, fields.as_object().unwrap_or(&empty))?
+                    .encode(topic, fields.as_object().unwrap_or(&empty))
+                    .map_err(|error| format!("{error}; send an application topic as hex"))?
             }
             (None, Some(hex)) => hex::parse(hex.as_str().unwrap_or_default())
                 .ok_or("hex must be two digits per byte")?,
-            (None, None) => self.catalogue.encode(topic, &Map::new())?,
+            (None, None) => self
+                .catalogue
+                .encode(topic, &Map::new())
+                .map_err(|error| format!("{error}; send an application topic as hex"))?,
         };
         let sender = match arguments["sender"].as_str() {
             Some(sender) => sender.to_string(),

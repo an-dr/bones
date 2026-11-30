@@ -14,6 +14,8 @@ pub mod game_core;
 pub mod gfx;
 pub mod input;
 pub mod instance;
+#[cfg(feature = "json")]
+pub mod json;
 pub mod lifecycle;
 pub mod os;
 pub mod persistence;
