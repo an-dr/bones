@@ -28,7 +28,7 @@ function shutdown() end
 | `send(endpoint, payload)` | Calls an endpoint directly; returns the reply, or `nil` and an error |
 | `log(level, text)`, `info`, `warn`, `error`, `debug` | Writes to the guest's log |
 | `json.encode(value)`, `json.decode(text)` | JSON helpers |
-| `encode(topic, fields)`, `decode(topic, payload)` | A core topic's payload from a table of its named fields, and back, as `wit/wire-format.json` lays it out; `decode` returns `nil` for bytes that do not match |
+| `messages.encode(topic, fields)`, `messages.decode(topic, payload)` | A core topic's payload from a table of its named fields, and back, with the `bones-messages` codec every extension shares; `decode` returns `nil` for bytes that do not match. The conformance vectors check it as they check the Rust and TypeScript codecs |
 | `name` | The guest's name |
 
 Luau has no file, process, or network library, so a guest reaches the outside only through the bus.

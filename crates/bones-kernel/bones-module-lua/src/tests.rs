@@ -178,7 +178,7 @@ fn a_core_topic_is_encoded_from_a_table_in_the_wire_format() {
     let mut world = world(
         &[(
             "e",
-            "function init() bones.publish('test/j', bones.encode('tray/selected', { id = 'show' })) end",
+            "function init() bones.publish('test/j', bones.messages.encode('tray/selected', { id = 'show' })) end",
         )],
         |h| h,
     );
@@ -193,8 +193,8 @@ fn a_core_payload_decodes_to_a_table_and_nil_when_malformed() {
         &[(
             "d",
             r#"function init()
-                local fields = bones.decode('tray/selected', bones.encode('tray/selected', { id = 'q' }))
-                local bad = bones.decode('tray/selected', 'x')
+                local fields = bones.messages.decode('tray/selected', bones.messages.encode('tray/selected', { id = 'q' }))
+                local bad = bones.messages.decode('tray/selected', 'x')
                 bones.publish('test/j', fields.id .. tostring(bad))
             end"#,
         )],
@@ -346,4 +346,37 @@ fn whole_numbers_are_written_as_integers() {
         reply.contains(r#""w":400"#) && reply.contains(r#""h":2.5"#) && reply.contains("[1,2]"),
         "{reply}"
     );
+}
+
+/// Every shipped conformance vector decodes to a table and encodes back to
+/// the same bytes through `bones.messages`, as the TypeScript codec is checked.
+#[test]
+fn bones_messages_matches_the_conformance_vectors() {
+    const VECTORS: &str = include_str!("../../../../wit/vectors/vectors.txt");
+    let lua = mlua::Lua::new();
+    let mut checked = 0;
+    for line in VECTORS.lines() {
+        let mut parts = line.split_whitespace();
+        let (Some(topic), Some(hex)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        if line.starts_with('#') || !topic.contains('/') {
+            continue;
+        }
+        let bytes: Vec<u8> = if hex == "-" {
+            Vec::new()
+        } else {
+            (0..hex.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                .collect()
+        };
+        let fields = super::guest::decode_payload(&lua, topic, &bytes)
+            .unwrap_or_else(|| panic!("{topic} did not decode: {line}"));
+        let again = super::guest::encode_payload(&lua, topic, fields)
+            .unwrap_or_else(|e| panic!("{topic} did not encode: {e}"));
+        assert_eq!(again, bytes, "{line}");
+        checked += 1;
+    }
+    assert!(checked > 100, "only {checked} vectors were checked");
 }
