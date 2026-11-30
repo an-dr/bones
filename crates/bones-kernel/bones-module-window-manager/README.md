@@ -16,7 +16,7 @@ let kernel = bones_kernel::Kernel::new()
 
 ## The bus
 
-The messages are `window-manager/*` in `bones_messages::window_manager`, with their layouts in `wit/wire-format.md`. A Lua guest reads and writes them as tables with `bones.decode` and `bones.encode`.
+The messages are `window-manager/*` in `bones_messages::window_manager`, with their layouts in `wit/wire-format.md`. A Lua guest reads and writes them as tables with `bones.messages.decode` and `bones.messages.encode`.
 
 | Direction | Topics |
 | --- | --- |

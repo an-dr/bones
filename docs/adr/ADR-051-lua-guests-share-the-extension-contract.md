@@ -9,6 +9,7 @@ A WASM extension is compiled, so it cannot be changed in a text editor and reloa
 - **`bones-module-lua` hosts Lua guests with the contract of the WASM host** (ADR-040): one bus endpoint per guest, the four host operations (subscribe, publish, send, log), `core/lifecycle` events, a time budget and quarantine, reload that keeps the old instance when the new one fails, and ADR-042 deny-lists enforced on the guest's endpoint.
 - **A guest is a folder** holding `init.lua` and, optionally, `config.lua`; the folder name is the guest's name and endpoint. The composition root can also hand a guest its `config` table.
 - **The engine is Luau**, embedded through `mlua`, with one state per guest, a memory limit, and its interrupt callback enforcing the time budget.
+- **Lua guests share the core message codec**: `bones.messages.encode` and `bones.messages.decode` turn a core topic's payload into a table of its named fields and back with `bones-messages`, so core messages mean the same to every guest, checked against the conformance vectors.
 - **Both hosts share one `Permissions` type** in `bones-kernel-infra`, so a deny-list means the same in each.
 - **An optional module behind the `lua` feature**, off by default; composed with `.module(...)`, controlled from the application through `LuaControl`.
 

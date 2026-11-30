@@ -249,6 +249,29 @@ fn to_json(lua: &Lua, value: Value) -> mlua::Result<serde_json::Value> {
     Ok(integral(lua.from_value(value)?))
 }
 
+/// A core topic's payload from a table of its named fields, as
+/// `bones.messages.encode` gives it to a guest.
+pub(crate) fn encode_payload(lua: &Lua, topic: &str, fields: Value) -> mlua::Result<Vec<u8>> {
+    let fields = to_json(lua, fields)?;
+    let empty = serde_json::Map::new();
+    CATALOGUE
+        .encode(topic, fields.as_object().unwrap_or(&empty))
+        .map_err(mlua::Error::external)
+}
+
+/// A core topic's payload as a table of its named fields, or `None` when the
+/// bytes do not match its layout, as `bones.messages.decode` gives it.
+pub(crate) fn decode_payload(lua: &Lua, topic: &str, payload: &[u8]) -> Option<Value> {
+    let fields = CATALOGUE.decode(topic, payload)?;
+    lua.to_value_with(
+        &fields,
+        SerializeOptions::new()
+            .serialize_none_to_null(false)
+            .serialize_unit_to_null(false),
+    )
+    .ok()
+}
+
 /// The wire format, parsed once for every guest.
 static CATALOGUE: std::sync::LazyLock<bones_messages::json::Catalogue> =
     std::sync::LazyLock::new(bones_messages::json::Catalogue::load);
@@ -363,33 +386,23 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     )?;
     bones.set("json", json)?;
 
-    // Core topics travel in the binary wire format; these turn a payload into
-    // a table of its named fields and back, as `wit/wire-format.json` lays
-    // them out.
-    bones.set(
+    // `bones.messages`: core topics travel in the binary wire format, and
+    // these turn a payload into a table of its named fields and back with
+    // the `bones-messages` codec the host links, the one every extension
+    // shares.
+    let messages = lua.create_table()?;
+    messages.set(
         "encode",
         lua.create_function(|lua, (topic, fields): (String, Value)| {
-            let fields = to_json(lua, fields)?;
-            let empty = serde_json::Map::new();
-            let bytes = CATALOGUE
-                .encode(&topic, fields.as_object().unwrap_or(&empty))
-                .map_err(mlua::Error::external)?;
-            lua.create_string(bytes)
+            lua.create_string(encode_payload(lua, &topic, fields)?)
         })?,
     )?;
-    bones.set(
+    messages.set(
         "decode",
         lua.create_function(|lua, (topic, payload): (String, mlua::String)| {
-            match CATALOGUE.decode(&topic, &payload.as_bytes()) {
-                Some(fields) => lua.to_value_with(
-                    &fields,
-                    SerializeOptions::new()
-                        .serialize_none_to_null(false)
-                        .serialize_unit_to_null(false),
-                ),
-                None => Ok(Value::Nil),
-            }
+            Ok(decode_payload(lua, &topic, &payload.as_bytes()).unwrap_or(Value::Nil))
         })?,
     )?;
+    bones.set("messages", messages)?;
     lua.globals().set("bones", bones)
 }
