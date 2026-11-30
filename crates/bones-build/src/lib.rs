@@ -1,15 +1,16 @@
-//! Builds a bones extension for `wasm32-wasip2` and finds the `.wasm` it
-//! produced (ADR-043). `cargo xtask`, `bones-develop`, and `bones-test` all
-//! build extensions; this is the one place that knows how.
+//! Builds WASM extensions and native application/launcher pairs, returning
+//! the artifacts Cargo reports (ADR-043, ADR-055).
 
 #![warn(missing_docs)]
 
 mod build;
+mod native;
 
 use std::path::PathBuf;
 use std::process::Command;
 
 pub use build::Build;
+pub use native::{NativeArtifacts, NativeBuild};
 
 /// The target every extension is built for.
 pub const TARGET: &str = "wasm32-wasip2";

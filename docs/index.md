@@ -57,6 +57,7 @@ One subsystem each, one level below architecture.
 - [design/modules.md](design/modules.md) — module contract, frame phases, services, composition root, embedding.
 - [design/presentation.md](design/presentation.md) — gfx/ui/web backends and input routing.
 - [design/platform.md](design/platform.md) — window, tray, input, frame loop, shutdown.
+- [design/executables.md](design/executables.md) — generated application and launcher source, identity, and installation defaults.
 - [design/game-core.md](design/game-core.md) — entity operations, multi-world physics, what the simulation publishes.
 - [design/audio.md](design/audio.md) — effects and music, the volume convention, silent failure.
 - [design/os.md](design/os.md) — clipboard, browser, dialogs and fetch for sandboxed guests.

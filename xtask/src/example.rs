@@ -183,7 +183,6 @@ fn build_custom_engine(root: &Path) -> Result {
 fn build_self_updating_app(root: &Path) -> Result {
     let dir = root.join("examples/embedding/self-updating-app");
     let app = dir.join("app");
-    let release = app.join("target/release");
     let (app_exe, launcher_exe, entry_exe) = (
         exe_name("demo-app"),
         exe_name("demo-launcher"),
@@ -195,11 +194,11 @@ fn build_self_updating_app(root: &Path) -> Result {
     // The newer build first, packaged as the asset the older one will find:
     // a plain zip of a version folder's contents, which extract_version
     // unpacks.
-    build_demo_app(&app, "1.1.0")?;
+    let newer = build_demo_app(&app, "1.1.0")?;
     let staging = dist.join("staging");
     create_dir(&staging)?;
-    copy_file(&release.join(&app_exe), &staging.join(&app_exe))?;
-    copy_file(&release.join(&launcher_exe), &staging.join(&launcher_exe))?;
+    copy_file(&newer.app, &staging.join(&app_exe))?;
+    copy_file(&newer.launcher, &staging.join(&launcher_exe))?;
     create_dir(&dist.join("app"))?;
     let asset = dist.join("app/demo-app-1.1.0.zip");
     write_zip(&staging, "", &asset)?;
@@ -209,15 +208,12 @@ fn build_self_updating_app(root: &Path) -> Result {
     // The installed tree: the launcher at the root under the name users
     // type, and the app inside a version folder -- the layout the launcher
     // walks.
-    build_demo_app(&app, "1.0.0")?;
+    let older = build_demo_app(&app, "1.0.0")?;
     let installed = dist.join("app/1.0.0");
     create_dir(&installed)?;
-    copy_file(&release.join(&app_exe), &installed.join(&app_exe))?;
-    copy_file(&release.join(&launcher_exe), &installed.join(&launcher_exe))?;
-    copy_file(
-        &release.join(&launcher_exe),
-        &dist.join("app").join(&entry_exe),
-    )?;
+    copy_file(&older.app, &installed.join(&app_exe))?;
+    copy_file(&older.launcher, &installed.join(&launcher_exe))?;
+    copy_file(&older.launcher, &dist.join("app").join(&entry_exe))?;
 
     // `sha256` is optional in the manifest format and supplied here, because
     // a download that does not match is refused outright.
@@ -252,16 +248,15 @@ fn build_self_updating_app(root: &Path) -> Result {
 /// app/.cargo/config.toml alone: cargo merges [env] from every ancestor
 /// directory, so a clone inside another cargo project would inherit that
 /// project's values; a real environment variable outranks all of them.
-fn build_demo_app(app: &Path, version: &str) -> Result {
-    run_step(
-        &format!("Building demo-app {version}"),
-        cargo(app, &["build", "--release"])
-            .env("DEMO_APP_VERSION", version)
-            .env("UPGRADER_INSTALL_DIR_NAME", ".demo-app")
-            .env("UPGRADER_INSTALL_ENV_VAR", "DEMO_APP_INSTALL_DIR")
-            .env("UPGRADER_LAUNCHER_STEM", "demo")
-            .env("UPGRADER_APP_STEM", "demo-app"),
-    )
+fn build_demo_app(app: &Path, version: &str) -> Result<bones_build::NativeArtifacts> {
+    println!("==> Building demo-app {version}...");
+    bones_build::NativeBuild::new(app, "demo-app", "demo-launcher")
+        .env("DEMO_APP_VERSION", version)
+        .env("UPGRADER_INSTALL_DIR_NAME", ".demo-app")
+        .env("UPGRADER_INSTALL_ENV_VAR", "DEMO_APP_INSTALL_DIR")
+        .env("UPGRADER_LAUNCHER_STEM", "demo")
+        .env("UPGRADER_APP_STEM", "demo-app")
+        .run()
 }
 
 fn build_single_instance_app(root: &Path) -> Result {
