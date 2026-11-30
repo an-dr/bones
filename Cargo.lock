@@ -490,6 +490,7 @@ dependencies = [
  "bones-module-upgrade",
  "bones-module-wasm",
  "bones-module-web",
+ "bones-module-window-manager",
  "sdl3",
  "tempfile",
 ]
@@ -704,6 +705,16 @@ dependencies = [
  "send_wrapper",
  "serde_json",
  "wry",
+]
+
+[[package]]
+name = "bones-module-window-manager"
+version = "5.1.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

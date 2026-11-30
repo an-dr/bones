@@ -14,7 +14,7 @@ Component names below are logical. The crates implementing them all carry a `bon
 | persistence | Save/load of any endpoint's own state, and reads inside an optionally granted directory (`files`); unconditional, so native modules and extensions alike can rely on it (ADR-020, ADR-040) | bus, logging |
 | platform | SDL window, input sources, timing, event pump; headless mode; provides `window-surface` and `window-control` | logging |
 | runner | Frame-phase loop skeleton — module-agnostic, so it sits in the kernel infrastructure (ADR-031); calls the module frame and shutdown hooks without naming any module (ADR-040) | bus, logging |
-| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/lua/renderer/ui/audio/game-core/web/os/instance/tray/desktop/upgrade/devtools/launch/watch/consent |
+| kernel | The public surface plus the composition root: the builder API (`.module(...)` injection, and the `.renderer()`/`.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/lua/renderer/ui/audio/game-core/web/os/instance/tray/window-manager/desktop/upgrade/devtools/launch/watch/consent |
 | logging | Structured sink and per-extension tagging | — |
 
 ## Native modules (first-party)
@@ -32,6 +32,7 @@ All feature-flagged and individually optional; embedders may add their own.
 | web | wry panels, bus ↔ page JSON bridge | bus; `window-surface` service |
 | os | Desktop capabilities the sandbox denies a guest — clipboard, browser, native file dialogs, HTTPS fetch — over `os/request`/`os/result`, each request off the frame thread behind an `OsBackend` seam | bus |
 | instance | Claims the application's `app_uid` before the kernel starts, or hands the launch to the instance that holds it; publishes each later launch as `instance/launched` and raises the window (ADR-035) | bus; `window-control` service |
+| window-manager | The desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, one backend per desktop, each reporting which capabilities it allows (ADR-053) | bus; `registry` service |
 | tray | The application's tray icon on SDL's tray API: shows the menu set over `tray/menu` and publishes the picked entry on `tray/selected`; nothing where the desktop has no tray (ADR-052) | bus |
 | desktop | Registers an installed application in the application list and, optionally, as "Open in" on folders, and starts it with the user's session when asked — directly from an installer, or over `desktop/request`/`desktop/result` for one composition-fixed application (ADR-036) | bus |
 | upgrade | Owns checks, downloads, installation and rollback; exposes the existing `upgrader/*` bus contract; reports the version an update replaced (ADR-039) | bus; `registry` service; versioning |
@@ -119,6 +120,7 @@ graph TD
         OS["os"]
         Instance["instance"]
         Tray["tray"]
+        WindowManager["window-manager"]
         Desktop["desktop"]
         Upgrader["upgrade"]
         Devtools["devtools"]
@@ -149,6 +151,7 @@ graph TD
     OS --> Bus
     Instance --> Bus
     Tray --> Bus
+    WindowManager --> Bus
     Desktop --> Bus
     Upgrader --> Bus
     Devtools --> Bus
@@ -186,6 +189,7 @@ bones/
 │   │   ├── bones-module-web/          #  optional wry presentation module
 │   │   ├── bones-module-os/           #  optional desktop capabilities for guests
 │   │   ├── bones-module-single-instance/ #  the single-instance claim, and later launches on the bus
+│   │   ├── bones-module-window-manager/ # windows, hotkeys, overlays, menus on the bus (ADR-053)
 │   │   ├── bones-module-tray/         #  the tray icon on SDL's tray API (ADR-052)
 │   │   ├── bones-module-desktop/      #  desktop registration, directly and over the bus
 │   │   ├── bones-module-upgrade/     #  self-update over the bus

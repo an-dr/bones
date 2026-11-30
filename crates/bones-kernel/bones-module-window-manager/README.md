@@ -1,0 +1,41 @@
+# bones-module-window-manager
+
+The desktop's windows, monitors, global hotkeys, overlays, and popup menus on the bus ([ADR-053](../../../docs/adr/ADR-053-window-management-is-mechanism-in-a-module.md)): mechanisms only, so a guest decides the policy, such as how to tile. Reached through `bones-kernel`'s `window-manager` feature as `bones_kernel::window_manager`.
+
+## Composing it
+
+```rust
+use bones_kernel::window_manager::{native_backend, WindowManager};
+
+let kernel = bones_kernel::Kernel::new()
+    // Before the guest host, so guests can query it during their own `init`.
+    .module(WindowManager::new(logger.clone(), native_backend()));
+```
+
+`native_backend()` picks this desktop's backend. Where none applies, every capability reports off and requests are ignored.
+
+## The bus
+
+The messages are `window-manager/*` in `bones_messages::window_manager`, with their layouts in `wit/wire-format.md`. A Lua guest reads and writes them as tables with `bones.decode` and `bones.encode`.
+
+| Direction | Topics |
+| --- | --- |
+| Published | `window-opened`, `window-closed`, `window-focused`, `window-minimized`, `window-moved`, `window-settled`, `window-maximized`, `drag-started`, `dragging`, `drag-ended`, `monitors-changed`, `hotkey-pressed`, `overlay-clicked`, `menu-chosen` |
+| Acted on | `move`, `focus`, `minimize`, `restore`, `register-hotkey`, `unregister-hotkey`, `set-overlay`, `clear-overlay`, `menu`, `trace` |
+| Direct send | to `window-manager`, with an empty payload: the reply is a `window-manager/snapshot` of every window and monitor, the focused window, the backend's name, and its capabilities |
+
+The snapshot's capabilities say which requests this desktop allows: list, move, focus, minimize, hotkeys, overlays, and menus are separate, so a guest can tell a desktop that reports windows but keeps their placement to itself.
+
+Hotkeys, overlays, and menus belong to the guest that asked for them. They are released when it stops or faults, and on reload, those its replacement does not ask for again.
+
+## Backends
+
+| Desktop | Backend |
+| --- | --- |
+| Windows | Win32: window events through WinEvent hooks, placement through `SetWindowPos`, hotkeys through `RegisterHotKey` and a low-level keyboard hook for Caps Lock, overlays and menus as layered windows that take no focus |
+
+## Tracing
+
+An optional `Trace`, given with `WindowManager::trace`, records every message the module publishes and every request it receives, decoded into named fields, failed requests, and a snapshot when it starts, as JSON lines. It runs while any guest has asked for it with `window-manager/trace`, and stops when the last one turns it off, stops, or faults.
+
+Run the tests with `cargo test -p bones-module-window-manager`. `-- --ignored` also checks the Windows backend against the real desktop and briefly draws a red rectangle.

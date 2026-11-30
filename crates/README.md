@@ -37,6 +37,7 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 | Crate | Responsibility |
 | --- | --- |
 | [bones-module-lua](bones-kernel/bones-module-lua/README.md) | The Lua guest host: guests as folders of Luau source with the extension contract; the kernel's `lua` feature |
+| [bones-module-window-manager](bones-kernel/bones-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature |
 | [bones-module-tray](bones-kernel/bones-module-tray/README.md) | The application's tray icon on SDL's tray API; the kernel's `tray` feature |
 | [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md) | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature |
 | [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md) | Watch folders and report debounced changes; the kernel's `watch` feature |
