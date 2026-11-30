@@ -12,10 +12,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bones_kernel::bus::Envelope;
-use bones_kernel::desktop::{Integration, Locations};
-use bones_kernel::messages::upgrader::{Action, Outcome, Request, Result as UpgraderResult};
+use bones_kernel::install::{Fetch, InstallConfig, InstallModule, ReleaseSource};
+use bones_kernel::install::{Integration, Locations};
+use bones_kernel::messages::install::{Action, Outcome, Request, Result as InstallResult};
 use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
-use bones_kernel::upgrade::{Fetch, ReleaseSource, UpgradeConfig, UpgradeModule};
 use bones_kernel::Kernel;
 mod app_identity;
 use app_identity::app_identity;
@@ -40,8 +40,8 @@ const ICON_PNG: &[u8] = &[
 
 /// Reads a `file://` URL, so the example needs no network and no server.
 ///
-/// A real host leaves `UpgradeConfig::fetch` unset and gets the module's
-/// own HTTPS download. The trait is one method wide precisely so that a test
+/// A real host enables `install-download` and leaves `InstallConfig::fetch`
+/// unset to get the module's HTTPS download. The trait is one method wide so a test
 /// or a file share is just as easy.
 struct FileFetch;
 
@@ -89,7 +89,7 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("--install") => report(install()),
         Some("--unregister") => report(unregister()),
-        Some("--rollback") => report(upgrade_module().rollback()),
+        Some("--rollback") => report(install_module().rollback()),
         Some("--version") => println!("demo-app {VERSION}"),
         Some("--help") => println!("demo [--install | --unregister | --version | --rollback]\nUse demo --previous --rollback to recover from a broken newest version."),
         _ => run(),
@@ -112,12 +112,12 @@ fn run() {
     println!("  install dir name: {}", identity.install_dir_name);
     println!("  launcher: {}", identity.launcher_exe());
 
-    let Some(install_dir) = upgrade_module().install_dir() else {
+    let Some(install_dir) = install_module().install_dir() else {
         println!("  (no install dir resolved; running from a build tree)");
         return;
     };
     println!("  installed at:     {}", install_dir.display());
-    if let Some(current) = upgrade_module().installed_version() {
+    if let Some(current) = install_module().installed_version() {
         println!("  current version:  {}", current);
     }
 
@@ -133,9 +133,9 @@ fn run() {
     }
 }
 
-/// Asks the engine's `upgrader` module to stage a newer release, exactly as
-/// a page or an extension would: publish `upgrader/request`, then wait for
-/// the `upgrader/result` carrying the same id.
+/// Asks the engine's `install` module to stage a newer release, exactly as
+/// a page or an extension would: publish `install/request`, then wait for
+/// the `install/result` carrying the same id.
 ///
 /// Staging rather than replacing is what makes this safe: the running app is
 /// never overwritten, and the launcher picks the newest version folder on the
@@ -143,8 +143,8 @@ fn run() {
 /// costs the update, not the installation.
 fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, String> {
     let engine = Kernel::new()
-        .upgrade(
-            UpgradeConfig::new(app_identity(), ReleaseSource::Url(manifest_url), VERSION)
+        .install(
+            InstallConfig::new(app_identity(), ReleaseSource::Url(manifest_url), VERSION)
                 .fetch(Arc::new(FileFetch)),
         )
         .build()
@@ -155,7 +155,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
     let guest = bus.register("demo-guest", move |envelope: &Envelope| {
         sink.lock().unwrap().push(envelope.payload.clone());
     });
-    guest.subscribe(UpgraderResult::TOPIC);
+    guest.subscribe(InstallResult::TOPIC);
 
     bus.publish(Envelope {
         topic: Request::TOPIC.into(),
@@ -171,7 +171,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
     loop {
         bus.dispatch();
         if let Some(payload) = answers.lock().unwrap().first() {
-            let result = UpgraderResult::decode(payload).map_err(|error| error.to_string())?;
+            let result = InstallResult::decode(payload).map_err(|error| error.to_string())?;
             return match result.outcome {
                 Outcome::Staged { version } => Ok(Some(version.to_string())),
                 Outcome::UpToDate => Ok(None),
@@ -180,21 +180,18 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
             };
         }
         if Instant::now() > deadline {
-            return Err("the upgrader did not answer".into());
+            return Err("the install module did not answer".into());
         }
         std::thread::sleep(Duration::from_millis(10));
     }
 }
 
-/// What a real application's `--install` does: place the files with
-/// the upgrade module, then register the installed launcher with the desktop
-/// with `bones-module-desktop`. Two crates, called one after the other, because
-/// replacing versions and appearing in the application list are separate
-/// jobs (ADR-036).
+/// What a real application's `--install` does: place the files and register
+/// the launcher through the one installation module (ADR-054).
 fn install() -> Result<String, String> {
-    let fresh = upgrade_module().install()?;
+    let fresh = install_module().install()?;
     let (integration, locations) = registration()?;
-    bones_kernel::desktop::register(&integration, &locations)?;
+    bones_kernel::install::register(&integration, &locations)?;
     Ok(format!(
         "installed {VERSION} ({}) and registered {}",
         if fresh {
@@ -208,7 +205,7 @@ fn install() -> Result<String, String> {
 
 fn unregister() -> Result<String, String> {
     let (integration, locations) = registration()?;
-    bones_kernel::desktop::unregister(&integration, &locations)?;
+    bones_kernel::install::unregister(&integration, &locations)?;
     Ok(String::from(
         "unregistered; the installed files are untouched",
     ))
@@ -218,7 +215,7 @@ fn unregister() -> Result<String, String> {
 /// executable: the launcher is the one path that survives updates.
 fn registration() -> Result<(Integration<'static>, Locations), String> {
     let identity = app_identity();
-    let install_dir = upgrade_module()
+    let install_dir = install_module()
         .install_dir()
         .ok_or("could not resolve the install directory")?;
     let locations =
@@ -237,8 +234,8 @@ fn registration() -> Result<(Integration<'static>, Locations), String> {
     ))
 }
 
-fn upgrade_module() -> UpgradeModule {
-    UpgradeModule::new(UpgradeConfig::new(
+fn install_module() -> InstallModule {
+    InstallModule::new(InstallConfig::new(
         app_identity(),
         ReleaseSource::Url(String::new()),
         VERSION,

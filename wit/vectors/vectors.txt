@@ -190,14 +190,6 @@ tray/menu 03004170700100040073686f77040053686f77010101 tooltip=App;count=1;items
 
 tray/selected 040073686f77 id=show
 
-desktop/request 0100000000 request_id=1;action=0
-
-desktop/request 0200000002 request_id=2;action=2
-
-desktop/result 010000000001 request_id=1;tag=0;registered=true
-
-desktop/result 030000000164656e696564 request_id=3;tag=1;reason=denied
-
 os/request 0400000002130068747470733a2f2f6578616d706c652e636f6d request_id=4;action=2;value=https://example.com
 
 os/request 05000000000000 request_id=5;action=0;value=
@@ -208,21 +200,25 @@ os/reply 0600656469746f7205000000010600636f706965640000 requester=editor;request
 
 os/reply 060076696577657205000000000000040062757379 requester=viewer;request_id=5;accepted=0;value=;error=busy
 
-upgrader/request 0100000000 request_id=1;action=0
+install/request 0300000004 request_id=3;action=4
 
-upgrader/request 0200000003 request_id=2;action=3
+install/result 030000000601 request_id=3;tag=6;registered=1
 
-upgrader/result 0100000000312e322e30 request_id=1;tag=0;version=1.2.0
+install/request 0100000000 request_id=1;action=0
 
-upgrader/result 0100000001 request_id=1;tag=1
+install/request 0200000003 request_id=2;action=3
 
-upgrader/result 0200000002312e322e30 request_id=2;tag=2;version=1.2.0
+install/result 0100000000312e322e30 request_id=1;tag=0;version=1.2.0
 
-upgrader/result 030000000301 request_id=3;tag=3;fresh=true
+install/result 0100000001 request_id=1;tag=1
 
-upgrader/result 0400000004010500312e312e30312e322e30 request_id=4;tag=4;has_previous=true;previous=1.1.0;current=1.2.0
+install/result 0200000002312e322e30 request_id=2;tag=2;version=1.2.0
 
-upgrader/result 05000000056f66666c696e65 request_id=5;tag=5;reason=offline
+install/result 030000000301 request_id=3;tag=3;fresh=true
+
+install/result 0400000004010500312e312e30312e322e30 request_id=4;tag=4;has_previous=true;previous=1.1.0;current=1.2.0
+
+install/result 05000000056f66666c696e65 request_id=5;tag=5;reason=offline
 
 web 0004006d61696e003c703e68693c2f703e tag=0;panel=main;source_kind=0;source=<p>hi</p>
 

@@ -478,16 +478,15 @@ dependencies = [
  "bones-kernel-watch",
  "bones-messages",
  "bones-module-audio",
- "bones-module-desktop",
  "bones-module-devtools",
  "bones-module-game-core",
+ "bones-module-install",
  "bones-module-lua",
  "bones-module-os",
  "bones-module-renderer",
  "bones-module-single-instance",
  "bones-module-tray",
  "bones-module-ui",
- "bones-module-upgrade",
  "bones-module-wasm",
  "bones-module-web",
  "bones-module-window-manager",
@@ -557,17 +556,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-module-desktop"
-version = "5.1.0"
-dependencies = [
- "bones-kernel-infra",
- "bones-messages",
- "dirs",
- "tempfile",
- "windows 0.61.3",
-]
-
-[[package]]
 name = "bones-module-devtools"
 version = "5.1.0"
 dependencies = [
@@ -586,6 +574,24 @@ dependencies = [
  "hecs",
  "rapier2d",
  "tiled",
+]
+
+[[package]]
+name = "bones-module-install"
+version = "5.1.0"
+dependencies = [
+ "base64",
+ "bones-kernel-infra",
+ "bones-messages",
+ "bones-versioning",
+ "dirs",
+ "native-tls",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "ureq",
+ "windows 0.61.3",
+ "zip",
 ]
 
 [[package]]
@@ -664,23 +670,6 @@ dependencies = [
  "open",
  "sdl3",
  "winreg",
-]
-
-[[package]]
-name = "bones-module-upgrade"
-version = "5.1.0"
-dependencies = [
- "base64",
- "bones-kernel-infra",
- "bones-messages",
- "bones-versioning",
- "dirs",
- "native-tls",
- "serde_json",
- "sha2",
- "tempfile",
- "ureq",
- "zip",
 ]
 
 [[package]]

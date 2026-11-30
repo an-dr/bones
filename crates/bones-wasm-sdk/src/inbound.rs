@@ -1,9 +1,9 @@
-use bones_messages::desktop::Result as DesktopResult;
 use bones_messages::game_core::{Collision, EntityTransform};
 use bones_messages::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, MouseWheel,
 };
+use bones_messages::install::Result as InstallResult;
 use bones_messages::instance::Launched;
 use bones_messages::lifecycle::LifecycleEvent;
 use bones_messages::os::{Reply as OsReply, Result as OsResult};
@@ -14,7 +14,6 @@ use bones_messages::ui::{
     Appeared, Changed, Clicked, Dropped, KeyPressed, ReachedEnd, Selected, Submitted, Toggled,
     ValueChanged,
 };
-use bones_messages::upgrader::Result as UpgraderResult;
 use bones_messages::web::{PageMessage, PanelClosed, PanelFailed, PanelOpened};
 use bones_messages::window::CloseRequested;
 use bones_messages::window_manager::{
@@ -133,14 +132,12 @@ pub enum Inbound<'a> {
     WmOverlayClicked(WmOverlayClicked<'a>),
     /// `window-manager/menu-chosen`.
     WmMenuChosen(WmMenuChosen<'a>),
-    /// `desktop/result`.
-    DesktopResult(DesktopResult<'a>),
+    /// `install/result`.
+    InstallResult(InstallResult<'a>),
     /// `os/result`.
     OsResult(OsResult<'a>),
     /// Caller-aware OS completion on os/reply.
     OsReply(OsReply<'a>),
-    /// `upgrader/result`.
-    UpgraderResult(UpgraderResult<'a>),
     /// Any other topic, or a direct send (empty topic), as delivered.
     Other {
         /// The topic, empty for a direct send.
@@ -210,10 +207,9 @@ impl<'a> Inbound<'a> {
             WmHotkeyPressed::TOPIC => as_(payload, Self::WmHotkeyPressed),
             WmOverlayClicked::TOPIC => as_(payload, Self::WmOverlayClicked),
             WmMenuChosen::TOPIC => as_(payload, Self::WmMenuChosen),
-            DesktopResult::TOPIC => as_(payload, Self::DesktopResult),
+            InstallResult::TOPIC => as_(payload, Self::InstallResult),
             OsResult::TOPIC => as_(payload, Self::OsResult),
             OsReply::TOPIC => as_(payload, Self::OsReply),
-            UpgraderResult::TOPIC => as_(payload, Self::UpgraderResult),
             _ => Ok(Self::Other { topic, payload }),
         }
     }

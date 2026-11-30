@@ -22,14 +22,14 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 
 ```json
 {
-  "topics": ["desktop/result"],
+  "topics": ["install/result"],
   "payload": {
     "fields": [{ "name": "request_id", "type": "u32", "meaning": "the request this answers" }],
     "union": {
       "tag": "tag",
       "variants": [
-        { "tag": 0, "name": "registered", "fields": [{ "name": "registered", "type": "bool" }] },
-        { "tag": 1, "name": "failed", "fields": [{ "name": "reason", "type": "str-rest" }] }
+        { "tag": 0, "name": "available", "fields": [{ "name": "version", "type": "str-rest" }] },
+        { "tag": 1, "name": "up-to-date", "fields": [] }
       ]
     }
   }

@@ -11,13 +11,15 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **One installation module.** The `install` feature composes placement, desktop registration, autostart, release checks, rollback, and trusted uninstall as `bones_kernel::install` and `.install(config)` (ADR-054). `install-download` adds built-in HTTPS downloads.
+
 - **A colour picker.** The `color-picker` kind shows a swatch that opens a picker, with optional opacity, and reports a change as `ui/changed` with `#rrggbb` text.
 - **Refused text and units.** A `TextEdit` with `.error(...)` draws a red outline and the reason below it, and a `Slider` shows its `suffix` after the value.
 - **Settings rows.** A `Labelled` layout puts its first child, a caption, on the left and its controls on the right edge.
 - **Tabs.** A `Tabs` layout shows one page at a time behind a row of tabs named by each page's first `strong` or `label`, keeps the chosen page, and reports a change as `ui/selected`.
 - **Window management.** The `window-manager` feature adds `bones_kernel::window_manager`, a module that reports the desktop's windows and monitors and moves, focuses, minimizes, and restores windows, registers global hotkeys, and draws overlays and popup menus for guests, with backends for Windows, X11 sessions on Linux, KDE Plasma 6 on Wayland, and COSMIC, which reports windows and focuses, minimizes, and restores them but places them itself (ADR-053).
-- **The window's app id.** `Kernel::app_id` sets the Wayland app id and X11 window class, which GNOME, KDE Plasma, and COSMIC match with the application's desktop entry to show its icon; `Kernel::desktop` sets it from the registration's id.
-- **Start with the session.** `desktop::set_autostart` starts an application at login with the arguments it chooses, such as one that keeps it in the tray, and `desktop::is_autostart` reports it: the per-user `Run` key on Windows, an XDG autostart entry on Linux.
+- **The window's app id.** `Kernel::app_id` sets the Wayland app id and X11 window class, which GNOME, KDE Plasma, and COSMIC match with the application's desktop entry to show its icon; `Kernel::install` sets it from the registration's id.
+- **Start with the session.** `install::set_autostart` starts an application at login with the arguments it chooses, such as one that keeps it in the tray, and `install::is_autostart` reports it: the per-user `Run` key on Windows, an XDG autostart entry on Linux.
 - **A tray icon.** The `tray` feature adds `bones_kernel::tray::Tray`, a module on SDL's tray API for Windows, macOS, and Linux desktops with a StatusNotifierItem tray. Its menu is set over `tray/menu` and picks arrive on `tray/selected`; it can keep the application running with the window closed or started hidden, and without a tray on the desktop it does nothing (ADR-052).
 - **`window-control` shows a hidden window.** `WindowControl::raise` shows the window before restoring and raising it.
 - **Lua guests.** The `lua` feature adds `bones_kernel::lua`: guests as folders of Luau source, edited in any text editor and reloaded in place, with the WASM host's contract — lifecycle, watchdog, quarantine, hot reload, and deny-lists (ADR-051). `bones.messages.encode` and `bones.messages.decode` turn a core topic's payload into a table of its named fields and back with the shared `bones-messages` codec, checked against the conformance vectors.
@@ -25,7 +27,9 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Changed
 
-- **The folder action is optional.** `desktop::Integration::open_label` is an `Option<&str>`: `None` registers no "Open in" folder action, removes one an earlier registration wrote, and on Linux leaves the app out of the folder "Open With" list. Existing callers wrap their label in `Some`.
+- **Installation composition.** `bones-module-desktop` and `bones-module-upgrade` are replaced by `bones-module-install`; `desktop` and `upgrade` kernel features and builder methods are replaced by `install`. Applications migrate to `InstallConfig` and `InstallModule`.
+
+- **The folder action is optional.** `install::Integration::open_label` is an `Option<&str>`: `None` registers no "Open in" folder action, removes one an earlier registration wrote, and on Linux leaves the app out of the folder "Open With" list. Existing callers wrap their label in `Some`.
 - **The `draw-target` contract is premultiplied.** `UiVertex` colours and `set_ui_texture` and `update_ui_texture_region` pixels are premultiplied-alpha RGBA, egui's own form, and the renderer blends them with SDL's premultiplied mode. A custom `DrawTarget` blends them that way too.
 
 ### Fixed
@@ -37,6 +41,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 A major version: two widget kinds carry a new field.
 
 ### Changed
+
+- **Breaking:** `desktop/*` and `upgrader/*` become one `install/request` and `install/result` contract. Check, stage, install, last-applied, register, unregister, and registration-status share one correlated request.
 
 - **Breaking:** `text-edit` props end with `error`, the reason the text is refused: the field draws a red outline and shows it below. Empty keeps the field as before; rebuild extensions against the new SDK.
 - **Breaking:** `slider` props end with `suffix`, drawn after the value, such as a unit. Empty keeps the slider as before.
@@ -223,11 +229,11 @@ Versioning delegates strict SemVer parsing, precedence, and Cargo-style requirem
 
 "Engine" named both the product and its library, so the library and its core are renamed (ADR-038). Package boundaries are unchanged; only names move.
 
-| Was | Is |
-| --- | --- |
+| Was                                                         | Is                                                          |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
 | `bones-engine` crate, `bones_engine::Engine`, `BuiltEngine` | `bones-kernel` crate, `bones_kernel::Kernel`, `BuiltKernel` |
-| `bones-kernel` (the always-present core) | `bones-kernel-infra` |
-| `crates/bones-engine/` | `crates/bones-kernel/` |
+| `bones-kernel` (the always-present core)                    | `bones-kernel-infra`                                        |
+| `crates/bones-engine/`                                      | `crates/bones-kernel/`                                      |
 
 To adopt: depend on `bones-kernel` instead of `bones-engine`, replace `bones_engine::` with `bones_kernel::` and `Engine`/`BuiltEngine` with `Kernel`/`BuiltKernel`. Feature names and builder methods are unchanged. Nothing changes for extensions: the ABI line is not affected by the rename, and bus sender names stay as they were.
 

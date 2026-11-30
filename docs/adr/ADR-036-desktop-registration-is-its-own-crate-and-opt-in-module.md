@@ -1,5 +1,7 @@
 # ADR-036: Desktop registration is its own crate and opt-in module
 
+Superseded by [ADR-054](ADR-054-installation-is-one-optional-module.md).
+
 ## Problem
 
 An installed application should appear in the system's application list and offer "Open in <App>" on folders in the file manager, and should be able to remove both again. Commits implemented this in its own crate; it names no repository, and a second application now needs it.

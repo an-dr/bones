@@ -19,7 +19,7 @@ That distinction is enforced by the dependency graph rather than by convention. 
 - `messages` — the typed core messages, re-exported from `bones-messages`.
 - `audio`, `game_core` — the optional native modules, behind features of the same name.
 - `window_control` — `WindowControl`, the `window-control` service a module reads to bring the window to the front without owning it.
-- `instance`, `desktop`, `upgrade`, `devtools` — what the application-shell builder methods take, behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.desktop(integration)`, `.upgrade(config)`, and `.devtools_from_env(variable)`.
+- `instance`, `install`, `devtools` — application-shell builder methods behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.install(config)` for placement, registration, and updates, and `.devtools_from_env(variable)`. `install-download` adds built-in HTTPS release downloads.
 - `launch`, `watch`, `consent` — plain libraries for an application's native code, behind features of the same name: starting programs and terminals, debounced folder watching, and asking the user what a guest may do. No bus module.
 
 The surface is curated, not a glob. Adding to it is deliberate: what appears here is what the engine promises to keep working. Every public item carries documentation, and `missing_docs` is enabled so a new one cannot arrive without it.

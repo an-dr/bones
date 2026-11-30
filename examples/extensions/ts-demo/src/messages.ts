@@ -547,12 +547,6 @@ export interface WindowManagerSetOverlay {
   fade_in: number;
 }
 
-/** `desktop/request` */
-export interface DesktopRequest {
-  request_id: number;
-  action: number;
-}
-
 /** `os/request` */
 export interface OsRequest {
   request_id: number;
@@ -577,8 +571,8 @@ export interface OsReply {
   error: string;
 }
 
-/** `upgrader/request` */
-export interface UpgraderRequest {
+/** `install/request` */
+export interface InstallRequest {
   request_id: number;
   action: number;
 }
@@ -667,11 +661,10 @@ export interface Messages {
   "window-manager/unregister-hotkey": WindowManagerUnregisterHotkey;
   "window-manager/clear-overlay": WindowManagerClearOverlay;
   "window-manager/set-overlay": WindowManagerSetOverlay;
-  "desktop/request": DesktopRequest;
   "os/request": OsRequest;
   "os/result": OsResult;
   "os/reply": OsReply;
-  "upgrader/request": UpgraderRequest;
+  "install/request": InstallRequest;
   "persistence/save": PersistenceSave;
 }
 
@@ -754,10 +747,9 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "window-manager/unregister-hotkey": [["id", "str"]],
   "window-manager/clear-overlay": [["id", "str"]],
   "window-manager/set-overlay": [["id", "str"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["color", "str"], ["width", "i32"], ["fill", "f32"], ["radius", "i32"], ["badge", "str"], ["attach", "u32"], ["fade_in", "u32"]],
-  "desktop/request": [["request_id", "u32"], ["action", "u8"]],
   "os/request": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "os/reply": [["requester", "str"], ["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
-  "upgrader/request": [["request_id", "u32"], ["action", "u8"]],
+  "install/request": [["request_id", "u32"], ["action", "u8"]],
   "persistence/save": [["bytes", "rest"]],
 };

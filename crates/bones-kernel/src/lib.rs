@@ -284,24 +284,16 @@ pub mod tray {
     pub use bones_module_tray::Tray;
 }
 
-/// Desktop registration (ADR-036): what [`Kernel::desktop`] registers, and
-/// where, plus the functions an application's own `--install` calls
-/// directly, before or without a kernel, and starting the application with
-/// the user's session.
-#[cfg(feature = "desktop")]
-pub mod desktop {
-    pub use bones_module_desktop::{
-        is_autostart, is_registered, register, set_autostart, unregister, Integration, Locations,
-    };
-}
-
-/// Application-side upgrading (ADR-039): what [`Kernel::upgrade`] updates
-/// from.
-#[cfg(feature = "upgrade")]
-pub mod upgrade {
-    pub use bones_module_upgrade::{
-        AppIdentity, CompanionOutcome, CompanionPolicy, Fetch, HttpsFetch, ReleaseSource,
-        UpgradeConfig, UpgradeModule,
+/// Application installation (ADR-054): placement, registration, updates,
+/// rollback, and the functions a startup step calls without a kernel.
+#[cfg(feature = "install")]
+pub mod install {
+    #[cfg(feature = "install-download")]
+    pub use bones_module_lifecycle::HttpsFetch;
+    pub use bones_module_lifecycle::{
+        is_autostart, is_registered, register, set_autostart, unregister, AppIdentity,
+        CompanionOutcome, CompanionPolicy, Fetch, InstallConfig, InstallModule, Integration,
+        Locations, ReleaseSource,
     };
 }
 

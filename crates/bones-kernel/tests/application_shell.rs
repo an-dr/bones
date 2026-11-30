@@ -126,47 +126,38 @@ fn devtools_redacting_keeps_a_matching_payload_out_of_the_env_built_channel() {
     assert!(!response.contains("hunter2"), "{response}");
 }
 
-#[cfg(feature = "desktop")]
+#[cfg(feature = "install")]
 #[test]
-fn desktop_registers_its_endpoint() {
-    use bones_kernel::desktop::Integration;
+fn install_registers_its_endpoint() {
+    use bones_kernel::install::{AppIdentity, InstallConfig, Integration, ReleaseSource};
     use bones_kernel::Kernel;
 
     let engine = Kernel::new()
-        .desktop(Integration {
-            id: "bones-kernel-test",
-            name: "Bones Kernel Test",
-            comment: "",
-            open_label: Some("Open in Bones Kernel Test"),
-            categories: "Development;",
-            executable: std::env::temp_dir().join("nothing.exe"),
-            icon_png: &[],
-        })
+        .install(
+            InstallConfig::new(
+                AppIdentity {
+                    install_dir_name: ".test-install",
+                    install_env_var: "TEST_INSTALL_DIR",
+                    launcher_stem: "test",
+                    app_stem: "test-app",
+                },
+                ReleaseSource::Url("https://example.test/app.json".into()),
+                "1.0.0",
+            )
+            .integration(Integration {
+                id: "bones-kernel-test",
+                name: "Bones Kernel Test",
+                comment: "",
+                open_label: Some("Open in Bones Kernel Test"),
+                categories: "Development;",
+                executable: std::env::temp_dir().join("nothing.exe"),
+                icon_png: &[],
+            }),
+        )
         .build()
         .unwrap();
 
-    assert!(engine.registry.contains("desktop"));
-}
-
-#[cfg(feature = "upgrade")]
-#[test]
-fn upgrader_registers_its_endpoint() {
-    use bones_kernel::upgrade::{AppIdentity, ReleaseSource, UpgradeConfig};
-    use bones_kernel::Kernel;
-
-    let engine = Kernel::new()
-        .upgrade(UpgradeConfig::new(
-            AppIdentity {
-                install_dir_name: ".test-upgrade",
-                install_env_var: "TEST_UPGRADE_INSTALL_DIR",
-                launcher_stem: "test",
-                app_stem: "test-app",
-            },
-            ReleaseSource::Url("https://example.test/app.json".into()),
-            "1.0.0",
-        ))
-        .build()
-        .unwrap();
-
-    assert!(engine.registry.contains("upgrader"));
+    assert!(engine.registry.contains("install"));
+    assert!(!engine.registry.contains("desktop"));
+    assert!(!engine.registry.contains("upgrader"));
 }

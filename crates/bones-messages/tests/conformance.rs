@@ -21,10 +21,6 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use bones_messages::audio::{LoadSound, PlayMusic, PlaySound, SetMusicVolume, StopMusic};
-use bones_messages::desktop::{
-    Action as DesktopAction, Outcome as DesktopOutcome, Request as DesktopRequest,
-    Result as DesktopResult,
-};
 use bones_messages::extension_control::{Load, Reload, Unload};
 use bones_messages::game_core::{
     BodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap, PhysicsWorlds,
@@ -37,6 +33,10 @@ use bones_messages::gfx::{
 use bones_messages::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, MouseWheel,
+};
+use bones_messages::install::{
+    Action as InstallAction, Outcome as InstallOutcome, Request as InstallRequest,
+    Result as InstallResult,
 };
 use bones_messages::instance::Launched;
 use bones_messages::lifecycle::{Event, LifecycleEvent};
@@ -53,10 +53,6 @@ use bones_messages::ui::kinds::{Button, Label, TextEdit};
 use bones_messages::ui::{
     Appeared, Changed, Clicked, Dropped, FreeImage, KeyPressed, Layout, Node, PanelSide,
     ReachedEnd, Root, Selected, SetImage, Spec, Submitted, Toggled, ValueChanged, WidgetProps,
-};
-use bones_messages::upgrader::{
-    Action as UpgraderAction, Outcome as UpgraderOutcome, Request as UpgraderRequest,
-    Result as UpgraderResult,
 };
 use bones_messages::web::{
     ClosePanel, Command as WebCommand, Navigate, OpenPanel, PageMessage, PanelClosed, PanelFailed,
@@ -625,35 +621,6 @@ fn vectors() -> Vec<Vector> {
             "tooltip=App;count=1;items=show(Show,1,1,1)",
         ),
         vector(&TraySelected { id: "show" }, "id=show"),
-        // -- desktop ------------------------------------------------------
-        vector(
-            &DesktopRequest {
-                request_id: 1,
-                action: DesktopAction::Register,
-            },
-            "request_id=1;action=0",
-        ),
-        vector(
-            &DesktopRequest {
-                request_id: 2,
-                action: DesktopAction::Status,
-            },
-            "request_id=2;action=2",
-        ),
-        vector(
-            &DesktopResult {
-                request_id: 1,
-                outcome: DesktopOutcome::Registered(true),
-            },
-            "request_id=1;tag=0;registered=true",
-        ),
-        vector(
-            &DesktopResult {
-                request_id: 3,
-                outcome: DesktopOutcome::Failed("denied"),
-            },
-            "request_id=3;tag=1;reason=denied",
-        ),
         // -- os -----------------------------------------------------------
         vector(
             &OsRequest {
@@ -688,53 +655,67 @@ fn vectors() -> Vec<Vector> {
             &OsReply { requester: "viewer", request_id: 5, accepted: false, value: "", error: "busy" },
             "requester=viewer;request_id=5;accepted=0;value=;error=busy",
         ),
-        // -- upgrader -----------------------------------------------------
+        // -- install ------------------------------------------------------
         vector(
-            &UpgraderRequest {
+            &InstallRequest {
+                request_id: 3,
+                action: InstallAction::Register,
+            },
+            "request_id=3;action=4",
+        ),
+        vector(
+            &InstallResult {
+                request_id: 3,
+                outcome: InstallOutcome::Registered { registered: true },
+            },
+            "request_id=3;tag=6;registered=1",
+        ),
+        vector(
+            &InstallRequest {
                 request_id: 1,
-                action: UpgraderAction::Check,
+                action: InstallAction::Check,
             },
             "request_id=1;action=0",
         ),
         vector(
-            &UpgraderRequest {
+            &InstallRequest {
                 request_id: 2,
-                action: UpgraderAction::LastApplied,
+                action: InstallAction::LastApplied,
             },
             "request_id=2;action=3",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 1,
-                outcome: UpgraderOutcome::Available { version: "1.2.0" },
+                outcome: InstallOutcome::Available { version: "1.2.0" },
             },
             "request_id=1;tag=0;version=1.2.0",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 1,
-                outcome: UpgraderOutcome::UpToDate,
+                outcome: InstallOutcome::UpToDate,
             },
             "request_id=1;tag=1",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 2,
-                outcome: UpgraderOutcome::Staged { version: "1.2.0" },
+                outcome: InstallOutcome::Staged { version: "1.2.0" },
             },
             "request_id=2;tag=2;version=1.2.0",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 3,
-                outcome: UpgraderOutcome::Installed { fresh: true },
+                outcome: InstallOutcome::Installed { fresh: true },
             },
             "request_id=3;tag=3;fresh=true",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 4,
-                outcome: UpgraderOutcome::LastApplied {
+                outcome: InstallOutcome::LastApplied {
                     previous: Some("1.1.0"),
                     current: "1.2.0",
                 },
@@ -742,9 +723,9 @@ fn vectors() -> Vec<Vector> {
             "request_id=4;tag=4;has_previous=true;previous=1.1.0;current=1.2.0",
         ),
         vector(
-            &UpgraderResult {
+            &InstallResult {
                 request_id: 5,
-                outcome: UpgraderOutcome::Failed { reason: "offline" },
+                outcome: InstallOutcome::Failed { reason: "offline" },
             },
             "request_id=5;tag=5;reason=offline",
         ),

@@ -8,8 +8,8 @@ Every crate in the repository. Folder name matches crate name throughout, so a p
 
 ### Kernel infrastructure — always present, names no native module
 
-| Crate | Responsibility |
-| --- | --- |
+| Crate                                                           | Responsibility                                                                                                                                                         |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [bones-kernel-infra](bones-kernel/bones-kernel-infra/README.md) | Bus, logging, platform (SDL), persistence, and the frame loop — everything native modules depend *on*, plus everything that runs without naming one (ADR-030, ADR-031) |
 
 The kernel infrastructure must build and run with no native modules registered at all.
@@ -18,34 +18,33 @@ The kernel infrastructure must build and run with no native modules registered a
 
 Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a disabled feature means it never compiles, and Cargo — not discipline — stops one from depending on another (ADR-030). All individually optional; embedders add their own the same way (ADR-017).
 
-| Crate | Responsibility |
-| --- | --- |
-| [bones-module-renderer](bones-kernel/bones-module-renderer/README.md) | Executes `gfx/*` draw batches, presents |
-| [bones-module-ui](bones-kernel/bones-module-ui/README.md) | egui: widget specs in, draw data and events out |
-| [bones-module-audio](bones-kernel/bones-module-audio/README.md) | `audio/*` music and effects, backed by kira |
-| [bones-module-game-core](bones-kernel/bones-module-game-core/README.md) | ECS, collision, tilemaps, sprite animation |
-| [bones-module-web](bones-kernel/bones-module-web/README.md) | wry panels and the bus/page JSON bridge |
-| [bones-module-os](bones-kernel/bones-module-os/README.md) | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf |
-| [bones-module-single-instance](bones-kernel/bones-module-single-instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus |
-| [bones-module-desktop](bones-kernel/bones-module-desktop/README.md) | Desktop registration: called directly from an installer, or over `desktop/*` for one application the composition fixes |
-| [bones-module-upgrade](bones-kernel/bones-module-upgrade/README.md) | Self-update over `upgrader/*`, with its own HTTPS download |
-| [bones-module-devtools](bones-kernel/bones-module-devtools/README.md) | An opt-in, loopback-only channel that posts page messages and records the bus |
-| [bones-module-wasm](bones-kernel/bones-module-wasm/README.md) | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| Crate                                                                               | Responsibility                                                                                                                                    |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [bones-module-renderer](bones-kernel/bones-module-renderer/README.md)               | Executes `gfx/*` draw batches, presents                                                                                                           |
+| [bones-module-ui](bones-kernel/bones-module-ui/README.md)                           | egui: widget specs in, draw data and events out                                                                                                   |
+| [bones-module-audio](bones-kernel/bones-module-audio/README.md)                     | `audio/*` music and effects, backed by kira                                                                                                       |
+| [bones-module-game-core](bones-kernel/bones-module-game-core/README.md)             | ECS, collision, tilemaps, sprite animation                                                                                                        |
+| [bones-module-web](bones-kernel/bones-module-web/README.md)                         | wry panels and the bus/page JSON bridge                                                                                                           |
+| [bones-module-os](bones-kernel/bones-module-os/README.md)                           | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
+| [bones-module-single-instance](bones-kernel/bones-module-single-instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
+| [bones-module-install](bones-kernel/bones-module-install/README.md)                 | Installation, desktop registration, autostart, and self-update over `install/*`; HTTPS download is optional                                       |
+| [bones-module-devtools](bones-kernel/bones-module-devtools/README.md)               | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
+| [bones-module-wasm](bones-kernel/bones-module-wasm/README.md)                       | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
 
 ### Kernel libraries — plain Rust, no bus
 
-| Crate | Responsibility |
-| --- | --- |
-| [bones-module-lua](bones-kernel/bones-module-lua/README.md) | The Lua guest host: guests as folders of Luau source with the extension contract; the kernel's `lua` feature |
-| [bones-module-window-manager](bones-kernel/bones-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature |
-| [bones-module-tray](bones-kernel/bones-module-tray/README.md) | The application's tray icon on SDL's tray API; the kernel's `tray` feature |
-| [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md) | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature |
-| [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md) | Watch folders and report debounced changes; the kernel's `watch` feature |
-| [bones-kernel-consent](bones-kernel/bones-kernel-consent/README.md) | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature |
+| Crate                                                                             | Responsibility                                                                                                   |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [bones-module-lua](bones-kernel/bones-module-lua/README.md)                       | The Lua guest host: guests as folders of Luau source with the extension contract; the kernel's `lua` feature     |
+| [bones-module-window-manager](bones-kernel/bones-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature  |
+| [bones-module-tray](bones-kernel/bones-module-tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                       |
+| [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                   |
+| [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                         |
+| [bones-kernel-consent](bones-kernel/bones-kernel-consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature |
 
 ## Self-update
 
-[bones-launcher](bones-launcher/README.md) selects and starts an installed version. It depends only on [bones-versioning](bones-versioning/README.md), which supplies pure version semantics. The optional upgrade module owns all downloading and installation; no standalone upgrading library remains (ADR-039).
+[bones-launcher](bones-launcher/README.md) selects and starts an installed version. It depends only on [bones-versioning](bones-versioning/README.md), which supplies pure version semantics. The optional install module owns placement, registration, and updates (ADR-054).
 
 ## The one binary
 
