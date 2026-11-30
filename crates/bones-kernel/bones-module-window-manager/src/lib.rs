@@ -9,6 +9,8 @@ pub mod model;
 mod trace;
 mod wire;
 
+#[cfg(target_os = "linux")]
+mod kde;
 #[cfg(windows)]
 mod windows;
 #[cfg(target_os = "linux")]
@@ -152,20 +154,28 @@ pub fn native_backend() -> Box<dyn Backend> {
     }
 }
 
-/// The backend for this Linux session: X11 in an X11 session. A Wayland
-/// session has no backend yet, so it reports every capability off rather
-/// than touching only the X11 windows XWayland runs. The
-/// `BONES_WINDOW_MANAGER` environment variable names one to use instead, such
-/// as `x11` under a Wayland session for testing.
+/// The backend for this Linux session: X11 in an X11 session, and in a
+/// Wayland session the one for its desktop, KDE Plasma's through KWin. A
+/// Wayland desktop without one reports every capability off rather than
+/// touching only the X11 windows XWayland runs. The `BONES_WINDOW_MANAGER`
+/// environment variable names one to use instead: `x11` or `kde`.
 #[cfg(target_os = "linux")]
 fn linux_backend() -> Box<dyn Backend> {
     let chosen = std::env::var("BONES_WINDOW_MANAGER").ok();
     let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_default();
-    let x11 = match chosen.as_deref() {
-        Some(name) => name == "x11",
-        None => session == "x11" || std::env::var_os("WAYLAND_DISPLAY").is_none(),
-    };
-    if x11 {
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    let wayland = session == "wayland" || std::env::var_os("WAYLAND_DISPLAY").is_some();
+    let name = chosen.unwrap_or_else(|| match () {
+        _ if !wayland => "x11".into(),
+        _ if desktop.split(':').any(|d| d.eq_ignore_ascii_case("kde")) => "kde".into(),
+        _ => String::new(),
+    });
+    if name == "kde" {
+        if let Some(backend) = kde::Kde::connect() {
+            return Box::new(backend);
+        }
+    }
+    if name == "x11" {
         if let Some(backend) = x11::X11::connect() {
             return Box::new(backend);
         }
