@@ -1,5 +1,7 @@
 # ADR-011: Native core modules — kernel plus consumer-composed modules
 
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md) for the stock app distribution.
+
 ## Problem
 
 The core is a fixed set of components wired by an internal composition root. `web` is optional by special-case rule; nothing else is. Embedders — e.g. a game engine adding bones as a subrepo — need to add native-speed capabilities (their own renderer, a native game core) without forking, and minimal or headless builds need to drop presentation entirely. There is no stated mechanism for either.

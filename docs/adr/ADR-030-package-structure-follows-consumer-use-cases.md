@@ -1,5 +1,7 @@
 # ADR-030: Package structure follows consumer use cases
 
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md) for the executable and Rust guest package distributions.
+
 ## Problem
 
 The crates were grouped by internal component boundary, and every one was public. All twelve carried generic unprefixed names — `bus`, `ui`, `web`, `platform`, `logging`, `runner` — so an embedder's `Cargo.toml` collided with any other dependency of the same name, and nothing marked which crates were API and which were implementation. `structure.md` claimed the app had no access an embedder lacks, but nothing stopped `app` reaching into `runner`'s internals.

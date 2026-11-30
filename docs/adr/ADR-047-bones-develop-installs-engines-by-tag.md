@@ -1,5 +1,7 @@
 # ADR-047: bones-develop installs engines by tag
 
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md).
+
 ## Problem
 
 Releases carry no binaries (ADR-046), so a user who wants the engine clones a tag and runs `cargo xtask dist`, and a product project has no link to the engine it was written for beyond the tags in its manifests. ADR-043 shipped the developer tools beside the engine in every archive and kept them on the engine version line; with no archive, nothing puts the right engine beside the tools.
