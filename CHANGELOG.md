@@ -11,6 +11,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **Application-owned executables.** `bones-execs` generates editable app and launcher source from one product identity. `bones-build::NativeBuild` builds both and returns Cargo's artifact paths; new `bones-develop` projects include both binaries and local install and rollback commands. The default starter is native, with no WASM runtime (ADR-055).
+
 - **One installation module.** The `install` feature composes placement, desktop registration, autostart, release checks, rollback, and trusted uninstall as `bones_kernel::install` and `.install(config)` (ADR-054). `install-download` adds built-in HTTPS downloads.
 
 - **A colour picker.** The `color-picker` kind shows a swatch that opens a picker, with optional opacity, and reports a change as `ui/changed` with `#rrggbb` text.
@@ -26,6 +28,9 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **Consent for guests.** The `consent` feature adds `bones_kernel::consent`: a guest's manifest requests capabilities the composition root declares, the user approves them in a prompt the library builds, and the answer becomes the guest's deny-list (ADR-050). A manifest also declares settings, with an optional unit for numbers, merged with the user's stored values.
 
 ### Changed
+
+- **App-first development.** `bones-develop new`, `dev`, and `build` use the product's app; `build` assembles an app, launcher, and extension in `dist/`. `cargo xtask dist` bundles developer tools and contracts without a stock application binary. Existing stock-engine projects use the manual migration guide.
+- **No stock executable in the workspace.** The former `bones` binary crate is `examples/embedding/extension-host`, an example application the extension examples run on, never released. `bones-develop` moved to `apps/bones-develop`, as the one binary bones ships; `cargo install --git … bones-develop` is unchanged.
 
 - **Installation composition.** `bones-module-desktop` and `bones-module-upgrade` are replaced by `bones-module-install`; `desktop` and `upgrade` kernel features and builder methods are replaced by `install`. Applications migrate to `InstallConfig` and `InstallModule`.
 

@@ -61,15 +61,17 @@ impl Spec {
         let title = format!("{:?}", self.title);
         let install_env = format!("{}_INSTALL_DIR", name.replace('-', "_").to_uppercase());
         let manifest = format!(
-            "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2021\"\npublish = false\n\n[[bin]]\nname = \"{name}-app\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"{name}-launcher\"\npath = \"src/launcher.rs\"\n\n[dependencies]\n{}\n{}\n",
+            "[package]\nname = \"{name}-app\"\nversion = \"0.1.0\"\nedition = \"2021\"\npublish = false\n\n[[bin]]\nname = \"{name}-app\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"{name}-launcher\"\npath = \"src/launcher.rs\"\n\n[dependencies]\n{}\n{}\n",
             self.kernel_dependency, self.launcher_dependency
         );
-        let main = include_str!("main.rs.txt").replace("{{install_env}}", &install_env);
+        let main = include_str!("main.rs.txt")
+            .replace("{{install_env}}", &install_env)
+            .replace("{{name}}", name);
         let app = self
             .app_source
             .clone()
             .unwrap_or_else(|| include_str!("app.rs.txt").replace("{{title}}", &title));
-        let launcher = include_str!("launcher.rs.txt").to_string();
+        let launcher = include_str!("launcher.rs.txt").replace("{{name}}", name);
         vec![
             GeneratedFile {
                 path: "Cargo.toml",
@@ -131,8 +133,8 @@ mod tests {
         assert!(file("Cargo.toml").contains("name = \"cozy-tools-app\""));
         assert!(file("Cargo.toml").contains("name = \"cozy-tools-launcher\""));
         assert!(file("src/main.rs").contains("COZY_TOOLS_INSTALL_DIR"));
-        assert!(file("src/main.rs").contains("CARGO_PKG_NAME"));
-        assert!(file("src/launcher.rs").contains("CARGO_PKG_NAME"));
+        assert!(file("src/main.rs").contains("launcher_stem: \"cozy-tools\""));
+        assert!(file("src/launcher.rs").contains("cozy-tools-app"));
         assert!(file("src/app.rs").contains("\"Cozy Tools\""));
     }
 

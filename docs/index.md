@@ -29,6 +29,7 @@ The altitude test: **an ordinary refactoring must not require a documentation up
 - [glossary.md](glossary.md) — host, guest, embedder, native module, service, and where new code goes.
 - [use-cases/](use-cases/index.md) — what bones is used for, starting with [bones-develop](use-cases/bones-develop.md).
 - [manual/bones-develop.md](manual/bones-develop.md) — installing and using the tools.
+- [manual/migrate-to-app-executables.md](manual/migrate-to-app-executables.md) — move an older stock-engine project to an application and launcher.
 - [CONTRIBUTING](../CONTRIBUTING.md) — how to build, test, and land a change.
 - [agent-plugins/](../agent-plugins/README.md) — everything bones offers an AI agent, as Agent Plugins packages; `bones-user` ships in every release ([ADR-044](adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)).
 - [tests/agent/](../tests/agent/README.md) — the benchmark that measures how well agents build on each release.

@@ -1,7 +1,7 @@
 //! `custom-engine`: the bones executable, plus one native capability.
 //!
 //! The point of this example is what the composition below *is not* — it is not
-//! a different program. It is the same stack `crates/bones/src/main.rs` builds
+//! a different program. It is the same stack `examples/embedding/extension-host/src/main.rs` builds
 //! (a window, the renderer, the egui ui, a directory of WASM extensions) with
 //! one extra `.module(...)` line. Put the two files side by side: that line,
 //! and the vocabulary crate it speaks, are the entire difference between the
@@ -33,7 +33,7 @@ fn run() -> bones_kernel::Result<()> {
 
     bones_kernel::Kernel::new()
         .logger(logger.clone())
-        // Everything from here to `.ui()` is what the shipped `bones` binary
+        // Everything from here to `.ui()` is what the extension host example
         // composes. `extensions_dir` is relative to the executable, not the
         // shell's working directory, so the packaged dist/ runs the same way
         // however it was launched.

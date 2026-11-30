@@ -70,16 +70,11 @@ Modules never depend on each other's crates — only on kernel infrastructure cr
 
 ## Trust model
 
-Modules are native and trusted: no time or queue budgets, no watchdog, no quarantine, no hot reload. A module that stalls a frame phase stalls the engine — that is the price of native, and the reason application logic should default to extensions (ADR-007 protections) unless it needs what only a module can have.
+Modules are native and trusted: no time or queue budgets, no watchdog, no quarantine, no hot reload. A module that stalls a frame phase stalls the application. An application chooses native code or a sandboxed guest according to the behavior and trust boundary it needs.
 
 ## Composition root and distributions
 
-bones has two first-class distributions built from the same code path:
-
-- **The app** — the engine executable composing the default SDL renderer and egui UI, plus web when built with the `web` feature and enabled in config. This is the main product and the common case: most projects take the app as-is and implement everything as WASM extensions — no Rust, no build of bones itself.
-- **The library** — the workspace of kernel infrastructure and module crates plus the builder API, for the embedding case: projects that need their own native modules (custom renderer, native game core) own the composition root — the `main` that wires kernel infrastructure + modules — themselves.
-
-The app is built solely on the public builder API with **no privileged access**: if the app can't do something cleanly, embedders can't either, so the API stays honest and the two distributions cannot drift.
+Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-execs` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable WASM and Lua guest hosts. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-055](../adr/ADR-055-applications-own-executables-and-select-guest-hosts.md)).
 
 Sketch of an embedder's composition root:
 

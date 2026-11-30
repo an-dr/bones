@@ -109,11 +109,8 @@ jobs:
       - name: Through the extension host
         run: cargo test -p bones-test --test typescript_guest -- --ignored
 
-  # The engine built the way a user gets it, on every platform and variant:
-  # bones-develop engine install from this commit, which clones it and runs a
-  # release build (ADR-047). Nothing is uploaded: a release is source.
-  # Windows builds web panels always (WebView2 is part of the OS); Linux
-  # builds both variants, because a web build needs webkit2gtk and GTK.
+  # Build the developer tool bundle and an application-owned executable pair
+  # on every supported platform. A release remains source-only.
   build:
     name: Build (${{ matrix.name }})
     needs: test
@@ -122,12 +119,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: windows-x64-web, runner: windows-latest, features: web }
-          - { name: windows-arm64-web, runner: windows-11-arm, features: web }
-          - { name: linux-x64, runner: ubuntu-24.04, features: "" }
-          - { name: linux-x64-web, runner: ubuntu-24.04, features: web }
-          - { name: linux-arm64, runner: ubuntu-24.04-arm, features: "" }
-          - { name: linux-arm64-web, runner: ubuntu-24.04-arm, features: web }
+          - { name: windows-x64, runner: windows-latest }
+          - { name: windows-arm64, runner: windows-11-arm }
+          - { name: linux-x64, runner: ubuntu-24.04 }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -135,27 +130,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: build-${{ matrix.features }}
-          # engine install builds in the shared target under BONES_HOME.
-          cache-directories: ~/.bones/target
+          key: build
       - name: Linux packages
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $(cargo xtask linux-packages)
-      - name: bones-develop engine install of this commit
+      - name: Developer tools and application pair
         shell: bash
-        env:
-          # Clone this checkout rather than GitHub: the commit under test.
-          BONES_REPOSITORY: ${{ github.workspace }}
         run: |
-          git tag -f vci HEAD
-          cargo build -p bones-develop
-          flag=""
-          if [ "${{ matrix.features }}" = web ]; then flag=--web; fi
-          engine=$(./target/debug/bones-develop engine install vci $flag)
-          test -f "$engine" && test -f "$(dirname "$engine")/wit/vectors/vectors.txt"
-          echo "Built $engine"
+          cargo xtask dist --no-archive
+          test -f "dist/bones-develop${{ runner.os == 'Windows' && '.exe' || '' }}"
+          test -f dist/wit/vectors/vectors.txt
+          cargo xtask example self-updating-app
 
   # A v* tag publishes a GitHub Release of its source: the tag's notes from
   # CHANGELOG.md, then .github/release-notes.md with the tag filled in (how to

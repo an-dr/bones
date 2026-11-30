@@ -10,4 +10,4 @@ cargo xtask example persistence-demo
 
 Run it from the repository root. The component alone builds in this directory with `cargo build --target wasm32-wasip2 --release`; output: `target/wasm32-wasip2/release/persistence_demo.wasm`.
 
-The command also builds the `bones` engine and assembles a runnable `dist/` next to this README — `dist/bones(.exe)`, `dist/bones.toml`, and `dist/extensions/persistence_demo.wasm`, ready to run directly.
+The command also builds the extension host example and assembles a runnable `dist/` next to this README — `dist/extension-host(.exe)`, `dist/bones.toml`, and `dist/extensions/persistence_demo.wasm`, ready to run directly.

@@ -16,4 +16,4 @@ For the runnable pair:
 cargo xtask example dashboard-demo
 ```
 
-Run from the repository root, this also builds `metrics-demo` and the app with its optional web feature, then assembles `dist/bones(.exe)`, `dist/bones.toml`, and both components. Launch the packaged executable directly; live pushes and page-requested history are visible in the panel.
+Run from the repository root, this also builds `metrics-demo` and the app with its optional web feature, then assembles `dist/extension-host(.exe)`, `dist/bones.toml`, and both components. Launch the packaged executable directly; live pushes and page-requested history are visible in the panel.

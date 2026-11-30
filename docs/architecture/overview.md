@@ -38,7 +38,7 @@ graph TD
         Audio["audio"]
         GameCore["game-core"]
         OS["os"]
-        App["instance · desktop<br/>upgrader · devtools"]
+        App["instance · install<br/>devtools"]
         Host["wasm — extension host (wasmtime)"]
     end
 
@@ -73,13 +73,12 @@ Ten modules ship first-party. An embedder may replace any of them or add their o
 - **game-core** — a 2D simulation: entities, collision, tilemaps, sprite animation. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
-- **desktop** — registers the application in the system's application list and, optionally, as "Open in" on folders, for the one application the composition names ([ADR-036](../adr/ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md)).
-- **upgrader** — checks, stages, and installs releases of the application on a page's or guest's behalf ([ADR-037](../adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)).
+- **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-054](../adr/ADR-054-installation-is-one-optional-module.md)).
 - **devtools** — an opt-in, loopback-only channel that drives the real application from a test or an agent: post a page message, read back the bus.
 
-Two of those modules also offer their capability as plain functions, for code that runs before or without a kernel: the single-instance claim in `main`, and desktop registration in an installer. Two **kernel libraries** have no module at all — launching programs and terminals, and folder watching — because only an application's native code uses them. Self-update is the one capability outside the kernel, because its launcher must not link it ([structure.md](structure.md#kernel-libraries)).
+Two modules also offer capabilities for code before or without a running kernel: the single-instance claim in `main`, and installation or registration commands. Kernel libraries provide program launching, folder watching, and consent without a bus module. The launcher selects and starts an installed version without linking the kernel ([structure.md](structure.md#kernel-libraries)).
 
-Two levels of optional apply, and they are independent. A module is **compiled in** by a cargo feature, and then **registered** by whoever composes the binary. The engine executable compiles audio and game-core by default but registers them only when its configuration asks for one; web, os, instance, desktop, upgrader, and devtools are not even compiled unless their feature is on. A module that is compiled in but never registered costs nothing at runtime.
+Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
 
 Implementation detail for each module lives in its crate README; the module system itself is in [design/modules.md](../design/modules.md).
 

@@ -1,0 +1,29 @@
+# bones-develop
+
+The developer tool for products built on bones. It creates an application package, launcher, optional starter extension, and checks; runs the app with hot reload and devtools; and builds the product for distribution. User commands are in the [manual](../../docs/manual/bones-develop.md).
+
+## Boundaries
+
+- The tool never links `bones-kernel`. It uses `bones-execs` to generate editable source, `bones-build` to find Cargo artifacts, and `bones-messages` for the ABI catalogue. It runs the product app as a separate process and talks to its devtools channel.
+- A project's templates, rules, MCP configuration, and ABI pin come from the release source it selects. Copies compiled into this tool are the fallback for a local checkout.
+- The application and launcher are built from source. The tool does not distribute a stock `bones` executable.
+
+## Modules
+
+| Module | Owns |
+| --- | --- |
+| `new_project`, `kind`, `dependencies` | Project files, kinds, and dependency pins. |
+| `source`, `home`, `repository`, `submodule` | Release source and local checkout discovery. |
+| `project`, `dev`, `screenshot`, `doctor` | Product build, development loop, captures, and diagnosis. |
+| `add`, `upgrade`, `self_update` | Existing-crate setup, release changes, and tool updates. |
+| `mcp`, `devtools_client`, `catalogue` | Agent tools, app devtools transport, and message descriptions. |
+
+## Tests
+
+```sh
+cargo test -p bones-develop
+```
+
+Unit tests include project generation and path dependencies. `cargo xtask test` checks the whole workspace and generated agent documentation. A created project should also be checked with `cargo check -p <name>-app --bins` and `bones-develop build` when changing its templates.
+
+The [manual](../../docs/manual/bones-develop.md) and the [use cases](../../docs/use-cases/bones-develop.md) change with user-facing commands. Regenerate the `bones-user` plugin reference with `cargo xtask plugin-docs` after editing the manual.

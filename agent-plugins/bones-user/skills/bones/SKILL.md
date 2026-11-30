@@ -1,19 +1,21 @@
 ---
 name: bones
-description: Build, run, test, and debug a product on the bones engine — a game, tool, or app written as a WebAssembly extension. Use when the repository has bones.toml, an extension/ crate depending on bones-wasm-sdk, or the user mentions bones, its extensions, or bones-develop.
+description: Build, run, test, and debug an application on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-kernel, or the user mentions bones or bones-develop.
 ---
 
 # bones
 
-A bones product is a WebAssembly extension the engine loads. The extension never touches the OS and never renders itself. It publishes and receives typed messages on a bus, and the engine does the rest. Read [references/rules.md](references/rules.md) first; its rules apply here. [references/docs.md](references/docs.md) holds the tools' and the contract's full documentation in one file, for when the summaries below are not enough. A project `bones-develop new` wrote carries the same rules as its `AGENTS.md`.
+A bones product owns its executable and launcher. It may host a WebAssembly or Lua guest; a guest publishes and receives typed messages on a bus while the application composes native modules. Read [references/rules.md](references/rules.md) first; its rules apply here. [references/docs.md](references/docs.md) holds the tools' and the contract's full documentation in one file. A project `bones-develop new` wrote carries the same rules as its `AGENTS.md`.
 
 ## Start or find the project
 
-- No project yet: `bones-develop new <name> --kind game|egui|web|embed`, then work inside it.
-- Existing project: `bones.toml` sits beside `extension/` (the product) and `checks/` (its tests).
+- No project yet: `bones-develop new <name>` for a native app, or add `--kind game|egui|web` for a WASM starter, then work inside it.
+- Existing project: `app/` contains the product executable and launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
 - Toolchain trouble: `bones-develop doctor` names what is missing and the command that fixes it.
 
 ## Change something
+
+For native behavior, edit `app/src/app.rs` and add a focused check in the app package. Run `cargo test` and `bones-develop dev`. For a WASM guest, follow the message and headless-check steps below:
 
 1. Look up the messages you need with the MCP `topics` tool, or in `wit/wire-format.json`. Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
@@ -27,7 +29,7 @@ A bones product is a WebAssembly extension the engine loads. The extension never
 
 Every frame the interface should show, publish one `ui/spec`: a `Root` (`Window` for a floating panel, `Screen` for the whole window with `Panel` containers) over a tree of `Node`s. Never draw widgets yourself.
 
-- Widgets are `bones_wasm_sdk::messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
+- Widgets are `bones_messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
 - Events come back as `ui/clicked`, `ui/changed`, `ui/selected`, `ui/toggled`, `ui/value`, `ui/submitted`, `ui/dropped`, `ui/appeared`, `ui/reached-end`, and `ui/key`, each naming the widget id you gave.
 - Long lists: a `Scroll` with an id reports `ui/reached-end` to load more; a `Gallery` of `Tile`s draws only what is on screen, and each tile reports `ui/appeared` once, the moment to load its image.
 - Pages: a `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`; bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.

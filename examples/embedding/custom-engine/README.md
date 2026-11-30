@@ -40,7 +40,7 @@ The log shows `host-probe` asking the native module for each fact, and a widget 
 
 ## The difference from shipped bones
 
-Put [engine/src/main.rs](engine/src/main.rs) next to [crates/bones/src/main.rs](../../../crates/bones/src/main.rs). The composition is the same — extensions directory, window, renderer, ui — with one line added:
+Put [engine/src/main.rs](engine/src/main.rs) next to [the extension host's main.rs](../extension-host/src/main.rs). The composition is the same — extensions directory, window, renderer, ui — with one line added:
 
 ```rust
 .module(HostFacts::new(logger))
@@ -71,7 +71,7 @@ let reply = send(ENDPOINT, &FactsRequest { fact }.encode());
 
 The native module implements `Module::respond` to answer — the same mechanism `persistence` and `files` use, and the same one any extension can be on the receiving end of. Publishing would be the wrong shape here: the caller wants an answer, not a broadcast.
 
-Note what happens when the contract is not met. Drop `host_probe.wasm` into the *shipped* `bones` binary and the send fails with an unknown endpoint, because the module answering it does not exist there. The extension handles that plainly, because it is the failure an embedder's users will actually hit.
+Note what happens when the contract is not met. Drop `host_probe.wasm` into the extension host example and the send fails with an unknown endpoint, because the module answering it does not exist there. The extension handles that plainly, because it is the failure an embedder's users will actually hit.
 
 ## Writing a native module
 

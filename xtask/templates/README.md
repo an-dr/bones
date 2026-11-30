@@ -1,56 +1,24 @@
-# bones {version}
+# bones developer tools {version}
 
-The bones engine, for {os}-{arch}.
+For {os}-{arch}. The Rust kernel line is {version}; the optional WASM guest ABI is bones:extension@{abi}.
 
-Kernel version {version}; extension ABI bones:extension@{abi}. The two move
-independently -- see docs/adr/ADR-029 in the repository.
+## Start an application
 
-Web panels (wry): {web}. A build without them refuses to start with
-`web = true` in bones.toml; on Linux, a build with them needs webkit2gtk 4.1
-and GTK 3 installed.
+```sh
+./{exe} new my-game --kind game
+cd my-game
+../{exe} dev
+```
 
-## Run it
-
-    ./{exe}
-
-It reads bones.toml from this directory and loads every .wasm file in
-extensions/. Both paths resolve against the executable's own location, not the
-shell's working directory, so a shortcut or a double-click behaves the same as
-a terminal.
-
-## Start a product
-
-    ./bones-develop new my-game --kind game
-    cd my-game
-    ../bones-develop dev
-
-bones-develop finds this engine as its sibling. See its --help.
+The new project owns an editable app executable and a launcher. `bones-develop build` builds the product into its `dist/` folder. This archive contains no stock application executable.
 
 ## Contents
 
-    {exe}                  the engine
-    bones-develop                 developer tools: new, doctor, build, dev, screenshot, mcp
-    agent-plugins/bones-user/ the Agent Plugins package for an AI agent building a product:
-                              rules, the bones skill with the documentation, and the
-                              bones-develop MCP server
-    bones.toml                configuration; every value is the default
-    extensions/               extensions loaded at startup
-    wit/extension.wit         the extension ABI: the calls
-    wit/wire-format.md        the extension ABI: the bytes those calls carry
-    wit/wire-format.json      the same, as data to generate a codec from
-    wit/vectors/              conformance vectors for the wire format
-    LICENSE                   MIT, covering bones itself
-    THIRD-PARTY-NOTICES.txt   the statically linked dependencies
+- `{exe}` — project creation, builds, development loop, checks, and MCP tools.
+- `agent-plugins/bones-user/` — guidance for an AI agent building a product.
+- `wit/` — WIT package, wire format, and conformance vectors for WASM guests in any language.
+- `LICENSE` and `THIRD-PARTY-NOTICES.txt` — licences for this tool bundle.
 
-## Write an extension
+Rust WASM guests use `bones-messages` with its `guest` feature. A product can also compose Lua guests or native modules in `app/src/app.rs`.
 
-Drop any component built for wasm32-wasip2 into extensions/. In Rust, depend on
-bones-wasm-sdk; in any other language, generate bindings from wit/extension.wit and
-build payloads per wit/wire-format.md.
-
-An extension built against a different bones:extension version will not load. That is
-deliberate and is checked at instantiation, not at runtime.
-
-## Where this came from
-
-https://github.com/an-dr/bones
+Source: https://github.com/an-dr/bones
