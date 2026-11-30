@@ -10,7 +10,8 @@ publish.workspace = true
 
 [dependencies]
 bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
-bones-messages = { path = "../../bones-messages" }
+# `json`: core payloads as tables, for `bones.encode` and `bones.decode`.
+bones-messages = { path = "../../bones-messages", features = ["json"] }
 # Luau: no file, process, or network library, and an interrupt callback the
 # watchdog stops a runaway script with (ADR-051).
 mlua = { version = "0.10", features = ["luau", "send", "serialize"] }

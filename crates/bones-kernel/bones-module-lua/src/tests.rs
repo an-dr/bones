@@ -174,6 +174,38 @@ fn tables_are_published_as_json() {
 }
 
 #[test]
+fn a_core_topic_is_encoded_from_a_table_in_the_wire_format() {
+    let mut world = world(
+        &[(
+            "e",
+            "function init() bones.publish('test/j', bones.encode('tray/selected', { id = 'show' })) end",
+        )],
+        |h| h,
+    );
+    world.frame();
+    let heard = world.heard.lock().unwrap().clone();
+    assert_eq!(heard[0].2, [4, 0, b's', b'h', b'o', b'w']);
+}
+
+#[test]
+fn a_core_payload_decodes_to_a_table_and_nil_when_malformed() {
+    let mut world = world(
+        &[(
+            "d",
+            r#"function init()
+                local fields = bones.decode('tray/selected', bones.encode('tray/selected', { id = 'q' }))
+                local bad = bones.decode('tray/selected', 'x')
+                bones.publish('test/j', fields.id .. tostring(bad))
+            end"#,
+        )],
+        |h| h,
+    );
+    world.frame();
+    let heard = world.heard.lock().unwrap().clone();
+    assert_eq!(heard[0].2, b"qnil".to_vec());
+}
+
+#[test]
 fn a_runaway_loop_is_quarantined_and_others_keep_running() {
     let mut world = world(
         &[

@@ -249,6 +249,10 @@ fn to_json(lua: &Lua, value: Value) -> mlua::Result<serde_json::Value> {
     Ok(integral(lua.from_value(value)?))
 }
 
+/// The wire format, parsed once for every guest.
+static CATALOGUE: std::sync::LazyLock<bones_messages::json::Catalogue> =
+    std::sync::LazyLock::new(bones_messages::json::Catalogue::load);
+
 fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     let bones = lua.create_table()?;
     bones.set("name", api.name.clone())?;
@@ -358,5 +362,34 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
     bones.set("json", json)?;
+
+    // Core topics travel in the binary wire format; these turn a payload into
+    // a table of its named fields and back, as `wit/wire-format.json` lays
+    // them out.
+    bones.set(
+        "encode",
+        lua.create_function(|lua, (topic, fields): (String, Value)| {
+            let fields = to_json(lua, fields)?;
+            let empty = serde_json::Map::new();
+            let bytes = CATALOGUE
+                .encode(&topic, fields.as_object().unwrap_or(&empty))
+                .map_err(mlua::Error::external)?;
+            lua.create_string(bytes)
+        })?,
+    )?;
+    bones.set(
+        "decode",
+        lua.create_function(|lua, (topic, payload): (String, mlua::String)| {
+            match CATALOGUE.decode(&topic, &payload.as_bytes()) {
+                Some(fields) => lua.to_value_with(
+                    &fields,
+                    SerializeOptions::new()
+                        .serialize_none_to_null(false)
+                        .serialize_unit_to_null(false),
+                ),
+                None => Ok(Value::Nil),
+            }
+        })?,
+    )?;
     lua.globals().set("bones", bones)
 }
