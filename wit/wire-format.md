@@ -461,6 +461,15 @@ How a container arranges its children.
 | `min` | `f32` |
 | `max` | `f32` |
 
+#### color-picker
+
+`props` of kind `color-picker`: a colour swatch that opens a picker; a change publishes `ui/changed` with the colour as `#rrggbb`, or `#rrggbbaa` when `alpha` is on.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `color` | `str` | #rrggbb or #rrggbbaa |
+| `alpha` | `bool` | offer an opacity slider as well |
+
 #### separator
 
 `props` of kind `separator`: a thin line; empty.

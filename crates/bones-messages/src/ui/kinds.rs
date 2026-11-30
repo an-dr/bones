@@ -4,6 +4,7 @@
 
 mod button;
 mod checkbox;
+mod color_picker;
 mod empty_state;
 mod heading;
 mod hyperlink;
@@ -26,6 +27,7 @@ mod weak;
 
 pub use button::Button;
 pub use checkbox::Checkbox;
+pub use color_picker::ColorPicker;
 pub use empty_state::EmptyState;
 pub use heading::Heading;
 pub use hyperlink::Hyperlink;

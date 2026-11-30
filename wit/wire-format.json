@@ -525,6 +525,7 @@
               "description": "`props` of kind `slider`: a value between bounds; a drag publishes `ui/value`.",
               "payload": { "fields": [{ "name": "value", "type": "f32" }, { "name": "min", "type": "f32" }, { "name": "max", "type": "f32" }] }
             },
+            { "name": "color-picker", "description": "`props` of kind `color-picker`: a colour swatch that opens a picker; a change publishes `ui/changed` with the colour as `#rrggbb`, or `#rrggbbaa` when `alpha` is on.", "payload": { "fields": [ { "name": "color", "type": "str", "meaning": "#rrggbb or #rrggbbaa" }, { "name": "alpha", "type": "bool", "meaning": "offer an opacity slider as well" } ] } },
             {
               "name": "separator",
               "description": "`props` of kind `separator`: a thin line; empty.",
