@@ -26,6 +26,7 @@ pub mod ui;
 pub mod upgrader;
 pub mod web;
 pub mod window;
+pub mod window_manager;
 
 pub use codec::{DecodeError, EncodeError, Reader, Writer};
 

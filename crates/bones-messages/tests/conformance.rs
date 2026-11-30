@@ -63,6 +63,14 @@ use bones_messages::web::{
     PanelOpened, PanelSource, SendJson,
 };
 use bones_messages::window::CloseRequested;
+use bones_messages::window_manager::{
+    Capabilities as WmCapabilities, Dragging as WmDragging, HotkeyPressed as WmHotkeyPressed,
+    Menu as WmMenu, MenuChosen as WmMenuChosen, MenuItem as WmMenuItem, Monitor,
+    MonitorsChanged as WmMonitorsChanged, Move as WmMove, Point, Rect,
+    RegisterHotkey as WmRegisterHotkey, SetOverlay as WmSetOverlay, Snapshot as WmSnapshot, Window,
+    WindowClosed as WmWindowClosed, WindowMaximized as WmWindowMaximized,
+    WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
+};
 use bones_messages::EncodeMessage;
 
 /// One row of the shipped file: what to encode, and the bytes it becomes.
@@ -588,6 +596,20 @@ fn vectors() -> Vec<Vector> {
             },
             "cwd=/home/me;count=2;args=--x,y",
         ),
+        // -- window-manager ----------------------------------------------
+        vector(&WmWindowOpened { window: Window { id: 7, title: "t", class: "c", rect: Rect { x: 1, y: 2, w: 3, h: 4 }, monitor: 9, minimized: false, maximized: true } }, "id=7;title=t;class=c;x=1;y=2;w=3;h=4;monitor=9;minimized=0;maximized=1"),
+        vector(&WmWindowClosed { id: 7 }, "id=7"),
+        vector(&WmWindowSettled { id: 7, rect: Rect { x: 1, y: 2, w: 3, h: 4 }, requested: Rect { x: 1, y: 2, w: 3, h: 4 } }, "id=7;x=1;y=2;w=3;h=4;requested_x=1;requested_y=2;requested_w=3;requested_h=4"),
+        vector(&WmWindowMaximized { id: 7, maximized: true }, "id=7;maximized=1"),
+        vector(&WmDragging { id: 7, rect: Rect { x: 1, y: 2, w: 3, h: 4 }, cursor: Point { x: 5, y: 6 } }, "id=7;x=1;y=2;w=3;h=4;cursor_x=5;cursor_y=6"),
+        vector(&WmMonitorsChanged { monitors: vec![Monitor { id: 9, rect: Rect { x: 1, y: 2, w: 3, h: 4 }, work: Rect { x: 1, y: 2, w: 3, h: 4 }, corner_radius: 8 }] }, "count=1;monitors=9(1,2,3,4,1,2,3,4,8)"),
+        vector(&WmHotkeyPressed { owner: "tiler", id: "focus_left" }, "owner=tiler;id=focus_left"),
+        vector(&WmMenuChosen { owner: "tiler", id: "m", item: Some(2) }, "owner=tiler;id=m;chosen=1;item=2"),
+        vector(&WmMove { id: 7, rect: Rect { x: 1, y: 2, w: 3, h: 4 }, raise: true, delay: 0 }, "id=7;x=1;y=2;w=3;h=4;raise=1;delay=0"),
+        vector(&WmRegisterHotkey { id: "focus_left", keys: "alt+left" }, "id=focus_left;keys=alt+left"),
+        vector(&WmSetOverlay { id: "focus", rect: Rect { x: 1, y: 2, w: 3, h: 4 }, color: "#00bcd4", width: 3, fill: 0.0, radius: 8, badge: "", attach: 7, fade_in: 0 }, "id=focus;x=1;y=2;w=3;h=4;color=#00bcd4;width=3;fill=0;radius=8;badge=;attach=7;fade_in=0"),
+        vector(&WmMenu { id: "m", at: Point { x: 5, y: 6 }, accent: "", items: vec![WmMenuItem { id: 2, label: "w", checked: true, window: 7 }] }, "id=m;at_x=5;at_y=6;accent=;count=1;items=2(w,1,7)"),
+        vector(&WmSnapshot { capabilities: WmCapabilities { list: true, ..Default::default() }, platform: "x11", windows: vec![], monitors: vec![], focused: 0 }, "list=1;move_windows=0;focus=0;minimize=0;hotkeys=0;overlays=0;menus=0;platform=x11;window_count=0;windows=;monitor_count=0;monitors=;focused=0"),
         // -- tray ---------------------------------------------------------
         vector(
             &TrayMenu {

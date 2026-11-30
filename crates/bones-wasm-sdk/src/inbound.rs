@@ -17,6 +17,14 @@ use bones_messages::ui::{
 use bones_messages::upgrader::Result as UpgraderResult;
 use bones_messages::web::{PageMessage, PanelClosed, PanelFailed, PanelOpened};
 use bones_messages::window::CloseRequested;
+use bones_messages::window_manager::{
+    DragEnded as WmDragEnded, DragStarted as WmDragStarted, Dragging as WmDragging,
+    HotkeyPressed as WmHotkeyPressed, MenuChosen as WmMenuChosen,
+    MonitorsChanged as WmMonitorsChanged, OverlayClicked as WmOverlayClicked,
+    WindowClosed as WmWindowClosed, WindowFocused as WmWindowFocused,
+    WindowMaximized as WmWindowMaximized, WindowMinimized as WmWindowMinimized,
+    WindowMoved as WmWindowMoved, WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
+};
 use bones_messages::{DecodeError, DecodeMessage, Message};
 
 /// A message delivered to `on_message`, decoded by its topic.
@@ -97,6 +105,34 @@ pub enum Inbound<'a> {
     Launched(Launched<'a>),
     /// `tray/selected`.
     TraySelected(TraySelected<'a>),
+    /// `window-manager/window-opened`.
+    WmWindowOpened(WmWindowOpened<'a>),
+    /// `window-manager/window-closed`.
+    WmWindowClosed(WmWindowClosed),
+    /// `window-manager/window-focused`.
+    WmWindowFocused(WmWindowFocused),
+    /// `window-manager/window-minimized`.
+    WmWindowMinimized(WmWindowMinimized),
+    /// `window-manager/window-moved`.
+    WmWindowMoved(WmWindowMoved),
+    /// `window-manager/window-settled`.
+    WmWindowSettled(WmWindowSettled),
+    /// `window-manager/window-maximized`.
+    WmWindowMaximized(WmWindowMaximized),
+    /// `window-manager/drag-started`.
+    WmDragStarted(WmDragStarted),
+    /// `window-manager/dragging`.
+    WmDragging(WmDragging),
+    /// `window-manager/drag-ended`.
+    WmDragEnded(WmDragEnded),
+    /// `window-manager/monitors-changed`.
+    WmMonitorsChanged(WmMonitorsChanged),
+    /// `window-manager/hotkey-pressed`.
+    WmHotkeyPressed(WmHotkeyPressed<'a>),
+    /// `window-manager/overlay-clicked`.
+    WmOverlayClicked(WmOverlayClicked<'a>),
+    /// `window-manager/menu-chosen`.
+    WmMenuChosen(WmMenuChosen<'a>),
     /// `desktop/result`.
     DesktopResult(DesktopResult<'a>),
     /// `os/result`.
@@ -160,6 +196,20 @@ impl<'a> Inbound<'a> {
             Collision::TOPIC => as_(payload, Self::Collision),
             Launched::TOPIC => as_(payload, Self::Launched),
             TraySelected::TOPIC => as_(payload, Self::TraySelected),
+            WmWindowOpened::TOPIC => as_(payload, Self::WmWindowOpened),
+            WmWindowClosed::TOPIC => as_(payload, Self::WmWindowClosed),
+            WmWindowFocused::TOPIC => as_(payload, Self::WmWindowFocused),
+            WmWindowMinimized::TOPIC => as_(payload, Self::WmWindowMinimized),
+            WmWindowMoved::TOPIC => as_(payload, Self::WmWindowMoved),
+            WmWindowSettled::TOPIC => as_(payload, Self::WmWindowSettled),
+            WmWindowMaximized::TOPIC => as_(payload, Self::WmWindowMaximized),
+            WmDragStarted::TOPIC => as_(payload, Self::WmDragStarted),
+            WmDragging::TOPIC => as_(payload, Self::WmDragging),
+            WmDragEnded::TOPIC => as_(payload, Self::WmDragEnded),
+            WmMonitorsChanged::TOPIC => as_(payload, Self::WmMonitorsChanged),
+            WmHotkeyPressed::TOPIC => as_(payload, Self::WmHotkeyPressed),
+            WmOverlayClicked::TOPIC => as_(payload, Self::WmOverlayClicked),
+            WmMenuChosen::TOPIC => as_(payload, Self::WmMenuChosen),
             DesktopResult::TOPIC => as_(payload, Self::DesktopResult),
             OsResult::TOPIC => as_(payload, Self::OsResult),
             OsReply::TOPIC => as_(payload, Self::OsReply),

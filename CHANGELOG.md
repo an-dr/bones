@@ -31,6 +31,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **`window-manager/*`.** The desktop's windows, monitors, global hotkeys, overlays, and popup menus: what happens to windows and monitors, hotkey presses, badge clicks, and menu choices, and requests to move, focus, minimize, restore, register hotkeys, and draw overlays and menus; `window-manager/snapshot` is the reply a direct send to the `window-manager` endpoint gets (ADR-053). Additive.
 - **`tray/*`.** `tray/menu` sets the tray icon's tooltip and entries, and `tray/selected` names the entry the user picked (ADR-052). Additive: no existing message changes.
 
 ## engine 5.1.0

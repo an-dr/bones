@@ -392,6 +392,161 @@ export interface TraySelected {
   id: string;
 }
 
+/** `window-manager/window-closed` */
+export interface WindowManagerWindowClosed {
+  id: number;
+}
+
+/** `window-manager/window-focused` */
+export interface WindowManagerWindowFocused {
+  id: number;
+}
+
+/** `window-manager/window-minimized` */
+export interface WindowManagerWindowMinimized {
+  id: number;
+}
+
+/** `window-manager/window-moved` */
+export interface WindowManagerWindowMoved {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** `window-manager/window-settled` */
+export interface WindowManagerWindowSettled {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  requested_x: number;
+  requested_y: number;
+  requested_w: number;
+  requested_h: number;
+}
+
+/** `window-manager/window-maximized` */
+export interface WindowManagerWindowMaximized {
+  id: number;
+  maximized: boolean;
+}
+
+/** `window-manager/drag-started` */
+export interface WindowManagerDragStarted {
+  id: number;
+  cursor_x: number;
+  cursor_y: number;
+}
+
+/** `window-manager/dragging` */
+export interface WindowManagerDragging {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cursor_x: number;
+  cursor_y: number;
+}
+
+/** `window-manager/drag-ended` */
+export interface WindowManagerDragEnded {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cursor_x: number;
+  cursor_y: number;
+}
+
+/** `window-manager/hotkey-pressed` */
+export interface WindowManagerHotkeyPressed {
+  owner: string;
+  id: string;
+}
+
+/** `window-manager/overlay-clicked` */
+export interface WindowManagerOverlayClicked {
+  owner: string;
+  id: string;
+}
+
+/** `window-manager/menu-chosen` */
+export interface WindowManagerMenuChosen {
+  owner: string;
+  id: string;
+  chosen: boolean;
+  item: number;
+}
+
+/** `window-manager/focus` */
+export interface WindowManagerFocus {
+  id: number;
+}
+
+/** `window-manager/minimize` */
+export interface WindowManagerMinimize {
+  id: number;
+}
+
+/** `window-manager/restore` */
+export interface WindowManagerRestore {
+  id: number;
+}
+
+/** `window-manager/move` */
+export interface WindowManagerMove {
+  id: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  raise: boolean;
+  delay: number;
+}
+
+/** `window-manager/trace` */
+export interface WindowManagerTrace {
+  on: boolean;
+}
+
+/** `window-manager/register-hotkey` */
+export interface WindowManagerRegisterHotkey {
+  id: string;
+  keys: string;
+}
+
+/** `window-manager/unregister-hotkey` */
+export interface WindowManagerUnregisterHotkey {
+  id: string;
+}
+
+/** `window-manager/clear-overlay` */
+export interface WindowManagerClearOverlay {
+  id: string;
+}
+
+/** `window-manager/set-overlay` */
+export interface WindowManagerSetOverlay {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+  width: number;
+  fill: number;
+  radius: number;
+  badge: string;
+  attach: number;
+  fade_in: number;
+}
+
 /** `desktop/request` */
 export interface DesktopRequest {
   request_id: number;
@@ -491,6 +646,27 @@ export interface Messages {
   "web/panel-failed": WebPanelFailed;
   "web/page-message": WebPageMessage;
   "tray/selected": TraySelected;
+  "window-manager/window-closed": WindowManagerWindowClosed;
+  "window-manager/window-focused": WindowManagerWindowFocused;
+  "window-manager/window-minimized": WindowManagerWindowMinimized;
+  "window-manager/window-moved": WindowManagerWindowMoved;
+  "window-manager/window-settled": WindowManagerWindowSettled;
+  "window-manager/window-maximized": WindowManagerWindowMaximized;
+  "window-manager/drag-started": WindowManagerDragStarted;
+  "window-manager/dragging": WindowManagerDragging;
+  "window-manager/drag-ended": WindowManagerDragEnded;
+  "window-manager/hotkey-pressed": WindowManagerHotkeyPressed;
+  "window-manager/overlay-clicked": WindowManagerOverlayClicked;
+  "window-manager/menu-chosen": WindowManagerMenuChosen;
+  "window-manager/focus": WindowManagerFocus;
+  "window-manager/minimize": WindowManagerMinimize;
+  "window-manager/restore": WindowManagerRestore;
+  "window-manager/move": WindowManagerMove;
+  "window-manager/trace": WindowManagerTrace;
+  "window-manager/register-hotkey": WindowManagerRegisterHotkey;
+  "window-manager/unregister-hotkey": WindowManagerUnregisterHotkey;
+  "window-manager/clear-overlay": WindowManagerClearOverlay;
+  "window-manager/set-overlay": WindowManagerSetOverlay;
   "desktop/request": DesktopRequest;
   "os/request": OsRequest;
   "os/result": OsResult;
@@ -557,6 +733,27 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "web/panel-failed": [["owner", "str"], ["panel", "str"], ["reason", "str-rest"]],
   "web/page-message": [["owner", "str"], ["panel", "str"], ["json", "str-rest"]],
   "tray/selected": [["id", "str"]],
+  "window-manager/window-closed": [["id", "u32"]],
+  "window-manager/window-focused": [["id", "u32"]],
+  "window-manager/window-minimized": [["id", "u32"]],
+  "window-manager/window-moved": [["id", "u32"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"]],
+  "window-manager/window-settled": [["id", "u32"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["requested_x", "i32"], ["requested_y", "i32"], ["requested_w", "i32"], ["requested_h", "i32"]],
+  "window-manager/window-maximized": [["id", "u32"], ["maximized", "bool"]],
+  "window-manager/drag-started": [["id", "u32"], ["cursor_x", "i32"], ["cursor_y", "i32"]],
+  "window-manager/dragging": [["id", "u32"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["cursor_x", "i32"], ["cursor_y", "i32"]],
+  "window-manager/drag-ended": [["id", "u32"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["cursor_x", "i32"], ["cursor_y", "i32"]],
+  "window-manager/hotkey-pressed": [["owner", "str"], ["id", "str"]],
+  "window-manager/overlay-clicked": [["owner", "str"], ["id", "str"]],
+  "window-manager/menu-chosen": [["owner", "str"], ["id", "str"], ["chosen", "bool"], ["item", "u32"]],
+  "window-manager/focus": [["id", "u32"]],
+  "window-manager/minimize": [["id", "u32"]],
+  "window-manager/restore": [["id", "u32"]],
+  "window-manager/move": [["id", "u32"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["raise", "bool"], ["delay", "u32"]],
+  "window-manager/trace": [["on", "bool"]],
+  "window-manager/register-hotkey": [["id", "str"], ["keys", "str"]],
+  "window-manager/unregister-hotkey": [["id", "str"]],
+  "window-manager/clear-overlay": [["id", "str"]],
+  "window-manager/set-overlay": [["id", "str"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["color", "str"], ["width", "i32"], ["fill", "f32"], ["radius", "i32"], ["badge", "str"], ["attach", "u32"], ["fade_in", "u32"]],
   "desktop/request": [["request_id", "u32"], ["action", "u8"]],
   "os/request": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
