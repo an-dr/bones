@@ -469,7 +469,8 @@
                     { "tag": 17, "name": "gallery: justified rows; children keep their shape (a tile's width and height give it), full rows fill the width, and only rows on screen are drawn", "fields": [
                       { "name": "row_height", "type": "u16", "meaning": "the height rows aim for, in points" },
                       { "name": "gap", "type": "u16", "meaning": "between items and rows, in points" }
-                    ] }
+                    ] },
+                  { "tag": 18, "name": "tabs: pages behind a row of tabs; each child is a page whose `strong` or `label` first child names its tab; choosing one reports `ui/selected` with this id and the page index", "fields": [] }
                   ]
                 }
               }

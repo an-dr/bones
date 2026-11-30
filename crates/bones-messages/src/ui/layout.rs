@@ -90,6 +90,11 @@ pub enum Layout {
         /// The gap between items and rows, in points.
         gap: u16,
     },
+    /// Pages behind a row of tabs. Each child is a page; a `strong` or
+    /// `label` first child names its tab and is not drawn in the page. The
+    /// ui module keeps the chosen page per node id; choosing a tab reports
+    /// `Selected` with this container's id and the page's index.
+    Tabs,
 }
 
 const TAG_VERTICAL: u8 = 0;
@@ -110,6 +115,7 @@ const TAG_WRAP: u8 = 14;
 const TAG_RIGHT_TO_LEFT: u8 = 15;
 const TAG_SUBMENU: u8 = 16;
 const TAG_GALLERY: u8 = 17;
+const TAG_TABS: u8 = 18;
 
 impl Layout {
     pub(super) fn encode_into(self, writer: Writer) -> Writer {
@@ -150,6 +156,7 @@ impl Layout {
             Layout::RightToLeft => writer.u8(TAG_RIGHT_TO_LEFT),
             Layout::Submenu => writer.u8(TAG_SUBMENU),
             Layout::Gallery { row_height, gap } => writer.u8(TAG_GALLERY).u16(row_height).u16(gap),
+            Layout::Tabs => writer.u8(TAG_TABS),
         }
     }
 
@@ -186,6 +193,7 @@ impl Layout {
             TAG_WRAP => Layout::Wrap,
             TAG_RIGHT_TO_LEFT => Layout::RightToLeft,
             TAG_SUBMENU => Layout::Submenu,
+            TAG_TABS => Layout::Tabs,
             TAG_GALLERY => Layout::Gallery {
                 row_height: reader.read_u16()?,
                 gap: reader.read_u16()?,

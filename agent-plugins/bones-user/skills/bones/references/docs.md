@@ -912,6 +912,7 @@ How a container arranges its children.
 | 15 | right-to-left: aligned to the right edge, the first child rightmost | none |
 | 16 | submenu: inside a context-menu, named by its first child, a `label`; the others are its items | none |
 | 17 | gallery: justified rows; children keep their shape (a tile's width and height give it), full rows fill the width, and only rows on screen are drawn | `row_height`: `u16` — the height rows aim for, in points; `gap`: `u16` — between items and rows, in points |
+| 18 | tabs: pages behind a row of tabs; each child is a page whose `strong` or `label` first child names its tab; choosing one reports `ui/selected` with this id and the page index | none |
 
 #### label
 

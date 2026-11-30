@@ -952,3 +952,27 @@ fn hovering_a_collapsed_side_entry_shows_its_name() {
     // A tip once took the width of the narrow entry and broke into pieces.
     assert_eq!(rows, 1, "the short tip wrapped");
 }
+
+#[test]
+fn tabs_draw_only_the_chosen_page_without_its_title() {
+    let mut registry = Registry::standard();
+    registry.register(GaugeKind);
+    let page = |title: &str, level| {
+        Node::container(
+            Layout::Vertical,
+            vec![
+                Strong { text: title.into() }.node(0),
+                Gauge { level }.node(level),
+            ],
+        )
+    };
+    let spec = screen(vec![Node::Container {
+        id: 3,
+        layout: Layout::Tabs,
+        children: vec![page("General", 1), page("Keys", 2)],
+    }]);
+    let outcome = run(&spec, &registry);
+    assert!(outcome.problems.is_empty(), "{:?}", outcome.problems);
+    let drawn: Vec<u32> = outcome.events.iter().map(Event::id).collect();
+    assert_eq!(drawn, vec![1], "only the first page draws at first");
+}
