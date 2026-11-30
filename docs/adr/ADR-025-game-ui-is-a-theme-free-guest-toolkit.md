@@ -1,5 +1,7 @@
 # ADR-025: Game UI is a theme-free guest toolkit
 
+Superseded by [ADR-055](ADR-055-applications-own-executables-and-select-guest-hosts.md).
+
 ## Problem
 
 Games need menus and HUD interaction that render through `gfx/*`, but copying layout, selection, and mouse-scaling code into every extension makes fixes and input behavior diverge. The native egui module serves application-style UI and is not the right presentation layer for an in-world game menu.
