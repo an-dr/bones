@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **A colour picker.** The `color-picker` kind shows a swatch that opens a picker, with optional opacity, and reports a change as `ui/changed` with `#rrggbb` text.
 - **Tabs.** A `Tabs` layout shows one page at a time behind a row of tabs named by each page's first `strong` or `label`, keeps the chosen page, and reports a change as `ui/selected`.
 - **Window management.** The `window-manager` feature adds `bones_kernel::window_manager`, a module that reports the desktop's windows and monitors and moves, focuses, minimizes, and restores windows, registers global hotkeys, and draws overlays and popup menus for guests, with backends for Windows, X11 sessions on Linux, KDE Plasma 6 on Wayland, and COSMIC, which reports windows and focuses, minimizes, and restores them but places them itself (ADR-053).
 - **The window's app id.** `Kernel::app_id` sets the Wayland app id and X11 window class, which GNOME, KDE Plasma, and COSMIC match with the application's desktop entry to show its icon; `Kernel::desktop` sets it from the registration's id.
@@ -33,6 +34,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **`color-picker`.** A new widget kind. Additive.
 - **`Layout::Tabs`.** A new layout tag, 18. Additive.
 - **`window-manager/*`.** The desktop's windows, monitors, global hotkeys, overlays, and popup menus: what happens to windows and monitors, hotkey presses, badge clicks, and menu choices, and requests to move, focus, minimize, restore, register hotkeys, and draw overlays and menus; `window-manager/snapshot` is the reply a direct send to the `window-manager` endpoint gets (ADR-053). Additive.
 - **`tray/*`.** `tray/menu` sets the tray icon's tooltip and entries, and `tray/selected` names the entry the user picked (ADR-052). Additive: no existing message changes.

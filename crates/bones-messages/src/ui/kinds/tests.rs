@@ -68,6 +68,10 @@ fn set_a_kinds_round_trip() {
         label: "Log".into(),
         checked: false,
     });
+    round_trips(ColorPicker {
+        color: "#00bcd4".into(),
+        alpha: true,
+    });
     round_trips(Slider {
         value: 1.25,
         min: 0.5,

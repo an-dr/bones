@@ -3,6 +3,7 @@
 
 mod button;
 mod checkbox;
+mod color_picker;
 mod empty_state;
 mod heading;
 pub(crate) mod highlight;
@@ -41,6 +42,7 @@ pub(crate) fn register_all(registry: &mut Registry) {
     registry.register(selectable::SelectableKind);
     registry.register(separator::SeparatorKind);
     registry.register(slider::SliderKind);
+    registry.register(color_picker::ColorPickerKind);
     registry.register(space::SpaceKind);
     registry.register(spinner::SpinnerKind);
     registry.register(strong::StrongKind);
