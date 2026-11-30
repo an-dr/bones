@@ -16,7 +16,7 @@ A change is done when `cargo test` passes and includes a meaningful check for th
 
 ## Rules
 
-Edit `app/src/app.rs` to compose native modules and choose guest hosts. The generated `app/src/main.rs` owns installation identity and release configuration; `app/src/launcher.rs` is the stable entry point. The rules below apply when the product has a WASM guest in `extension/`.
+Edit `app/src/app.rs` to compose native modules and choose whether to enable the WASM- and Lua-based extension subsystem. The generated `app/src/main.rs` owns installation identity and release configuration; `app/src/launcher.rs` is the stable entry point. The rules below apply when the product has a WASM guest in `extension/`.
 
 1. **Look the contract up.** Every core topic and its payload are in `wit/wire-format.json` (the MCP `topics` tool). The prose is in `wit/wire-format.md`. Do not guess a topic name or a field order.
 2. **Use the typed calls.** `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode(&topic, &payload)` take the topic from the type. Use the raw `publish` and `subscribe` imports only for your own topics or a prefix pattern such as `web/*`. The Rust structs group some wire fields: `r`, `g`, `b`, `a` are one `color: (u8, u8, u8, u8)`, `align` is a `TextAlign`, and string fields borrow as `&str`. `bus::load_state` and `bus::read_file` return `Result<Vec<u8>, SendError>`.
