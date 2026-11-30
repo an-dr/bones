@@ -35,8 +35,9 @@ Hotkeys, overlays, and menus belong to the guest that asked for them. They are r
 | Windows | Win32: window events through WinEvent hooks, placement through `SetWindowPos`, hotkeys through `RegisterHotKey` and a low-level keyboard hook for Caps Lock, overlays and menus as layered windows that take no focus |
 | Linux, X11 session | EWMH, so any compliant window manager: windows from `_NET_CLIENT_LIST`, moves through `_NET_MOVERESIZE_WINDOW`, monitors from RandR, hotkeys as key grabs, overlays as shaped override-redirect windows that take no input. No popup menus, translucent fills, rounded borders, or drag events |
 | KDE Plasma 6, Wayland | KWin scripting over the session bus: a watcher script reports windows, focus, geometry, state, and outputs to a D-Bus object the module registers; each move, focus, minimize, or restore runs as a short script; each hotkey keeps a KWin shortcut. No overlays, popup menus, or drag events |
+| COSMIC | Its Wayland protocols: windows from `ext_foreign_toplevel_list_v1` with state and geometry from `zcosmic_toplevel_info_v1`, outputs from `xdg-output`, and activate, minimize, and restore through `zcosmic_toplevel_manager_v1`. COSMIC places windows itself, so moving is unsupported; no hotkeys, overlays, popup menus, or drag events |
 
-`native_backend()` picks X11 in an X11 session, and KDE's in a Plasma Wayland session. Another Wayland desktop reports every capability off rather than reaching only the windows XWayland runs; the `BONES_WINDOW_MANAGER` environment variable names a backend to use instead: `x11` or `kde`.
+`native_backend()` picks X11 in an X11 session, KDE's in a Plasma Wayland session, and COSMIC's on COSMIC. Another Wayland desktop reports every capability off rather than reaching only the windows XWayland runs; the `BONES_WINDOW_MANAGER` environment variable names a backend to use instead: `x11`, `kde`, or `cosmic`.
 
 ## Tracing
 
