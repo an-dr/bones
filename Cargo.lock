@@ -468,6 +468,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-execs"
+version = "5.1.0"
+dependencies = [
+ "bones-build",
+ "tempfile",
+]
+
+[[package]]
 name = "bones-kernel"
 version = "5.1.0"
 dependencies = [

@@ -1,0 +1,48 @@
+//! Application entry point. Edit `app.rs` to choose modules and behavior.
+
+mod app;
+
+use bones_kernel::install::{AppIdentity, InstallConfig, InstallModule, ReleaseSource};
+
+fn identity() -> AppIdentity {
+    AppIdentity {
+        install_dir_name: concat!(".", env!("CARGO_PKG_NAME")),
+        install_env_var: "{{install_env}}",
+        launcher_stem: env!("CARGO_PKG_NAME"),
+        app_stem: concat!(env!("CARGO_PKG_NAME"), "-app"),
+    }
+}
+
+fn install_config() -> InstallConfig {
+    // Choose a release source before offering update checks. Local installation
+    // and rollback already work without one.
+    InstallConfig::new(
+        identity(),
+        ReleaseSource::Url(String::new()),
+        env!("CARGO_PKG_VERSION"),
+    )
+}
+
+fn main() {
+    let result = match std::env::args().nth(1).as_deref() {
+        Some("--install") => InstallModule::new(install_config())
+            .install()
+            .map(|_| ()),
+        Some("--rollback") => InstallModule::new(install_config())
+            .rollback()
+            .map(|_| ()),
+        Some("--version") => {
+            println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        Some("--help") => {
+            println!("{} [--install | --rollback | --version]", env!("CARGO_PKG_NAME"));
+            Ok(())
+        }
+        _ => app::run(install_config()),
+    };
+    if let Err(error) = result {
+        eprintln!("{error}");
+        std::process::exit(1);
+    }
+}

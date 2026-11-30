@@ -1,0 +1,14 @@
+//! The application's editable composition root.
+
+use bones_kernel::install::InstallConfig;
+use bones_kernel::Kernel;
+
+pub fn run(config: InstallConfig) -> Result<(), String> {
+    Kernel::new()
+        .window({{title}}, 800, 600)
+        .renderer()
+        .ui()
+        .install(config)
+        .run()
+        .map_err(|error| error.to_string())
+}
