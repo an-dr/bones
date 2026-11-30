@@ -263,6 +263,19 @@ pub mod instance {
     pub use bones_module_single_instance::{claim, Claim, Handoff, Primary};
 }
 
+/// The desktop's windows, monitors, global hotkeys, overlays, and popup
+/// menus on `window-manager/*` (ADR-053): compose
+/// [`WindowManager`](window_manager::WindowManager) with `.module(...)`,
+/// before any guest host whose guests query it during their `init`, with
+/// [`native_backend`](window_manager::native_backend) for this desktop.
+#[cfg(feature = "window-manager")]
+pub mod window_manager {
+    pub use bones_module_window_manager::{
+        capture_hotkey, model, native_backend, Backend, Capture, Hotkey, Key, MenuItem, Modifiers,
+        RawEvent, Trace, Unsupported, WindowManager,
+    };
+}
+
 /// The application's tray icon (ADR-052): compose
 /// [`Tray`](tray::Tray) with `.module(...)` after `.window(...)`, set its menu
 /// over `tray/menu`, and read picks from `tray/selected`.
