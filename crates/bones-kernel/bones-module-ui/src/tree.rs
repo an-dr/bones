@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use bones_messages::ui::kinds::Label;
+use bones_messages::ui::kinds::{Label, Strong};
 use bones_messages::ui::{Event, Layout, Node, PanelSide, Root, Spec, WidgetProps};
 
 use crate::draw_context::DrawContext;
@@ -359,6 +359,46 @@ impl Walk<'_> {
             .map(|payload| *payload)
     }
 
+    /// Pages behind a row of tabs: the chosen page is kept under `state_id`,
+    /// and choosing another reports `Selected` with its index.
+    fn tabs(&mut self, ui: &mut egui::Ui, id: u32, state_id: egui::Id, pages: &[Node]) {
+        if pages.is_empty() {
+            return;
+        }
+        let key = state_id.with("tab");
+        let mut chosen = ui
+            .ctx()
+            .data(|data| data.get_temp::<usize>(key))
+            .unwrap_or(0)
+            .min(pages.len() - 1);
+        ui.horizontal(|ui| {
+            for (index, page) in pages.iter().enumerate() {
+                let title = page_title(page).unwrap_or_else(|| format!("Tab {}", index + 1));
+                let response = crate::standard::highlight::selectable(ui, index == chosen, &title);
+                if response.clicked() && index != chosen {
+                    chosen = index;
+                    if id != 0 {
+                        self.outcome.events.push(Event::Selected {
+                            id,
+                            index: index as u32,
+                        });
+                    }
+                }
+            }
+        });
+        ui.ctx().data_mut(|data| data.insert_temp(key, chosen));
+        ui.separator();
+        if let Node::Container { children, .. } = &pages[chosen] {
+            let body = match page_title(&pages[chosen]) {
+                Some(_) => &children[1..],
+                None => &children[..],
+            };
+            ui.vertical(|ui| self.children(ui, body));
+        } else {
+            self.node(ui, &pages[chosen]);
+        }
+    }
+
     fn children(&mut self, ui: &mut egui::Ui, children: &[Node]) {
         for child in children {
             self.node(ui, child);
@@ -464,6 +504,7 @@ impl Walk<'_> {
                 let size = self.tile_size.take().unwrap_or(own);
                 self.tile(ui, id, state_id, image, size, badge, children);
             }
+            Layout::Tabs => self.tabs(ui, id, state_id, children),
             Layout::Gallery { row_height, gap } => {
                 self.gallery(ui, f32::from(row_height), f32::from(gap), children);
             }
@@ -598,3 +639,20 @@ fn transition(ui: &egui::Ui, id: egui::Id) -> f32 {
 
 #[cfg(test)]
 mod tests;
+
+/// A page's title: the text of its first child when that is a `strong` or a
+/// `label`.
+fn page_title(page: &Node) -> Option<String> {
+    let Node::Container { children, .. } = page else {
+        return None;
+    };
+    match children.first()? {
+        Node::Widget { kind, props, .. } if kind == Strong::KIND => {
+            Strong::decode(props).ok().map(|strong| strong.text)
+        }
+        Node::Widget { kind, props, .. } if kind == Label::KIND => {
+            Label::decode(props).ok().map(|label| label.text)
+        }
+        _ => None,
+    }
+}

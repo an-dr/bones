@@ -74,6 +74,7 @@ fn screen_with_every_layout_round_trips() {
             row_height: 210,
             gap: 8,
         },
+        Layout::Tabs,
     ];
     let spec = Spec {
         root: Root::Screen,
