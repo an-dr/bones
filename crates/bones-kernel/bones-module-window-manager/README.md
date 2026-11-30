@@ -33,6 +33,9 @@ Hotkeys, overlays, and menus belong to the guest that asked for them. They are r
 | Desktop | Backend |
 | --- | --- |
 | Windows | Win32: window events through WinEvent hooks, placement through `SetWindowPos`, hotkeys through `RegisterHotKey` and a low-level keyboard hook for Caps Lock, overlays and menus as layered windows that take no focus |
+| Linux, X11 session | EWMH, so any compliant window manager: windows from `_NET_CLIENT_LIST`, moves through `_NET_MOVERESIZE_WINDOW`, monitors from RandR, hotkeys as key grabs, overlays as shaped override-redirect windows that take no input. No popup menus, translucent fills, rounded borders, or drag events |
+
+`native_backend()` picks X11 in an X11 session. A Wayland session reports every capability off rather than reaching only the windows XWayland runs; the `BONES_WINDOW_MANAGER` environment variable names a backend to use instead, such as `x11`.
 
 ## Tracing
 

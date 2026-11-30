@@ -11,6 +11,8 @@ mod wire;
 
 #[cfg(windows)]
 mod windows;
+#[cfg(target_os = "linux")]
+mod x11;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
@@ -140,10 +142,35 @@ pub fn native_backend() -> Box<dyn Backend> {
     {
         Box::new(windows::Windows::start())
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
+    {
+        linux_backend()
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
     {
         Box::new(Unsupported)
     }
+}
+
+/// The backend for this Linux session: X11 in an X11 session. A Wayland
+/// session has no backend yet, so it reports every capability off rather
+/// than touching only the X11 windows XWayland runs. The
+/// `BONES_WINDOW_MANAGER` environment variable names one to use instead, such
+/// as `x11` under a Wayland session for testing.
+#[cfg(target_os = "linux")]
+fn linux_backend() -> Box<dyn Backend> {
+    let chosen = std::env::var("BONES_WINDOW_MANAGER").ok();
+    let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_default();
+    let x11 = match chosen.as_deref() {
+        Some(name) => name == "x11",
+        None => session == "x11" || std::env::var_os("WAYLAND_DISPLAY").is_none(),
+    };
+    if x11 {
+        if let Some(backend) = x11::X11::connect() {
+            return Box::new(backend);
+        }
+    }
+    Box::new(Unsupported)
 }
 
 /// A hotkey or overlay a guest owns: `(owner, its own id)`.
