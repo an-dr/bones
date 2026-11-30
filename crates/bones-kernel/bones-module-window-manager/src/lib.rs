@@ -10,6 +10,8 @@ mod trace;
 mod wire;
 
 #[cfg(target_os = "linux")]
+mod cosmic;
+#[cfg(target_os = "linux")]
 mod kde;
 #[cfg(windows)]
 mod windows;
@@ -155,10 +157,11 @@ pub fn native_backend() -> Box<dyn Backend> {
 }
 
 /// The backend for this Linux session: X11 in an X11 session, and in a
-/// Wayland session the one for its desktop, KDE Plasma's through KWin. A
+/// Wayland session the one for its desktop: KDE Plasma's through KWin, and
+/// COSMIC's through its toplevel protocols. A
 /// Wayland desktop without one reports every capability off rather than
 /// touching only the X11 windows XWayland runs. The `BONES_WINDOW_MANAGER`
-/// environment variable names one to use instead: `x11` or `kde`.
+/// environment variable names one to use instead: `x11`, `kde`, or `cosmic`.
 #[cfg(target_os = "linux")]
 fn linux_backend() -> Box<dyn Backend> {
     let chosen = std::env::var("BONES_WINDOW_MANAGER").ok();
@@ -168,8 +171,14 @@ fn linux_backend() -> Box<dyn Backend> {
     let name = chosen.unwrap_or_else(|| match () {
         _ if !wayland => "x11".into(),
         _ if desktop.split(':').any(|d| d.eq_ignore_ascii_case("kde")) => "kde".into(),
+        _ if desktop.split(':').any(|d| d.eq_ignore_ascii_case("cosmic")) => "cosmic".into(),
         _ => String::new(),
     });
+    if name == "cosmic" {
+        if let Some(backend) = cosmic::Cosmic::connect() {
+            return Box::new(backend);
+        }
+    }
     if name == "kde" {
         if let Some(backend) = kde::Kde::connect() {
             return Box::new(backend);
