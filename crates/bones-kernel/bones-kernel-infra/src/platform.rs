@@ -149,6 +149,13 @@ impl Platform {
         }
     }
 
+    /// Sets the id every window reports to the desktop, the Wayland app id and
+    /// the X11 window class, through SDL's hint. Called before the window
+    /// exists, since SDL reads it then.
+    pub fn set_app_id(id: &str) {
+        sdl3::hint::set("SDL_APP_ID", id);
+    }
+
     /// Makes SDL open its window through X11 rather than Wayland, without
     /// touching the process environment.
     ///
@@ -299,8 +306,7 @@ impl Platform {
 fn window_control(id: u32) -> crate::window_control::WindowControl {
     crate::window_control::WindowControl::new(move || {
         use sdl3::sys::video::{
-            SDL_GetWindowFromID, SDL_RaiseWindow, SDL_RestoreWindow, SDL_ShowWindow,
-            SDL_WindowID,
+            SDL_GetWindowFromID, SDL_RaiseWindow, SDL_RestoreWindow, SDL_ShowWindow, SDL_WindowID,
         };
         // SAFETY: the handle is used only if SDL still knows the id, and
         // `WindowControl` documents that calls come from the frame thread,
