@@ -1972,7 +1972,7 @@ fn event_thread(commands: Receiver<Command>, id: Sender<u32>) {
 mod live {
     use super::*;
 
-    /// Touches the real desktop: run with `cargo test -p cozy-tools-desktop -- --ignored`.
+    /// Touches the real desktop: run with `cargo test -p bones-module-window-manager -- --ignored`.
     /// Opens the badge menu and keeps it up for a few seconds, for a screenshot.
     #[test]
     #[ignore]
