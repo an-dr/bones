@@ -192,7 +192,7 @@ impl Platform {
     }
 
     /// Takes back an unclaimed `window-surface` service (nothing consumed
-    /// it — e.g. `.window(...)` with no `.renderer()` and no custom module
+    /// it — e.g. `.window(...)` with `.without_renderer()` and no module
     /// wanting it) so it stays open for the rest of the run, instead of
     /// being dropped — and closed — with the registry it briefly lived in.
     pub fn reclaim_window(&mut self, services: &mut crate::bus::ServiceRegistry) {

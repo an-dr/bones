@@ -69,8 +69,7 @@ impl App {
         let kernel = Kernel::new()
             .saves_dir(&saves)
             .window("bones-test", width, height)
-            .offscreen()
-            .renderer();
+            .offscreen();
         let mut app = Self::with_kernel(kernel, path)?;
         app.scratch_saves = Some(saves);
         app._rendering = Some(turn);
@@ -243,7 +242,10 @@ impl App {
                 self.logs().join("\n")
             )),
             Some((width, height, png)) => crate::Screenshot::from_png(width, height, png),
-            None => Err("no renderer answered the capture; compose one with .renderer()".into()),
+            None => Err(
+                "no renderer answered the capture; open a .window(...) without .without_renderer()"
+                    .into(),
+            ),
         }
     }
 

@@ -227,7 +227,7 @@ impl Module for Renderer {
     /// Consumes the `window-surface` service (design/modules.md), builds
     /// the real SDL canvas/texture-creator state, and provides that state
     /// back as the `draw-target` service; errors if no window was provided
-    /// (e.g. `.renderer()` without `.window(...)`).
+    /// (e.g. a `.module(Renderer)` without `.window(...)`).
     ///
     /// Providing `draw-target` here, rather than the builder wiring the two
     /// modules together, is what keeps the pairing a runtime contract: any

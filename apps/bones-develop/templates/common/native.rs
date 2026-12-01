@@ -13,7 +13,6 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
     .ok_or("could not resolve persistent application data")?;
     Kernel::new()
         .window("{{name}}", 800, 600)
-        .renderer()
         .ui()
         .saves_dir(saves)
         .devtools_from_env("BONES_DEVTOOLS_PORT")

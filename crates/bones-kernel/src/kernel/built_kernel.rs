@@ -15,7 +15,7 @@ pub(super) const ENGINE_SENDER: &str = "engine";
 
 /// Everything `Kernel::build` wires up: the step-driven `Runner`, the
 /// platform window (if `.window(...)` was set), every native module —
-/// `.renderer()`'s and `.ui()`'s included, since those are sugar over
+/// the window's renderer and `.ui()`'s included, since those are sugar over
 /// `.module(...)` — and the call registry they all answer on. Extensions,
 /// when the `wasm` feature is on, are hosted by one of those modules
 /// (ADR-040).

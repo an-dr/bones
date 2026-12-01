@@ -25,7 +25,6 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
     };
     Kernel::new()
         .window("{{name}}", 800, 600)
-        .renderer()
         .ui()
         {{web_module}}
         .extensions_dir(extensions)

@@ -39,7 +39,6 @@ fn run() -> bones_kernel::Result<()> {
         // however it was launched.
         .extensions_dir("extensions")
         .window("bones with a custom module", 900, 600)
-        .renderer()
         .ui()
         // ...and this is the whole difference.
         .module(HostFacts::new(logger))

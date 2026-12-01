@@ -29,6 +29,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Changed
 
+- **The window brings its renderer.** With the `presentation` feature, `.window(...)` adds the renderer, so `.renderer()` is no longer needed and is deprecated. `.without_renderer()` opens a window without one, for web panels alone or an embedder's own `draw-target` module.
 - **App-first development.** `bones-develop new`, `dev`, and `build` use the product's app; `build` assembles an app, launcher, and extension in `dist/`. `cargo xtask dist` bundles developer tools and contracts without a stock application binary. Existing stock-engine projects use the manual migration guide.
 - **No stock executable in the workspace.** The former `bones` binary crate is `examples/embedding/extension-host`, an example application the extension examples run on, never released. `bones-launcher` is merged into `bones-execs`: a launcher calls `bones_execs::launcher::run` and depends on `bones-execs`, and the stock `bones-launcher` binary with its `UPGRADER_LAUNCHER_ICON` setting is gone. `bones-develop` moved to `apps/bones-develop`, as the one binary bones ships; `cargo install --git … bones-develop` is unchanged.
 
