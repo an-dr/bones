@@ -23,8 +23,8 @@ pub(crate) fn fetch_manifest(backend: &dyn Fetch, url: &str) -> Result<Manifest,
     parse_manifest(&body)
 }
 
-/// Downloads the asset a manifest points at, refusing it outright if a
-/// supplied checksum does not match — a truncated or tampered download is
+/// Downloads the asset a manifest points at, refusing it outright if its
+/// checksum does not match — a truncated or tampered download is
 /// treated identically to a network failure, never silently accepted.
 pub(crate) fn download_asset_verified(
     backend: &dyn Fetch,
@@ -34,12 +34,10 @@ pub(crate) fn download_asset_verified(
         .fetch_url(&manifest.url)?
         .ok_or_else(|| format!("no asset found at {}", manifest.url))?;
     let (_, bytes) = decode_fetch_result(&fetched)?;
-    if let Some(expected) = &manifest.sha256 {
-        if !verify_checksum(&bytes, expected) {
-            return Err(String::from(
-                "downloaded asset does not match the manifest's sha256",
-            ));
-        }
+    if !verify_checksum(&bytes, &manifest.sha256) {
+        return Err(String::from(
+            "downloaded asset does not match the manifest's sha256",
+        ));
     }
     Ok(bytes)
 }

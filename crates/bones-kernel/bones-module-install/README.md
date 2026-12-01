@@ -15,7 +15,7 @@ For an existing installation, it reads the former `upgrader` state when the new 
 
 ## Installation handoff
 
-Downloads are checksum-verified when a manifest supplies a checksum. Extraction uses an unselectable scratch directory; only a completed directory is renamed to a version-folder name. The launcher discovers the new version on its next run. The previous version remains available for recovery.
+Every download is checked against the manifest's `sha256`; a manifest without one is refused, so nothing is installed that TLS alone vouches for. Extraction uses an unselectable scratch directory; only a completed directory is renamed to a version-folder name. The launcher discovers the new version on its next run. The previous version remains available for recovery.
 
 Installation mutations are serialized across module instances within the process. Retention keeps the newest two versions and preserves a running version if it is older. A process interruption can leave a scratch directory, which the launcher ignores.
 

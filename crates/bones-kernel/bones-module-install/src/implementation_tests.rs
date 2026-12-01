@@ -42,16 +42,16 @@ fn parses_a_well_formed_manifest() {
         Manifest {
             version: "1.2.3".into(),
             url: "https://example.com/app.zip".into(),
-            sha256: Some("abc123".into()),
+            sha256: "abc123".into(),
         }
     );
 }
 
 #[test]
-fn treats_a_missing_checksum_as_optional() {
-    let manifest =
-        parse_manifest(r#"{"version":"1.0.0","url":"https://example.com/app.zip"}"#).unwrap();
-    assert_eq!(manifest.sha256, None);
+fn refuses_a_manifest_without_a_checksum() {
+    let error =
+        parse_manifest(r#"{"version":"1.0.0","url":"https://example.com/app.zip"}"#).unwrap_err();
+    assert!(error.contains("sha256"), "got {error}");
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn fetches_and_parses_a_manifest_through_the_backend() {
         "https://example.com/manifest.json".to_string(),
         Ok(Some(stub_fetch_result(
             "application/json",
-            br#"{"version":"2.0.0","url":"https://example.com/app.zip"}"#,
+            br#"{"version":"2.0.0","url":"https://example.com/app.zip","sha256":"abc123"}"#,
         ))),
     );
     let backend = StubBackend { responses };
@@ -115,7 +115,7 @@ fn download_asset_verified_rejects_a_checksum_mismatch() {
     let manifest = Manifest {
         version: "1.0.0".into(),
         url: "https://example.com/app.zip".into(),
-        sha256: Some("0000000000000000000000000000000000000000000000000000000000000000".into()),
+        sha256: "0000000000000000000000000000000000000000000000000000000000000000".into(),
     };
 
     assert!(download_asset_verified(&backend, &manifest).is_err());
@@ -141,32 +141,12 @@ fn download_asset_verified_accepts_a_matching_checksum() {
     let manifest = Manifest {
         version: "1.0.0".into(),
         url: "https://example.com/app.zip".into(),
-        sha256: Some(hex),
+        sha256: hex,
     };
 
     assert_eq!(
         download_asset_verified(&backend, &manifest).unwrap(),
         payload
-    );
-}
-
-#[test]
-fn download_asset_verified_accepts_anything_when_no_checksum_is_published() {
-    let mut responses = std::collections::HashMap::new();
-    responses.insert(
-        "https://example.com/app.zip".to_string(),
-        Ok(Some(stub_fetch_result("application/zip", b"whatever"))),
-    );
-    let backend = StubBackend { responses };
-    let manifest = Manifest {
-        version: "1.0.0".into(),
-        url: "https://example.com/app.zip".into(),
-        sha256: None,
-    };
-
-    assert_eq!(
-        download_asset_verified(&backend, &manifest).unwrap(),
-        b"whatever"
     );
 }
 
