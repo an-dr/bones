@@ -94,7 +94,7 @@ fn exe_dir() -> Option<PathBuf> {
 /// - Nothing here touches the OS or loads a component. `build` does that and
 ///   reports what went wrong; the chain itself cannot fail.
 /// - Native modules arrive through `.module(...)`, including the ones the
-///   engine ships — `.renderer()` and `.ui()` are sugar over it, so an
+///   engine ships — the window's renderer and `.ui()` are sugar over it, so an
 ///   injected module has no less access than a built-in one.
 pub struct Kernel {
     #[cfg(feature = "wasm")]
@@ -120,7 +120,7 @@ pub struct Kernel {
     #[cfg(feature = "presentation")]
     app_id: Option<String>,
     #[cfg(feature = "presentation")]
-    renderer_enabled: bool,
+    without_renderer: bool,
     #[cfg(feature = "presentation")]
     ui_enabled: bool,
     // Applied to the ui module when `build` constructs it.
@@ -180,7 +180,7 @@ impl Kernel {
             #[cfg(feature = "presentation")]
             app_id: None,
             #[cfg(feature = "presentation")]
-            renderer_enabled: false,
+            without_renderer: false,
             #[cfg(feature = "presentation")]
             ui_enabled: false,
             #[cfg(feature = "presentation")]
@@ -282,6 +282,12 @@ impl Kernel {
     /// Opens one SDL window (platform/design.md) and feeds its keyboard
     /// events onto `input/*` each frame of `run`'s loop. No window
     /// configured here means no platform at all — a headless engine.
+    ///
+    /// The window brings the renderer (design/modules.md, ADR-002), which
+    /// executes `gfx/*` draw commands published by extensions, provides the
+    /// `draw-target` service `.ui()` draws through, and presents once per
+    /// `run` iteration. [`Kernel::without_renderer`] opens the window
+    /// without it.
     #[cfg(feature = "presentation")]
     pub fn window(mut self, title: impl Into<String>, width: u32, height: u32) -> Self {
         self.window = Some((title.into(), width, height));
@@ -320,17 +326,21 @@ impl Kernel {
         self
     }
 
-    /// Attaches a renderer to the window (design/modules.md, ADR-002):
-    /// executes `gfx/*` draw commands published by extensions and presents
-    /// once per `run` iteration. Requires `.window(...)` — `build`/`run`
-    /// error if this is set without one.
-    ///
-    /// Sugar for `.module(Renderer::new(...))`, registered ahead of the
-    /// injected modules so its `draw-target` service exists before
-    /// anything can consume it.
+    /// Does nothing: `.window(...)` brings the renderer.
     #[cfg(feature = "presentation")]
-    pub fn renderer(mut self) -> Self {
-        self.renderer_enabled = true;
+    #[deprecated(note = "`.window(...)` brings the renderer; remove this call")]
+    pub fn renderer(self) -> Self {
+        self
+    }
+
+    /// Leaves `.window(...)`'s window without the renderer, so nothing
+    /// executes `gfx/*` and no `draw-target` is provided unless a module of
+    /// the embedder's own provides it. For a window that only hosts web
+    /// panels, or one whose surface a custom `.module(...)` consumes. No
+    /// effect without `.window(...)`.
+    #[cfg(feature = "presentation")]
+    pub fn without_renderer(mut self) -> Self {
+        self.without_renderer = true;
         self
     }
 
@@ -338,7 +348,7 @@ impl Kernel {
     /// decodes `ui/spec` messages and draws them each `run` iteration.
     ///
     /// Sugar for `.module(Ui::new(...))`. It needs *some* module to have
-    /// provided the `draw-target` service, which `.renderer()` does —
+    /// provided the `draw-target` service, which the window's renderer does —
     /// `build` errors if nothing did.
     #[cfg(feature = "presentation")]
     pub fn ui(mut self) -> Self {
@@ -367,7 +377,7 @@ impl Kernel {
     }
 
     /// Attaches the optional wry web-panel module (ADR-006). Requires
-    /// `.window(...)`; it may share that parent with `.renderer()`.
+    /// `.window(...)`; it shares that parent with the renderer.
     #[cfg(feature = "web")]
     pub fn web(mut self) -> Self {
         self.web_enabled = true;
@@ -377,7 +387,7 @@ impl Kernel {
     /// Attaches the optional `os` module: clipboard, browser, native file
     /// dialogs and HTTPS fetch, for guests that have none of their own.
     ///
-    /// Needs no window, unlike `.web()` and `.renderer()` -- the dialogs it
+    /// Needs no window, unlike `.web()` and the renderer -- the dialogs it
     /// opens are the platform's own.
     #[cfg(feature = "os")]
     pub fn os(self) -> Self {
@@ -452,12 +462,12 @@ impl Kernel {
     /// runs `init` in registration order at `build()` time, then hooks its
     /// `filter_event`/`render`/`present` each `run` iteration. Every module
     /// the engine ships arrives through this same method — including
-    /// `.renderer()`'s and `.ui()`'s, which are sugar over it — so an
+    /// the window's renderer and `.ui()`'s, which are sugar over it — so an
     /// injected module has no less access than a built-in one, and either
     /// can be replaced by the other.
     // TODO: a module registered this way has no way to receive `Kernel`'s
-    // configured `Logger` at construction time — only the `.renderer()`/
-    // `.ui()` sugar can, because it constructs the module itself. `audio`
+    // configured `Logger` at construction time — only the renderer/`.ui()`
+    // sugar can, because it constructs the module itself. `audio`
     // accepts this as "no logger for now" rather than inventing a
     // mismatched one of its own; a real fix needs this method's own
     // signature to change (e.g. a factory closure receiving the logger).
@@ -559,8 +569,8 @@ impl Kernel {
     }
 
     /// Wires the bus, every `.wasm` file in `extensions_dir`, the window
-    /// (if `.window(...)` was set), and the renderer (if `.renderer()` was
-    /// set). A file that fails to load, or whose name is already taken, is
+    /// (if `.window(...)` was set), and the renderer (unless
+    /// `.without_renderer()` was set). A file that fails to load, or whose name is already taken, is
     /// logged and skipped rather than failing the whole engine. Exposed
     /// publicly (not just used by `run`) for a future driver that wants
     /// the wired-up pieces without `run`'s sleep-loop attached.
@@ -587,7 +597,7 @@ impl Kernel {
         #[cfg(feature = "presentation")]
         let window = self.window.take();
         #[cfg(feature = "presentation")]
-        let renderer_enabled = self.renderer_enabled;
+        let without_renderer = self.without_renderer;
         #[cfg(feature = "presentation")]
         let ui_enabled = self.ui_enabled;
         #[cfg(feature = "presentation")]
@@ -658,7 +668,7 @@ impl Kernel {
 
         // Build-time-only (ADR-017): every module's `init` runs against
         // this. Seeded with `window-surface` unconditionally (not just for
-        // `.renderer()`) so a `.module(...)`-injected replacement renderer
+        // the built-in renderer) so a `.module(...)`-injected replacement renderer
         // can consume it too, same as the built-in one — no privileged
         // access (design/modules.md). Reclaimed by `platform` below if
         // nothing ends up consuming it, so an unclaimed window stays open
@@ -729,23 +739,15 @@ impl Kernel {
         // already run and failed its `send` with `SendError::UnknownEndpoint`.
         let mut modules = Vec::new();
 
-        // `.renderer()` and `.ui()` are sugar over `.module(...)`, not a
-        // second way in: both go through `register_module` like anything
+        // The window's renderer and `.ui()` are sugar over `.module(...)`,
+        // not a second way in: both go through `register_module` like anything
         // an embedder injects, and neither is named again after this
         // point. Registration order is the only thing that makes them the
         // first two — the renderer provides `draw-target`, which ui's own
         // `init` then consumes, and the render/present phases run modules
         // in this same order so ui draws above the gfx layers.
         #[cfg(feature = "presentation")]
-        if renderer_enabled {
-            // Checked here as well as in the module's own `init`, which
-            // reports the missing `window-surface` service. That message is
-            // right for a `.module(...)` caller and wrong for this one: an
-            // embedder who typed `.renderer()` has never heard of the
-            // service, and needs to be told about `.window(...)`.
-            if platform.is_none() {
-                return Err(crate::Error::msg(".renderer() needs .window(...) too"));
-            }
+        if platform.is_some() && !without_renderer {
             let renderer = Renderer::new(bus.clone(), self.logger.clone());
             register_module(
                 &bus,

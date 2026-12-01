@@ -17,7 +17,6 @@ use bones_kernel::tray::Tray;
 
 let kernel = bones_kernel::Kernel::new()
     .window("App", 900, 600)
-    .renderer()
     .module(Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App"));
 ```
 

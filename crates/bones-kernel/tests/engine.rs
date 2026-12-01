@@ -185,7 +185,7 @@ fn build_discovers_loads_and_registers_a_real_extension() {
         .collect();
     assert!(
         !names.iter().any(|name| name == "renderer" || name == "ui"),
-        "no .renderer()/.ui() was set, got {names:?}"
+        "no .window()/.ui() was set, got {names:?}"
     );
 
     runner.step(1.0 / 60.0);
@@ -707,10 +707,14 @@ fn persistence_demo_state_survives_a_full_engine_rebuild() {
 sdl_test! { fn a_window_with_no_renderer_or_module_is_not_dropped_with_the_service_registry() {
     // window-surface is now seeded into the registry unconditionally
     // (ADR-017, so a .module()-injected renderer can consume it too, not
-    // just .renderer()) — this proves an unclaimed one is handed back to
-    // `platform` instead of being dropped (and closing the window) with
-    // the registry it briefly lived in.
-    let BuiltKernel { mut platform, .. } = kernel().window("test", 64, 64).build().unwrap();
+    // just the built-in renderer) — this proves an unclaimed one is handed
+    // back to `platform` instead of being dropped (and closing the window)
+    // with the registry it briefly lived in.
+    let BuiltKernel { mut platform, .. } = kernel()
+        .window("test", 64, 64)
+        .without_renderer()
+        .build()
+        .unwrap();
 
     assert!(
         platform.as_mut().unwrap().take_window().is_some(),
@@ -721,6 +725,7 @@ sdl_test! { fn a_window_with_no_renderer_or_module_is_not_dropped_with_the_servi
 sdl_test! { fn min_window_size_is_applied_to_the_built_platform_window() {
     let BuiltKernel { mut platform, .. } = kernel()
         .window("test", 64, 64)
+        .without_renderer()
         .min_window_size(32, 16)
         .build()
         .unwrap();
@@ -737,7 +742,7 @@ sdl_test! { fn a_custom_module_can_consume_window_surface_without_renderer() {
     // The whole point of a generic service registry (ADR-017) over a
     // renderer-only shortcut: an embedder's own `.module(...)` replacement
     // renderer must be able to get the window the same way the built-in
-    // one does, with no `.renderer()` call and no privileged access.
+    // one does, with `.without_renderer()` and no privileged access.
     struct WantsWindow(Arc<Mutex<bool>>);
     impl Handler for WantsWindow {
         fn handle(&mut self, _envelope: &Envelope) {}
@@ -755,6 +760,7 @@ sdl_test! { fn a_custom_module_can_consume_window_surface_without_renderer() {
     let got_window = Arc::new(Mutex::new(false));
     let BuiltKernel { .. } = kernel()
         .window("test", 64, 64)
+        .without_renderer()
         .module(WantsWindow(got_window.clone()))
         .build()
         .unwrap();
@@ -773,7 +779,6 @@ sdl_test! { fn a_real_extension_draws_a_sprite_through_a_real_renderer() {
         .extensions_dir(SPRITE_DEMO_DIR)
         .logger(logger)
         .window("test", 400, 300)
-        .renderer()
         .build()
         .expect("build examples/extensions/sprite-demo first: cargo xtask example sprite-demo");
     assert!(
@@ -781,7 +786,7 @@ sdl_test! { fn a_real_extension_draws_a_sprite_through_a_real_renderer() {
             .modules
             .iter()
             .any(|module| module.lock().unwrap().name() == "renderer"),
-        ".renderer() should register a module named renderer"
+        ".window() should register a module named renderer"
     );
 
     // First tick: gfx/load-sprite (queued during init) gets delivered.
@@ -904,7 +909,6 @@ sdl_test! { fn web_and_renderer_share_a_real_window_and_register_the_web_endpoin
 
     let mut engine = kernel()
         .window("bones web composition", 160, 120)
-        .renderer()
         .web()
         .build()
         .unwrap();
@@ -1371,14 +1375,13 @@ fn the_module_registered_last_is_offered_input_first() {
 }
 
 sdl_test! { fn an_injected_overlay_claims_a_click_above_ui_and_the_gfx_bus() {
-    // The same rule against the real shipped composition: `.renderer()`
+    // The same rule against the real shipped composition: the renderer
     // and `.ui()` are sugar over `.module(...)`, so an overlay injected
     // after them is above them, and a click it claims reaches neither the
     // egui layer nor `input/*`.
     let offered = Arc::new(Mutex::new(Vec::new()));
     let BuiltKernel { modules, .. } = kernel()
         .window("test", 64, 64)
-        .renderer()
         .ui()
         .module(Overlay {
             name: "on-top",
@@ -1601,7 +1604,6 @@ sdl_test! { fn a_native_view_with_a_custom_kind_runs_through_the_builder() {
     let seen = Arc::new(Mutex::new(Vec::new()));
     let mut built = kernel()
         .window("test", 64, 64)
-        .renderer()
         .ui_kind(AlwaysClicked)
         .module(bones_kernel::ui::ViewModule::new(
             "app",

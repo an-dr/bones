@@ -522,7 +522,7 @@ impl Module for Ui {
     /// to draw on without one. Provides the `ui` service, the native door.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         self.target = Some(ctx.consume_service::<DrawTargetService>().ok_or_else(|| {
-            "ui needs a draw-target service (configure .renderer() too)".to_string()
+            "ui needs a draw-target service (.window(...) brings one unless .without_renderer() is set)".to_string()
         })?);
         ctx.subscribe(Spec::TOPIC);
         ctx.subscribe(SetImage::TOPIC);

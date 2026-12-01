@@ -11,9 +11,9 @@
 //! what the engine promises to keep working.
 //!
 //! Presentation *backends* (`renderer`, `ui`, `web`) are composed through
-//! builder methods on [`Kernel`] and are deliberately absent — an embedder
-//! selects them with `.renderer()`, `.ui()`, or `.web()` and never names their
-//! types.
+//! builder methods on [`Kernel`] and are deliberately absent — `.window(...)`
+//! brings the renderer, `.ui()` and `.web()` add the others, and an embedder
+//! never names their types.
 //!
 //! What an embedder *must* be able to name is here instead, because the
 //! signatures of this crate's own API demand it: [`Error`] and [`Result`] for

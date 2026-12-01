@@ -33,7 +33,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("this is the instance; start the app again to hand it arguments");
             Kernel::new()
                 .window("bones single-instance demo", 640, 360)
-                .renderer()
                 .module(LaunchPrinter)
                 .single_instance(primary)
                 .run()?;

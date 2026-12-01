@@ -49,8 +49,8 @@ fn run() -> Result<(), String> {
             config.window_height,
         )
         .saves_dir(paths::config_relative(&config.saves_dir));
-    if config.renderer {
-        engine = engine.renderer();
+    if !config.renderer {
+        engine = engine.without_renderer();
     }
     if config.ui {
         engine = engine.ui();
