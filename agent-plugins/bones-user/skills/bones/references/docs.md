@@ -163,7 +163,7 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 Enable `guest` to generate the WIT guest bindings and get typed bus helpers and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", features = ["guest"] }
+bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 ```rust

@@ -71,7 +71,7 @@ The engine Rust API and the optional guest ABI have independent tags ([ADR-029](
 
 ```toml
 [dependencies]
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", features = ["guest"] }
+bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what has moved.

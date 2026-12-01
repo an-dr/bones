@@ -79,12 +79,12 @@ The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029
 
 ```toml
 [dependencies]
-bones-kernel = { git = "https://github.com/an-dr/bones", tag = "v5.1.0" }
+bones-kernel = { git = "https://github.com/an-dr/bones", tag = "v6.0.0" }
 ```
 
 ```toml
 # In a Rust WASM guest, on the separate ABI line.
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v2.0.0", features = ["guest"] }
+bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 `bones-develop new` writes the matching app and launcher dependencies, adding guest and check dependencies for a WASM starter. Its `build` command puts the product artifacts in `dist/`. `cargo xtask dist` bundles developer tools, WIT, and product agent guidance; it does not produce a stock application binary.

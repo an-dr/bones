@@ -7,7 +7,9 @@ Two independent version lines (ADR-029), so each entry says which one it belongs
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library.
 
-## Unreleased (engine)
+## engine 6.0.0 / ABI 3.0.0
+
+Applications own their executable and launcher (ADR-055), install, registration, and updates become one module (ADR-054), and the kernel gains tray, window management, consent, and Lua guests. A major release on both lines; `bones:extension` stays at 1.0.0.
 
 ### Added
 
@@ -43,11 +45,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 - **Rounded corners.** Buttons, check boxes, and every other rounded ui shape no longer show grey arcs at their corners: edges faded toward transparent black instead of toward the shape's colour.
 
-## Unreleased (ABI)
-
-A major version: two widget kinds carry a new field.
-
-### Changed
+### Changed (ABI)
 
 - **Rust guest package.** `bones-messages` now offers `guest` with the WIT bindings, typed bus calls, and inbound decoding. Rust extensions replace `bones-wasm-sdk` with `bones-messages` and enable `guest`; the wire contract does not change. The former shared `game_ui` helper lives in the game demo.
 - **Breaking:** `desktop/*` and `upgrader/*` become one `install/request` and `install/result` contract. Check, stage, install, last-applied, register, unregister, and registration-status share one correlated request.
@@ -55,7 +53,7 @@ A major version: two widget kinds carry a new field.
 - **Breaking:** `text-edit` props end with `error`, the reason the text is refused: the field draws a red outline and shows it below. Empty keeps the field as before; rebuild extensions against the new SDK.
 - **Breaking:** `slider` props end with `suffix`, drawn after the value, such as a unit. Empty keeps the slider as before.
 
-### Added
+### Added (ABI)
 
 - **`color-picker`.** A new widget kind. Additive.
 - **`Layout::Tabs` and `Layout::Labelled`.** New layout tags, 18 and 19. Additive.
@@ -189,7 +187,6 @@ bones becomes an engine an AI agent can build a product on by itself (ADR-044). 
 ### Fixed
 
 - **A bare program name on Windows finds its `PATHEXT` match first.** `bones_kernel_launch::resolve("code")` returned VS Code's extensionless shell script `bin\code` instead of `code.cmd`, and starting it failed with "not a valid Win32 application". A name without an extension now tries each `PATHEXT` extension before the name as given, the way `cmd` does.
-
 
 ## engine 3.0.0
 
