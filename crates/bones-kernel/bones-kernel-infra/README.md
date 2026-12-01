@@ -37,6 +37,10 @@ The only module touching the OS (design/platform.md), behind the `platform` feat
 
 Builds SDL3 from source (`build-from-source-static`), so no system SDL install is needed — but a C compiler and CMake are. If cmake fails with a "could not create named generator" error, build through `cargo xtask`, which configures the compiler and generator, instead of bare `cargo`.
 
+## presentation contracts
+
+Behind the `presentation` feature: `draw_target`, the service a drawing surface offers to whatever draws on it, and `ui_port`, the service and frame types of the ui. Only the renderer, the ui, and the kernel's `presentation` feature enable it, so a module that draws nothing does not compile them.
+
 ## persistence and files
 
 Bus endpoints any part may call, native or WASM, so they stay here rather than in the extension host (ADR-040):

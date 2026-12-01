@@ -12,6 +12,7 @@
 
 pub mod bus;
 pub mod display;
+#[cfg(feature = "presentation")]
 pub mod draw_target;
 pub mod exit;
 pub mod files;
@@ -20,6 +21,7 @@ pub mod logging;
 pub mod permissions;
 pub mod persistence;
 pub mod runner;
+#[cfg(feature = "presentation")]
 pub mod ui_port;
 pub mod window_control;
 
