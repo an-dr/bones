@@ -41,7 +41,7 @@ The install module provides HTTPS when its download feature is enabled and accep
 
 ## Where releases come from
 
-A release is two files per platform: an archive holding one version folder's contents, and a manifest naming its version, its URL, and its checksum. The usual home is the latest release of a GitHub repository, where the manifest has a fixed name per platform, so an application finds its next version without knowing it in advance. The platform is fixed when the application is built, so an installed copy is never offered another platform's archive.
+A release is two files per platform: an archive holding one version folder's contents, and a manifest naming its version, its URL, and its SHA-256 checksum, which is required: the app refuses a manifest without one. The usual home is the latest release of a GitHub repository, where the manifest has a fixed name per platform, so an application finds its next version without knowing it in advance. The platform is fixed when the application is built, so an installed copy is never offered another platform's archive.
 
 Which source an application reads — that convention, or a URL a user configured instead — is decided by the application when it starts, never by a page or an extension asking for an update ([ADR-037](../adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)). A guest that could choose the URL could make the application install any binary.
 
