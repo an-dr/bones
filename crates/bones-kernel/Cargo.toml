@@ -8,7 +8,7 @@ publish.workspace = true
 
 [features]
 default = ["presentation", "audio", "game-core"]
-presentation = ["bones-kernel-infra/platform", "dep:bones-module-renderer", "dep:bones-module-ui"]
+presentation = ["bones-kernel-infra/platform", "bones-kernel-infra/presentation", "dep:bones-module-renderer", "dep:bones-module-ui"]
 web = ["presentation", "dep:bones-module-web"]
 # Off by default: it pulls in a TLS stack and native dialogs, which an
 # embedder shipping a headless or game-only build has no use for.

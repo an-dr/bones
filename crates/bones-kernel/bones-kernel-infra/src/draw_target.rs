@@ -2,7 +2,8 @@
 //! that owns a drawing surface offers to a module that has pixels to draw
 //! but no surface of its own — `renderer` and `ui` today.
 //!
-//! It lives here, in the always-present tier, for the same reason
+//! It lives here, in the shared tier behind the `presentation` feature
+//! that its provider and consumers enable, for the same reason
 //! `window-surface` does: a service is a contract *between* two optional
 //! modules, so neither of them can own it without the consumer having to
 //! depend on the provider's crate — which is exactly the coupling the

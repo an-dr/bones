@@ -7,8 +7,11 @@ repository.workspace = true
 publish.workspace = true
 
 [features]
-default = ["platform"]
+default = ["platform", "presentation"]
 platform = ["dep:sdl3"]
+# The contracts between a drawing surface and what draws on it: only the
+# renderer, ui, and the kernel's presentation feature need them.
+presentation = []
 
 [dependencies]
 bones-messages = { path = "../../bones-messages" }

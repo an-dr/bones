@@ -10,7 +10,7 @@ publish.workspace = true
 # Clipboard and opening links: egui asks, the ui module does it, as the os
 # module does for extensions (same versions, so one copy is built).
 arboard = "3.6"
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false, features = ["platform"] }
+bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false, features = ["platform", "presentation"] }
 bones-messages = { path = "../../bones-messages" }
 # The native look reads the desktop's settings (ADR-049).
 dirs = "6"
