@@ -692,6 +692,57 @@
       ]
     },
     {
+      "name": "game-ui/*",
+      "entries": [
+        {
+          "topics": ["game-ui/show"],
+          "description": "Shows a screen, or replaces the document of a screen the sender already shows. The sender owns the screen.",
+          "payload": { "fields": [
+            { "name": "screen", "type": "str", "meaning": "the owner's name for the screen" },
+            { "name": "document", "type": "str-rest", "meaning": "the screen document as JSON, in the `game-ui` document format" }
+          ] }
+        },
+        {
+          "topics": ["game-ui/hide"],
+          "description": "Removes one of the sender's screens; hiding a screen that is not shown does nothing.",
+          "payload": { "fields": [{ "name": "screen", "type": "str-rest", "meaning": "the name the screen was shown under" }] }
+        },
+        {
+          "topics": ["game-ui/set"],
+          "description": "Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.",
+          "payload": {
+            "fields": [
+              { "name": "screen", "type": "str" },
+              { "name": "name", "type": "str", "meaning": "the binding name, such as `player.lives`" }
+            ],
+            "union": {
+              "tag": "tag",
+              "variants": [
+                { "tag": 0, "name": "bool", "fields": [{ "name": "flag", "type": "bool" }] },
+                { "tag": 1, "name": "number", "fields": [{ "name": "number", "type": "f32" }] },
+                { "tag": 2, "name": "text", "fields": [{ "name": "text", "type": "str-rest" }] },
+                { "tag": 3, "name": "list", "fields": [{ "name": "records", "type": "str-rest", "meaning": "a JSON array of objects whose fields are booleans, numbers, or strings" }] }
+              ]
+            }
+          }
+        },
+        {
+          "topics": ["game-ui/action"],
+          "description": "A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed.",
+          "payload": { "fields": [
+            { "name": "owner", "type": "str", "meaning": "the sender that showed the screen" },
+            { "name": "screen", "type": "str" },
+            { "name": "action", "type": "str-rest", "meaning": "the document's action string, bindings resolved" }
+          ] }
+        },
+        {
+          "topics": ["game-ui/frame"],
+          "description": "What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.",
+          "payload": { "fields": [{ "name": "text", "type": "str-rest", "meaning": "one line per visible node" }] }
+        }
+      ]
+    },
+    {
       "name": "audio/*",
       "entries": [
         {

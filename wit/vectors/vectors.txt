@@ -108,6 +108,22 @@ ui/reached-end 05000000 id=5
 
 ui/key 457363617065 key=Escape
 
+game-ui/show 050070617573657b7d screen=pause;document={}
+
+game-ui/hide 7061757365 screen=pause
+
+game-ui/set 030068756405006c697665730001 screen=hud;name=lives;tag=0;flag=1
+
+game-ui/set 030068756402007870010000003f screen=hud;name=xp;tag=1;number=0.5
+
+game-ui/set 030068756405007469746c65024869 screen=hud;name=title;tag=2;text=Hi
+
+game-ui/set 04006d656e750400726f7773035b5d screen=menu;name=rows;tag=3;records=[]
+
+game-ui/action 04006d656e7505007061757365726573756d65 owner=menu;screen=pause;action=resume
+
+game-ui/frame 6c6162656c text=label
+
 audio/load-sound 0400000052494646 id=4;bytes=52494646
 
 audio/play-sound 040000000000403f id=4;volume=0.75

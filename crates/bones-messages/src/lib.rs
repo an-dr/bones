@@ -10,6 +10,7 @@ pub mod codec;
 pub mod extension_control;
 pub mod files;
 pub mod game_core;
+pub mod game_ui;
 pub mod gfx;
 #[cfg(feature = "guest")]
 pub mod guest;

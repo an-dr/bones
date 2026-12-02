@@ -37,6 +37,7 @@ graph TD
         Web["web (wry)"]
         Audio["audio"]
         GameCore["game-core"]
+        GameUi["game-ui"]
         OS["os"]
         App["instance · install<br/>devtools"]
         Host["wasm — extension host (wasmtime)"]
@@ -56,6 +57,7 @@ graph TD
     Bus <--> Web
     Bus <--> Audio
     Bus <--> GameCore
+    Bus <--> GameUi
     Bus <--> OS
     Bus <--> App
     Runner --> Bus
@@ -71,6 +73,7 @@ Ten modules ship first-party. An embedder may replace any of them or add their o
 - **web** — wry OS webviews for rich or web-technology UI, exchanging JSON with their pages. A presentation may also attach to a live headless engine and release its window when closed ([ADR-006](../adr/ADR-006-wry-web-panels.md), [ADR-028](../adr/ADR-028-detachable-native-modules-and-wry-presentation.md)).
 - **audio** — sound effects and music on `audio/*`.
 - **game-core** — a 2D simulation: entities, collision, tilemaps, sprite animation. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md)).
+- **game-ui** — game screens as data: menus, HUDs, and dialogs shown over `game-ui/*` as JSON documents, laid out with flexbox, stacked, navigated by keyboard, mouse, or gamepad, and drawn above the gfx scene ([ADR-056](../adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
 - **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-054](../adr/ADR-054-installation-is-one-optional-module.md)).

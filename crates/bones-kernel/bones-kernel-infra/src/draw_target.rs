@@ -1,6 +1,7 @@
 //! The `draw-target` service (design/modules.md): the contract a module
 //! that owns a drawing surface offers to a module that has pixels to draw
-//! but no surface of its own — `renderer` and `ui` today.
+//! but no surface of its own: `renderer` provides it, and `ui` and any
+//! other module that draws above the gfx scene share it.
 //!
 //! It lives here, in the shared tier behind the `presentation` feature
 //! that its provider and consumers enable, for the same reason
@@ -83,14 +84,24 @@ pub trait DrawTarget: Send {
     /// Drops a texture registered by `set_ui_texture`.
     fn free_ui_texture(&mut self, id: u64);
 
+    /// A new handle onto the same surface, for another module that draws
+    /// on it. Each handle has its own texture namespace, so two consumers
+    /// can both use texture id `1` without overwriting each other's
+    /// texture. Ids must stay below `2^48`.
+    ///
+    /// A consumer borrows the registered service with `get_service` and
+    /// keeps a share, rather than `consume_service`-ing it, so that the
+    /// service stays registered for the next module.
+    fn share(&self) -> DrawTargetService;
+
     /// Draws one textured triangle mesh above every batch composited this
     /// frame (design/presentation.md). The caller is responsible for
     /// calling this after the surface's own `render` phase has run.
     fn draw_ui_mesh(&mut self, mesh: &UiMesh) -> Result<(), String>;
 }
 
-/// The service value itself: `provide` one of these and the consumer
-/// `consume`s it, exactly like `window-surface`.
+/// The service value itself: the provider `provide`s one of these, and
+/// each consumer borrows it and keeps its own `share`.
 ///
 /// A boxed trait object rather than the trait alone because
 /// `ServiceRegistry` keys on a concrete `TypeId`, and both sides must name

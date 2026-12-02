@@ -11,7 +11,7 @@ use send_wrapper::SendWrapper;
 
 use crate::frame_capture::capture_png;
 use crate::inner::Inner;
-use crate::shared_inner::SharedInner;
+use crate::shared_inner::{SharedInner, TargetHandle};
 use crate::window_capture::{capture_window, WindowImage};
 
 /// Every `gfx/*` command; requested in `init` rather than by the builder,
@@ -244,7 +244,7 @@ impl Module for Renderer {
             .map_err(|e| e.to_string())?;
 
         let shared = SharedInner::new(Inner::new(canvas, texture_creator, font));
-        ctx.provide_service::<DrawTargetService>(Box::new(shared.clone()))?;
+        ctx.provide_service::<DrawTargetService>(Box::new(TargetHandle::new(shared.clone())))?;
         self.0.inner = Some(shared);
 
         ctx.subscribe(GFX_TOPICS);

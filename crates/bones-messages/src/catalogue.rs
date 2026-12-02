@@ -9,7 +9,8 @@
 //! - [`closest`] names the core topic a misspelt one most likely meant.
 
 use crate::{
-    audio, extension_control, game_core, gfx, input, install, instance, lifecycle, os, tray,
+    audio, extension_control, game_core, game_ui, gfx, input, install, instance, lifecycle, os,
+    tray,
 };
 use crate::{persistence, renderer, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
@@ -61,6 +62,11 @@ pub const TOPICS: &[&str] = &[
     ui::KeyPressed::TOPIC,
     ui::Appeared::TOPIC,
     ui::ReachedEnd::TOPIC,
+    game_ui::Show::TOPIC,
+    game_ui::Hide::TOPIC,
+    game_ui::Set::TOPIC,
+    game_ui::Action::TOPIC,
+    game_ui::Frame::TOPIC,
     audio::LoadSound::TOPIC,
     audio::PlaySound::TOPIC,
     audio::PlayMusic::TOPIC,
@@ -166,6 +172,11 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         ui::KeyPressed::TOPIC => check::<ui::KeyPressed>(payload),
         ui::Appeared::TOPIC => check::<ui::Appeared>(payload),
         ui::ReachedEnd::TOPIC => check::<ui::ReachedEnd>(payload),
+        game_ui::Show::TOPIC => check::<game_ui::Show>(payload),
+        game_ui::Hide::TOPIC => check::<game_ui::Hide>(payload),
+        game_ui::Set::TOPIC => check::<game_ui::Set>(payload),
+        game_ui::Action::TOPIC => check::<game_ui::Action>(payload),
+        game_ui::Frame::TOPIC => check::<game_ui::Frame>(payload),
         game_core::EntityOpMessage::TOPIC => check::<game_core::EntityOpMessage>(payload),
         game_core::EntityTransform::TOPIC => check::<game_core::EntityTransform>(payload),
         game_core::Collision::TOPIC => check::<game_core::Collision>(payload),

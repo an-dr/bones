@@ -1145,6 +1145,60 @@ A `scroll` container with a non-zero id was scrolled near its end; once each tim
 | --- | --- | --- |
 | `id` | `u32` | the scroll container's id |
 
+## `game-ui/*`
+
+### `game-ui/show`
+
+Shows a screen, or replaces the document of a screen the sender already shows. The sender owns the screen.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `screen` | `str` | the owner's name for the screen |
+| `document` | `str-rest` | the screen document as JSON, in the `game-ui` document format |
+
+### `game-ui/hide`
+
+Removes one of the sender's screens; hiding a screen that is not shown does nothing.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `screen` | `str-rest` | the name the screen was shown under |
+
+### `game-ui/set`
+
+Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `screen` | `str` | |
+| `name` | `str` | the binding name, such as `player.lives` |
+| `tag` | `u8` | which variant follows, below |
+
+| Tag | Variant | Fields after the tag |
+| ---: | --- | --- |
+| 0 | bool | `flag`: `bool` |
+| 1 | number | `number`: `f32` |
+| 2 | text | `text`: `str-rest` |
+| 3 | list | `records`: `str-rest` — a JSON array of objects whose fields are booleans, numbers, or strings |
+
+### `game-ui/action`
+
+A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `owner` | `str` | the sender that showed the screen |
+| `screen` | `str` | |
+| `action` | `str-rest` | the document's action string, bindings resolved |
+
+### `game-ui/frame`
+
+What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `text` | `str-rest` | one line per visible node |
+
 ## `audio/*`
 
 ### `audio/load-sound`
