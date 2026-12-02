@@ -321,6 +321,29 @@ export interface UiReachedEnd {
   id: number;
 }
 
+/** `game-ui/show` */
+export interface GameUiShow {
+  screen: string;
+  document: string;
+}
+
+/** `game-ui/hide` */
+export interface GameUiHide {
+  screen: string;
+}
+
+/** `game-ui/action` */
+export interface GameUiAction {
+  owner: string;
+  screen: string;
+  action: string;
+}
+
+/** `game-ui/frame` */
+export interface GameUiFrame {
+  text: string;
+}
+
 /** `audio/load-sound` */
 export interface AudioLoadSound {
   id: number;
@@ -628,6 +651,10 @@ export interface Messages {
   "ui/key": UiKey;
   "ui/appeared": UiAppeared;
   "ui/reached-end": UiReachedEnd;
+  "game-ui/show": GameUiShow;
+  "game-ui/hide": GameUiHide;
+  "game-ui/action": GameUiAction;
+  "game-ui/frame": GameUiFrame;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -714,6 +741,10 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "ui/key": [["key", "str-rest"]],
   "ui/appeared": [["id", "u32"]],
   "ui/reached-end": [["id", "u32"]],
+  "game-ui/show": [["screen", "str"], ["document", "str-rest"]],
+  "game-ui/hide": [["screen", "str-rest"]],
+  "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
+  "game-ui/frame": [["text", "str-rest"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

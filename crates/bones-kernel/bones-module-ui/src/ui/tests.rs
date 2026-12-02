@@ -35,6 +35,10 @@ impl DrawTarget for SharedTarget {
         (480, 320)
     }
 
+    fn share(&self) -> DrawTargetService {
+        Box::new(self.clone())
+    }
+
     fn set_ui_texture(
         &mut self,
         id: u64,

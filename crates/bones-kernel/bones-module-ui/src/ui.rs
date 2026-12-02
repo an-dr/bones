@@ -516,14 +516,15 @@ impl Module for Ui {
         "ui"
     }
 
-    /// Consumes the `draw-target` service — whatever module provides a
+    /// Shares the `draw-target` service — whatever module provides a
     /// surface, which is `renderer` in the default composition but need
     /// not be. Errors if none was provided, since this module has nothing
     /// to draw on without one. Provides the `ui` service, the native door.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-        self.target = Some(ctx.consume_service::<DrawTargetService>().ok_or_else(|| {
+        let target = ctx.get_service::<DrawTargetService>().ok_or_else(|| {
             "ui needs a draw-target service (.window(...) brings one unless .without_renderer() is set)".to_string()
-        })?);
+        })?;
+        self.target = Some(target.share());
         ctx.subscribe(Spec::TOPIC);
         ctx.subscribe(SetImage::TOPIC);
         ctx.subscribe(FreeImage::TOPIC);

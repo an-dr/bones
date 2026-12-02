@@ -26,6 +26,10 @@ use bones_messages::game_core::{
     BodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap, PhysicsWorlds,
     Shape, Sprite, SpritePresentation, TilesetImage,
 };
+use bones_messages::game_ui::{
+    Action as GameUiAction, Frame as GameUiFrame, Hide as GameUiHide, Set as GameUiSet,
+    Show as GameUiShow, Value as GameUiValue,
+};
 use bones_messages::gfx::{
     Clear, ClearDrawBatch, DrawCircle, DrawLine, DrawRect, DrawSprite, DrawText, DrawTriangle,
     LoadSprite, SetCamera, SetDisplay, TextAlign,
@@ -392,6 +396,56 @@ fn vectors() -> Vec<Vector> {
         vector(&Appeared { id: 4 }, "id=4"),
         vector(&ReachedEnd { id: 5 }, "id=5"),
         vector(&KeyPressed { key: "Escape" }, "key=Escape"),
+        // -- game-ui ----------------------------------------------------
+        vector(
+            &GameUiShow {
+                screen: "pause",
+                document: "{}",
+            },
+            "screen=pause;document={}",
+        ),
+        vector(&GameUiHide { screen: "pause" }, "screen=pause"),
+        vector(
+            &GameUiSet {
+                screen: "hud",
+                name: "lives",
+                value: GameUiValue::Bool(true),
+            },
+            "screen=hud;name=lives;tag=0;flag=1",
+        ),
+        vector(
+            &GameUiSet {
+                screen: "hud",
+                name: "xp",
+                value: GameUiValue::Number(0.5),
+            },
+            "screen=hud;name=xp;tag=1;number=0.5",
+        ),
+        vector(
+            &GameUiSet {
+                screen: "hud",
+                name: "title",
+                value: GameUiValue::Text("Hi"),
+            },
+            "screen=hud;name=title;tag=2;text=Hi",
+        ),
+        vector(
+            &GameUiSet {
+                screen: "menu",
+                name: "rows",
+                value: GameUiValue::List("[]"),
+            },
+            "screen=menu;name=rows;tag=3;records=[]",
+        ),
+        vector(
+            &GameUiAction {
+                owner: "menu",
+                screen: "pause",
+                action: "resume",
+            },
+            "owner=menu;screen=pause;action=resume",
+        ),
+        vector(&GameUiFrame { text: "label" }, "text=label"),
         // -- audio ------------------------------------------------------
         vector(
             &LoadSound {

@@ -1,0 +1,44 @@
+//! Game screens as data: menus, HUDs, and dialogs described as documents,
+//! laid out with flexbox, and drawn above the gfx scene.
+//!
+//! - [`GameUi`] is the native module. Register it with `.module(...)`;
+//!   owners talk to it over the `game-ui/*` topics.
+//! - [`Ui`] is one screen, with no engine attached: documents, values,
+//!   input, a draw list, and a layout dump. The module runs one per shown
+//!   screen; tests use it directly.
+//!
+//! The README describes the document format.
+
+mod fonts;
+mod layout;
+mod mesh;
+mod model;
+mod module;
+mod paint;
+mod screens;
+mod ui;
+mod value;
+
+pub use fonts::AtlasImage;
+pub use model::{
+    Align, BoolOrBinding, Direction, Document, Edges, Justify, Kind, Length, Node, NumberOrBinding,
+    Position, StateStyle, Style, TextAlign, Theme,
+};
+pub use module::GameUi;
+pub use paint::{Color, DrawCommand, Frame, ImageInfo, Rect, SpriteSource};
+pub use ui::{Error, Input, Key, Ui};
+pub use value::{record, Record, Value};
+
+/// Parses a JSON document without creating a screen; the error names the JSON path at fault.
+pub fn parse_document(json: &str) -> Result<Document, Error> {
+    ui::parse_document(json)
+}
+
+/// The JSON Schema of documents, for editors and validators.
+pub fn schema_json() -> String {
+    let schema = schemars::schema_for!(Document);
+    serde_json::to_string_pretty(&schema).expect("a schema serialises")
+}
+
+#[cfg(test)]
+mod tests;

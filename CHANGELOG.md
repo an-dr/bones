@@ -7,6 +7,17 @@ Two independent version lines (ADR-029), so each entry says which one it belongs
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library.
 
+## Unreleased
+
+### Added
+
+- **Game screens.** The opt-in `game-ui` feature adds `bones_kernel::game_ui::GameUi`, a module that shows menus, HUDs, and dialogs described as JSON documents: flexbox layout, bindings, a screen stack with input routing, keyboard, mouse, and gamepad focus, shared themes, and drawing above the gfx scene (ADR-056).
+- **`game-ui/*` topics.** `game-ui/show`, `hide`, `set`, `action`, and `frame` carry game screens between their owners and the `game-ui` module: a screen document as JSON, bound values as a tagged union, the actions buttons send, and a text dump of what is on screen.
+
+### Changed
+
+- **Breaking:** **`draw-target` is shared.** `DrawTarget` gains `share`, which returns a handle onto the same surface with its own texture namespace. Consumers borrow the service and keep a share instead of consuming it, so `ui` and other modules can draw above the gfx scene together. Implementors of `DrawTarget` add `share`.
+
 ## engine 6.0.0 / ABI 3.0.0
 
 Applications own their executable and launcher (ADR-055), install, registration, and updates become one module (ADR-054), and the kernel gains tray, window management, consent, and Lua guests. A major release on both lines; `bones:extension` stays at 1.0.0.

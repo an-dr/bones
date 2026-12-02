@@ -381,6 +381,14 @@ pub mod audio {
     pub use bones_module_audio::Audio;
 }
 
+/// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,
+/// laid out with flexbox, and drawn above the gfx scene. Register
+/// `GameUi` with `.module(...)` after `.window(...)`.
+#[cfg(feature = "game-ui")]
+pub mod game_ui {
+    pub use bones_module_game_ui::*;
+}
+
 /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
 /// (ADR-019, ADR-022).
 #[cfg(feature = "game-core")]

@@ -24,6 +24,7 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 | [bones-module-ui](bones-kernel/bones-module-ui/README.md)                           | egui: widget specs in, draw data and events out                                                                                                   |
 | [bones-module-audio](bones-kernel/bones-module-audio/README.md)                     | `audio/*` music and effects, backed by kira                                                                                                       |
 | [bones-module-game-core](bones-kernel/bones-module-game-core/README.md)             | ECS, collision, tilemaps, sprite animation                                                                                                        |
+| [bones-module-game-ui](bones-kernel/bones-module-game-ui/README.md)                 | Game screens as data: menus, HUDs, dialogs                                                                                                        |
 | [bones-module-web](bones-kernel/bones-module-web/README.md)                         | wry panels and the bus/page JSON bridge                                                                                                           |
 | [bones-module-os](bones-kernel/bones-module-os/README.md)                           | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
 | [bones-module-single-instance](bones-kernel/bones-module-single-instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
@@ -33,14 +34,14 @@ Nested beside `bones-kernel-infra`, not inside it: each is its own crate, so a d
 
 ### Kernel libraries — plain Rust, no bus
 
-| Crate                                                                             | Responsibility                                                                                                   |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [bones-module-lua](bones-kernel/bones-module-lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature     |
-| [bones-module-window-manager](bones-kernel/bones-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature  |
-| [bones-module-tray](bones-kernel/bones-module-tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                       |
-| [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                   |
-| [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                         |
-| [bones-kernel-consent](bones-kernel/bones-kernel-consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature |
+| Crate                                                                             | Responsibility                                                                                                                        |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [bones-module-lua](bones-kernel/bones-module-lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature |
+| [bones-module-window-manager](bones-kernel/bones-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature                       |
+| [bones-module-tray](bones-kernel/bones-module-tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                                            |
+| [bones-kernel-launch](bones-kernel/bones-kernel-launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                                        |
+| [bones-kernel-watch](bones-kernel/bones-kernel-watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                              |
+| [bones-kernel-consent](bones-kernel/bones-kernel-consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature                      |
 
 ## Self-update
 
