@@ -479,10 +479,12 @@ dependencies = [
  "bones-kernel-launch",
  "bones-kernel-watch",
  "bones-messages",
+ "bones-module-area",
  "bones-module-audio",
  "bones-module-devtools",
  "bones-module-game-core",
  "bones-module-game-ui",
+ "bones-module-gameplay",
  "bones-module-install",
  "bones-module-lua",
  "bones-module-os",
@@ -541,6 +543,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-module-area"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "bones-module-lua",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "bones-module-audio"
 version = "6.0.0"
 dependencies = [
@@ -581,6 +596,16 @@ dependencies = [
  "serde",
  "serde_json",
  "taffy",
+]
+
+[[package]]
+name = "bones-module-gameplay"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

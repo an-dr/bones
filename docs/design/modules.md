@@ -58,7 +58,7 @@ The bus carries *behavior*; **services** carry in-process plumbing that must not
 | Service | Provider | Consumers | Carries |
 | --- | --- | --- | --- |
 | window-surface | platform (kernel infrastructure), via `Kernel::build` | renderer, web | `sdl3::video::Window` |
-| bus | kernel infrastructure, via `Kernel::build` | game-core, game-ui | `bus::Bus` |
+| bus | kernel infrastructure, via `Kernel::build` | game-core, game-ui, gameplay, area | `bus::Bus` |
 | draw-target | renderer, via its own `init` | ui, game-ui | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
 | ui | ui, via its own `init` | any native module showing widgets | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed |
 | window-control | platform (kernel infrastructure), via `Kernel::build` | instance | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035) |

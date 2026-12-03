@@ -1,0 +1,23 @@
+[package]
+name = "bones-module-area"
+description = "Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# Starts each area's `init.lua` through the Lua host (ADR-051).
+lua = ["dep:bones-module-lua"]
+
+[dependencies]
+bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
+bones-messages = { path = "../../bones-messages" }
+bones-module-lua = { path = "../bones-module-lua", optional = true }
+png = "0.18"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3.20"
