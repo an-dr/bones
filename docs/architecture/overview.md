@@ -38,6 +38,7 @@ graph TD
         Audio["audio"]
         GameCore["game-core"]
         GameUi["game-ui"]
+        Gameplay["gameplay · area"]
         OS["os"]
         App["instance · install<br/>devtools"]
         Host["wasm — extension host (wasmtime)"]
@@ -58,6 +59,7 @@ graph TD
     Bus <--> Audio
     Bus <--> GameCore
     Bus <--> GameUi
+    Bus <--> Gameplay
     Bus <--> OS
     Bus <--> App
     Runner --> Bus
@@ -66,7 +68,7 @@ graph TD
 
 ## The shipped modules
 
-Ten modules ship first-party. An embedder may replace any of them or add their own.
+Twelve modules ship first-party. An embedder may replace any of them or add their own.
 
 - **renderer** — owns all drawing. Extensions never draw; they publish batches of draw commands and the renderer executes them against the window ([ADR-002](../adr/ADR-002-engine-owned-rendering.md)).
 - **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-005](../adr/ADR-005-egui-ui-layer.md), [ADR-048](../adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).
@@ -74,6 +76,8 @@ Ten modules ship first-party. An embedder may replace any of them or add their o
 - **audio** — sound effects and music on `audio/*`.
 - **game-core** — a 2D simulation: entities, collision, tilemaps, sprite animation. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md)).
 - **game-ui** — game screens as data: menus, HUDs, and dialogs shown over `game-ui/*` as JSON documents, laid out with flexbox, stacked, navigated by keyboard, mouse, or gamepad, and drawn above the gfx scene ([ADR-056](../adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
+- **gameplay** — behaviours most action games share, attached to game-core entities by configuration: health, rewards, chasing, and a wind-up melee attack, with swings resolved and outcomes published as events ([ADR-057](../adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
+- **area** — areas written as data: a Tiled map, sprites, prefabs, and placed entities in a folder, loaded and unloaded whole, with an optional Lua script behind the versioned `area/*` API ([ADR-058](../adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
 - **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-054](../adr/ADR-054-installation-is-one-optional-module.md)).
@@ -81,7 +85,7 @@ Ten modules ship first-party. An embedder may replace any of them or add their o
 
 Two modules also offer capabilities for code before or without a running kernel: the single-instance claim in `main`, and installation or registration commands. Kernel libraries provide program launching, folder watching, and consent without a bus module. The launcher selects and starts an installed version without linking the kernel ([structure.md](structure.md#kernel-libraries)).
 
-Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
+Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, game-ui, gameplay, area, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
 
 Implementation detail for each module lives in its crate README; the module system itself is in [design/modules.md](../design/modules.md).
 

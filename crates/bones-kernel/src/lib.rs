@@ -389,6 +389,23 @@ pub mod game_ui {
     pub use bones_module_game_ui::*;
 }
 
+/// Reusable gameplay behaviours — health, rewards, chasing, and melee —
+/// attached to game-core entities by configuration (ADR-057). Register
+/// `Gameplay` with `.module(...)` next to game-core.
+#[cfg(feature = "gameplay")]
+pub mod gameplay {
+    pub use bones_module_gameplay::*;
+}
+
+/// Areas written as data — a Tiled map, placed entities with gameplay
+/// behaviours, and an optional Lua script behind the versioned area API
+/// (ADR-058). Register `Areas` with `.module(...)` after game-core and
+/// gameplay; with `area-scripts`, give it the Lua host's control.
+#[cfg(feature = "area")]
+pub mod area {
+    pub use bones_module_area::*;
+}
+
 /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
 /// (ADR-019, ADR-022).
 #[cfg(feature = "game-core")]

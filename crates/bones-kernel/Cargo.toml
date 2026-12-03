@@ -17,6 +17,13 @@ audio = ["dep:bones-module-audio"]
 game-core = ["dep:bones-module-game-core"]
 # Game screens as data, drawn above the gfx scene; needs a window.
 game-ui = ["presentation", "dep:bones-module-game-ui"]
+# Reusable gameplay behaviours (health, rewards, chasing, melee) for
+# game-core entities, configured by data (ADR-057).
+gameplay = ["game-core", "dep:bones-module-gameplay"]
+# Areas as data: a map, placed entities with gameplay behaviours (ADR-058).
+area = ["gameplay", "dep:bones-module-area"]
+# Each area's optional `init.lua`, run by the Lua host.
+area-scripts = ["area", "lua", "bones-module-area/lua"]
 # The application-shell set: each off by default, because each is something
 # an application chooses to be -- single-instance, registered with the
 # desktop, self-updating, or drivable from development tools -- not something an engine
@@ -54,6 +61,8 @@ bones-module-os = { path = "./bones-module-os", optional = true }
 bones-module-audio = { path = "./bones-module-audio", optional = true }
 bones-module-game-core = { path = "./bones-module-game-core", optional = true }
 bones-module-game-ui = { path = "./bones-module-game-ui", optional = true }
+bones-module-gameplay = { path = "./bones-module-gameplay", optional = true }
+bones-module-area = { path = "./bones-module-area", optional = true }
 bones-module-single-instance = { path = "./bones-module-single-instance", optional = true }
 bones-module-install = { path = "./bones-module-install", optional = true }
 bones-module-tray = { path = "./bones-module-tray", optional = true }
