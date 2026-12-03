@@ -6,7 +6,7 @@ A game's levels were programs: each embedded its map, spawned its entities, and 
 
 ## Decision
 
-Areas are data, loaded by a native module, `bones-module-area`, behind the kernel's opt-in `area` feature, registered after game-core and gameplay (ADR-057).
+Areas are data, loaded by a native module behind the kernel's opt-in `area` feature, part of the game engine (ADR-059) as `GameEngine::areas`, registered after game-core and gameplay (ADR-057).
 
 - **An area is a folder.** `area.json` names a Tiled map and its tileset images, the sprites the area uses, prefabs (entity templates with a body, a collider, per-state sprites, gameplay behaviours, and an optional interaction), the entities placed at load, the player's spawn, and the camera. Paths are relative to the folder, or `assets:` for the application's shared assets; absolute paths and `..` are refused.
 - **The module owns the area's entities.** `area/load` reads the whole area before it replaces the current one, so a broken file leaves the running area in place. The module spawns and removes the entities, declares actors to gameplay, switches sprites on `gameplay/state`, and removes what it placed on unload. An application may name the one sender allowed to load and unload.

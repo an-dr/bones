@@ -1,18 +1,19 @@
-# bones-module-area
+# bones-game-engine-area
 
-Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API ([ADR-058](../../../docs/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
+Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API ([ADR-058](../../../../docs/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
 
 ## Quick start
 
-Register the module after game-core and gameplay (kernel feature `area`, or `area-scripts` for scripts):
+Add it to the [game engine](../README.md) (kernel feature `area`, or `area-scripts` for scripts); it brings gameplay with it:
 
 ```rust
 use bones_kernel::area::Areas;
+use bones_kernel::game_engine::GameEngine;
 
 Kernel::new()
-    .module(GameCore::new())
-    .module(Gameplay::new())
-    .module(Areas::new("areas").assets("assets").controller("session").follow(1))
+    .game_engine(GameEngine::new().areas(
+        Areas::new("areas").assets("assets").controller("session").follow(1),
+    ))
     .run()?;
 ```
 
@@ -67,7 +68,7 @@ What a script, or any other owner, may do to the loaded area. These topics are t
 | `area/interacted`  | out       | the player interacted with a named entity                  |
 | `area/defeated`    | out       | a named entity with behaviours was defeated                |
 
-`area/load`, `unload`, `loaded`, and `unloaded` belong to the application. Field layouts are in [wire-format.md](../../../wit/wire-format.md#area).
+`area/load`, `unload`, `loaded`, and `unloaded` belong to the application. Field layouts are in [wire-format.md](../../../../wit/wire-format.md#area).
 
 ## Scripts
 

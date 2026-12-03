@@ -1,17 +1,17 @@
-# bones-module-game-ui
+# bones-game-engine-ui
 
-Game screens as data: menus, HUDs, and dialogs described as documents, laid out with flexbox, drawn above the gfx scene, and driven by keyboard, mouse, or gamepad ([ADR-056](../../../docs/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
+Game screens as data: menus, HUDs, and dialogs described as documents, laid out with flexbox, drawn above the gfx scene, and driven by keyboard, mouse, or gamepad ([ADR-056](../../../../docs/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
 
 A screen is a **document**: a tree of nodes in JSON. Its owner sets named **values** (`player.lives = 3`) and receives **actions** (`"start"`, `"level:2"`). It never writes coordinates and never draws.
 
 ## Quick start
 
-Register the module after the window (kernel feature `game-ui`):
+Add it to the [game engine](../README.md), after the window (kernel feature `game-ui`):
 
 ```rust
-use bones_kernel::game_ui::GameUi;
+use bones_kernel::game_engine::GameEngine;
 
-Kernel::new().window("My game", 800, 600).module(GameUi::new()).run()?;
+Kernel::new().window("My game", 800, 600).game_engine(GameEngine::new().ui()).run()?;
 ```
 
 Any extension or module then shows a screen and handles its actions:
@@ -76,7 +76,7 @@ if action.owner == MY_NAME && action.screen == "pause" {
 - `layer` is the `gfx` layer everything is drawn on (default `200`). Nodes are painted in tree order within it, so a child always draws over its parent.
 - `back` names the action that Back (`Escape`, gamepad B) sends from anywhere on the screen.
 
-The JSON Schema for documents is `bones_module_game_ui::schema_json()`. Write it to a file and point an editor or validator at it.
+The JSON Schema for documents is `bones_game_engine_ui::schema_json()`. Write it to a file and point an editor or validator at it.
 
 ## Nodes
 

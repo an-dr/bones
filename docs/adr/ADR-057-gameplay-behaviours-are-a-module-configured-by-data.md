@@ -6,7 +6,7 @@ game-core simulates bodies but knows nothing of health, rewards, or enemies (ADR
 
 ## Decision
 
-Reusable gameplay behaviours are a native module, `bones-module-gameplay`, behind the kernel's opt-in `gameplay` feature, registered after game-core.
+Reusable gameplay behaviours are a native module behind the kernel's opt-in `gameplay` feature, part of the game engine (ADR-059) as `GameEngine::gameplay`, registered after game-core.
 
 - **Actors are configured, not coded.** An owner spawns a game-core entity, then declares it an actor with `gameplay/actor`: health, rewards, the box a swing must touch, hurt and death durations, and optional `chase` and `melee` behaviours. The configuration is JSON in the message, with defaults for every field.
 - **One target.** `gameplay/target` names the entity actors pursue and hurt, usually the player. Actors read positions from game-core's authoritative transforms (ADR-026) and steer with velocity commands; an actor without `chase` is never given a velocity, so a pushable stays pushable.

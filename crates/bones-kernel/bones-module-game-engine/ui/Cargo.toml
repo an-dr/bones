@@ -1,5 +1,5 @@
 [package]
-name = "bones-module-game-ui"
+name = "bones-game-engine-ui"
 description = "Game screens as data: documents, bindings, flexbox layout, focus, and drawing above the gfx scene"
 version.workspace = true
 edition.workspace = true
@@ -8,8 +8,8 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false, features = ["presentation"] }
-bones-messages = { path = "../../bones-messages" }
+bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false, features = ["presentation"] }
+bones-messages = { path = "../../../bones-messages" }
 fontdue = "0.9"
 schemars = "1.0"
 serde = { version = "1.0", features = ["derive"] }
