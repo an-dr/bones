@@ -4,6 +4,7 @@
 
 #![warn(missing_docs)]
 
+pub mod area;
 pub mod audio;
 pub mod catalogue;
 pub mod codec;
@@ -11,6 +12,7 @@ pub mod extension_control;
 pub mod files;
 pub mod game_core;
 pub mod game_ui;
+pub mod gameplay;
 pub mod gfx;
 #[cfg(feature = "guest")]
 pub mod guest;
