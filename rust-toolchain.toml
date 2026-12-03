@@ -1,0 +1,7 @@
+# The one Rust version for local builds and CI: rustup reads this file in
+# any checkout, and CI installs the same channel from it. Update the version
+# here, deliberately; a new toolchain can bring new lints.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-wasip2"]

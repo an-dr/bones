@@ -11,6 +11,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **One Rust version.** `rust-toolchain.toml` pins Rust 1.100.1 for local builds and CI; CI reads the version from it, and its actions are pinned to commits.
+
 - **Game screens.** The opt-in `game-ui` feature adds `bones_kernel::game_ui::GameUi`, a module that shows menus, HUDs, and dialogs described as JSON documents: flexbox layout, bindings, a screen stack with input routing, keyboard, mouse, and gamepad focus, shared themes, and drawing above the gfx scene (ADR-056).
 - **`game-ui/*` topics.** `game-ui/show`, `hide`, `set`, `action`, and `frame` carry game screens between their owners and the `game-ui` module: a screen document as JSON, bound values as a tagged union, the actions buttons send, and a text dump of what is on screen.
 
