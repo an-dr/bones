@@ -1,12 +1,18 @@
 # Every gate `cargo xtask test` enforces, on every platform bones claims, plus
 # the commit attribution check -- on every push to any branch and every pull
 # request. The workflow only calls xtask: the logic lives there, so a local
-# run and a CI run are the same command.
+# run and a CI run are the same command. The Rust version comes from
+# rust-toolchain.toml, which a local checkout reads too, and every action is
+# pinned to a commit.
 name: CI
 
 on:
   push:
   pull_request:
+
+# Read-only by default; the release job asks for write access itself.
+permissions:
+  contents: read
 
 jobs:
   commits:
@@ -15,11 +21,17 @@ jobs:
     steps:
       # Submodules too: cargo loads the whole workspace, vendor/pubsub-bus
       # included, before it can build xtask.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
       # The commits this event adds. A pull request: its own. A branch push:
       # everything the branch adds over main, which survives force-pushes. A
       # push to main: the new commits, or the head alone when "before" is
@@ -52,14 +64,19 @@ jobs:
           - { name: linux-x64, runner: ubuntu-24.04 }
           - { name: linux-arm64, runner: ubuntu-24.04-arm }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
+          toolchain: ${{ steps.rust.outputs.channel }}
           targets: wasm32-wasip2
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: test
       # The package list lives in xtask (cargo xtask linux-packages), so CI
@@ -88,14 +105,20 @@ jobs:
     name: TypeScript guest
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: typescript-guest
       - name: Codec against the conformance vectors
@@ -124,11 +147,17 @@ jobs:
           - { name: linux-x64, runner: ubuntu-24.04 }
           - { name: linux-arm64, runner: ubuntu-24.04-arm }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           submodules: recursive
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: build
       - name: Linux packages
@@ -155,7 +184,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Publish the tag's changelog section
         shell: bash
         env:
