@@ -723,6 +723,191 @@ What is on screen, published whenever it changes: every shown screen's layout du
 | --- | --- | --- |
 | `text` | `str-rest` | one line per visible node |
 
+## `gameplay/*`
+
+### `gameplay/actor`
+
+Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `entity_id` | `u32` | |
+| `config` | `str-rest` | the behaviours as JSON, in the `gameplay` actor format |
+
+### `gameplay/remove`
+
+Removes an actor's behaviours; the entity stays in game-core.
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `u32` |
+
+### `gameplay/target`
+
+Names the entity that actors pursue and hurt, usually the player.
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `u32` |
+
+### `gameplay/pause`
+
+Freezes or resumes every actor.
+
+| Field | Type |
+| --- | --- |
+| `paused` | `bool` |
+
+### `gameplay/attack`
+
+One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `sequence` | `u32` | |
+| `x`, `y` | `f32` each | the swing's origin |
+| `direction` | `u8` | `0` up, `1` down, `2` left, `3` right |
+| `reach` | `f32` | how far forward the lane reaches |
+| `half_width` | `f32` | half the lane's width |
+| `damage` | `u8` | health the struck actor loses |
+
+### `gameplay/hit`
+
+The actor a swing struck, where it stood.
+
+| Field | Type |
+| --- | --- |
+| `sequence` | `u32` |
+| `entity_id` | `u32` |
+| `x` | `f32` |
+| `y` | `f32` |
+
+### `gameplay/damage`
+
+An actor's attack landed on the target.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `target` | `u32` | |
+| `amount` | `u8` | |
+| `source_x`, `source_y` | `f32` each | where the attacker stood |
+
+### `gameplay/state`
+
+What an actor does now, published when it changes, so its owner can animate it.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `entity_id` | `u32` | |
+| `state` | `str-rest` | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone` once a death has played out |
+
+### `gameplay/defeated`
+
+An actor lost its last health.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `entity_id` | `u32` | |
+| `x` | `f32` | |
+| `y` | `f32` | |
+| `rewards` | `str-rest` | a JSON object of counts, such as `{"coins":2}` |
+
+## `area/*`
+
+### `area/load`
+
+Loads an area by its folder name, unloading the current one first.
+
+| Field | Type |
+| --- | --- |
+| `area` | `str-rest` |
+
+### `area/unload`
+
+Unloads the current area.
+
+Empty payload, zero bytes.
+
+### `area/loaded`
+
+An area finished loading.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `api` | `u32` | the area API major version the area was written for |
+| `spawn_x`, `spawn_y` | `f32` each | where the player enters |
+| `area` | `str-rest` | |
+
+### `area/unloaded`
+
+The current area was unloaded.
+
+| Field | Type |
+| --- | --- |
+| `area` | `str-rest` |
+
+### `area/spawn`
+
+Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `x` | `f32` | |
+| `y` | `f32` | |
+| `name` | `str` | |
+| `prefab` | `str-rest` | the prefab, as the area file names it |
+
+### `area/despawn`
+
+Area API: removes a named entity of the area.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `area/reward`
+
+Area API: grants the player a reward.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `amount` | `u32` | |
+| `kind` | `str-rest` | what, such as `coins` or `experience` |
+
+### `area/transition`
+
+Area API: asks the game to move the player to another area.
+
+| Field | Type |
+| --- | --- |
+| `area` | `str-rest` |
+
+### `area/interact`
+
+Asks which interactable entity the player faces; the module answers with `area/interacted`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `x`, `y` | `f32` each | the player's position |
+| `reach` | `f32` | |
+
+### `area/interacted`
+
+Area API: the player interacted with a named entity that declares `interact`.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `area/defeated`
+
+Area API: a named entity with behaviours was defeated.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str` |
+| `prefab` | `str-rest` |
+
 ## `audio/*`
 
 ### `audio/load-sound`

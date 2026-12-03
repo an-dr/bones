@@ -743,6 +743,174 @@
       ]
     },
     {
+      "name": "gameplay/*",
+      "entries": [
+        {
+          "topics": ["gameplay/actor"],
+          "description": "Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.",
+          "payload": { "fields": [
+            { "name": "entity_id", "type": "u32" },
+            { "name": "config", "type": "str-rest", "meaning": "the behaviours as JSON, in the `gameplay` actor format" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/remove"],
+          "description": "Removes an actor's behaviours; the entity stays in game-core.",
+          "payload": { "fields": [{ "name": "entity_id", "type": "u32" }] }
+        },
+        {
+          "topics": ["gameplay/target"],
+          "description": "Names the entity that actors pursue and hurt, usually the player.",
+          "payload": { "fields": [{ "name": "entity_id", "type": "u32" }] }
+        },
+        {
+          "topics": ["gameplay/pause"],
+          "description": "Freezes or resumes every actor.",
+          "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
+        },
+        {
+          "topics": ["gameplay/attack"],
+          "description": "One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.",
+          "payload": { "fields": [
+            { "name": "sequence", "type": "u32" },
+            { "name": "x", "type": "f32", "meaning": "the swing's origin" },
+            { "name": "y", "type": "f32", "meaning": "the swing's origin" },
+            {
+              "name": "direction",
+              "type": "u8",
+              "values": [
+                { "value": 0, "name": "up" },
+                { "value": 1, "name": "down" },
+                { "value": 2, "name": "left" },
+                { "value": 3, "name": "right" }
+              ]
+            },
+            { "name": "reach", "type": "f32", "meaning": "how far forward the lane reaches" },
+            { "name": "half_width", "type": "f32", "meaning": "half the lane's width" },
+            { "name": "damage", "type": "u8", "meaning": "health the struck actor loses" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/hit"],
+          "description": "The actor a swing struck, where it stood.",
+          "payload": { "fields": [
+            { "name": "sequence", "type": "u32" },
+            { "name": "entity_id", "type": "u32" },
+            { "name": "x", "type": "f32" },
+            { "name": "y", "type": "f32" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/damage"],
+          "description": "An actor's attack landed on the target.",
+          "payload": { "fields": [
+            { "name": "target", "type": "u32" },
+            { "name": "amount", "type": "u8" },
+            { "name": "source_x", "type": "f32", "meaning": "where the attacker stood" },
+            { "name": "source_y", "type": "f32", "meaning": "where the attacker stood" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/state"],
+          "description": "What an actor does now, published when it changes, so its owner can animate it.",
+          "payload": { "fields": [
+            { "name": "entity_id", "type": "u32" },
+            { "name": "state", "type": "str-rest", "meaning": "`idle`, `walk`, `attack`, `hurt`, `death`, or `gone` once a death has played out" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/defeated"],
+          "description": "An actor lost its last health.",
+          "payload": { "fields": [
+            { "name": "entity_id", "type": "u32" },
+            { "name": "x", "type": "f32" },
+            { "name": "y", "type": "f32" },
+            { "name": "rewards", "type": "str-rest", "meaning": "a JSON object of counts, such as `{\"coins\":2}`" }
+          ] }
+        }
+      ]
+    },
+    {
+      "name": "area/*",
+      "entries": [
+        {
+          "topics": ["area/load"],
+          "description": "Loads an area by its folder name, unloading the current one first.",
+          "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["area/unload"],
+          "description": "Unloads the current area.",
+          "payload": { "fields": [] }
+        },
+        {
+          "topics": ["area/loaded"],
+          "description": "An area finished loading.",
+          "payload": { "fields": [
+            { "name": "api", "type": "u32", "meaning": "the area API major version the area was written for" },
+            { "name": "spawn_x", "type": "f32", "meaning": "where the player enters" },
+            { "name": "spawn_y", "type": "f32", "meaning": "where the player enters" },
+            { "name": "area", "type": "str-rest" }
+          ] }
+        },
+        {
+          "topics": ["area/unloaded"],
+          "description": "The current area was unloaded.",
+          "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["area/spawn"],
+          "description": "Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.",
+          "payload": { "fields": [
+            { "name": "x", "type": "f32" },
+            { "name": "y", "type": "f32" },
+            { "name": "name", "type": "str" },
+            { "name": "prefab", "type": "str-rest", "meaning": "the prefab, as the area file names it" }
+          ] }
+        },
+        {
+          "topics": ["area/despawn"],
+          "description": "Area API: removes a named entity of the area.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["area/reward"],
+          "description": "Area API: grants the player a reward.",
+          "payload": { "fields": [
+            { "name": "amount", "type": "u32" },
+            { "name": "kind", "type": "str-rest", "meaning": "what, such as `coins` or `experience`" }
+          ] }
+        },
+        {
+          "topics": ["area/transition"],
+          "description": "Area API: asks the game to move the player to another area.",
+          "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["area/interact"],
+          "description": "Asks which interactable entity the player faces; the module answers with `area/interacted`.",
+          "payload": { "fields": [
+            { "name": "x", "type": "f32", "meaning": "the player's position" },
+            { "name": "y", "type": "f32", "meaning": "the player's position" },
+            { "name": "reach", "type": "f32" }
+          ] }
+        },
+        {
+          "topics": ["area/interacted"],
+          "description": "Area API: the player interacted with a named entity that declares `interact`.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["area/defeated"],
+          "description": "Area API: a named entity with behaviours was defeated.",
+          "payload": { "fields": [
+            { "name": "name", "type": "str" },
+            { "name": "prefab", "type": "str-rest" }
+          ] }
+        }
+      ]
+    },
+    {
       "name": "audio/*",
       "entries": [
         {

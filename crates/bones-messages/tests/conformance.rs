@@ -20,6 +20,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use bones_messages::area::{
+    Defeated as AreaDefeated, Despawn as AreaDespawn, Interact as AreaInteract,
+    Interacted as AreaInteracted, Load as AreaLoad, Loaded as AreaLoaded, Reward as AreaReward,
+    Spawn as AreaSpawn, Transition as AreaTransition, Unload as AreaUnload,
+    Unloaded as AreaUnloaded,
+};
 use bones_messages::audio::{LoadSound, PlayMusic, PlaySound, SetMusicVolume, StopMusic};
 use bones_messages::extension_control::{Load, Reload, Unload};
 use bones_messages::game_core::{
@@ -29,6 +35,12 @@ use bones_messages::game_core::{
 use bones_messages::game_ui::{
     Action as GameUiAction, Frame as GameUiFrame, Hide as GameUiHide, Set as GameUiSet,
     Show as GameUiShow, Value as GameUiValue,
+};
+use bones_messages::gameplay::{
+    Actor as GameplayActor, Attack as GameplayAttack, Damage as GameplayDamage,
+    Defeated as GameplayDefeated, Direction as GameplayDirection, Hit as GameplayHit,
+    Pause as GameplayPause, Remove as GameplayRemove, State as GameplayState,
+    Target as GameplayTarget,
 };
 use bones_messages::gfx::{
     Clear, ClearDrawBatch, DrawCircle, DrawLine, DrawRect, DrawSprite, DrawText, DrawTriangle,
@@ -446,6 +458,110 @@ fn vectors() -> Vec<Vector> {
             "owner=menu;screen=pause;action=resume",
         ),
         vector(&GameUiFrame { text: "label" }, "text=label"),
+        // -- gameplay ---------------------------------------------------
+        vector(
+            &GameplayActor {
+                entity_id: 7,
+                config: "{}",
+            },
+            "entity_id=7;config={}",
+        ),
+        vector(&GameplayRemove { entity_id: 7 }, "entity_id=7"),
+        vector(&GameplayTarget { entity_id: 1 }, "entity_id=1"),
+        vector(&GameplayPause { paused: true }, "paused=1"),
+        vector(
+            &GameplayAttack {
+                sequence: 3,
+                x: 1.0,
+                y: 2.0,
+                direction: GameplayDirection::Left,
+                reach: 56.0,
+                half_width: 24.0,
+                damage: 1,
+            },
+            "sequence=3;x=1;y=2;direction=2;reach=56;half_width=24;damage=1",
+        ),
+        vector(
+            &GameplayHit {
+                sequence: 3,
+                entity_id: 7,
+                x: 1.0,
+                y: 2.0,
+            },
+            "sequence=3;entity_id=7;x=1;y=2",
+        ),
+        vector(
+            &GameplayDamage {
+                target: 1,
+                amount: 1,
+                source_x: 4.0,
+                source_y: 5.0,
+            },
+            "target=1;amount=1;source_x=4;source_y=5",
+        ),
+        vector(
+            &GameplayState {
+                entity_id: 7,
+                state: "walk",
+            },
+            "entity_id=7;state=walk",
+        ),
+        vector(
+            &GameplayDefeated {
+                entity_id: 7,
+                x: 1.0,
+                y: 2.0,
+                rewards: "{}",
+            },
+            "entity_id=7;x=1;y=2;rewards={}",
+        ),
+        // -- area -------------------------------------------------------
+        vector(&AreaLoad { area: "ruins" }, "area=ruins"),
+        vector(&AreaUnload, "(no fields)"),
+        vector(
+            &AreaLoaded {
+                api: 1,
+                spawn_x: 1.0,
+                spawn_y: 2.0,
+                area: "ruins",
+            },
+            "api=1;spawn_x=1;spawn_y=2;area=ruins",
+        ),
+        vector(&AreaUnloaded { area: "ruins" }, "area=ruins"),
+        vector(
+            &AreaSpawn {
+                x: 1.0,
+                y: 2.0,
+                name: "a",
+                prefab: "slime",
+            },
+            "x=1;y=2;name=a;prefab=slime",
+        ),
+        vector(&AreaDespawn { name: "a" }, "name=a"),
+        vector(
+            &AreaReward {
+                amount: 5,
+                kind: "coins",
+            },
+            "amount=5;kind=coins",
+        ),
+        vector(&AreaTransition { area: "harbour" }, "area=harbour"),
+        vector(
+            &AreaInteract {
+                x: 1.0,
+                y: 2.0,
+                reach: 40.0,
+            },
+            "x=1;y=2;reach=40",
+        ),
+        vector(&AreaInteracted { name: "merchant" }, "name=merchant"),
+        vector(
+            &AreaDefeated {
+                name: "a",
+                prefab: "slime",
+            },
+            "name=a;prefab=slime",
+        ),
         // -- audio ------------------------------------------------------
         vector(
             &LoadSound {

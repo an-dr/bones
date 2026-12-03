@@ -344,6 +344,132 @@ export interface GameUiFrame {
   text: string;
 }
 
+/** `gameplay/actor` */
+export interface GameplayActor {
+  entity_id: number;
+  config: string;
+}
+
+/** `gameplay/remove` */
+export interface GameplayRemove {
+  entity_id: number;
+}
+
+/** `gameplay/target` */
+export interface GameplayTarget {
+  entity_id: number;
+}
+
+/** `gameplay/pause` */
+export interface GameplayPause {
+  paused: boolean;
+}
+
+/** `gameplay/attack` */
+export interface GameplayAttack {
+  sequence: number;
+  x: number;
+  y: number;
+  direction: number;
+  reach: number;
+  half_width: number;
+  damage: number;
+}
+
+/** `gameplay/hit` */
+export interface GameplayHit {
+  sequence: number;
+  entity_id: number;
+  x: number;
+  y: number;
+}
+
+/** `gameplay/damage` */
+export interface GameplayDamage {
+  target: number;
+  amount: number;
+  source_x: number;
+  source_y: number;
+}
+
+/** `gameplay/state` */
+export interface GameplayState {
+  entity_id: number;
+  state: string;
+}
+
+/** `gameplay/defeated` */
+export interface GameplayDefeated {
+  entity_id: number;
+  x: number;
+  y: number;
+  rewards: string;
+}
+
+/** `area/load` */
+export interface AreaLoad {
+  area: string;
+}
+
+/** `area/unload` */
+export interface AreaUnload {
+}
+
+/** `area/loaded` */
+export interface AreaLoaded {
+  api: number;
+  spawn_x: number;
+  spawn_y: number;
+  area: string;
+}
+
+/** `area/unloaded` */
+export interface AreaUnloaded {
+  area: string;
+}
+
+/** `area/spawn` */
+export interface AreaSpawn {
+  x: number;
+  y: number;
+  name: string;
+  prefab: string;
+}
+
+/** `area/despawn` */
+export interface AreaDespawn {
+  name: string;
+}
+
+/** `area/reward` */
+export interface AreaReward {
+  amount: number;
+  kind: string;
+}
+
+/** `area/transition` */
+export interface AreaTransition {
+  area: string;
+}
+
+/** `area/interact` */
+export interface AreaInteract {
+  x: number;
+  y: number;
+  reach: number;
+}
+
+/** `area/interacted` */
+export interface AreaInteracted {
+  name: string;
+}
+
+/** `area/defeated` */
+export interface AreaDefeated {
+  name: string;
+  prefab: string;
+}
+
 /** `audio/load-sound` */
 export interface AudioLoadSound {
   id: number;
@@ -655,6 +781,26 @@ export interface Messages {
   "game-ui/hide": GameUiHide;
   "game-ui/action": GameUiAction;
   "game-ui/frame": GameUiFrame;
+  "gameplay/actor": GameplayActor;
+  "gameplay/remove": GameplayRemove;
+  "gameplay/target": GameplayTarget;
+  "gameplay/pause": GameplayPause;
+  "gameplay/attack": GameplayAttack;
+  "gameplay/hit": GameplayHit;
+  "gameplay/damage": GameplayDamage;
+  "gameplay/state": GameplayState;
+  "gameplay/defeated": GameplayDefeated;
+  "area/load": AreaLoad;
+  "area/unload": AreaUnload;
+  "area/loaded": AreaLoaded;
+  "area/unloaded": AreaUnloaded;
+  "area/spawn": AreaSpawn;
+  "area/despawn": AreaDespawn;
+  "area/reward": AreaReward;
+  "area/transition": AreaTransition;
+  "area/interact": AreaInteract;
+  "area/interacted": AreaInteracted;
+  "area/defeated": AreaDefeated;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -745,6 +891,26 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "game-ui/hide": [["screen", "str-rest"]],
   "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
   "game-ui/frame": [["text", "str-rest"]],
+  "gameplay/actor": [["entity_id", "u32"], ["config", "str-rest"]],
+  "gameplay/remove": [["entity_id", "u32"]],
+  "gameplay/target": [["entity_id", "u32"]],
+  "gameplay/pause": [["paused", "bool"]],
+  "gameplay/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
+  "gameplay/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
+  "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],
+  "gameplay/state": [["entity_id", "u32"], ["state", "str-rest"]],
+  "gameplay/defeated": [["entity_id", "u32"], ["x", "f32"], ["y", "f32"], ["rewards", "str-rest"]],
+  "area/load": [["area", "str-rest"]],
+  "area/unload": [],
+  "area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],
+  "area/unloaded": [["area", "str-rest"]],
+  "area/spawn": [["x", "f32"], ["y", "f32"], ["name", "str"], ["prefab", "str-rest"]],
+  "area/despawn": [["name", "str-rest"]],
+  "area/reward": [["amount", "u32"], ["kind", "str-rest"]],
+  "area/transition": [["area", "str-rest"]],
+  "area/interact": [["x", "f32"], ["y", "f32"], ["reach", "f32"]],
+  "area/interacted": [["name", "str-rest"]],
+  "area/defeated": [["name", "str"], ["prefab", "str-rest"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

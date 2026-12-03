@@ -124,6 +124,46 @@ game-ui/action 04006d656e7505007061757365726573756d65 owner=menu;screen=pause;ac
 
 game-ui/frame 6c6162656c text=label
 
+gameplay/actor 070000007b7d entity_id=7;config={}
+
+gameplay/remove 07000000 entity_id=7
+
+gameplay/target 01000000 entity_id=1
+
+gameplay/pause 01 paused=1
+
+gameplay/attack 030000000000803f0000004002000060420000c04101 sequence=3;x=1;y=2;direction=2;reach=56;half_width=24;damage=1
+
+gameplay/hit 03000000070000000000803f00000040 sequence=3;entity_id=7;x=1;y=2
+
+gameplay/damage 0100000001000080400000a040 target=1;amount=1;source_x=4;source_y=5
+
+gameplay/state 0700000077616c6b entity_id=7;state=walk
+
+gameplay/defeated 070000000000803f000000407b7d entity_id=7;x=1;y=2;rewards={}
+
+area/load 7275696e73 area=ruins
+
+area/unload - (no fields)
+
+area/loaded 010000000000803f000000407275696e73 api=1;spawn_x=1;spawn_y=2;area=ruins
+
+area/unloaded 7275696e73 area=ruins
+
+area/spawn 0000803f00000040010061736c696d65 x=1;y=2;name=a;prefab=slime
+
+area/despawn 61 name=a
+
+area/reward 05000000636f696e73 amount=5;kind=coins
+
+area/transition 686172626f7572 area=harbour
+
+area/interact 0000803f0000004000002042 x=1;y=2;reach=40
+
+area/interacted 6d65726368616e74 name=merchant
+
+area/defeated 010061736c696d65 name=a;prefab=slime
+
 audio/load-sound 0400000052494646 id=4;bytes=52494646
 
 audio/play-sound 040000000000403f id=4;volume=0.75
