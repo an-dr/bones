@@ -476,6 +476,15 @@ impl Kernel {
         self
     }
 
+    /// Registers the game engine's parts (ADR-059), each as a module in
+    /// the order `GameEngine::into_modules` gives. Register it after
+    /// `.window(...)` when it shows game screens.
+    #[cfg(feature = "game-core")]
+    pub fn game_engine(mut self, engine: crate::game_engine::GameEngine) -> Self {
+        self.modules.extend(engine.into_modules());
+        self
+    }
+
     /// Where `persistence` (unconditional, see its own doc comment) keeps
     /// `<sender>.bin` save files. Defaults to `"states"`, relative to the
     /// running executable's own directory if not absolute

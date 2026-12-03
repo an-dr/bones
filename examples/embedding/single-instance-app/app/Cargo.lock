@@ -156,7 +156,7 @@ dependencies = [
  "bones-kernel-infra",
  "bones-messages",
  "bones-module-audio",
- "bones-module-game-core",
+ "bones-game-engine-core",
  "bones-module-renderer",
  "bones-module-single-instance",
  "bones-module-ui",
@@ -185,7 +185,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-module-game-core"
+name = "bones-game-engine-core"
 version = "3.1.0"
 dependencies = [
  "bones-kernel-infra",

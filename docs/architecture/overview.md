@@ -36,9 +36,7 @@ graph TD
         UI["ui (egui)"]
         Web["web (wry)"]
         Audio["audio"]
-        GameCore["game-core"]
-        GameUi["game-ui"]
-        Gameplay["gameplay · area"]
+        GameEngine["game engine<br/>core · ui · gameplay · area"]
         OS["os"]
         App["instance · install<br/>devtools"]
         Host["wasm — extension host (wasmtime)"]
@@ -57,9 +55,7 @@ graph TD
     Bus <--> UI
     Bus <--> Web
     Bus <--> Audio
-    Bus <--> GameCore
-    Bus <--> GameUi
-    Bus <--> Gameplay
+    Bus <--> GameEngine
     Bus <--> OS
     Bus <--> App
     Runner --> Bus
@@ -68,7 +64,7 @@ graph TD
 
 ## The shipped modules
 
-Twelve modules ship first-party. An embedder may replace any of them or add their own.
+Twelve modules ship first-party. Four of them form the **game engine**, one crate that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-059](../adr/ADR-059-the-game-engine-is-one-composed-module.md)). An embedder may replace any module or add their own.
 
 - **renderer** — owns all drawing. Extensions never draw; they publish batches of draw commands and the renderer executes them against the window ([ADR-002](../adr/ADR-002-engine-owned-rendering.md)).
 - **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-005](../adr/ADR-005-egui-ui-layer.md), [ADR-048](../adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).

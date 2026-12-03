@@ -382,35 +382,43 @@ pub mod audio {
 }
 
 /// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,
-/// laid out with flexbox, and drawn above the gfx scene. Register
-/// `GameUi` with `.module(...)` after `.window(...)`.
+/// laid out with flexbox, and drawn above the gfx scene. Part of the game
+/// engine; add it with `GameEngine::ui`.
 #[cfg(feature = "game-ui")]
 pub mod game_ui {
-    pub use bones_module_game_ui::*;
+    pub use bones_module_game_engine::ui::*;
 }
 
 /// Reusable gameplay behaviours — health, rewards, chasing, and melee —
-/// attached to game-core entities by configuration (ADR-057). Register
-/// `Gameplay` with `.module(...)` next to game-core.
+/// attached to game-core entities by configuration (ADR-057). Part of the
+/// game engine; add it with `GameEngine::gameplay`.
 #[cfg(feature = "gameplay")]
 pub mod gameplay {
-    pub use bones_module_gameplay::*;
+    pub use bones_module_game_engine::gameplay::*;
 }
 
 /// Areas written as data — a Tiled map, placed entities with gameplay
 /// behaviours, and an optional Lua script behind the versioned area API
-/// (ADR-058). Register `Areas` with `.module(...)` after game-core and
-/// gameplay; with `area-scripts`, give it the Lua host's control.
+/// (ADR-058). Part of the game engine; add it with `GameEngine::areas`,
+/// and with `area-scripts` give it the Lua host's control.
 #[cfg(feature = "area")]
 pub mod area {
-    pub use bones_module_area::*;
+    pub use bones_module_game_engine::area::*;
+}
+
+/// The game engine as one composition (ADR-059): the simulation and the
+/// game parts an application picks, registered together with
+/// `Kernel::game_engine`.
+#[cfg(feature = "game-core")]
+pub mod game_engine {
+    pub use bones_module_game_engine::GameEngine;
 }
 
 /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
 /// (ADR-019, ADR-022).
 #[cfg(feature = "game-core")]
 pub mod game_core {
-    pub use bones_module_game_core::{
+    pub use bones_module_game_engine::core::{
         load_collision_rects, BodyHandle, BodyKind, Collider, ColliderHandle, CollisionRect,
         GameCore, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend, RetroBackend, SpriteAnimation,
         SpriteTint, SquareColor, Transform, WorldBody,

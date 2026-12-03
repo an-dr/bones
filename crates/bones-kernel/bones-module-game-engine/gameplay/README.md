@@ -1,15 +1,15 @@
-# bones-module-gameplay
+# bones-game-engine-gameplay
 
-Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../docs/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
+Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../../docs/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
 
 ## Quick start
 
-Register the module after game-core (kernel feature `gameplay`):
+Add it to the [game engine](../README.md) (kernel feature `gameplay`):
 
 ```rust
-use bones_kernel::gameplay::Gameplay;
+use bones_kernel::game_engine::GameEngine;
 
-Kernel::new().module(GameCore::new()).module(Gameplay::new()).run()?;
+Kernel::new().game_engine(GameEngine::new().gameplay()).run()?;
 ```
 
 An owner spawns an entity in game-core, then declares it an actor and names the target:
@@ -53,7 +53,7 @@ An actor without `chase` is never sent a velocity, so a pushable box stays pusha
 | `gameplay/state`    | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes          |
 | `gameplay/defeated` | out       | an actor lost its last health, with its rewards                                |
 
-Field layouts are in [wire-format.md](../../../wit/wire-format.md#gameplay).
+Field layouts are in [wire-format.md](../../../../wit/wire-format.md#gameplay).
 
 ## Without the engine
 

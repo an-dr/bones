@@ -1,0 +1,120 @@
+//! The game engine: the parts a 2D game needs, composed as one unit
+//! (ADR-059).
+//!
+//! - [`core`]: the simulation — entities, collision, tilemaps, sprite
+//!   animation (ADR-019).
+//! - [`ui`]: game screens as data (ADR-056), with the `ui` feature.
+//! - [`gameplay`]: behaviours configured per entity (ADR-057), with the
+//!   `gameplay` feature.
+//! - [`area`]: areas as data with optional scripts (ADR-058), with the
+//!   `area` feature.
+//!
+//! [`GameEngine`] registers the parts an application picks, in the order
+//! they depend on each other. Each part stays a module on its own bus
+//! endpoint (`game-core`, `gameplay`, `area`, `game-ui`), so messages keep
+//! naming the part that sent them.
+
+use bones_kernel_infra::bus::Module;
+
+#[cfg(feature = "area")]
+pub use bones_game_engine_area as area;
+pub use bones_game_engine_core as core;
+#[cfg(feature = "gameplay")]
+pub use bones_game_engine_gameplay as gameplay;
+#[cfg(feature = "ui")]
+pub use bones_game_engine_ui as ui;
+
+/// The parts of the game engine an application uses. Register it with
+/// the kernel's `.game_engine(...)`:
+///
+/// ```ignore
+/// Kernel::new()
+///     .window("My game", 800, 600)
+///     .game_engine(
+///         GameEngine::new()
+///             .gameplay()
+///             .areas(Areas::new("areas").assets("assets").controller("session"))
+///             .ui(),
+///     )
+/// ```
+pub struct GameEngine {
+    core: core::GameCore,
+    #[cfg(feature = "gameplay")]
+    gameplay: Option<gameplay::Gameplay>,
+    #[cfg(feature = "area")]
+    areas: Option<area::Areas>,
+    #[cfg(feature = "ui")]
+    ui: Option<ui::GameUi>,
+}
+
+impl GameEngine {
+    /// The simulation alone.
+    pub fn new() -> Self {
+        Self {
+            core: core::GameCore::new(),
+            #[cfg(feature = "gameplay")]
+            gameplay: None,
+            #[cfg(feature = "area")]
+            areas: None,
+            #[cfg(feature = "ui")]
+            ui: None,
+        }
+    }
+
+    /// Replaces the default simulation with one configured by the caller.
+    pub fn core(mut self, core: core::GameCore) -> Self {
+        self.core = core;
+        self
+    }
+
+    /// Adds gameplay behaviours.
+    #[cfg(feature = "gameplay")]
+    pub fn gameplay(mut self) -> Self {
+        self.gameplay = Some(gameplay::Gameplay::new());
+        self
+    }
+
+    /// Adds the area loader, configured by the caller, and the gameplay
+    /// behaviours it declares actors to.
+    #[cfg(feature = "area")]
+    pub fn areas(mut self, areas: area::Areas) -> Self {
+        self.areas = Some(areas);
+        self.gameplay()
+    }
+
+    /// Adds game screens. Needs a window.
+    #[cfg(feature = "ui")]
+    pub fn ui(mut self) -> Self {
+        self.ui = Some(ui::GameUi::new());
+        self
+    }
+
+    /// The parts as modules, in registration order: the simulation first,
+    /// then gameplay and areas, which act on it, and screens last, so they
+    /// draw above the scene and are offered input first.
+    pub fn into_modules(self) -> Vec<Box<dyn Module>> {
+        let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
+        #[cfg(feature = "gameplay")]
+        if let Some(gameplay) = self.gameplay {
+            modules.push(Box::new(gameplay));
+        }
+        #[cfg(feature = "area")]
+        if let Some(areas) = self.areas {
+            modules.push(Box::new(areas));
+        }
+        #[cfg(feature = "ui")]
+        if let Some(ui) = self.ui {
+            modules.push(Box::new(ui));
+        }
+        modules
+    }
+}
+
+impl Default for GameEngine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests;

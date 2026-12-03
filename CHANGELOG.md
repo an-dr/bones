@@ -14,12 +14,15 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **One Rust version.** `rust-toolchain.toml` pins Rust 1.100.1 for local builds and CI; CI reads the version from it, and its actions are pinned to commits.
 
 - **Game screens.** The opt-in `game-ui` feature adds `bones_kernel::game_ui::GameUi`, a module that shows menus, HUDs, and dialogs described as JSON documents: flexbox layout, bindings, a screen stack with input routing, keyboard, mouse, and gamepad focus, shared themes, and drawing above the gfx scene (ADR-056).
+- **One game engine.** `bones-module-game-engine` holds game-core, game-ui, gameplay, and area as subcrates, and `Kernel::game_engine(GameEngine::new()...)` registers the parts an application picks in dependency order (ADR-059). The kernel's `game_core`, `game_ui`, `gameplay`, and `area` paths are unchanged.
 - **Gameplay behaviours.** The opt-in `gameplay` feature adds `bones_kernel::gameplay::Gameplay`, a module that gives game-core entities health, rewards, chasing, and a wind-up melee attack from a JSON configuration, resolves the player's swings, and publishes damage, state changes, and defeats (ADR-057).
 - **Areas as data.** The opt-in `area` feature adds `bones_kernel::area::Areas`, which loads an area folder — a Tiled map, sprites, prefabs, and placed entities in `area.json` — through game-core and gameplay, and `area-scripts` runs an area's optional `init.lua` on the Lua host (ADR-058). `bones_kernel::area::sheet` reads sprite sheets and asset-pack manifests.
 - **`gameplay/*` and `area/*` topics.** Typed messages for actors, swings, hits, damage, states, and defeats, and for loading areas and the versioned area API: spawn, despawn, rewards, transitions, interactions, and defeats. `bones_messages::area::API_VERSION` is the area API's major version.
 - **`game-ui/*` topics.** `game-ui/show`, `hide`, `set`, `action`, and `frame` carry game screens between their owners and the `game-ui` module: a screen document as JSON, bound values as a tagged union, the actions buttons send, and a text dump of what is on screen.
 
 ### Changed
+
+- **Breaking:** **game crates moved.** `bones-module-game-core` is now `bones-game-engine-core`, under `crates/bones-kernel/bones-module-game-engine/core`. Code that uses `bones_kernel::game_core` needs no change; code that depends on the crate by name renames it.
 
 - **Breaking:** **`draw-target` is shared.** `DrawTarget` gains `share`, which returns a handle onto the same surface with its own texture namespace. Consumers borrow the service and keep a share instead of consuming it, so `ui` and other modules can draw above the gfx scene together. Implementors of `DrawTarget` add `share`.
 

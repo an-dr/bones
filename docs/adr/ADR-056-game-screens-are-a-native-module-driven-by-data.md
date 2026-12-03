@@ -8,7 +8,7 @@ A game that ships menus, a HUD, and dialogs needs what established engines give 
 
 ## Decision
 
-Game screens are a native module, `bones-module-game-ui`, behind the kernel's opt-in `game-ui` feature. The application registers `GameUi` with `.module(...)` after the window.
+Game screens are a native module behind the kernel's opt-in `game-ui` feature, part of the game engine (ADR-059) as `GameEngine::ui`.
 
 - **Screens are data.** A screen is a JSON document: a tree of nodes laid out as CSS flexbox (taffy), with a theme, named styles, bindings, and actions as strings. Text is laid out with the font's real metrics (fontdue). The same document format is a Rust type, with a generated JSON Schema.
 - **A bus contract, not a library.** Owners show, replace, and hide screens and set the values they bind over `game-ui/show`, `hide`, and `set`. The module answers with `game-ui/action` and publishes `game-ui/frame`, a text dump of what is on screen, whenever it changes. The topics are typed messages in `wit/wire-format.json`; only the document body and list values are JSON.

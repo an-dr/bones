@@ -470,6 +470,54 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-game-engine-area"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "bones-module-lua",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "bones-game-engine-core"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "glam",
+ "hecs",
+ "rapier2d",
+ "tiled",
+]
+
+[[package]]
+name = "bones-game-engine-gameplay"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "bones-game-engine-ui"
+version = "6.0.0"
+dependencies = [
+ "bones-kernel-infra",
+ "bones-messages",
+ "fontdue",
+ "schemars",
+ "serde",
+ "serde_json",
+ "taffy",
+]
+
+[[package]]
 name = "bones-kernel"
 version = "6.0.0"
 dependencies = [
@@ -479,12 +527,9 @@ dependencies = [
  "bones-kernel-launch",
  "bones-kernel-watch",
  "bones-messages",
- "bones-module-area",
  "bones-module-audio",
  "bones-module-devtools",
- "bones-module-game-core",
- "bones-module-game-ui",
- "bones-module-gameplay",
+ "bones-module-game-engine",
  "bones-module-install",
  "bones-module-lua",
  "bones-module-os",
@@ -543,19 +588,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-module-area"
-version = "6.0.0"
-dependencies = [
- "bones-kernel-infra",
- "bones-messages",
- "bones-module-lua",
- "png 0.18.1",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
 name = "bones-module-audio"
 version = "6.0.0"
 dependencies = [
@@ -574,38 +606,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-module-game-core"
+name = "bones-module-game-engine"
 version = "6.0.0"
 dependencies = [
+ "bones-game-engine-area",
+ "bones-game-engine-core",
+ "bones-game-engine-gameplay",
+ "bones-game-engine-ui",
  "bones-kernel-infra",
- "bones-messages",
- "glam",
- "hecs",
- "rapier2d",
- "tiled",
-]
-
-[[package]]
-name = "bones-module-game-ui"
-version = "6.0.0"
-dependencies = [
- "bones-kernel-infra",
- "bones-messages",
- "fontdue",
- "schemars",
- "serde",
- "serde_json",
- "taffy",
-]
-
-[[package]]
-name = "bones-module-gameplay"
-version = "6.0.0"
-dependencies = [
- "bones-kernel-infra",
- "bones-messages",
- "serde",
- "serde_json",
 ]
 
 [[package]]
