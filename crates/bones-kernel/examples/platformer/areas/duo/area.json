@@ -9,11 +9,24 @@
   "player": "hero",
   "camera": {
     "viewport": [
-      1280,
+      640,
       720
     ],
     "zoom": 2.0,
-    "smoothing": 8.0
+    "smoothing": 8.0,
+    "bounds": [
+      -400,
+      -200,
+      400,
+      216
+    ],
+    "look_ahead": 60,
+    "rect": [
+      0,
+      0,
+      640,
+      720
+    ]
   },
   "sprites": {
     "ground": {
@@ -141,13 +154,25 @@
     {
       "prefab": "hero",
       "at": [
-        -340,
+        120,
         150
       ],
       "name": "second",
       "components": {
         "controls": 2
       }
+    }
+  ],
+  "views": [
+    {
+      "follow": "second",
+      "rect": [
+        640,
+        0,
+        640,
+        720
+      ],
+      "zoom": 2.0
     }
   ]
 }
