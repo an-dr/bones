@@ -1,7 +1,9 @@
 //! The `gameplay` native module: runs [`Actors`] on the bus.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
+use bones_game_engine_components::{ComponentService, QueryService};
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_kernel_infra::runner::read_tick_dt;
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
@@ -11,33 +13,21 @@ use bones_messages::gameplay::{
 };
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
+use serde_json::Value;
 
 use crate::actors::{Actors, Event, Swing};
-use crate::behaviour::{Behaviour, BehaviourCtx, BehaviourFactory, VelocityProposal};
+use crate::behaviour::{Behaviour, BehaviourFactory};
+use crate::builtin;
 use crate::config::ActorConfig;
 use crate::navigation::Obstacle;
 
 /// The bus endpoint and the sender of everything the module publishes.
 const NAME: &str = "gameplay";
 
-fn nearest_target(
-    entity: u32,
-    position: Option<(f32, f32)>,
-    positions: &HashMap<u32, (f32, f32)>,
-    targets: &BTreeSet<u32>,
-) -> Option<(u32, (f32, f32))> {
-    let at = position?;
-    targets
-        .iter()
-        .filter(|id| **id != entity)
-        .filter_map(|id| positions.get(id).copied().map(|pos| (*id, pos)))
-        .min_by(|a, b| {
-            let distance = |pos: (f32, f32)| (pos.0 - at.0).powi(2) + (pos.1 - at.1).powi(2);
-            distance(a.1)
-                .total_cmp(&distance(b.1))
-                .then_with(|| a.0.cmp(&b.0))
-        })
-}
+/// Checks the parameters of one behaviour component, without attaching it.
+pub type BehaviourValidator = Box<dyn Fn(&Value) -> Result<(), String> + Send + Sync>;
+
+type SharedFactory = Arc<dyn Fn() -> Box<dyn Behaviour> + Send + Sync>;
 
 /// The native module. Register it next to game-core:
 ///
@@ -47,20 +37,37 @@ fn nearest_target(
 ///
 /// It moves actors by sending `game-core/entity-op` velocity commands, so an
 /// actor's entity should be a game-core body.
-#[derive(Default)]
 pub struct Gameplay {
     actors: Actors,
     bus: Option<Bus>,
-    components: Option<bones_game_engine_components::ComponentService>,
-    queries: Option<bones_game_engine_components::QueryService>,
-    factories: BTreeMap<String, BehaviourFactory>,
-    behaviours: BTreeMap<(u32, String), Box<dyn Behaviour>>,
-    positions: HashMap<u32, (f32, f32)>,
-    targets: BTreeSet<u32>,
+    queries: Option<QueryService>,
+    factories: BTreeMap<String, SharedFactory>,
+    /// Names still bound to the built-in behaviour, which a game may replace.
+    builtins: BTreeSet<String>,
     area_obstacles: Vec<Obstacle>,
     effective_obstacles: Vec<Obstacle>,
     phase_ticked: bool,
-    paused: bool,
+}
+
+impl Default for Gameplay {
+    fn default() -> Self {
+        let mut factories = BTreeMap::new();
+        let mut builtins = BTreeSet::new();
+        for (name, factory) in builtin::factories() {
+            factories.insert(name.to_string(), SharedFactory::from(factory));
+            builtins.insert(name.to_string());
+        }
+        Self {
+            actors: Actors::new(),
+            bus: None,
+            queries: None,
+            factories,
+            builtins,
+            area_obstacles: Vec::new(),
+            effective_obstacles: Vec::new(),
+            phase_ticked: false,
+        }
+    }
 }
 
 impl Gameplay {
@@ -68,144 +75,133 @@ impl Gameplay {
         Self::default()
     }
 
-    /// Registers a factory for a named component behavior.
+    /// Registers a factory for a named component behaviour. A game may
+    /// replace a built-in one; registering its own name twice is an error.
     pub fn behaviour(
         &mut self,
         name: impl Into<String>,
         factory: BehaviourFactory,
     ) -> Result<(), String> {
         let name = name.into();
-        if self.factories.contains_key(&name) {
-            return Err(format!("behavior `{name}` is already registered"));
+        if !self.builtins.remove(&name) && self.factories.contains_key(&name) {
+            return Err(format!("behaviour `{name}` is already registered"));
         }
-        self.factories.insert(name, factory);
+        self.factories.insert(name, SharedFactory::from(factory));
         Ok(())
     }
 
-    fn run_phase(&mut self, phase: PhaseKind, dt: f32, legacy: bool) {
-        if self.paused {
+    /// A parameter check per behaviour name, for the component store and
+    /// offline area checks.
+    pub fn validators(&self) -> Vec<(String, BehaviourValidator)> {
+        self.factories
+            .iter()
+            .map(|(name, factory)| {
+                let factory = factory.clone();
+                let check: BehaviourValidator = Box::new(move |params| factory().configure(params));
+                (name.clone(), check)
+            })
+            .collect()
+    }
+
+    /// Walks around the area's rectangles and the map's solid cells.
+    fn refresh_obstacles(&mut self) {
+        let mut obstacles = self.area_obstacles.clone();
+        if let Some(world) = self.queries.as_ref().and_then(|world| world.read().ok()) {
+            obstacles.extend(
+                world
+                    .colliders()
+                    .iter()
+                    .filter(|body| body.entity.is_none())
+                    .map(|body| Obstacle {
+                        centre: body.position,
+                        half: body.half,
+                    }),
+            );
+        }
+        if obstacles != self.effective_obstacles {
+            self.actors.set_obstacles(obstacles.clone());
+            self.effective_obstacles = obstacles;
+        }
+    }
+
+    fn run_phase(&mut self, phase: PhaseKind, dt: f32) {
+        if phase == PhaseKind::PrePhysics {
+            self.refresh_obstacles();
+        }
+        let events = self.actors.tick_phase(phase, dt);
+        self.publish_events(events);
+    }
+
+    fn attach(&mut self, entity: u32, name: &str, json: &str, sender: &str) {
+        let Some(factory) = self.factories.get(name) else {
             return;
-        }
-        let mut velocities: BTreeMap<u32, VelocityProposal> = BTreeMap::new();
-        if legacy {
-            let mut obstacles = self.area_obstacles.clone();
-            if let Some(queries) = &self.queries {
-                if let Ok(world) = queries.read() {
-                    obstacles.extend(
-                        world
-                            .colliders()
-                            .iter()
-                            .filter(|body| body.entity.is_none())
-                            .map(|body| Obstacle {
-                                centre: body.position,
-                                half: body.half,
-                            }),
-                    );
-                }
-            }
-            if obstacles != self.effective_obstacles {
-                self.actors.set_obstacles(obstacles.clone());
-                self.effective_obstacles = obstacles;
-            }
-            for event in self.actors.tick(dt) {
-                match event {
-                    Event::Velocity { entity_id, vx, vy } => {
-                        velocities.insert(
-                            entity_id,
-                            VelocityProposal {
-                                priority: if self.actors.movement_locked(entity_id) {
-                                    i32::MAX
-                                } else {
-                                    0
-                                },
-                                vx,
-                                vy,
-                            },
-                        );
-                    }
-                    other => self.publish_events(vec![other]),
-                }
-            }
-        }
-        let mut emitted = Vec::new();
-        let mut commands = Vec::new();
-        for ((entity, _), behaviour) in &mut self.behaviours {
-            if behaviour.phase() != phase {
-                continue;
-            }
-            let mut proposals = Vec::new();
-            let position = self.positions.get(entity).copied();
-            let target = nearest_target(*entity, position, &self.positions, &self.targets);
-            let velocity = self.queries.as_ref().and_then(|service| {
-                service
-                    .read()
-                    .ok()
-                    .and_then(|world| world.velocity(*entity))
+        };
+        let configured = serde_json::from_str(json)
+            .map_err(|error| error.to_string())
+            .and_then(|params| {
+                let mut behaviour = factory();
+                behaviour.configure(&params)?;
+                Ok(behaviour)
             });
-            let mut ctx = BehaviourCtx {
-                entity: *entity,
-                position,
-                target,
-                velocity,
-                components: self.components.as_ref(),
-                queries: self.queries.as_ref(),
-                proposals: &mut proposals,
-                events: &mut emitted,
-                commands: &mut commands,
-            };
-            behaviour.tick(*entity, &mut ctx, dt);
-            for proposal in proposals {
-                if velocities
-                    .get(entity)
-                    .is_none_or(|old| proposal.priority > old.priority)
-                {
-                    velocities.insert(*entity, proposal);
-                }
+        match configured {
+            Ok(behaviour) => {
+                let events = self.actors.attach(entity, name, behaviour);
+                self.publish_events(events);
+            }
+            Err(error) => {
+                eprintln!("gameplay: behaviour `{name}` on entity {entity} from {sender}: {error}")
             }
         }
-        for (entity_id, velocity) in velocities {
-            self.publish(&EntityOpMessage(EntityOp::SetVelocity {
+    }
+
+    fn entity_op(&mut self, op: EntityOp, sender: &str) {
+        match op {
+            EntityOp::SetComponent {
                 entity_id,
-                vx: velocity.vx,
-                vy: velocity.vy,
-            }));
-        }
-        self.publish_named_events(emitted);
-        self.publish_commands(commands);
-    }
-
-    fn publish_commands(&self, commands: Vec<(&'static str, Vec<u8>)>) {
-        if let Some(bus) = &self.bus {
-            for (topic, payload) in commands {
-                bus.publish(Envelope {
-                    topic: topic.into(),
-                    sender: NAME.into(),
-                    correlation: None,
-                    payload,
-                });
+                name,
+                json,
+            } => self.attach(entity_id, &name, &json, sender),
+            EntityOp::RemoveComponent { entity_id, name } => self.actors.detach(entity_id, &name),
+            EntityOp::Despawn { entity_id } => self.actors.despawned(entity_id),
+            EntityOp::Reset => {
+                self.actors.clear();
+                self.area_obstacles.clear();
+                self.effective_obstacles.clear();
             }
-        }
-    }
-
-    fn publish_named_events(&self, events: Vec<(String, u32, serde_json::Value)>) {
-        for (name, entity, data) in events {
-            self.publish(&bones_messages::game::Event {
-                name: &name,
-                entity,
-                data: &data.to_string(),
-            });
+            _ => {}
         }
     }
 
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
+        self.publish_raw(M::TOPIC, message.encode());
+    }
+
+    fn publish_raw(&self, topic: &str, payload: Vec<u8>) {
         if let Some(bus) = &self.bus {
             bus.publish(Envelope {
-                topic: M::TOPIC.to_string(),
-                sender: NAME.to_string(),
+                topic: topic.into(),
+                sender: NAME.into(),
                 correlation: None,
-                payload: message.encode(),
+                payload,
             });
         }
+    }
+
+    fn publish_named(&self, name: &str, entity: u32, data: &Value) {
+        self.publish(&bones_messages::game::Event {
+            name,
+            entity,
+            data: &data.to_string(),
+        });
+    }
+
+    fn publish_state(&self, entity_id: u32, state: &str) {
+        self.publish(&State { entity_id, state });
+        self.publish_named(
+            "actor.state",
+            entity_id,
+            &serde_json::json!({"state": state}),
+        );
     }
 
     fn publish_events(&self, events: Vec<Event>) {
@@ -218,14 +214,8 @@ impl Gameplay {
                         vy,
                     }))
                 }
-                Event::State { entity_id, state } => {
-                    self.publish(&State { entity_id, state });
-                    self.publish(&bones_messages::game::Event {
-                        name: "actor.state",
-                        entity: entity_id,
-                        data: &serde_json::json!({"state": state}).to_string(),
-                    });
-                }
+                Event::State { entity_id, state } => self.publish_state(entity_id, state),
+                Event::Animation { entity_id, state } => self.publish_state(entity_id, &state),
                 Event::Damage {
                     target,
                     amount,
@@ -252,6 +242,7 @@ impl Gameplay {
                     at,
                     velocity,
                     kind,
+                    ..
                 } => self.publish(&Projectile {
                     id,
                     owner,
@@ -277,13 +268,14 @@ impl Gameplay {
                         y: at.1,
                         rewards: &rewards,
                     });
-                    self.publish(&bones_messages::game::Event {
-                        name: "actor.defeated",
-                        entity: entity_id,
-                        data: &serde_json::json!({"x": at.0, "y": at.1, "rewards": rewards})
-                            .to_string(),
-                    });
+                    self.publish_named(
+                        "actor.defeated",
+                        entity_id,
+                        &serde_json::json!({"x": at.0, "y": at.1, "rewards": rewards}),
+                    );
                 }
+                Event::Named { name, entity, data } => self.publish_named(&name, entity, &data),
+                Event::Command { topic, payload } => self.publish_raw(topic, payload),
             }
         }
     }
@@ -300,12 +292,11 @@ impl Module for Gameplay {
                 .cloned()
                 .ok_or("no Bus service available")?,
         );
-        self.components = ctx
-            .get_service::<bones_game_engine_components::ComponentService>()
-            .cloned();
-        self.queries = ctx
-            .get_service::<bones_game_engine_components::QueryService>()
-            .cloned();
+        self.queries = ctx.get_service::<QueryService>().cloned();
+        self.actors.set_services(
+            ctx.get_service::<ComponentService>().cloned(),
+            self.queries.clone(),
+        );
         for topic in [
             Actor::TOPIC,
             Remove::TOPIC,
@@ -330,17 +321,17 @@ impl Handler for Gameplay {
     fn handle(&mut self, envelope: &Envelope) {
         if envelope.topic == Phase::TOPIC {
             if let Ok(phase) = Phase::decode(&envelope.payload) {
-                let legacy = phase.phase == PhaseKind::PrePhysics;
-                if legacy {
+                if phase.phase == PhaseKind::PrePhysics {
                     self.phase_ticked = true;
                 }
-                self.run_phase(phase.phase, phase.dt, legacy);
+                self.run_phase(phase.phase, phase.dt);
             }
             return;
         }
+        // A runner without frame phases only ticks.
         if let Some(dt) = read_tick_dt(envelope) {
             if !self.phase_ticked {
-                self.run_phase(PhaseKind::PrePhysics, dt, true);
+                self.run_phase(PhaseKind::PrePhysics, dt);
             }
             self.phase_ticked = false;
             return;
@@ -349,96 +340,13 @@ impl Handler for Gameplay {
         match envelope.topic.as_str() {
             EntityOpMessage::TOPIC => {
                 if let Ok(EntityOpMessage(op)) = EntityOpMessage::decode(payload) {
-                    match op {
-                        EntityOp::SetComponent {
-                            entity_id,
-                            name,
-                            json,
-                        } => {
-                            if let Some(factory) = self.factories.get(&name) {
-                                let result = serde_json::from_str(&json)
-                                    .map_err(|error| error.to_string())
-                                    .and_then(|params| {
-                                        let mut behaviour = factory();
-                                        behaviour.configure(&params)?;
-                                        Ok(behaviour)
-                                    });
-                                match result {
-                                    Ok(behaviour) => { self.behaviours.insert((entity_id, name), behaviour); }
-                                    Err(error) => eprintln!("gameplay: behavior `{name}` on entity {entity_id} from {}: {error}", envelope.sender),
-                                }
-                            }
-                        }
-                        EntityOp::RemoveComponent { entity_id, name } => {
-                            self.behaviours.remove(&(entity_id, name));
-                        }
-                        EntityOp::Despawn { entity_id } => {
-                            self.behaviours.retain(|(id, _), _| *id != entity_id);
-                            self.positions.remove(&entity_id);
-                            self.targets.remove(&entity_id);
-                        }
-                        EntityOp::Reset => {
-                            self.behaviours.clear();
-                            self.positions.clear();
-                            self.targets.clear();
-                            self.area_obstacles.clear();
-                            self.effective_obstacles.clear();
-                            self.actors.set_obstacles(Vec::new());
-                            self.paused = false;
-                        }
-                        _ => {}
-                    }
+                    self.entity_op(op, &envelope.sender);
                 }
             }
             bones_messages::game::Event::TOPIC => {
                 if let Ok(event) = bones_messages::game::Event::decode(payload) {
-                    let mut emitted = Vec::new();
-                    let mut commands = Vec::new();
-                    let mut velocities: BTreeMap<u32, VelocityProposal> = BTreeMap::new();
-                    for ((entity, _), behaviour) in &mut self.behaviours {
-                        let mut proposals = Vec::new();
-                        let position = self.positions.get(entity).copied();
-                        let target =
-                            nearest_target(*entity, position, &self.positions, &self.targets);
-                        let velocity = self.queries.as_ref().and_then(|service| {
-                            service
-                                .read()
-                                .ok()
-                                .and_then(|world| world.velocity(*entity))
-                        });
-                        let mut ctx = BehaviourCtx {
-                            entity: *entity,
-                            position,
-                            target,
-                            velocity,
-                            components: self.components.as_ref(),
-                            queries: self.queries.as_ref(),
-                            proposals: &mut proposals,
-                            events: &mut emitted,
-                            commands: &mut commands,
-                        };
-                        behaviour.on_event(*entity, &event, &mut ctx);
-                        for proposal in proposals {
-                            if velocities
-                                .get(entity)
-                                .is_none_or(|old| proposal.priority > old.priority)
-                            {
-                                velocities.insert(*entity, proposal);
-                            }
-                        }
-                    }
-                    self.publish_named_events(emitted);
-                    self.publish_commands(commands);
-                    for (entity_id, velocity) in velocities {
-                        self.publish(&EntityOpMessage(EntityOp::SetVelocity {
-                            entity_id,
-                            vx: velocity.vx,
-                            vy: velocity.vy,
-                        }));
-                    }
-                    if event.name == "actor.defeated" {
-                        self.behaviours.retain(|(id, _), _| *id != event.entity);
-                    }
+                    let events = self.actors.event(&event);
+                    self.publish_events(events);
                 }
             }
             Actor::TOPIC => {
@@ -459,13 +367,11 @@ impl Handler for Gameplay {
             }
             Target::TOPIC => {
                 if let Ok(target) = Target::decode(payload) {
-                    self.targets.insert(target.entity_id);
                     self.actors.set_target(target.entity_id);
                 }
             }
             Untarget::TOPIC => {
                 if let Ok(untarget) = Untarget::decode(payload) {
-                    self.targets.remove(&untarget.entity_id);
                     self.actors.untarget(untarget.entity_id);
                 }
             }
@@ -481,7 +387,6 @@ impl Handler for Gameplay {
             }
             Pause::TOPIC => {
                 if let Ok(pause) = Pause::decode(payload) {
-                    self.paused = pause.paused;
                     self.actors.set_paused(pause.paused);
                 }
             }
@@ -500,8 +405,6 @@ impl Handler for Gameplay {
             }
             EntityTransform::TOPIC if envelope.sender == "game-core" => {
                 if let Ok(transform) = EntityTransform::decode(payload) {
-                    self.positions
-                        .insert(transform.entity_id, (transform.x, transform.y));
                     self.actors
                         .update_position(transform.entity_id, transform.x, transform.y);
                 }

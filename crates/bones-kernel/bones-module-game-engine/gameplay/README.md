@@ -2,7 +2,7 @@
 
 Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../../docs/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
 
-Native games can register named behaviors on the game engine. A component with a registered behavior name configures one instance for that entity. Behaviors run in their declared frame phase, receive named events, and may propose movement with a priority; higher-priority proposals win.
+Every behaviour, built in or written by a game, implements one contract: a component with a registered behaviour name configures one instance for that entity ([ADR-061](../../../../docs/adr/ADR-061-game-engine-extension-contracts.md)).
 
 Actor navigation includes the map's collision rectangles as well as fixed placed bodies. Ranged actors fire only when the line to their target is clear of those obstacles.
 
@@ -29,17 +29,17 @@ bus.publish(&Target { entity_id: 1 });
 
 Every field is optional; `{}` is an actor with one health and no rewards that never moves or attacks.
 
-| Field     | Default    | Meaning                                                                                       |
-| --------- | ---------- | --------------------------------------------------------------------------------------------- |
-| `health`  | `1`        | hits it takes before it is defeated                                                           |
-| `rewards` | `{}`       | counts granted on defeat, such as `{"coins": 2}`                                              |
-| `half`    | `[16, 16]` | half extents of the box a swing must touch                                                    |
-| `hurt`    | `0`        | seconds in `hurt` after a hit it survives; `0` skips the state                                |
-| `death`   | `0`        | seconds `death` lasts before the actor is `gone`                                              |
-| `chase`   | none       | `{speed, awareness, stop}`: walks toward the target within `awareness`, stopping at `stop`    |
-| `melee`   | none       | `{range, hit_range, duration, impact, cooldown, damage}`: a wind-up attack, described below   |
-| `ranged`  | none       | `{range, speed, cooldown, damage, life, radius, kind}`: shoots a projectile at the target within `range` |
-| `patrol`  | none       | `{points, speed, wait}`: walks the points in a loop, waiting `wait` seconds at each, while no target is near |
+| Field     | Default    | Meaning                                                                                                            |
+| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `health`  | `1`        | hits it takes before it is defeated                                                                                |
+| `rewards` | `{}`       | counts granted on defeat, such as `{"coins": 2}`                                                                   |
+| `half`    | `[16, 16]` | half extents of the box a swing must touch                                                                         |
+| `hurt`    | `0`        | seconds in `hurt` after a hit it survives; `0` skips the state                                                     |
+| `death`   | `0`        | seconds `death` lasts before the actor is `gone`                                                                   |
+| `chase`   | none       | `{speed, awareness, stop}`: walks toward the target within `awareness`, stopping at `stop`                         |
+| `melee`   | none       | `{range, hit_range, duration, impact, cooldown, damage}`: a wind-up attack, described below                        |
+| `ranged`  | none       | `{range, speed, cooldown, damage, life, radius, kind}`: shoots a projectile at the target within `range`           |
+| `patrol`  | none       | `{points, speed, wait}`: walks the points in a loop, waiting `wait` seconds at each, while no target is near       |
 | `flee`    | none       | `{speed, distance, health}`: runs from a target closer than `distance`; with `health`, only at that health or less |
 
 A melee attack starts when the target is within `range`. It lands at `impact` (a fraction of `duration`, default `0.5`) only if the target is still within `hit_range`, so the target can step away; hurting the actor during the wind-up cancels it. `cooldown` separates attacks, and `damage` (default `1`) is what the target loses.
@@ -54,23 +54,37 @@ An actor without `chase`, `melee`, `patrol`, or `flee` is never sent a velocity,
 
 **Priority.** A free actor flees first, then attacks in melee range, then chases a target within `awareness`, then patrols. A ranged actor shoots whenever its cooldown allows, whatever it does.
 
+## Behaviours
+
+The actor format builds the built-in behaviours `chase`, `melee`, `ranged`, `patrol`, and `flee`. Each is also a component of its own, taking the same parameters, and so is `health` (`{max, rewards, half, hurt, death}`). A component replaces the actor format's behaviour of the same name.
+
+A game registers its own on the engine, and may replace a built-in one:
+
+```rust
+GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?
+```
+
+An instance runs in the frame phase it declares, receives named events, and acts through its `BehaviourCtx`: it proposes velocities, reads and writes components, queries the world, emits events, damages, shoots, animates, and enables or disables the entity's other behaviours. Parameters it rejects fail the area check.
+
+**Arbitration.** The velocity proposal with the highest priority wins each tick; a tie goes to the behaviour that ran first, and `Behaviour::priority` sets the run order. The built-in movement proposes at negative priorities (`flee` -10, `chase` -20, `patrol` -30), so a game's proposal at `0` or above overrides it. `hurt`, `attack`, and `death` hold the entity: proposals are ignored while one lasts. An entity with a behaviour that `moves` is stopped whenever nothing is proposed.
+
 ## Topics
 
-| Topic               | Direction | Meaning                                                                        |
-| ------------------- | --------- | ------------------------------------------------------------------------------ |
-| `gameplay/actor`    | in        | declare or replace an entity's behaviours                                      |
-| `gameplay/remove`   | in        | drop an actor; the entity stays                                                |
-| `gameplay/target`   | in        | add an entity actors pursue and hurt                                           |
-| `gameplay/untarget` | in        | remove a target                                                                |
-| `gameplay/obstacles`| in        | the boxes actors path around and projectiles stop at                           |
-| `gameplay/pause`    | in        | freeze or resume every actor                                                   |
-| `gameplay/attack`   | in        | a swing; strikes at most the nearest living actor in its lane                  |
-| `gameplay/hit`      | out       | the actor a swing struck                                                       |
-| `gameplay/damage`   | out       | an actor's attack landed on the target                                         |
-| `gameplay/state`    | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes          |
-| `gameplay/defeated` | out       | an actor lost its last health, with its rewards                                |
-| `gameplay/projectile` | out     | a ranged actor fired; the module moves the shot                                |
-| `gameplay/projectile-end` | out | a shot hit, struck an obstacle, or ran out of time                             |
+| Topic                     | Direction | Meaning                                                               |
+| ------------------------- | --------- | --------------------------------------------------------------------- |
+| `gameplay/actor`          | in        | declare or replace an entity's behaviours                             |
+| `gameplay/remove`         | in        | drop an actor; the entity stays                                       |
+| `gameplay/target`         | in        | add an entity actors pursue and hurt                                  |
+| `gameplay/untarget`       | in        | remove a target                                                       |
+| `gameplay/obstacles`      | in        | the boxes actors path around and projectiles stop at                  |
+| `gameplay/pause`          | in        | freeze or resume every actor                                          |
+| `gameplay/attack`         | in        | a swing; strikes at most the nearest living actor in its lane         |
+| `gameplay/hit`            | out       | the actor a swing struck                                              |
+| `gameplay/damage`         | out       | an actor's attack landed on the target                                |
+| `gameplay/state`          | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes |
+| `gameplay/defeated`       | out       | an actor lost its last health, with its rewards                       |
+| `gameplay/projectile`     | out       | a ranged actor fired; the module moves the shot                       |
+| `gameplay/projectile-end` | out       | a shot hit, struck an obstacle, or ran out of time                    |
 
 Field layouts are in [wire-format.md](../../../../wit/wire-format.md#gameplay).
 

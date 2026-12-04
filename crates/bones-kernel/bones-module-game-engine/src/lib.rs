@@ -127,26 +127,34 @@ impl GameEngine {
     #[cfg(feature = "gameplay")]
     pub fn gameplay(mut self) -> Self {
         if self.gameplay.is_none() {
-            self.gameplay = Some(gameplay::Gameplay::new());
+            let gameplay = gameplay::Gameplay::new();
+            self.describe(&gameplay);
+            self.gameplay = Some(gameplay);
         }
         self
     }
 
-    /// Registers a native behavior for a component name.
+    /// Registers a native behaviour for a component name, replacing a
+    /// built-in one of that name.
     #[cfg(feature = "gameplay")]
     pub fn behaviour<F>(mut self, name: &str, factory: F) -> Result<Self, String>
     where
         F: Fn() -> Box<dyn gameplay::Behaviour> + Send + Sync + 'static,
     {
-        let factory = std::sync::Arc::new(factory);
-        let validator = factory.clone();
-        self.core
-            .components_mut()
-            .register_validator(name, move |params| validator().configure(params))?;
-        self.gameplay
-            .get_or_insert_with(gameplay::Gameplay::new)
-            .behaviour(name, Box::new(move || factory()))?;
-        Ok(self)
+        self = self.gameplay();
+        let mut gameplay = self.gameplay.take().unwrap_or_default();
+        let registered = gameplay.behaviour(name, Box::new(factory));
+        self.describe(&gameplay);
+        self.gameplay = Some(gameplay);
+        registered.map(|()| self)
+    }
+
+    /// Lets the component store reject parameters a behaviour would reject.
+    #[cfg(feature = "gameplay")]
+    fn describe(&mut self, gameplay: &gameplay::Gameplay) {
+        for (name, check) in gameplay.validators() {
+            self.core.components_mut().set_schema(&name, check);
+        }
     }
 
     /// Adds the area loader, configured by the caller, and the gameplay
@@ -169,7 +177,9 @@ impl GameEngine {
     /// screens last, so they
     /// draw above the scene and are offered input first.
     pub fn into_modules(self) -> Vec<Box<dyn Module>> {
-        let modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
+        // Only mutated when a feature adds parts.
+        #[allow(unused_mut)]
+        let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
         #[cfg(feature = "input")]
         if let Some(actions) = self.actions {
             modules.push(Box::new(actions));

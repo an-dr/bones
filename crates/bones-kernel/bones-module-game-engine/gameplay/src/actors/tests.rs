@@ -1,3 +1,5 @@
+use bones_messages::gameplay::Direction;
+
 use super::*;
 
 const PLAYER: u32 = 1;
