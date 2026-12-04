@@ -5,7 +5,7 @@ use bones_messages::gfx::Command;
 use sdl3::image::LoadTexture;
 use sdl3::pixels::{Color, FColor, PixelFormat};
 use sdl3::rect::Rect;
-use sdl3::render::{Canvas, FPoint, Texture, TextureCreator, Vertex};
+use sdl3::render::{Canvas, FPoint, FRect, Texture, TextureCreator, Vertex};
 use sdl3::video::{Window, WindowContext};
 
 use crate::circle_geometry::{circle_fill_lines, circle_outline_points};
@@ -234,11 +234,14 @@ impl Inner {
                     texture.set_color_mod(tint_r, tint_g, tint_b);
                     texture.set_alpha_mod(tint_a);
 
-                    let src = Rect::new(draw.src_x, draw.src_y, draw.src_w, draw.src_h);
-                    let (screen_x, screen_y) = to_screen(draw.dst_x, draw.dst_y);
-                    let screen_w = (draw.dst_w as f32 * world_scale).round().max(0.0) as u32;
-                    let screen_h = (draw.dst_h as f32 * world_scale).round().max(0.0) as u32;
-                    let dst = Rect::new(screen_x, screen_y, screen_w, screen_h);
+                    let src = inset_source(draw.src_x, draw.src_y, draw.src_w, draw.src_h);
+                    let dst = screen_rect(
+                        to_screen(draw.dst_x, draw.dst_y),
+                        to_screen(
+                            draw.dst_x + draw.dst_w as i32,
+                            draw.dst_y + draw.dst_h as i32,
+                        ),
+                    );
                     self.canvas
                         .copy_ex(
                             texture,
@@ -526,5 +529,50 @@ fn set_premultiplied_blend(texture: &mut sdl3::render::Texture) -> Result<(), St
         Ok(())
     } else {
         Err(sdl3::get_error().to_string())
+    }
+}
+
+/// How far a sprite's source rectangle is pulled in on every side, in
+/// source pixels. At a fractional scale the sampler can land on the edge
+/// of a texel outside the rectangle and pull in the neighbouring frame or
+/// tile of an atlas, which shows as thin lines along tile edges; a source
+/// a hair inside the rectangle never reaches it.
+const SOURCE_INSET: f32 = 0.01;
+
+fn inset_source(x: i32, y: i32, w: u32, h: u32) -> FRect {
+    FRect::new(
+        x as f32 + SOURCE_INSET,
+        y as f32 + SOURCE_INSET,
+        (w as f32 - 2.0 * SOURCE_INSET).max(0.0),
+        (h as f32 - 2.0 * SOURCE_INSET).max(0.0),
+    )
+}
+
+/// The screen rectangle between two rounded corners. Rounding the corners
+/// rather than the size keeps neighbours edge to edge: two tiles that meet
+/// in the world meet on screen at any scale, with no one-pixel gap.
+fn screen_rect(top_left: (i32, i32), bottom_right: (i32, i32)) -> Rect {
+    let w = (bottom_right.0 - top_left.0).max(0) as u32;
+    let h = (bottom_right.1 - top_left.1).max(0) as u32;
+    Rect::new(top_left.0, top_left.1, w, h)
+}
+
+#[cfg(test)]
+mod placement_tests {
+    use super::*;
+
+    #[test]
+    fn neighbours_meet_edge_to_edge_at_a_fractional_scale() {
+        let scale = 1.37_f32;
+        let screen = |x: i32| (x as f32 * scale).round() as i32;
+        let left = screen_rect((screen(0), 0), (screen(64), screen(64)));
+        let right = screen_rect((screen(64), 0), (screen(128), screen(64)));
+        assert_eq!(left.x() + left.width() as i32, right.x());
+    }
+
+    #[test]
+    fn the_source_stays_inside_its_rectangle() {
+        let src = inset_source(64, 0, 64, 64);
+        assert!(src.x > 64.0 && src.x + src.w < 128.0);
     }
 }

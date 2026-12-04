@@ -1,0 +1,13 @@
+//! Feedback that is not an entity of the game: a fade of the whole screen
+//! and short bursts of particles in the world.
+//!
+//! - [`Effects`] is the native module, endpoint `effects`. Owners talk to
+//!   it over `effects/*`.
+//! - [`EffectsState`] is the same logic with no engine attached: requests
+//!   and ticks in, rectangles to draw out.
+
+mod effects;
+mod module;
+
+pub use effects::{EffectsState, Rect};
+pub use module::Effects;

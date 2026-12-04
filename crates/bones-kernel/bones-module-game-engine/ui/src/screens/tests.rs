@@ -129,3 +129,24 @@ fn headless_the_layout_follows_the_logical_canvas() {
     let view = s.view();
     assert_eq!((view.scale, view.width, view.height), (1.0, 960, 540));
 }
+
+#[test]
+fn a_registered_image_reaches_only_its_owners_screens() {
+    const ICON: &str = r#"{ "root": { "type": "image", "image": "coin" } }"#;
+    let mut s = Screens::new();
+    s.show("will", "hud", ICON).unwrap();
+    s.show("menu", "icon", ICON).unwrap();
+    let info = crate::ImageInfo {
+        sprite: 1,
+        width: 16,
+        height: 16,
+    };
+    s.register_image("will", "coin", info);
+    let problems = |s: &mut Screens, owner: &str, name: &str| {
+        s.find_mut(owner, name).unwrap().ui.diagnostics()
+    };
+    assert!(problems(&mut s, "will", "hud").is_empty());
+    assert!(problems(&mut s, "menu", "icon")
+        .iter()
+        .any(|p| p.contains("unknown image")));
+}

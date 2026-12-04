@@ -2,20 +2,24 @@
 //! loads, gameplay states, and area API requests into the messages to
 //! publish.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
-use bones_messages::area::{Defeated as AreaDefeated, Interacted, Loaded, Unloaded, API_VERSION};
+use bones_messages::area::{
+    Defeated as AreaDefeated, Entered, Exited, Flags, Interacted, Loaded, Picked, Reward, Unloaded,
+    API_VERSION,
+};
+use bones_messages::audio::{LoadSound, PlayMusic, PlaySound, StopMusic};
 use bones_messages::game_core::{
     EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, Shape, SpritePresentation, TilesetImage,
 };
-use bones_messages::gameplay::{Actor, Remove};
+use bones_messages::gameplay::{Actor, Obstacles, Remove};
 use bones_messages::gfx::LoadSprite;
 use bones_messages::{EncodeMessage, Message};
 use serde::Serialize;
 
-use crate::format::{merge, AreaFile, Prefab};
-use crate::sheet::{self, AssetPack, SpriteSheet};
+use crate::format::{merge, AreaFile, Body, Prefab};
+use crate::sheet::{self, AssetPack, Source, SpriteSheet};
 
 /// One message to publish.
 #[derive(Debug, Clone, PartialEq)]
@@ -64,12 +68,41 @@ struct Placed {
 struct Current {
     name: String,
     area: AreaFile,
-    /// Sprite id and presentation at the frame size, by sprite name.
-    sprites: BTreeMap<String, SpritePresentation>,
+    /// Sprite id and presentation at the frame size, and where in a shared
+    /// sheet it plays, by sprite name.
+    sprites: BTreeMap<String, (SpritePresentation, Option<Source>)>,
     /// Living entities by name.
     entities: BTreeMap<String, Placed>,
     names: BTreeMap<u32, String>,
+    /// Sound ids by sound name.
+    sounds: BTreeMap<String, u32>,
+    /// Triggers the followed entity stands in.
+    inside: BTreeSet<String>,
+    /// Each spawner's clock and what it spawned, by the spawner's name.
+    spawners: BTreeMap<String, SpawnerState>,
+    /// The entity showing each projectile in flight, by projectile id.
+    shots: BTreeMap<u32, String>,
+    /// Numbers names of drops and spawns.
+    serial: u32,
 }
+
+#[derive(Debug, Default)]
+struct SpawnerState {
+    clock: f32,
+    spawned: u32,
+    children: Vec<String>,
+}
+
+/// What a move of the followed entity caused.
+#[derive(Debug, Default)]
+pub struct Moved {
+    pub outs: Vec<Out>,
+    /// An area a door trigger asks to load.
+    pub load: Option<String>,
+}
+
+/// Sound ids from here up are the loader's.
+const FIRST_SOUND_ID: u32 = 10_000;
 
 /// Loads one area at a time.
 pub struct Loader {
@@ -80,6 +113,10 @@ pub struct Loader {
     invisible_loaded: bool,
     camera_target: Option<u32>,
     current: Option<Current>,
+    /// Saved flags of every area, by area name.
+    flags: BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
+    /// Whether the flags changed since [`Loader::take_flags_changed`].
+    flags_changed: bool,
 }
 
 impl Loader {
@@ -96,7 +133,65 @@ impl Loader {
             invisible_loaded: false,
             camera_target: None,
             current: None,
+            flags: BTreeMap::new(),
+            flags_changed: false,
         }
+    }
+
+    /// Replaces every area's flags with saved ones: the JSON
+    /// [`Loader::flags_json`] wrote. Unreadable JSON leaves them empty.
+    pub fn restore_flags(&mut self, json: &[u8]) {
+        self.flags = serde_json::from_slice(json).unwrap_or_default();
+    }
+
+    /// Every area's flags, as JSON to save.
+    pub fn flags_json(&self) -> Vec<u8> {
+        serde_json::to_vec(&self.flags).expect("flags serialise")
+    }
+
+    /// Whether the flags changed since the last call; the owner saves them.
+    pub fn take_flags_changed(&mut self) -> bool {
+        std::mem::take(&mut self.flags_changed)
+    }
+
+    fn save_flags(&mut self) {
+        self.flags_changed = true;
+    }
+
+    fn flag(&self, area: &str, key: &str) -> bool {
+        self.flags
+            .get(area)
+            .is_some_and(|flags| flags.contains_key(key))
+    }
+
+    /// Area API: sets, or with an empty value clears, one of the current
+    /// area's flags. The value is JSON when it parses, else a string.
+    pub fn set_flag(&mut self, key: &str, value: &str) -> Vec<Out> {
+        let Some(area) = self.current().map(str::to_string) else {
+            return Vec::new();
+        };
+        let flags = self.flags.entry(area).or_default();
+        if value.is_empty() {
+            flags.remove(key);
+        } else {
+            let value = serde_json::from_str(value)
+                .unwrap_or_else(|_| serde_json::Value::String(value.to_string()));
+            flags.insert(key.to_string(), value);
+        }
+        self.save_flags();
+        self.flags_out()
+    }
+
+    /// `area/flags` for the current area.
+    pub fn flags_out(&self) -> Vec<Out> {
+        let Some(area) = self.current() else {
+            return Vec::new();
+        };
+        let flags = self.flags.get(area).cloned().unwrap_or_default();
+        vec![out(&Flags {
+            area,
+            flags: &serde_json::Value::Object(flags).to_string(),
+        })]
     }
 
     pub fn paths(&self) -> &Paths {
@@ -152,6 +247,45 @@ impl Loader {
         }
         areas.sort_by(|a, b| a.order.cmp(&b.order).then_with(|| a.name.cmp(&b.name)));
         (areas, errors)
+    }
+
+    /// Loads every area into a throwaway loader and reports each one's
+    /// problem: unreadable files, bad sheets, unknown names. Publishes nothing.
+    pub fn check_all(&self) -> Vec<(String, Result<(), String>)> {
+        let (areas, errors) = self.list();
+        let mut results: Vec<_> = areas
+            .into_iter()
+            .map(|info| {
+                let mut scratch = Loader::new(
+                    self.paths.clone(),
+                    self.first_sprite_id,
+                    self.first_entity_id,
+                );
+                let result = scratch.load(&info.name).map(|_| ());
+                (info.name, result)
+            })
+            .collect();
+        results.extend(errors.into_iter().map(|err| (String::new(), Err(err))));
+        results
+    }
+
+    /// The newest modification time of any file in the loaded area's folder
+    /// and below; it changes when the area is edited.
+    pub fn stamp(&self) -> Option<std::time::SystemTime> {
+        fn newest(dir: &Path, depth: u32) -> Option<std::time::SystemTime> {
+            let mut best = None;
+            for entry in std::fs::read_dir(dir).ok()?.flatten() {
+                let path = entry.path();
+                let time = if path.is_dir() && depth < 4 {
+                    newest(&path, depth + 1)
+                } else {
+                    entry.metadata().and_then(|m| m.modified()).ok()
+                };
+                best = best.max(time);
+            }
+            best
+        }
+        newest(&self.area_dir(self.current()?)?, 0)
     }
 
     fn area_dir(&self, name: &str) -> Option<PathBuf> {
@@ -220,17 +354,36 @@ impl Loader {
                 png_bytes: &sheet::transparent_pixel(),
             }));
         }
+        // A sheet several sprites play from is loaded once.
+        let mut sheets: BTreeMap<String, u32> = BTreeMap::new();
         for (sprite_name, def) in &area.sprites {
-            let id = next_sprite;
-            next_sprite += 1;
-            let (png, presentation) = self
-                .sprite(name, def, id)
+            let loaded = self
+                .sprite(name, def, next_sprite)
                 .map_err(|err| format!("{name}: sprite `{sprite_name}`: {err}"))?;
-            outs.push(out(&LoadSprite {
-                id,
-                png_bytes: &png,
-            }));
-            sprites.insert(sprite_name.clone(), presentation);
+            let mut presentation = loaded.presentation;
+            match loaded.sheet.as_ref().and_then(|key| sheets.get(key)) {
+                Some(&id) => presentation.sprite.sprite_id = id,
+                None => {
+                    outs.push(out(&LoadSprite {
+                        id: next_sprite,
+                        png_bytes: &loaded.png,
+                    }));
+                    if let Some(key) = loaded.sheet {
+                        sheets.insert(key, next_sprite);
+                    }
+                    next_sprite += 1;
+                }
+            }
+            sprites.insert(sprite_name.clone(), (presentation, loaded.source));
+        }
+        let mut sounds = BTreeMap::new();
+        for (index, (sound_name, path)) in area.sounds.iter().enumerate() {
+            let bytes = self
+                .read_bytes(name, path)
+                .map_err(|err| format!("{name}: sound `{sound_name}`: {err}"))?;
+            let id = FIRST_SOUND_ID + index as u32;
+            outs.push(out(&LoadSound { id, bytes: &bytes }));
+            sounds.insert(sound_name.clone(), id);
         }
         if let Some(map) = &area.map {
             let tmx = self.read_bytes(name, &map.tmx)?;
@@ -268,12 +421,23 @@ impl Loader {
             sprites,
             entities: BTreeMap::new(),
             names: BTreeMap::new(),
+            sounds,
+            inside: BTreeSet::new(),
+            spawners: BTreeMap::new(),
+            shots: BTreeMap::new(),
+            serial: 0,
         };
         for (index, placement) in current.area.entities.clone().iter().enumerate() {
             let entity_name = placement
                 .name
                 .clone()
                 .unwrap_or_else(|| format!("{}-{index}", placement.prefab));
+            let prefab = &current.area.prefabs[&placement.prefab];
+            if prefab.pickup.as_ref().is_some_and(|p| p.once)
+                && self.flag(name, &picked_flag(&entity_name))
+            {
+                continue;
+            }
             let mut actor = current.area.prefabs[&placement.prefab].actor.clone();
             if let (Some(base), Some(over)) = (&mut actor, &placement.actor) {
                 merge(base, over);
@@ -289,6 +453,13 @@ impl Loader {
                 actor,
                 &mut outs,
             );
+        }
+        outs.push(obstacles_out(&current));
+        if let Some(music) = &current.area.music {
+            outs.push(out(&PlayMusic {
+                id: current.sounds[&music.sound],
+                volume: music.volume,
+            }));
         }
         if let Some(entity_id) = self.camera_target {
             let camera = current.area.camera;
@@ -317,18 +488,30 @@ impl Loader {
         area: &str,
         def: &crate::format::SpriteDef,
         id: u32,
-    ) -> Result<(Vec<u8>, SpritePresentation), String> {
+    ) -> Result<LoadedSprite, String> {
         let text = |err: sheet::SheetError| err.to_string();
-        let from_sheet = |sheet: &SpriteSheet, image: Vec<u8>| {
+        let from_sheet = |sheet: &SpriteSheet, image_path: String| {
             let animation = def.animation.as_deref().expect("validated");
-            let shift = def
-                .feet
-                .map_or((0, 0), |[x, y]| sheet.shift_feet_to((x, y)));
-            let png = sheet.cut_strip(&image, animation, shift).map_err(text)?;
+            let feet = def.feet.map(|[x, y]| (x, y));
+            let image = self.read_bytes(area, &image_path)?;
             let presentation = sheet
                 .presentation(animation, id, sheet.frame_size)
                 .map_err(text)?;
-            Ok::<_, String>((png, presentation))
+            if let Some(source) = sheet.source(animation, feet).map_err(text)? {
+                return Ok::<_, String>(LoadedSprite {
+                    png: image,
+                    presentation,
+                    source: Some(source),
+                    sheet: Some(image_path),
+                });
+            }
+            let shift = feet.map_or((0, 0), |target| sheet.shift_feet_to(target));
+            Ok(LoadedSprite {
+                png: sheet.cut_strip(&image, animation, shift).map_err(text)?,
+                presentation,
+                source: None,
+                sheet: None,
+            })
         };
         if let Some(path) = &def.sheet {
             let sheet = SpriteSheet::parse(&String::from_utf8_lossy(&self.read_bytes(area, path)?))
@@ -337,14 +520,13 @@ impl Loader {
                 .image
                 .clone()
                 .unwrap_or_else(|| sibling(path, &sheet.image));
-            return from_sheet(&sheet, self.read_bytes(area, &image)?);
+            return from_sheet(&sheet, image);
         }
         if let (Some(path), Some(asset)) = (&def.pack, &def.asset) {
             let pack = AssetPack::parse(&String::from_utf8_lossy(&self.read_bytes(area, path)?))
                 .map_err(text)?;
             let sheet = pack.sheet(asset).map_err(text)?;
-            let image = self.read_bytes(area, &sibling(path, &sheet.image))?;
-            return from_sheet(sheet, image);
+            return from_sheet(sheet, sibling(path, &sheet.image));
         }
         let path = def.image.as_deref().expect("validated");
         let png = self.read_bytes(area, path)?;
@@ -367,16 +549,26 @@ impl Loader {
             flip_h: false,
             flip_v: false,
         };
-        Ok((png, presentation))
+        Ok(LoadedSprite {
+            png,
+            presentation,
+            source: None,
+            sheet: None,
+        })
     }
 
-    fn presentation(&self, current: &Current, prefab: &Prefab, sprite: &str) -> SpritePresentation {
-        let mut presentation = current.sprites[sprite];
+    fn presentation(
+        &self,
+        current: &Current,
+        prefab: &Prefab,
+        sprite: &str,
+    ) -> (SpritePresentation, Option<Source>) {
+        let (mut presentation, source) = current.sprites[sprite];
         if let Some([w, h]) = prefab.draw {
             presentation.draw_w = w;
             presentation.draw_h = h;
         }
-        presentation
+        (presentation, source)
     }
 
     fn invisible(&self) -> SpritePresentation {
@@ -412,9 +604,9 @@ impl Loader {
         let prefab = current.area.prefabs[prefab_name].clone();
         let entity_id = self.next_entity_id;
         self.next_entity_id += 1;
-        let presentation = match &prefab.sprite {
+        let (presentation, source) = match &prefab.sprite {
             Some(sprite) => self.presentation(current, &prefab, sprite),
-            None => self.invisible(),
+            None => (self.invisible(), None),
         };
         let [half_w, half_h] = collider.unwrap_or(prefab.collider);
         outs.push(op(EntityOp::Spawn {
@@ -433,11 +625,17 @@ impl Loader {
             entity_id,
             presentation,
         }));
+        push_source(outs, entity_id, source);
         if let Some(actor) = actor {
             outs.push(out(&Actor {
                 entity_id,
                 config: &actor.to_string(),
             }));
+        }
+        if prefab.spawner.is_some() {
+            current
+                .spawners
+                .insert(name.to_string(), SpawnerState::default());
         }
         current.names.insert(entity_id, name.to_string());
         current.entities.insert(
@@ -463,6 +661,9 @@ impl Loader {
             outs.push(op(EntityOp::Despawn {
                 entity_id: placed.entity_id,
             }));
+        }
+        if current.area.music.is_some() {
+            outs.push(out(&StopMusic));
         }
         outs.push(out(&Unloaded {
             area: &current.name,
@@ -502,6 +703,7 @@ impl Loader {
             return Vec::new();
         };
         current.names.remove(&placed.entity_id);
+        current.spawners.remove(name);
         vec![
             out(&Remove {
                 entity_id: placed.entity_id,
@@ -512,14 +714,179 @@ impl Loader {
         ]
     }
 
-    /// Records where game-core put one of the area's entities.
-    pub fn moved(&mut self, entity_id: u32, x: f32, y: f32) {
-        if let Some(current) = &mut self.current {
-            if let Some(name) = current.names.get(&entity_id) {
-                if let Some(placed) = current.entities.get_mut(name) {
-                    placed.at = (x, y);
+    /// Records where game-core put one of the area's entities. A move of the
+    /// followed entity enters and leaves triggers and takes pickups.
+    pub fn moved(&mut self, entity_id: u32, x: f32, y: f32) -> Moved {
+        let mut moved = Moved::default();
+        let Some(current) = &mut self.current else {
+            return moved;
+        };
+        if let Some(name) = current.names.get(&entity_id) {
+            if let Some(placed) = current.entities.get_mut(name) {
+                placed.at = (x, y);
+            }
+        }
+        if self.camera_target != Some(entity_id) {
+            return moved;
+        }
+        let area = current.name.clone();
+        let mut new_flags = Vec::new();
+        for trigger in &current.area.triggers {
+            let within = (x - trigger.at[0]).abs() <= trigger.half[0]
+                && (y - trigger.at[1]).abs() <= trigger.half[1];
+            let was = current.inside.contains(&trigger.name);
+            let flag = trigger_flag(&trigger.name);
+            let spent = trigger.once
+                && (self.flags.get(&area).is_some_and(|f| f.contains_key(&flag))
+                    || new_flags.contains(&flag));
+            if within && !was {
+                current.inside.insert(trigger.name.clone());
+                if spent {
+                    continue;
+                }
+                moved.outs.push(out(&Entered {
+                    name: &trigger.name,
+                }));
+                if trigger.once {
+                    new_flags.push(flag);
+                }
+                if moved.load.is_none() {
+                    moved.load = trigger.load.clone();
+                }
+            } else if !within && was {
+                current.inside.remove(&trigger.name);
+                if !spent || new_flags.contains(&flag) {
+                    moved.outs.push(out(&Exited {
+                        name: &trigger.name,
+                    }));
                 }
             }
+        }
+        let touched: Vec<_> = current
+            .entities
+            .iter()
+            .filter(|(_, placed)| placed.entity_id != entity_id)
+            .filter_map(|(name, placed)| {
+                let pickup = current.area.prefabs[&placed.prefab].pickup.clone()?;
+                ((placed.at.0 - x).hypot(placed.at.1 - y) <= pickup.reach)
+                    .then(|| (name.clone(), placed.prefab.clone(), pickup))
+            })
+            .collect();
+        for (name, prefab_name, pickup) in touched {
+            moved.outs.push(out(&Picked {
+                name: &name,
+                prefab: &prefab_name,
+            }));
+            moved.outs.push(out(&Reward {
+                amount: pickup.amount,
+                kind: &pickup.kind,
+            }));
+            if pickup.once {
+                new_flags.push(picked_flag(&name));
+            }
+            moved.outs.extend(self.despawn_named(&name));
+        }
+        if !new_flags.is_empty() {
+            let flags = self.flags.entry(area).or_default();
+            for flag in new_flags {
+                flags.insert(flag, serde_json::Value::Bool(true));
+            }
+            self.save_flags();
+            moved.outs.extend(self.flags_out());
+        }
+        moved
+    }
+
+    /// Advances spawners by `dt` seconds.
+    pub fn tick(&mut self, dt: f32) -> Vec<Out> {
+        let Some(mut current) = self.current.take() else {
+            return Vec::new();
+        };
+        let mut outs = Vec::new();
+        let names: Vec<String> = current.spawners.keys().cloned().collect();
+        for name in names {
+            let placed = current.entities[&name].clone();
+            let spawner = current.area.prefabs[&placed.prefab]
+                .spawner
+                .clone()
+                .expect("registered spawners have one");
+            let living: BTreeSet<String> = current.entities.keys().cloned().collect();
+            let state = current.spawners.get_mut(&name).expect("listed");
+            state.children.retain(|child| living.contains(child));
+            state.clock += dt.max(0.0);
+            let exhausted = spawner.total.is_some_and(|total| state.spawned >= total);
+            if state.clock < spawner.every
+                || state.children.len() as u32 >= spawner.max
+                || exhausted
+            {
+                continue;
+            }
+            state.clock = 0.0;
+            state.spawned += 1;
+            current.serial += 1;
+            let child = format!("{name}-spawn-{}", current.serial);
+            state.children.push(child.clone());
+            let actor = current.area.prefabs[&spawner.prefab].actor.clone();
+            self.spawn(
+                &mut current,
+                &child,
+                &spawner.prefab,
+                placed.at,
+                None,
+                actor,
+                &mut outs,
+            );
+        }
+        self.current = Some(current);
+        outs
+    }
+
+    /// Shows a projectile as an entity of the prefab its kind names, if any.
+    pub fn projectile(
+        &mut self,
+        id: u32,
+        at: (f32, f32),
+        velocity: (f32, f32),
+        kind: &str,
+    ) -> Vec<Out> {
+        let Some(mut current) = self.current.take() else {
+            return Vec::new();
+        };
+        let mut outs = Vec::new();
+        if current.area.prefabs.contains_key(kind) {
+            let name = format!("shot-{id}");
+            if !current.entities.contains_key(&name) {
+                self.spawn(
+                    &mut current,
+                    &name,
+                    kind,
+                    at,
+                    Some([0.0, 0.0]),
+                    None,
+                    &mut outs,
+                );
+                let entity_id = current.entities[&name].entity_id;
+                outs.push(op(EntityOp::SetVelocity {
+                    entity_id,
+                    vx: velocity.0,
+                    vy: velocity.1,
+                }));
+                current.shots.insert(id, name);
+            }
+        }
+        self.current = Some(current);
+        outs
+    }
+
+    /// Removes a projectile's entity.
+    pub fn projectile_end(&mut self, id: u32) -> Vec<Out> {
+        let name = self
+            .current
+            .as_mut()
+            .and_then(|current| current.shots.remove(&id));
+        match name {
+            Some(name) => self.despawn_named(&name),
+            None => Vec::new(),
         }
     }
 
@@ -537,12 +904,18 @@ impl Loader {
         }
         let placed = &current.entities[&name];
         let prefab = &current.area.prefabs[&placed.prefab];
+        let mut outs = Vec::new();
+        if let Some(sound) = prefab.sounds.get(state) {
+            outs.push(out(&PlaySound {
+                id: current.sounds[sound],
+                volume: 1.0,
+            }));
+        }
         let sprite = prefab.states.get(state).or(prefab.sprite.as_ref());
         let Some(sprite) = sprite else {
-            return Vec::new();
+            return outs;
         };
-        let presentation = self.presentation(current, prefab, sprite);
-        let mut outs = Vec::new();
+        let (presentation, source) = self.presentation(current, prefab, sprite);
         if state == "death" && prefab.collider != [0.0, 0.0] {
             outs.push(op(EntityOp::Despawn { entity_id }));
             outs.push(op(EntityOp::Spawn {
@@ -562,21 +935,39 @@ impl Loader {
             entity_id,
             presentation,
         }));
+        push_source(&mut outs, entity_id, source);
         outs
     }
 
-    /// Tells scripts a named entity was defeated.
-    pub fn defeated(&self, entity_id: u32) -> Vec<Out> {
-        let Some(current) = &self.current else {
+    /// Tells scripts a named entity was defeated and spawns what it drops.
+    pub fn defeated(&mut self, entity_id: u32) -> Vec<Out> {
+        let Some(mut current) = self.current.take() else {
             return Vec::new();
         };
-        match current.names.get(&entity_id) {
-            Some(name) => vec![out(&AreaDefeated {
-                name,
-                prefab: &current.entities[name].prefab,
-            })],
-            None => Vec::new(),
+        let mut outs = Vec::new();
+        if let Some(name) = current.names.get(&entity_id).cloned() {
+            let placed = current.entities[&name].clone();
+            outs.push(out(&AreaDefeated {
+                name: &name,
+                prefab: &placed.prefab,
+            }));
+            if let Some(drop) = current.area.prefabs[&placed.prefab].drops.clone() {
+                current.serial += 1;
+                let child = format!("{name}-drop-{}", current.serial);
+                let actor = current.area.prefabs[&drop].actor.clone();
+                self.spawn(
+                    &mut current,
+                    &child,
+                    &drop,
+                    placed.at,
+                    None,
+                    actor,
+                    &mut outs,
+                );
+            }
         }
+        self.current = Some(current);
+        outs
     }
 
     /// The nearest entity the player can interact with, within `reach` of
@@ -602,6 +993,32 @@ impl Loader {
     }
 }
 
+fn picked_flag(name: &str) -> String {
+    format!("picked:{name}")
+}
+
+fn trigger_flag(name: &str) -> String {
+    format!("trigger:{name}")
+}
+
+/// `gameplay/obstacles` from the placed fixed bodies with a collider.
+fn obstacles_out(current: &Current) -> Out {
+    let rects: Vec<[f32; 4]> = current
+        .area
+        .entities
+        .iter()
+        .filter_map(|placement| {
+            let prefab = &current.area.prefabs[&placement.prefab];
+            let [hw, hh] = placement.collider.unwrap_or(prefab.collider);
+            (prefab.body == Body::Fixed && hw > 0.0 && hh > 0.0 && prefab.pickup.is_none())
+                .then_some([placement.at[0], placement.at[1], hw, hh])
+        })
+        .collect();
+    out(&Obstacles {
+        rects: &serde_json::to_string(&rects).expect("numbers serialise"),
+    })
+}
+
 /// `file` next to `document`: the path of `file` relative to the folder
 /// that holds `document`.
 fn sibling(document: &str, file: &str) -> String {
@@ -616,3 +1033,26 @@ fn sibling(document: &str, file: &str) -> String {
 
 #[cfg(test)]
 mod tests;
+
+/// One sprite read for an area, before it is given its final sprite id.
+struct LoadedSprite {
+    png: Vec<u8>,
+    presentation: SpritePresentation,
+    /// Where in a shared sheet it plays; `None` for a whole image or a strip.
+    source: Option<Source>,
+    /// The sheet image's path, when the image is the whole sheet and other
+    /// sprites may share it.
+    sheet: Option<String>,
+}
+
+fn push_source(outs: &mut Vec<Out>, entity_id: u32, source: Option<Source>) {
+    if let Some(source) = source {
+        outs.push(op(EntityOp::SetSpriteSource {
+            entity_id,
+            source_x: source.x,
+            source_y: source.y,
+            pivot_x: source.pivot.0,
+            pivot_y: source.pivot.1,
+        }));
+    }
+}

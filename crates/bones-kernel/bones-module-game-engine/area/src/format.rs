@@ -36,6 +36,47 @@ pub struct AreaFile {
     /// What the area places when it loads.
     #[serde(default)]
     pub entities: Vec<Placement>,
+    /// Sound files, by name.
+    #[serde(default)]
+    pub sounds: BTreeMap<String, String>,
+    /// The sound that loops while the area is loaded.
+    #[serde(default)]
+    pub music: Option<Music>,
+    /// Regions the followed entity can enter and leave.
+    #[serde(default)]
+    pub triggers: Vec<Trigger>,
+}
+
+/// Looping background music.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Music {
+    /// A name from `sounds`.
+    pub sound: String,
+    #[serde(default = "full")]
+    pub volume: f32,
+}
+
+fn full() -> f32 {
+    1.0
+}
+
+/// A named region of the area.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Trigger {
+    /// Reported in `area/entered` and `area/exited`.
+    pub name: String,
+    /// The region's centre, in world units.
+    pub at: [f32; 2],
+    /// The region's half extents.
+    pub half: [f32; 2],
+    /// Fires once, then never again; the saved flags remember it.
+    #[serde(default)]
+    pub once: bool,
+    /// An area to load on entering: a door.
+    #[serde(default)]
+    pub load: Option<String>,
 }
 
 /// A Tiled map and the images of its tilesets.
@@ -173,6 +214,53 @@ pub struct Prefab {
     /// Whether the player can interact with it.
     #[serde(default)]
     pub interact: bool,
+    /// The sound to play at each `gameplay/state`, such as `{"hurt": "squish"}`.
+    #[serde(default)]
+    pub sounds: BTreeMap<String, String>,
+    /// Picked up when the followed entity touches it.
+    #[serde(default)]
+    pub pickup: Option<Pickup>,
+    /// A prefab spawned where it is defeated.
+    #[serde(default)]
+    pub drops: Option<String>,
+    /// Spawns another prefab over time.
+    #[serde(default)]
+    pub spawner: Option<Spawner>,
+}
+
+/// What touching a pickup grants.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pickup {
+    /// Sent as `area/reward`'s kind, such as `coins`.
+    pub kind: String,
+    #[serde(default = "one")]
+    pub amount: u32,
+    /// Distance from the pickup's centre that counts as touching it.
+    #[serde(default = "default_reach")]
+    pub reach: f32,
+    /// A placed pickup taken once stays taken: the saved flags remember it.
+    #[serde(default)]
+    pub once: bool,
+}
+
+fn default_reach() -> f32 {
+    24.0
+}
+
+/// A spawner: it keeps up to `max` of a prefab alive near itself.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spawner {
+    pub prefab: String,
+    /// Seconds between spawns.
+    pub every: f32,
+    /// Most spawned entities alive at once.
+    #[serde(default = "one")]
+    pub max: u32,
+    /// Spawns stop after this many in total; absent means never.
+    #[serde(default)]
+    pub total: Option<u32>,
 }
 
 /// One placed entity.
@@ -207,6 +295,35 @@ impl AreaFile {
                 if !self.sprites.contains_key(sprite) {
                     return Err(format!("prefab `{name}` names unknown sprite `{sprite}`"));
                 }
+            }
+        }
+        for (name, prefab) in &self.prefabs {
+            for sound in prefab.sounds.values() {
+                if !self.sounds.contains_key(sound) {
+                    return Err(format!("prefab `{name}` names unknown sound `{sound}`"));
+                }
+            }
+            let spawned = prefab.spawner.as_ref().map(|s| &s.prefab);
+            for other in prefab.drops.iter().chain(spawned) {
+                if !self.prefabs.contains_key(other) {
+                    return Err(format!("prefab `{name}` names unknown prefab `{other}`"));
+                }
+            }
+            if let Some(spawner) = &prefab.spawner {
+                if !(spawner.every.is_finite() && spawner.every > 0.0) {
+                    return Err(format!("prefab `{name}`: spawner.every must be above 0"));
+                }
+            }
+        }
+        if let Some(music) = &self.music {
+            if !self.sounds.contains_key(&music.sound) {
+                return Err(format!("music names unknown sound `{}`", music.sound));
+            }
+        }
+        let mut trigger_names = std::collections::BTreeSet::new();
+        for trigger in &self.triggers {
+            if !trigger_names.insert(&trigger.name) {
+                return Err(format!("trigger `{}` is defined twice", trigger.name));
             }
         }
         for (index, placement) in self.entities.iter().enumerate() {

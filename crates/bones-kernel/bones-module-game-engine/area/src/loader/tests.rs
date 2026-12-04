@@ -307,3 +307,217 @@ fn sibling_paths_keep_the_document_folder_and_prefix() {
     assert_eq!(sibling("assets:pack.json", "a.png"), "assets:a.png");
     assert_eq!(sibling("sheet.json", "a.png"), "a.png");
 }
+
+const KEEP: &str = r#"{
+    "api": 1, "title": "Keep", "spawn": [0, 0],
+    "sprites": {"box": {"image": "box.png"}},
+    "sounds": {"squish": "squish.wav", "tune": "tune.ogg"},
+    "music": {"sound": "tune", "volume": 0.5},
+    "triggers": [
+        {"name": "hall", "at": [100, 0], "half": [10, 10]},
+        {"name": "door", "at": [300, 0], "half": [10, 10], "load": "field", "once": true}
+    ],
+    "prefabs": {
+        "wall": {"sprite": "box", "collider": [8, 40]},
+        "coin": {"sprite": "box", "pickup": {"kind": "coins", "amount": 2, "once": true}},
+        "slime": {"sprite": "box", "collider": [8, 8], "body": "kinematic",
+                  "sounds": {"hurt": "squish"}, "drops": "coin", "actor": {}},
+        "nest": {"sprite": "box", "spawner": {"prefab": "slime", "every": 1, "max": 1}},
+        "arrow": {"sprite": "box"}
+    },
+    "entities": [
+        {"prefab": "wall", "at": [50, 50]},
+        {"prefab": "coin", "at": [200, 0], "name": "coin"},
+        {"prefab": "slime", "at": [0, 100], "name": "slime"},
+        {"prefab": "nest", "at": [0, 300], "name": "nest"}
+    ]
+}"#;
+
+fn keep() -> World {
+    let w = world();
+    let areas = w.loader.paths().areas.clone();
+    write(&areas, "keep/area.json", KEEP.as_bytes());
+    write(&areas, "keep/box.png", &png(16, 16));
+    write(&areas, "keep/squish.wav", b"RIFF");
+    write(&areas, "keep/tune.ogg", b"OggS");
+    w
+}
+
+fn id_of(w: &World, name: &str) -> u32 {
+    w.loader.current.as_ref().unwrap().entities[name].entity_id
+}
+
+#[test]
+fn sounds_load_music_loops_and_states_play_their_sound() {
+    let mut w = keep();
+    let outs = w.loader.load("keep").unwrap();
+    let t = topics(&outs);
+    assert_eq!(t.iter().filter(|t| **t == "audio/load-sound").count(), 2);
+    assert!(t.contains(&"audio/play-music"));
+    assert!(t.contains(&"gameplay/obstacles"));
+    let obstacles = outs
+        .iter()
+        .find(|o| o.topic == "gameplay/obstacles")
+        .unwrap();
+    let obstacles = bones_messages::gameplay::Obstacles::decode(&obstacles.payload).unwrap();
+    assert_eq!(
+        obstacles.rects, "[[50.0,50.0,8.0,40.0]]",
+        "only the fixed wall"
+    );
+    let slime = id_of(&w, "slime");
+    assert!(topics(&w.loader.state(slime, "hurt")).contains(&"audio/play-sound"));
+    assert!(!topics(&w.loader.state(slime, "walk")).contains(&"audio/play-sound"));
+    assert!(topics(&w.loader.unload()).contains(&"audio/stop-music"));
+}
+
+#[test]
+fn triggers_report_entering_and_leaving_and_a_door_loads_once() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    assert_eq!(
+        topics(&w.loader.moved(1, 100.0, 0.0).outs),
+        vec!["area/entered"]
+    );
+    assert!(
+        w.loader.moved(1, 100.0, 5.0).outs.is_empty(),
+        "still inside"
+    );
+    assert_eq!(
+        topics(&w.loader.moved(1, 150.0, 0.0).outs),
+        vec!["area/exited"]
+    );
+    let door = w.loader.moved(1, 300.0, 0.0);
+    assert_eq!(door.load.as_deref(), Some("field"));
+    w.loader.moved(1, 400.0, 0.0);
+    assert_eq!(
+        w.loader.moved(1, 300.0, 0.0).load,
+        None,
+        "a once trigger is spent"
+    );
+}
+
+#[test]
+fn a_pickup_rewards_and_stays_taken_across_loads_and_sessions() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    let outs = w.loader.moved(1, 195.0, 0.0).outs;
+    let t = topics(&outs);
+    assert!(t.contains(&"area/picked") && t.contains(&"area/reward") && t.contains(&"area/flags"));
+    let reward = outs.iter().find(|o| o.topic == "area/reward").unwrap();
+    let reward = bones_messages::area::Reward::decode(&reward.payload).unwrap();
+    assert_eq!((reward.amount, reward.kind), (2, "coins"));
+    w.loader.load("keep").unwrap();
+    assert!(!w
+        .loader
+        .current
+        .as_ref()
+        .unwrap()
+        .entities
+        .contains_key("coin"));
+    assert!(w.loader.take_flags_changed());
+    let saved = w.loader.flags_json();
+    w.loader.restore_flags(b"{}");
+    w.loader.load("keep").unwrap();
+    assert!(w
+        .loader
+        .current
+        .as_ref()
+        .unwrap()
+        .entities
+        .contains_key("coin"));
+    w.loader.restore_flags(&saved);
+    w.loader.load("keep").unwrap();
+    assert!(
+        !w.loader
+            .current
+            .as_ref()
+            .unwrap()
+            .entities
+            .contains_key("coin"),
+        "restored"
+    );
+}
+
+#[test]
+fn a_defeated_actor_drops_its_prefab_and_spawners_keep_their_count() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    let slime = id_of(&w, "slime");
+    let outs = w.loader.defeated(slime);
+    assert!(ops(&outs)
+        .iter()
+        .any(|op| matches!(op, EntityOp::Spawn { y, .. } if *y == 100.0)));
+    assert!(w.loader.tick(0.5).is_empty());
+    assert!(ops(&w.loader.tick(0.6))
+        .iter()
+        .any(|op| matches!(op, EntityOp::Spawn { .. })));
+    assert!(w.loader.tick(2.0).is_empty(), "max 1 alive");
+}
+
+#[test]
+fn flags_are_set_cleared_and_reported() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    let outs = w.loader.set_flag("paid", "true");
+    let flags = bones_messages::area::Flags::decode(&outs[0].payload).unwrap();
+    assert_eq!((flags.area, flags.flags), ("keep", r#"{"paid":true}"#));
+    let outs = w.loader.set_flag("paid", "");
+    assert_eq!(
+        bones_messages::area::Flags::decode(&outs[0].payload)
+            .unwrap()
+            .flags,
+        "{}"
+    );
+}
+
+#[test]
+fn a_projectile_of_a_known_kind_is_shown_and_removed() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    let outs = w.loader.projectile(7, (0.0, 0.0), (10.0, 0.0), "arrow");
+    assert!(ops(&outs)
+        .iter()
+        .any(|op| matches!(op, EntityOp::SetVelocity { vx, .. } if *vx == 10.0)));
+    assert!(ops(&w.loader.projectile_end(7))
+        .iter()
+        .any(|op| matches!(op, EntityOp::Despawn { .. })));
+    assert!(w
+        .loader
+        .projectile(8, (0.0, 0.0), (1.0, 0.0), "unknown")
+        .is_empty());
+}
+
+#[test]
+fn check_all_reports_each_area() {
+    let w = keep();
+    let areas = w.loader.paths().areas.clone();
+    write(
+        &areas,
+        "broken/area.json",
+        br#"{"api": 1, "title": "B", "spawn": [0, 0], "sprites": {"x": {"image": "missing.png"}}}"#,
+    );
+    let results = w.loader.check_all();
+    let get = |name: &str| {
+        results
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, r)| r.clone())
+    };
+    assert_eq!(get("keep"), Some(Ok(())));
+    assert!(get("broken").unwrap().unwrap_err().contains("missing.png"));
+    assert!(
+        results.iter().any(|(n, r)| n.is_empty() && r.is_err()),
+        "future fails to parse"
+    );
+}
+
+#[test]
+fn the_stamp_changes_when_an_area_file_changes() {
+    let mut w = keep();
+    w.loader.load("keep").unwrap();
+    let before = w.loader.stamp().unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let areas = w.loader.paths().areas.clone();
+    write(&areas, "keep/notes.txt", b"x");
+    assert!(w.loader.stamp().unwrap() > before);
+}

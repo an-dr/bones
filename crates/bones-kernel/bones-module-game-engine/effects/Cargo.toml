@@ -1,0 +1,12 @@
+[package]
+name = "bones-game-engine-effects"
+description = "Screen fades and world-space particle bursts, drawn as gfx batches"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false }
+bones-messages = { path = "../../../bones-messages" }

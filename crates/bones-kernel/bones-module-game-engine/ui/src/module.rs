@@ -4,7 +4,7 @@
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_kernel_infra::draw_target::DrawTargetService;
-use bones_messages::game_ui::{Action, Frame, Hide, Set, Show, Value as WireValue};
+use bones_messages::game_ui::{Action, Frame, Hide, Image, Set, Show, Value as WireValue};
 use bones_messages::input::{
     GamepadAxis, GamepadButtonDown, KeyDown, MouseDown, MouseMove, MouseUp,
 };
@@ -12,6 +12,7 @@ use bones_messages::lifecycle::{Event, LifecycleEvent};
 use bones_messages::renderer::LogicalCanvas;
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
+use crate::images::Images;
 use crate::mesh::{self, WHITE};
 use crate::screens::{button_for, key_for, Entry, Screens};
 use crate::{Input, Record, Value};
@@ -29,6 +30,7 @@ pub struct GameUi {
     bus: Option<Bus>,
     target: Option<DrawTargetService>,
     white_uploaded: bool,
+    images: Images,
 }
 
 impl GameUi {
@@ -38,6 +40,7 @@ impl GameUi {
             bus: None,
             target: None,
             white_uploaded: false,
+            images: Images::default(),
         }
     }
 
@@ -81,6 +84,9 @@ impl GameUi {
             target.set_ui_texture(WHITE, 1, 1, &[255; 4])?;
             self.white_uploaded = true;
         }
+        for upload in self.images.take_uploads() {
+            target.set_ui_texture(upload.texture, upload.width, upload.height, &upload.rgba)?;
+        }
         let window = target.size();
         self.screens.set_window(window.0, window.1);
         let view = self.screens.view();
@@ -98,7 +104,7 @@ impl GameUi {
                     .atlases
                     .insert(atlas.atlas, (atlas.width, atlas.height));
             }
-            for m in mesh::meshes(&frame, entry, view, window) {
+            for m in mesh::meshes(&frame, entry, &self.images.sizes, view, window) {
                 target.draw_ui_mesh(&m)?;
             }
         }
@@ -132,6 +138,7 @@ impl Module for GameUi {
         for topic in [
             Show::TOPIC,
             Hide::TOPIC,
+            Image::TOPIC,
             Set::TOPIC,
             KeyDown::TOPIC,
             MouseMove::TOPIC,
@@ -171,8 +178,21 @@ impl Handler for GameUi {
         match envelope.topic.as_str() {
             Show::TOPIC => {
                 if let Ok(show) = Show::decode(payload) {
-                    if let Err(err) = self.screens.show(owner, show.screen, show.document) {
-                        eprintln!("game-ui: {err}");
+                    match self.screens.show(owner, show.screen, show.document) {
+                        Ok(()) => {
+                            for (name, info) in self.images.of(owner) {
+                                self.screens.register_image(owner, name, info);
+                            }
+                        }
+                        Err(err) => eprintln!("game-ui: {err}"),
+                    }
+                }
+            }
+            Image::TOPIC => {
+                if let Ok(image) = Image::decode(payload) {
+                    match self.images.add(owner, image.name, image.png_bytes) {
+                        Ok(info) => self.screens.register_image(owner, image.name, info),
+                        Err(err) => eprintln!("game-ui: {owner} image `{}`: {err}", image.name),
                     }
                 }
             }
@@ -195,6 +215,12 @@ impl Handler for GameUi {
                     if matches!(event.event, Event::Stopped | Event::Faulted) {
                         let gone = self.screens.drop_owner(event.extension);
                         self.free(gone);
+                        let textures = self.images.drop_owner(event.extension);
+                        if let Some(target) = &mut self.target {
+                            for texture in textures {
+                                target.free_ui_texture(texture);
+                            }
+                        }
                     }
                 }
             }

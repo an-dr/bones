@@ -406,6 +406,21 @@ pub mod area {
     pub use bones_module_game_engine::area::*;
 }
 
+/// Input actions: keys, gamepad buttons, and stick directions bound to
+/// named actions, with rebinding. Part of the game engine; add it with
+/// `GameEngine::actions`.
+#[cfg(feature = "game-input")]
+pub mod input_actions {
+    pub use bones_module_game_engine::input::*;
+}
+
+/// Screen fades and world-space particle bursts. Part of the game engine;
+/// add it with `GameEngine::effects`.
+#[cfg(feature = "game-effects")]
+pub mod effects {
+    pub use bones_module_game_engine::effects::*;
+}
+
 /// The game engine as one composition (ADR-059): the simulation and the
 /// game parts an application picks, registered together with
 /// `Kernel::game_engine`.

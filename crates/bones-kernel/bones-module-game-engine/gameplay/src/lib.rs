@@ -13,7 +13,9 @@
 mod actors;
 mod config;
 mod module;
+mod navigation;
 
 pub use actors::{select_target, Actors, Event, Swing, Target};
-pub use config::{ActorConfig, Chase, Melee};
+pub use config::{ActorConfig, Chase, Flee, Melee, Patrol, Ranged};
 pub use module::Gameplay;
+pub use navigation::{next_waypoint, Obstacle};

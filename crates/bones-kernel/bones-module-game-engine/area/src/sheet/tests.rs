@@ -180,3 +180,29 @@ fn image_size_reads_the_header_and_the_transparent_pixel_is_clear() {
     assert_eq!((w, h, pixels), (1, 1, vec![0, 0, 0, 0]));
     assert!(image_size(b"not a png").is_err());
 }
+
+#[test]
+fn a_row_of_frames_plays_from_the_sheet_with_the_feet_as_pivot() {
+    let sheet = SpriteSheet::parse(CHARACTER_JSON).unwrap();
+    let source = sheet
+        .source("attack_down", Some((48, 64)))
+        .unwrap()
+        .unwrap();
+    assert_eq!((source.x, source.y), (0, 768));
+    // Feet at (48, 78) drawn where the cut strip would have moved them to
+    // (48, 64): 14 px below the centre's usual anchor.
+    assert_eq!(source.pivot, (48.0, 62.0));
+    assert_eq!(
+        sheet.source("walk_left", None).unwrap().unwrap().pivot,
+        (48.0, 48.0)
+    );
+}
+
+#[test]
+fn frames_out_of_a_row_have_no_source() {
+    let sheet = SpriteSheet::parse(
+        r#"{"image":"x","frame_size":[8,8],"animations":{"zig":{"fps":1,"rects":[[0,0,8,8],[8,8,8,8]]}}}"#,
+    )
+    .unwrap();
+    assert_eq!(sheet.source("zig", None).unwrap(), None);
+}

@@ -74,3 +74,27 @@ fn a_presentation_carries_draw_and_mirroring_options() {
     assert!(anim.flip_h);
     assert!(!anim.flip_v);
 }
+
+#[test]
+fn an_origin_moves_every_frame_within_the_sheet() {
+    let mut animation = SpriteAnimation::new(1, 16, 16, 4, 0.1);
+    animation.origin = (0, 32);
+    animation.advance(0.15);
+    assert_eq!(
+        (animation.current_src_x(), animation.current_src_y()),
+        (16, 32)
+    );
+}
+
+#[test]
+fn the_pivot_sits_on_the_entity_and_mirrors_with_the_frame() {
+    let mut animation = SpriteAnimation::new(1, 96, 96, 1, 0.0);
+    animation.draw_w = 48;
+    animation.draw_h = 48;
+    assert_eq!(animation.draw_origin(100.0, 100.0), (76.0, 76.0));
+    animation.pivot = Some((48.0, 80.0));
+    assert_eq!(animation.draw_origin(100.0, 100.0), (76.0, 60.0));
+    animation.pivot = Some((20.0, 80.0));
+    animation.flip_h = true;
+    assert_eq!(animation.draw_origin(100.0, 100.0), (62.0, 60.0));
+}
