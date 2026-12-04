@@ -727,6 +727,14 @@ fn vectors() -> Vec<Vector> {
             &EntityOpMessage(EntityOp::RemoveCollider { entity_id: 7 }),
             "tag=16;entity_id=7",
         ),
+        vector(
+            &EntityOpMessage(EntityOp::SetPosition { entity_id: 7, x: 1.5, y: -2.0 }),
+            "tag=17;entity_id=7;x=1.5;y=-2",
+        ),
+        vector(
+            &EntityOpMessage(EntityOp::SetCameraZoom { zoom: 2.0 }),
+            "tag=18;zoom=2",
+        ),
         vector(&bones_messages::game::Event { name: "door.opened", entity: 1, data: "{}" }, "name=door.opened;entity=1;data={}"),
         vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
         vector(&bones_messages::actions::Capture { action: "attack" }, "action=attack"),
@@ -737,6 +745,8 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
         vector(&bones_messages::effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),
         vector(&bones_messages::effects::Stop { id: 5 }, "id=5"),
+        vector(&bones_messages::gameplay::Tween { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
+        vector(&bones_messages::gameplay::Timer { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
         vector(&bones_messages::effects::ScriptEffect { name: "flash" }, "name=flash"),
         vector(&bones_messages::gameplay::ScriptBehaviour { phase: 1, priority: -5, moves: true, name: "circle" }, "phase=1;priority=-5;moves=1;name=circle"),
         vector(&bones_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),

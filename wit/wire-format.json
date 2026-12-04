@@ -796,6 +796,22 @@
           ] }
         },
         {
+          "topics": ["gameplay/tween"],
+          "description": "Attaches tweens to an entity, replacing those this topic set before.",
+          "payload": { "fields": [
+            { "name": "entity_id", "type": "u32", "meaning": "zero for the camera's zoom or a value" },
+            { "name": "spec", "type": "str-rest", "meaning": "one tween, or an array of them, as JSON" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/timer"],
+          "description": "Attaches timers to an entity, replacing those this topic set before.",
+          "payload": { "fields": [
+            { "name": "entity_id", "type": "u32", "meaning": "zero for none" },
+            { "name": "spec", "type": "str-rest", "meaning": "one timer, or an array of them, as JSON" }
+          ] }
+        },
+        {
           "topics": ["gameplay/attack"],
           "description": "One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.",
           "payload": { "fields": [
@@ -1148,7 +1164,9 @@
                 { "tag": 13, "name": "set-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str" }, { "name": "json", "type": "str-rest" }] },
                 { "tag": 14, "name": "remove-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str-rest" }] },
                 { "tag": 15, "name": "clear-tilemap" },
-                { "tag": 16, "name": "remove-collider", "fields": [{ "name": "entity_id", "type": "u32" }] }
+                { "tag": 16, "name": "remove-collider", "fields": [{ "name": "entity_id", "type": "u32" }] },
+                { "tag": 17, "name": "set-position", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "x", "type": "f32" }, { "name": "y", "type": "f32" }] },
+                { "tag": 18, "name": "set-camera-zoom", "fields": [{ "name": "zoom", "type": "f32", "meaning": "screen pixels per world unit" }] }
               ]
             }
           },
