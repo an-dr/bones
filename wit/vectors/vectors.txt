@@ -230,6 +230,10 @@ actions/pressed 6d6f76655f6c656674 action=move_left
 
 actions/released 6d6f76655f6c656674 action=move_left
 
+actions/axis 000080bf0000003f6d6f7665 x=-1;y=0.5;action=move
+
+actions/player 020000007b22646576696365223a227061643a32227d player=2;config={"device":"pad:2"}
+
 effects/fade 000000ff0000803e r=0;g=0;b=0;a=255;duration=0.25
 
 effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255

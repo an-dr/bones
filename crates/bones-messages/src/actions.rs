@@ -59,6 +59,32 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// A two-way action moved: a stick, or keys and buttons for its four
+    /// directions, as one vector no longer than 1, y down the screen.
+    Axis<'a>, "actions/axis",
+    {
+        /// To the right of 0, in `-1..=1`.
+        x: f32,
+        /// Below 0, in `-1..=1`.
+        y: f32,
+        /// The action.
+        action: rest,
+    }
+);
+
+wire_message!(
+    /// Gives a local player a device and, optionally, bindings of its own;
+    /// the player's actions are then published as `p<number>:<action>`.
+    Player<'a>, "actions/player",
+    {
+        /// The player, from 1.
+        player: u32,
+        /// `{"device": "keyboard"|"pad:<n>"|"any", "bindings": {...}}`; empty removes the player.
+        config: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
