@@ -10,15 +10,19 @@ mod action;
 mod frame;
 mod hide;
 mod image;
+mod language;
 mod set;
 mod show;
+mod strings;
 
 pub use action::Action;
 pub use frame::Frame;
 pub use hide::Hide;
 pub use image::Image;
+pub use language::Language;
 pub use set::{Set, Value};
 pub use show::Show;
+pub use strings::Strings;
 
 #[cfg(test)]
 mod tests;

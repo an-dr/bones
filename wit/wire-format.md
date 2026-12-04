@@ -141,6 +141,14 @@ The topic is the whole message.
 | `x`, `y` | `f32` each | window coordinate |
 | `dx`, `dy` | `f32` each | movement since the previous event |
 
+### `input/text`
+
+Characters the player typed, as the keyboard layout and input method make them.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `text` | `str-rest` | the typed characters |
+
 ### `input/mouse-wheel`
 
 | Field | Type | Meaning |
@@ -711,6 +719,23 @@ Removes one of the sender's screens; hiding a screen that is not shown does noth
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `screen` | `str-rest` | the name the screen was shown under |
+
+### `game-ui/strings`
+
+Gives the sender's screens their strings in one language; documents insert one with `{@key}`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `language` | `str` | the language code, such as `en` |
+| `table` | `str-rest` | a JSON object from key to string |
+
+### `game-ui/language`
+
+Switches the language every screen shows its strings in.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `code` | `str-rest` | the language code |
 
 ### `game-ui/image`
 

@@ -8,6 +8,7 @@ mod key;
 mod mouse_button;
 mod mouse_move;
 mod mouse_wheel;
+mod text;
 
 pub use gamepad_axis::GamepadAxis;
 pub use gamepad_button::{GamepadButtonDown, GamepadButtonUp};
@@ -17,6 +18,7 @@ pub use key::{KeyDown, KeyUp};
 pub use mouse_button::{MouseDown, MouseUp};
 pub use mouse_move::MouseMove;
 pub use mouse_wheel::MouseWheel;
+pub use text::Text;
 
 #[cfg(test)]
 mod tests;
