@@ -2,7 +2,7 @@
 
 Screen fades and particle bursts, drawn above the scene and below game screens ([ADR-060](../../../../docs/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)). Camera shake is game-core's `EntityOp::ShakeCamera`, because game-core owns the camera.
 
-Native games register named effect factories and start instances with `effects/play`, supplying an id and JSON parameters. `effects/stop` stops an instance by id. Each active effect updates and contributes draw commands until it finishes.
+Native games register named effect factories and start instances with `effects/play`, supplying an id and JSON parameters. `effects/stop` stops an instance by id. Each active effect updates and contributes draw commands until it finishes. A script implements an effect with [`bones.effect`](../../bones-module-lua/README.md#behaviours-and-effects).
 
 ## Quick start
 
@@ -28,10 +28,13 @@ bus.publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45,
 
 ## Topics
 
-| Topic               | Meaning                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------- |
-| `effects/fade`      | fade a full-screen colour to opacity `a` over `duration` seconds, from the current opacity; `a = 0` fades it out |
-| `effects/particles` | a burst of `count` square particles in world space, spread evenly around `(x, y)`, flying out at `speed` and fading over `life` seconds |
+| Topic                   | Meaning                                                                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `effects/fade`          | fade a full-screen colour to opacity `a` over `duration` seconds, from the current opacity; `a = 0` fades it out                        |
+| `effects/play`          | start, or replace, the effect `name` as instance `id` with JSON `params`                                                                |
+| `effects/stop`          | stop instance `id`                                                                                                                      |
+| `effects/script-effect` | the sender implements the effect of this name and is called directly for each instance                                                  |
+| `effects/particles`     | a burst of `count` square particles in world space, spread evenly around `(x, y)`, flying out at `speed` and fading over `life` seconds |
 
 - The fade is drawn in screen space and the particles in world space, both on gfx layer 200.
 - At most 512 particles live at once; a burst beyond that keeps the newest.
