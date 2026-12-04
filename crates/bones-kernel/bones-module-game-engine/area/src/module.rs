@@ -414,7 +414,7 @@ impl Handler for Areas {
                         .then(|| serde_json::from_str::<serde_json::Value>(event.data).ok())
                         .flatten();
                     if let Some(name) = sound.as_ref().and_then(|data| data["sound"].as_str()) {
-                        let outs = self.loader.named_sound(name);
+                        let outs = self.loader.named_sound(name, event.entity);
                         self.publish(outs);
                     }
                 }

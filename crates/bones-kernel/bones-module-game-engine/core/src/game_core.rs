@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_messages::audio::SetListener;
 use bones_messages::game_core::{
     BodyKind as WireBodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap,
     PhysicsWorlds, Shape as WireShape,
@@ -1158,6 +1159,12 @@ impl GameCore {
         });
         self.publish(self.camera.build_gfx_command());
         self.publish_views();
+        if let Some(centre) = self.camera.centre() {
+            self.publish(SetListener {
+                x: centre.x,
+                y: centre.y,
+            });
+        }
         // Ground tiles first, on BACKGROUND_LAYER — resolved once by
         // `load_tilemap`, replayed unchanged every tick (see
         // `tile_draws`'s own field doc comment).
