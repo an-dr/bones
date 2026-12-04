@@ -86,6 +86,10 @@ required-features = ["area", "game-input", "devtools"]
 name = "settings"
 required-features = ["audio", "game-ui", "devtools"]
 
+[[example]]
+name = "slots"
+required-features = ["area", "game-input", "game-ui", "devtools"]
+
 [dev-dependencies]
 # tests/game_extensions.rs extends the engine from outside its crates.
 serde = { version = "1", features = ["derive"] }
