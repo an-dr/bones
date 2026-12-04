@@ -9,7 +9,7 @@ use bones_kernel_infra::runner::read_tick_dt;
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
 use bones_messages::gameplay::{
     Actor, Attack, Damage, Defeated, Hit, Obstacles, Pause, Projectile, ProjectileEnd, Remove,
-    ScriptBehaviour as ScriptRegistration, State, Target, Untarget,
+    ScriptBehaviour as ScriptRegistration, State, Target, Timer, Tween, Untarget,
 };
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
@@ -379,6 +379,8 @@ impl Module for Gameplay {
             Pause::TOPIC,
             Attack::TOPIC,
             ScriptRegistration::TOPIC,
+            Tween::TOPIC,
+            Timer::TOPIC,
             EntityTransform::TOPIC,
             EntityOpMessage::TOPIC,
             bones_messages::game::Event::TOPIC,
@@ -426,6 +428,16 @@ impl Handler for Gameplay {
             ScriptRegistration::TOPIC => {
                 if let Ok(registration) = ScriptRegistration::decode(payload) {
                     self.register_script(&envelope.sender, &registration);
+                }
+            }
+            Tween::TOPIC => {
+                if let Ok(tween) = Tween::decode(payload) {
+                    self.attach(tween.entity_id, "tween", tween.spec, &envelope.sender);
+                }
+            }
+            Timer::TOPIC => {
+                if let Ok(timer) = Timer::decode(payload) {
+                    self.attach(timer.entity_id, "timer", timer.spec, &envelope.sender);
                 }
             }
             Actor::TOPIC => {

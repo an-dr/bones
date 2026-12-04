@@ -63,6 +63,13 @@ impl Camera {
         self.zoom = zoom;
     }
 
+    /// Ignores a zoom that is not above 0.
+    pub(crate) fn set_zoom(&mut self, zoom: f32) {
+        if zoom.is_finite() && zoom > 0.0 {
+            self.zoom = zoom;
+        }
+    }
+
     pub(crate) fn set_responsiveness(&mut self, responsiveness: f32) {
         self.responsiveness = responsiveness.max(0.0);
     }
