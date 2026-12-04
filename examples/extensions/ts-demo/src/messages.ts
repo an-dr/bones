@@ -121,6 +121,11 @@ export interface AudioPause {
   paused: boolean;
 }
 
+/** `inspector/overlay` */
+export interface InspectorOverlay {
+  on: boolean;
+}
+
 /** `input/text` */
 export interface InputText {
   text: string;
@@ -1086,6 +1091,7 @@ export interface Messages {
   "states/changed": StatesChanged;
   "effects/pause": EffectsPause;
   "audio/pause": AudioPause;
+  "inspector/overlay": InspectorOverlay;
   "input/text": InputText;
   "input/mouse-wheel": InputMouseWheel;
   "input/gamepad-connected": InputGamepadConnected;
@@ -1249,6 +1255,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "states/changed": [["paused", "u8"], ["stack", "str-rest"]],
   "effects/pause": [["paused", "bool"]],
   "audio/pause": [["paused", "bool"]],
+  "inspector/overlay": [["on", "bool"]],
   "input/text": [["text", "str-rest"]],
   "input/mouse-wheel": [["x", "f32"], ["y", "f32"]],
   "input/gamepad-connected": [["id", "u32"]],
