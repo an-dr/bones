@@ -50,6 +50,7 @@
             ]
           }
         },
+        { "topics": ["core/phase"], "description": "Ordered game frame phase; tick runs during physics.", "payload": { "fields": [{ "name": "phase", "type": "u8", "values": [{ "value": 0, "name": "input" }, { "value": 1, "name": "pre-physics" }, { "value": 2, "name": "physics" }, { "value": 3, "name": "post-physics" }, { "value": 4, "name": "presentation" }] }, { "name": "dt", "type": "f32" }] } },
         {
           "topics": ["core/lifecycle"],
           "description": "Published by the engine when an extension's state changes.",
@@ -753,6 +754,12 @@
       ]
     },
     {
+      "name": "game/*",
+      "entries": [
+        { "topics": ["game/event"], "description": "A named game event with optional entity and JSON data.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "entity", "type": "u32", "meaning": "zero when no entity is associated" }, { "name": "data", "type": "str-rest", "meaning": "JSON event data" }] } }
+      ]
+    },
+    {
       "name": "gameplay/*",
       "entries": [
         {
@@ -1064,7 +1071,9 @@
             {"name": "b", "type": "u8"},
             {"name": "a", "type": "u8", "meaning": "starting opacity"}
           ] }
-        }
+        },
+        { "topics": ["effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
+        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } }
       ]
     },
     {
@@ -1124,7 +1133,11 @@
                 { "tag": 9, "name": "reset" },
                 { "tag": 10, "name": "set-sprite-tint", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "r", "type": "u8" }, { "name": "g", "type": "u8" }, { "name": "b", "type": "u8" }, { "name": "a", "type": "u8" }] },
                 { "tag": 11, "name": "set-sprite-source", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "source_x", "type": "u32" }, { "name": "source_y", "type": "u32" }, { "name": "pivot_x", "type": "f32" }, { "name": "pivot_y", "type": "f32" }] },
-                { "tag": 12, "name": "shake-camera", "fields": [{ "name": "amplitude", "type": "f32" }, { "name": "duration", "type": "f32" }] }
+                { "tag": 12, "name": "shake-camera", "fields": [{ "name": "amplitude", "type": "f32" }, { "name": "duration", "type": "f32" }] },
+                { "tag": 13, "name": "set-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str" }, { "name": "json", "type": "str-rest" }] },
+                { "tag": 14, "name": "remove-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str-rest" }] },
+                { "tag": 15, "name": "clear-tilemap" },
+                { "tag": 16, "name": "remove-collider", "fields": [{ "name": "entity_id", "type": "u32" }] }
               ]
             }
           },
@@ -2296,8 +2309,9 @@
     },
     {
       "name": "Direct-send endpoints",
-      "description": "A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply. Three endpoints are core-owned.",
+      "description": "A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.",
       "entries": [
+        { "endpoints": ["game-core"], "description": "Queries named entity components and world geometry.", "payload": { "fields": [{ "name": "query", "type": "str-rest", "meaning": "JSON query object" }] }, "notes": "An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string." },
         {
           "endpoints": ["persistence"],
           "topics": ["persistence/save"],

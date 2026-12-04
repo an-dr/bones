@@ -1,3 +1,4 @@
+use crate::game::Event as GameEvent;
 use crate::game_core::{Collision, EntityTransform};
 use crate::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
@@ -8,7 +9,7 @@ use crate::instance::Launched;
 use crate::lifecycle::LifecycleEvent;
 use crate::os::{Reply as OsReply, Result as OsResult};
 use crate::renderer::{Captured, DisplayChanged, LogicalCanvas};
-use crate::tick::Tick;
+use crate::tick::{Phase, Tick};
 use crate::tray::Selected as TraySelected;
 use crate::ui::{
     Appeared, Changed, Clicked, Dropped, KeyPressed, ReachedEnd, Selected, Submitted, Toggled,
@@ -34,8 +35,12 @@ use crate::{DecodeError, DecodeMessage, Message};
 /// - Borrows from the payload, so decoding copies nothing.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Inbound<'a> {
+    /// `game/event`.
+    GameEvent(GameEvent<'a>),
     /// `core/tick`.
     Tick(Tick),
+    /// `core/phase`.
+    Phase(Phase),
     /// `core/lifecycle`.
     Lifecycle(LifecycleEvent<'a>),
     /// `window/close-requested`.
@@ -159,6 +164,7 @@ impl<'a> Inbound<'a> {
         }
         match topic {
             Tick::TOPIC => as_(payload, Self::Tick),
+            Phase::TOPIC => as_(payload, Self::Phase),
             LifecycleEvent::TOPIC => as_(payload, Self::Lifecycle),
             CloseRequested::TOPIC => as_(payload, Self::CloseRequested),
             KeyDown::TOPIC => as_(payload, Self::KeyDown),
@@ -189,6 +195,7 @@ impl<'a> Inbound<'a> {
             DisplayChanged::TOPIC => as_(payload, Self::DisplayChanged),
             LogicalCanvas::TOPIC => as_(payload, Self::LogicalCanvas),
             Captured::TOPIC => as_(payload, Self::Captured),
+            GameEvent::TOPIC => as_(payload, Self::GameEvent),
             EntityTransform::TOPIC => as_(payload, Self::EntityTransform),
             Collision::TOPIC => as_(payload, Self::Collision),
             Launched::TOPIC => as_(payload, Self::Launched),

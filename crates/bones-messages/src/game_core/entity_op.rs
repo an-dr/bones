@@ -73,7 +73,7 @@ pub struct Sprite {
 /// this enum — the wire format inside `game-core/entity-op` — rather than
 /// adding a new bus topic, the same pattern `bones_ui::Widget` already uses for
 /// `ui/spec`.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum EntityOp {
     /// Spawns an entity with a world-space transform and either an
     /// animated `sprite` or a plain filled `square_color` square at the
@@ -241,6 +241,30 @@ pub enum EntityOp {
     /// debug toggle, and paused state. The module remains initialized and
     /// subscribed, ready for a new level session.
     Reset,
+    /// Sets a named JSON component on a spawned entity.
+    SetComponent {
+        /// Entity receiving the component.
+        entity_id: u32,
+        /// Component name.
+        name: String,
+        /// JSON value.
+        json: String,
+    },
+    /// Removes a named component from a spawned entity.
+    RemoveComponent {
+        /// Entity holding the component.
+        entity_id: u32,
+        /// Component name.
+        name: String,
+    },
+    /// Removes the loaded map and its collision bodies.
+    ClearTilemap,
+    /// Takes an entity out of the physics worlds; its transform, sprite,
+    /// and components stay.
+    RemoveCollider {
+        /// Entity that stops colliding.
+        entity_id: u32,
+    },
 }
 
 const TAG_SPAWN: u8 = 0;
@@ -256,6 +280,10 @@ const TAG_RESET: u8 = 9;
 const TAG_SET_SPRITE_TINT: u8 = 10;
 const TAG_SET_SPRITE_SOURCE: u8 = 11;
 const TAG_SHAKE_CAMERA: u8 = 12;
+const TAG_SET_COMPONENT: u8 = 13;
+const TAG_REMOVE_COMPONENT: u8 = 14;
+const TAG_CLEAR_TILEMAP: u8 = 15;
+const TAG_REMOVE_COLLIDER: u8 = 16;
 
 impl EntityOp {
     pub(super) fn encode_into(&self, writer: Writer) -> Writer {
@@ -385,6 +413,23 @@ impl EntityOp {
                 amplitude,
                 duration,
             } => writer.u8(TAG_SHAKE_CAMERA).f32(*amplitude).f32(*duration),
+            EntityOp::SetComponent {
+                entity_id,
+                name,
+                json,
+            } => writer
+                .u8(TAG_SET_COMPONENT)
+                .u32(*entity_id)
+                .str(name)
+                .bytes(json.as_bytes()),
+            EntityOp::RemoveComponent { entity_id, name } => writer
+                .u8(TAG_REMOVE_COMPONENT)
+                .u32(*entity_id)
+                .bytes(name.as_bytes()),
+            EntityOp::ClearTilemap => writer.u8(TAG_CLEAR_TILEMAP),
+            EntityOp::RemoveCollider { entity_id } => {
+                writer.u8(TAG_REMOVE_COLLIDER).u32(*entity_id)
+            }
         }
     }
 
@@ -518,6 +563,19 @@ impl EntityOp {
             TAG_SHAKE_CAMERA => Ok(EntityOp::ShakeCamera {
                 amplitude: reader.read_f32()?,
                 duration: reader.read_f32()?,
+            }),
+            TAG_SET_COMPONENT => Ok(EntityOp::SetComponent {
+                entity_id: reader.read_u32()?,
+                name: reader.read_str()?.to_owned(),
+                json: reader.read_str_rest()?.to_owned(),
+            }),
+            TAG_REMOVE_COMPONENT => Ok(EntityOp::RemoveComponent {
+                entity_id: reader.read_u32()?,
+                name: reader.read_str_rest()?.to_owned(),
+            }),
+            TAG_CLEAR_TILEMAP => Ok(EntityOp::ClearTilemap),
+            TAG_REMOVE_COLLIDER => Ok(EntityOp::RemoveCollider {
+                entity_id: reader.read_u32()?,
             }),
             _ => Err(DecodeError::InvalidTag {
                 message: "game-core entity op",

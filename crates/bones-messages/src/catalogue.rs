@@ -12,12 +12,13 @@ use crate::{
     actions, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
     install, instance, lifecycle, os, tray,
 };
-use crate::{persistence, renderer, tick, ui, web, window, window_manager};
+use crate::{game, persistence, renderer, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
 /// Every core topic, in the order `wit/wire-format.md` specifies them.
 pub const TOPICS: &[&str] = &[
     tick::Tick::TOPIC,
+    tick::Phase::TOPIC,
     lifecycle::LifecycleEvent::TOPIC,
     extension_control::Load::TOPIC,
     extension_control::Unload::TOPIC,
@@ -68,6 +69,7 @@ pub const TOPICS: &[&str] = &[
     game_ui::Set::TOPIC,
     game_ui::Action::TOPIC,
     game_ui::Frame::TOPIC,
+    game::Event::TOPIC,
     gameplay::Actor::TOPIC,
     gameplay::Remove::TOPIC,
     gameplay::Target::TOPIC,
@@ -84,6 +86,8 @@ pub const TOPICS: &[&str] = &[
     actions::Released::TOPIC,
     effects::Fade::TOPIC,
     effects::Particles::TOPIC,
+    effects::Play::TOPIC,
+    effects::Stop::TOPIC,
     gameplay::Untarget::TOPIC,
     gameplay::Obstacles::TOPIC,
     gameplay::Projectile::TOPIC,
@@ -179,6 +183,7 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
     }
     let result = match topic {
         tick::Tick::TOPIC => check::<tick::Tick>(payload),
+        tick::Phase::TOPIC => check::<tick::Phase>(payload),
         lifecycle::LifecycleEvent::TOPIC => check::<lifecycle::LifecycleEvent>(payload),
         window::CloseRequested::TOPIC => check::<window::CloseRequested>(payload),
         input::KeyDown::TOPIC => check::<input::KeyDown>(payload),
@@ -215,6 +220,7 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         game_ui::Set::TOPIC => check::<game_ui::Set>(payload),
         game_ui::Action::TOPIC => check::<game_ui::Action>(payload),
         game_ui::Frame::TOPIC => check::<game_ui::Frame>(payload),
+        game::Event::TOPIC => check::<game::Event>(payload),
         gameplay::Actor::TOPIC => check::<gameplay::Actor>(payload),
         gameplay::Remove::TOPIC => check::<gameplay::Remove>(payload),
         gameplay::Target::TOPIC => check::<gameplay::Target>(payload),
@@ -231,6 +237,8 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         actions::Released::TOPIC => check::<actions::Released>(payload),
         effects::Fade::TOPIC => check::<effects::Fade>(payload),
         effects::Particles::TOPIC => check::<effects::Particles>(payload),
+        effects::Play::TOPIC => check::<effects::Play>(payload),
+        effects::Stop::TOPIC => check::<effects::Stop>(payload),
         gameplay::Untarget::TOPIC => check::<gameplay::Untarget>(payload),
         gameplay::Obstacles::TOPIC => check::<gameplay::Obstacles>(payload),
         gameplay::Projectile::TOPIC => check::<gameplay::Projectile>(payload),

@@ -126,6 +126,7 @@ fn vectors() -> Vec<Vector> {
     vec![
         // -- core -------------------------------------------------------
         vector(&Tick { dt: 0.5 }, "dt=0.5"),
+        vector(&bones_messages::tick::Phase { phase: bones_messages::tick::PhaseKind::PrePhysics, dt: 0.5 }, "phase=1;dt=0.5"),
         vector(
             &LifecycleEvent {
                 event: Event::Loaded,
@@ -719,6 +720,14 @@ fn vectors() -> Vec<Vector> {
             }),
             "tag=12;amplitude=4;duration=0.25",
         ),
+        vector(&EntityOpMessage(EntityOp::SetComponent { entity_id: 1, name: "score".into(), json: r#"{"value":3}"#.into() }), r#"tag=13;entity_id=1;name=score;json={"value":3}"#),
+        vector(&EntityOpMessage(EntityOp::RemoveComponent { entity_id: 1, name: "score".into() }), "tag=14;entity_id=1;name=score"),
+        vector(&EntityOpMessage(EntityOp::ClearTilemap), "tag=15"),
+        vector(
+            &EntityOpMessage(EntityOp::RemoveCollider { entity_id: 7 }),
+            "tag=16 entity_id=7",
+        ),
+        vector(&bones_messages::game::Event { name: "door.opened", entity: 1, data: "{}" }, "name=door.opened;entity=1;data={}"),
         vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
         vector(&bones_messages::actions::Capture { action: "attack" }, "action=attack"),
         vector(&bones_messages::actions::Bound { action: "attack", binding: "pad:a" }, "action=attack;binding=pad:a"),
@@ -726,6 +735,8 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::actions::Released { action: "move_left" }, "action=move_left"),
         vector(&bones_messages::effects::Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.25 }, "r=0;g=0;b=0;a=255;duration=0.25"),
         vector(&bones_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
+        vector(&bones_messages::effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),
+        vector(&bones_messages::effects::Stop { id: 5 }, "id=5"),
         vector(&bones_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),
         vector(&bones_messages::gameplay::Obstacles { rects: "[[10,10,4,4]]" }, "rects=[[10,10,4,4]]"),
         vector(&bones_messages::gameplay::Projectile { id: 3, owner: 100001, x: 1.0, y: 2.0, vx: -120.0, vy: 0.0, kind: "spit" }, "id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit"),
