@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **Cameras.** The camera can be confined to a rectangle or a region of an area and look ahead of a moving target, and further viewports draw a split screen or a minimap; `gfx/set-view` and the `SetCameraBounds`, `SetCameraLookAhead`, and `SetCameraView` entity ops are new, and areas configure them as data.
 - **Two-way actions and local players.** An input action may be a normalised vector from keys, buttons, or a stick, or need a hold, tap, or double tap, and each local player has a map fed by its own device; `actions/axis` and `actions/player` are new messages, and a `controls` component gives an entity to a player.
 - **A character controller.** The built-in `character` behaviour moves a kinematic entity through solid colliders with gravity, steps, and slopes, and `run`, `jump` (buffered, with coyote time and variable height), and `dash` drive it from input actions; areas gain `gravity`, a `player` prefab, triangle colliders, and `Areas::start`, and `gameplay/gravity` is a new message. The platformer example is made of an area and a key table.
 - **Tweens and timers.** The built-in `tween` and `timer` behaviours animate tint, alpha, scale, offset, position, camera zoom, and an owner's values, and announce named timers; game-core gains the `scale` and `offset` components and the `SetPosition` and `SetCameraZoom` entity ops.

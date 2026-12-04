@@ -5,4 +5,6 @@ Executes `gfx/*` draw commands against one SDL window ([ADR-002](../../../docs/a
 - Behaviour, layering, and the retained-batch model: [docs/design/presentation.md](../../../docs/design/presentation.md).
 - Command field layouts: [wit/wire-format.md](../../../wit/wire-format.md), which specifies them for every language.
 
+`gfx/set-camera` is the main view of the world. `gfx/set-view` adds others: the scene is drawn again for each, clipped to its rectangle and through its own camera, in the order of their numbers; view `0` only places the main camera's rectangle. What is drawn in screen space is drawn once, above every view.
+
 Implementation notes live in the source doc comments — `Renderer`'s own explains why it is wrapped in `SendWrapper` rather than being `Send` on its own.

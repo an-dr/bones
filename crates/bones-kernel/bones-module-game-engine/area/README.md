@@ -42,7 +42,7 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
   "map": {"tmx": "grass-field.tmx", "tilesets": {"grass": {"image": "assets:grass.png"}}},
   "spawn": [464, 464],
   "gravity": 0,
-  "camera": {"viewport": [800, 600], "zoom": 1, "smoothing": 5},
+  "camera": {"viewport": [800, 600], "zoom": 1, "smoothing": 5, "look_ahead": 40},
   "sprites": {"box": {"image": "assets:box.png"}},
   "prefabs": {
     "box": {"sprite": "box", "collider": [20, 28], "body": "frictionless", "actor": {"rewards": {"coins": 1}}}
@@ -57,12 +57,14 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
 - **`api`** is the area API major version the area is written for, `bones_messages::area::API_VERSION`. Another version is refused.
 - **`gravity`** is what characters fall under, down the screen in world units per second squared; `0`, the default, is a world seen from above.
 - **`player`** names a prefab spawned at `spawn` and followed by the camera, for a game that follows no entity of its own.
+- **`camera`** is how the followed entity is shown: `viewport`, `zoom`, `smoothing`, `look_ahead` (how much more is seen ahead of a moving target), `bounds` `[left, top, right, bottom]` the view stays inside (the map when absent), and `rect` `[x, y, width, height]`, the part of the screen it draws.
+- **`views`** are further viewports, each `{rect, zoom, follow}`: a split screen half following another placed entity, or a minimap following the same one.
 - **`map`** is a Tiled map and the image for each tileset it names; `extrude: [tile, pad]` pads tiles against seams.
 - **`sprites`** are whole images (`image`, optionally `frames`, `fps`, `loop`), a sprite-sheet animation (`sheet`, `animation`, `feet`), or an asset-pack entry (`pack`, `asset`, `animation`).
 - **`prefabs`** are entity templates: `sprite`, `collider` half extents, its `shape` (`rect`, or `triangle` for a hill characters walk over), `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
 - **`entities`** are placed at load: a `prefab`, a position, and optionally a `name`, a `collider`, and an `actor` merged over the prefab's.
 - **`sounds`** name sound files; **`music`** loops one of them while the area is loaded. A prefab's `sounds` plays one at a gameplay state, such as `{"hurt": "squish"}`.
-- **`triggers`** are named regions. When the followed entity enters or leaves one, the module publishes `area/entered` or `area/exited`. With `load`, entering loads that area: a door. With `once`, it fires only once, ever.
+- **`triggers`** are named regions. When the followed entity enters or leaves one, the module publishes `area/entered` or `area/exited`. With `load`, entering loads that area: a door. With `confine`, the camera stays inside the region while the followed entity is in it. With `once`, it fires only once, ever.
 - A prefab's **`pickup`** `{kind, amount, reach, once}` is taken when the followed entity comes within `reach` (default `24`). The module publishes `area/picked` and `area/reward` and removes the pickup. With `once`, a placed pickup stays taken.
 - A prefab's **`drops`** names a prefab spawned where it is defeated.
 - A prefab's **`spawner`** `{prefab, every, max, total}` spawns `prefab` at its position every `every` seconds while fewer than `max` of its spawns are alive, up to `total` in all.

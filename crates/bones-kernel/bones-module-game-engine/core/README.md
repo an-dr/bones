@@ -13,4 +13,6 @@ A direct send to `game-core` with `{"entity": 7}` returns that entity's componen
 
 World queries use `{"raycast":{"from":[x,y],"to":[x,y],"mask":1}}`, `{"overlap_rect":{"center":[x,y],"half":[w,h],"mask":1}}`, `{"overlap_circle":{"center":[x,y],"radius":r,"mask":1}}`, or `{"entities_in_radius":{"center":[x,y],"radius":r}}`. The optional mask defaults to all layers. Raycasts return a hit or `null`; overlaps return collider records, including map geometry with a null entity.
 
+The camera follows an entity (`SetCameraFollow`), eases toward it (`SetCameraSmoothing`), shows more of the world ahead as it moves (`SetCameraLookAhead`), and stays inside the loaded map or inside `SetCameraBounds`. `SetCameraView` places the main camera in part of the screen and adds further viewports, each following an entity at its own zoom: the halves of a split screen, or a minimap.
+
 `examples/extensions/game-core-demo` is a runnable example: a tilemap, a gamepad-controlled sprite, colliding obstacles, and sound driven from the demo's own collision handling.
