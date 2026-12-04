@@ -13,9 +13,9 @@ use bones_kernel::lua::LuaHost;
 use bones_kernel::messages::effects::Play;
 use bones_kernel::messages::game::Event;
 use bones_kernel::messages::game_core::{
-    BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape,
+    BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape, Sprite,
 };
-use bones_kernel::messages::gfx::DrawRect;
+use bones_kernel::messages::gfx::{DrawRect, DrawSprite};
 use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_kernel::{BuiltKernel, Kernel};
 use serde_json::Value;
@@ -115,6 +115,7 @@ fn game() -> Game {
     listener.subscribe("game-core/entity-op");
     listener.subscribe("game/event");
     listener.subscribe("gfx/draw-rect");
+    listener.subscribe("gfx/draw-sprite");
     Game {
         kernel,
         heard,
@@ -259,4 +260,56 @@ fn a_script_effect_draws_until_stopped() {
         .heard()
         .iter()
         .all(|envelope| envelope.topic != DrawRect::TOPIC));
+}
+
+#[test]
+fn a_pickup_bobs_and_fades_in_through_data() {
+    let mut game = game();
+    game.send(&EntityOpMessage(EntityOp::Spawn {
+        entity_id: 8,
+        x: 100.0,
+        y: 100.0,
+        sprite: Some(Sprite {
+            sprite_id: 1,
+            frame_w: 16,
+            frame_h: 16,
+            frame_count: 1,
+            frame_duration: 0.0,
+        }),
+        square_color: (0, 0, 0, 0),
+        shape: Shape::Rect,
+        collider_half_w: 0.0,
+        collider_half_h: 0.0,
+        body_kind: BodyKind::Dynamic,
+        worlds: PhysicsWorlds::default(),
+    }));
+    game.frames(2);
+    game.component(
+        8,
+        "tween",
+        r#"[
+            {"property": "alpha", "from": 0, "to": 255, "duration": 0.2},
+            {"property": "offset", "to": [0, -8], "duration": 0.2, "repeat": "forever", "yoyo": true},
+            {"property": "scale", "from": 2, "to": 2, "duration": 0.2}
+        ]"#,
+    );
+    let mut seen = Vec::new();
+    for _ in 0..30 {
+        game.frames(1);
+        let drawn = game
+            .heard()
+            .iter()
+            .rev()
+            .find(|envelope| envelope.topic == DrawSprite::TOPIC)
+            .map(|envelope| DrawSprite::decode(&envelope.payload).unwrap());
+        seen.extend(drawn.map(|sprite| (sprite.dst_y, sprite.dst_w, sprite.tint.3)));
+    }
+    assert!(
+        seen.iter().any(|&(_, _, alpha)| alpha < 128),
+        "starts faint"
+    );
+    assert_eq!(seen.last().unwrap().2, 255, "ends opaque");
+    assert_eq!(seen.last().unwrap().1, 32, "drawn at twice the size");
+    let heights: std::collections::BTreeSet<i32> = seen.iter().map(|&(y, _, _)| y).collect();
+    assert!(heights.len() > 3, "bobs: {heights:?}");
 }

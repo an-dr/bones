@@ -9,6 +9,8 @@ mod patrol;
 mod ranged;
 mod sense;
 mod state_machine;
+mod timer;
+mod tween;
 
 pub(crate) use chase::ChaseBehaviour;
 pub(crate) use flee::FleeBehaviour;
@@ -18,7 +20,10 @@ pub(crate) use patrol::PatrolBehaviour;
 pub(crate) use ranged::RangedBehaviour;
 pub(crate) use sense::SenseBehaviour;
 pub(crate) use state_machine::StateMachineBehaviour;
+pub(crate) use timer::TimerBehaviour;
+pub(crate) use tween::TweenBehaviour;
 
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::behaviour::BehaviourFactory;
@@ -30,6 +35,18 @@ fn field(name: &str, params: &Value) -> Result<ActorConfig, String> {
     let mut actor = serde_json::Map::new();
     actor.insert(name.into(), params.clone());
     ActorConfig::parse(&Value::Object(actor).to_string())
+}
+
+/// Parses a component that holds one entry or an array of them.
+fn one_or_many<T: DeserializeOwned>(params: &Value) -> Result<Vec<T>, String> {
+    let entries = match params {
+        Value::Array(entries) => entries.clone(),
+        entry => vec![entry.clone()],
+    };
+    entries
+        .into_iter()
+        .map(|entry| serde_json::from_value(entry).map_err(|error| error.to_string()))
+        .collect()
 }
 
 /// Every built-in behaviour, by component name.
@@ -46,5 +63,7 @@ pub(crate) fn factories() -> Vec<(&'static str, BehaviourFactory)> {
             "state_machine",
             Box::new(|| Box::<StateMachineBehaviour>::default()),
         ),
+        ("timer", Box::new(|| Box::<TimerBehaviour>::default())),
+        ("tween", Box::new(|| Box::<TweenBehaviour>::default())),
     ]
 }

@@ -21,7 +21,7 @@ use glam::Vec2;
 
 use crate::camera::Camera;
 use crate::collision_filter::CollisionFilter;
-use crate::graphics::{SpriteAnimation, SpriteTint, SquareColor, Transform};
+use crate::graphics::{Offset, Scale, SpriteAnimation, SpriteTint, SquareColor, Transform};
 use crate::parent_link::ParentLink;
 use crate::physics::{
     self, BodyHandle, Collider, ColliderHandle, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
@@ -109,6 +109,9 @@ pub struct GameCore {
     camera: Camera,
 }
 
+/// A sprite's scale factors and drawing offset.
+type Adjustment = ((f32, f32), (f32, f32));
+
 impl GameCore {
     pub fn new() -> Self {
         let mut components = ComponentStore::default();
@@ -118,6 +121,12 @@ impl GameCore {
         components
             .register::<ParentLink>("parent")
             .expect("parent is registered once");
+        components
+            .register::<Scale>("scale")
+            .expect("scale is registered once");
+        components
+            .register::<Offset>("offset")
+            .expect("offset is registered once");
         Self {
             world: hecs::World::new(),
             components: Arc::new(RwLock::new(components)),
@@ -248,6 +257,8 @@ impl GameCore {
             EntityOp::Reset => self.reset_session(),
             EntityOp::ClearTilemap => self.clear_tilemap(),
             EntityOp::RemoveCollider { entity_id } => self.remove_collider(entity_id),
+            EntityOp::SetPosition { entity_id, x, y } => self.set_position(entity_id, x, y),
+            EntityOp::SetCameraZoom { zoom } => self.camera.set_zoom(zoom),
             EntityOp::SetComponent {
                 entity_id,
                 name,
@@ -471,6 +482,53 @@ impl GameCore {
             self.backend_mut(world_body.world)
                 .set_velocity(world_body.body, Vec2::new(vx, vy));
         }
+    }
+
+    /// Teleports an entity; a no-op for an unknown one or a position that
+    /// is not a number.
+    fn set_position(&mut self, entity_id: u32, x: f32, y: f32) {
+        if !(x.is_finite() && y.is_finite()) {
+            return;
+        }
+        let Some(&entity) = self.entities.get(&entity_id) else {
+            return;
+        };
+        if let Ok(mut transform) = self.world.get::<&mut Transform>(entity) {
+            transform.x = x;
+            transform.y = y;
+        }
+        let bodies = self
+            .world
+            .get::<&Collider>(entity)
+            .map(|collider| collider.bodies.clone())
+            .unwrap_or_default();
+        for body in bodies {
+            let backend = self.backend_mut(body.world);
+            let velocity = backend.velocity(body.body).unwrap_or(Vec2::ZERO);
+            backend.set_body_state(body.body, Vec2::new(x, y), velocity);
+        }
+    }
+
+    /// How the `scale` and `offset` components change each sprite's drawing.
+    fn sprite_adjustments(&self) -> HashMap<hecs::Entity, Adjustment> {
+        let store = self.components();
+        let mut adjusted = HashMap::new();
+        let ids = store
+            .entities_with("scale")
+            .chain(store.entities_with("offset"));
+        for id in ids {
+            let Some(&entity) = self.entities.get(&id) else {
+                continue;
+            };
+            let scale = store
+                .get_typed::<Scale>(id, "scale")
+                .map_or((1.0, 1.0), |scale| scale.factors());
+            let offset = store
+                .get_typed::<Offset>(id, "offset")
+                .map_or((0.0, 0.0), |offset| offset.world());
+            adjusted.insert(entity, (scale, offset));
+        }
+        adjusted
     }
 
     fn set_collision_filter(&mut self, entity_id: u32, filter: CollisionFilter) {
@@ -1024,7 +1082,8 @@ impl GameCore {
                 tint: (255, 255, 255, 255),
             });
         }
-        for (_, (transform, animation, tint)) in self
+        let adjustments = self.sprite_adjustments();
+        for (entity, (transform, animation, tint)) in self
             .world
             .query::<(&Transform, &SpriteAnimation, &SpriteTint)>()
             .iter()
@@ -1034,13 +1093,21 @@ impl GameCore {
             // — without this conversion the visible sprite sits offset from
             // its actual collider, so contact with other colliders looks
             // wrong even though the physics underneath is already correct.
-            let (dst_x, dst_y) = animation.draw_origin(transform.x, transform.y);
+            let (mut dst_x, mut dst_y) = animation.draw_origin(transform.x, transform.y);
+            let (mut dst_w, mut dst_h) = (animation.draw_w, animation.draw_h);
+            if let Some(&((sx, sy), (ox, oy))) = adjustments.get(&entity) {
+                // Scaled around the entity, then moved.
+                dst_x = transform.x + (dst_x - transform.x) * sx + ox;
+                dst_y = transform.y + (dst_y - transform.y) * sy + oy;
+                dst_w = (dst_w as f32 * sx).round() as u32;
+                dst_h = (dst_h as f32 * sy).round() as u32;
+            }
             self.publish(DrawSprite {
                 id: animation.sprite_id,
                 dst_x: dst_x as i32,
                 dst_y: dst_y as i32,
-                dst_w: animation.draw_w,
-                dst_h: animation.draw_h,
+                dst_w,
+                dst_h,
                 src_x: animation.current_src_x(),
                 src_y: animation.current_src_y(),
                 src_w: animation.frame_w,
@@ -1206,6 +1273,7 @@ impl Handler for GameCore {
                         | EntityOp::Reset
                         | EntityOp::ClearTilemap
                         | EntityOp::RemoveCollider { .. }
+                        | EntityOp::SetPosition { .. }
                 ) || matches!(&op, EntityOp::SetComponent { name, .. } | EntityOp::RemoveComponent { name, .. } if name == "collision" || name == "parent");
                 let velocity = match &op {
                     EntityOp::SetVelocity { entity_id, vx, vy } => Some((*entity_id, (*vx, *vy))),
