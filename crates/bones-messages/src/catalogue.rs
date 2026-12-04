@@ -12,7 +12,7 @@ use crate::{
     actions, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
     install, instance, lifecycle, os, tray,
 };
-use crate::{game, persistence, renderer, tick, ui, web, window, window_manager};
+use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
 /// Every core topic, in the order `wit/wire-format.md` specifies them.
@@ -31,6 +31,15 @@ pub const TOPICS: &[&str] = &[
     input::MouseMove::TOPIC,
     input::MouseWheel::TOPIC,
     input::Text::TOPIC,
+    audio::Pause::TOPIC,
+    effects::Pause::TOPIC,
+    states::Push::TOPIC,
+    states::Replace::TOPIC,
+    states::Reset::TOPIC,
+    states::Pop::TOPIC,
+    states::Entered::TOPIC,
+    states::Exited::TOPIC,
+    states::Changed::TOPIC,
     input::GamepadConnected::TOPIC,
     input::GamepadDisconnected::TOPIC,
     input::GamepadButtonDown::TOPIC,
@@ -216,6 +225,14 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         input::MouseMove::TOPIC => check::<input::MouseMove>(payload),
         input::MouseWheel::TOPIC => check::<input::MouseWheel>(payload),
         input::Text::TOPIC => check::<input::Text>(payload),
+        effects::Pause::TOPIC => check::<effects::Pause>(payload),
+        states::Push::TOPIC => check::<states::Push>(payload),
+        states::Replace::TOPIC => check::<states::Replace>(payload),
+        states::Reset::TOPIC => check::<states::Reset>(payload),
+        states::Pop::TOPIC => check::<states::Pop>(payload),
+        states::Entered::TOPIC => check::<states::Entered>(payload),
+        states::Exited::TOPIC => check::<states::Exited>(payload),
+        states::Changed::TOPIC => check::<states::Changed>(payload),
         input::GamepadConnected::TOPIC => check::<input::GamepadConnected>(payload),
         input::GamepadDisconnected::TOPIC => check::<input::GamepadDisconnected>(payload),
         input::GamepadButtonDown::TOPIC => check::<input::GamepadButtonDown>(payload),

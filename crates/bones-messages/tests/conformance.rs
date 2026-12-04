@@ -175,6 +175,45 @@ fn vectors() -> Vec<Vector> {
         ),
         vector(&MouseWheel { x: 0.0, y: 1.0 }, "x=0;y=1"),
         vector(&bones_messages::input::Text { text: "Ada" }, "text=Ada"),
+        vector(&bones_messages::audio::Pause { paused: true }, "paused=true"),
+        vector(&bones_messages::effects::Pause { paused: true }, "paused=true"),
+        vector(
+            &bones_messages::states::Push {
+                pauses: 1,
+                name: "pause",
+            },
+            "pauses=1;name=pause",
+        ),
+        vector(
+            &bones_messages::states::Replace {
+                pauses: 0,
+                name: "play",
+            },
+            "pauses=0;name=play",
+        ),
+        vector(
+            &bones_messages::states::Reset {
+                pauses: 1,
+                name: "start",
+            },
+            "pauses=1;name=start",
+        ),
+        vector(&bones_messages::states::Pop { name: "pause" }, "name=pause"),
+        vector(
+            &bones_messages::states::Entered { name: "pause" },
+            "name=pause",
+        ),
+        vector(
+            &bones_messages::states::Exited { name: "pause" },
+            "name=pause",
+        ),
+        vector(
+            &bones_messages::states::Changed {
+                paused: 7,
+                stack: "play",
+            },
+            "paused=7;stack=play",
+        ),
         vector(
             &bones_messages::game_ui::Strings {
                 language: "en",

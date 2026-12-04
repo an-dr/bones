@@ -39,6 +39,12 @@ impl<'a> DecodeMessage<'a> for Play<'a> {
 }
 
 wire_message!(
+    /// Freezes every effect where it is, or lets them go on.
+    Pause, "effects/pause", { /// Whether effects hold still.
+    paused: bool, }
+);
+
+wire_message!(
     /// Stops an effect instance.
     Stop, "effects/stop", { /// Instance id.
     id: u32, }

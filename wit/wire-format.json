@@ -123,6 +123,37 @@
           }
         },
         {
+          "topics": ["states/push", "states/replace", "states/reset"],
+          "description": "Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.",
+          "payload": { "fields": [
+            { "name": "pauses", "type": "u8", "meaning": "what the state pauses, as bits: 1 the world, 2 effects, 4 sound" },
+            { "name": "name", "type": "str-rest", "meaning": "the state's name" }
+          ] }
+        },
+        {
+          "topics": ["states/pop"],
+          "description": "Removes the top state if it has this name; an empty name removes any.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["states/entered", "states/exited"],
+          "description": "A state joined or left the stack.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["states/changed"],
+          "description": "The state stack after a change.",
+          "payload": { "fields": [
+            { "name": "paused", "type": "u8", "meaning": "what the stack pauses, as bits" },
+            { "name": "stack", "type": "str-rest", "meaning": "the names bottom to top, one per line" }
+          ] }
+        },
+        {
+          "topics": ["effects/pause", "audio/pause"],
+          "description": "Freezes effects and particles, or holds sound effects and voices; music plays on.",
+          "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
+        },
+        {
           "topics": ["input/text"],
           "description": "Characters the player typed, as the keyboard layout and input method make them.",
           "payload": { "fields": [{ "name": "text", "type": "str-rest", "meaning": "the typed characters" }] }

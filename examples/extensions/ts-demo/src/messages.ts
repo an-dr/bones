@@ -72,6 +72,55 @@ export interface InputMouseMove {
   dy: number;
 }
 
+/** `states/push` */
+export interface StatesPush {
+  pauses: number;
+  name: string;
+}
+
+/** `states/replace` */
+export interface StatesReplace {
+  pauses: number;
+  name: string;
+}
+
+/** `states/reset` */
+export interface StatesReset {
+  pauses: number;
+  name: string;
+}
+
+/** `states/pop` */
+export interface StatesPop {
+  name: string;
+}
+
+/** `states/entered` */
+export interface StatesEntered {
+  name: string;
+}
+
+/** `states/exited` */
+export interface StatesExited {
+  name: string;
+}
+
+/** `states/changed` */
+export interface StatesChanged {
+  paused: number;
+  stack: string;
+}
+
+/** `effects/pause` */
+export interface EffectsPause {
+  paused: boolean;
+}
+
+/** `audio/pause` */
+export interface AudioPause {
+  paused: boolean;
+}
+
 /** `input/text` */
 export interface InputText {
   text: string;
@@ -1028,6 +1077,15 @@ export interface Messages {
   "input/mouse-down": InputMouseDown;
   "input/mouse-up": InputMouseUp;
   "input/mouse-move": InputMouseMove;
+  "states/push": StatesPush;
+  "states/replace": StatesReplace;
+  "states/reset": StatesReset;
+  "states/pop": StatesPop;
+  "states/entered": StatesEntered;
+  "states/exited": StatesExited;
+  "states/changed": StatesChanged;
+  "effects/pause": EffectsPause;
+  "audio/pause": AudioPause;
   "input/text": InputText;
   "input/mouse-wheel": InputMouseWheel;
   "input/gamepad-connected": InputGamepadConnected;
@@ -1182,6 +1240,15 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "input/mouse-down": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-up": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-move": [["x", "f32"], ["y", "f32"], ["dx", "f32"], ["dy", "f32"]],
+  "states/push": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/replace": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/reset": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/pop": [["name", "str-rest"]],
+  "states/entered": [["name", "str-rest"]],
+  "states/exited": [["name", "str-rest"]],
+  "states/changed": [["paused", "u8"], ["stack", "str-rest"]],
+  "effects/pause": [["paused", "bool"]],
+  "audio/pause": [["paused", "bool"]],
   "input/text": [["text", "str-rest"]],
   "input/mouse-wheel": [["x", "f32"], ["y", "f32"]],
   "input/gamepad-connected": [["id", "u32"]],

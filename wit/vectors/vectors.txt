@@ -42,6 +42,24 @@ input/mouse-wheel 000000000000803f x=0;y=1
 
 input/text 416461 text=Ada
 
+audio/pause 01 paused=true
+
+effects/pause 01 paused=true
+
+states/push 017061757365 pauses=1;name=pause
+
+states/replace 00706c6179 pauses=0;name=play
+
+states/reset 017374617274 pauses=1;name=start
+
+states/pop 7061757365 name=pause
+
+states/entered 7061757365 name=pause
+
+states/exited 7061757365 name=pause
+
+states/changed 07706c6179 paused=7;stack=play
+
 game-ui/strings 0200656e7b227374617274223a225374617274227d language=en;table={"start":"Start"}
 
 game-ui/language 7275 code=ru

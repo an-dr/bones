@@ -31,6 +31,7 @@ pub mod lifecycle;
 pub mod os;
 pub mod persistence;
 pub mod renderer;
+pub mod states;
 pub mod tick;
 pub mod tray;
 pub mod ui;
