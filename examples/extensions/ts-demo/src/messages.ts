@@ -661,6 +661,48 @@ export interface EffectsScriptEffect {
   name: string;
 }
 
+/** `audio/play-on` */
+export interface AudioPlayOn {
+  id: number;
+  volume: number;
+  bus: string;
+}
+
+/** `audio/play-at` */
+export interface AudioPlayAt {
+  id: number;
+  volume: number;
+  x: number;
+  y: number;
+  range: number;
+}
+
+/** `audio/set-listener` */
+export interface AudioSetListener {
+  x: number;
+  y: number;
+}
+
+/** `audio/set-bus` */
+export interface AudioSetBus {
+  volume: number;
+  muted: boolean;
+  bus: string;
+}
+
+/** `audio/bus` */
+export interface AudioBus {
+  volume: number;
+  muted: boolean;
+  bus: string;
+}
+
+/** `audio/duck` */
+export interface AudioDuck {
+  level: number;
+  seconds: number;
+}
+
 /** `audio/load-sound` */
 export interface AudioLoadSound {
   id: number;
@@ -1021,6 +1063,12 @@ export interface Messages {
   "effects/play": EffectsPlay;
   "effects/stop": EffectsStop;
   "effects/script-effect": EffectsScriptEffect;
+  "audio/play-on": AudioPlayOn;
+  "audio/play-at": AudioPlayAt;
+  "audio/set-listener": AudioSetListener;
+  "audio/set-bus": AudioSetBus;
+  "audio/bus": AudioBus;
+  "audio/duck": AudioDuck;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -1160,6 +1208,12 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
   "effects/stop": [["id", "u32"]],
   "effects/script-effect": [["name", "str-rest"]],
+  "audio/play-on": [["id", "u32"], ["volume", "f32"], ["bus", "str-rest"]],
+  "audio/play-at": [["id", "u32"], ["volume", "f32"], ["x", "f32"], ["y", "f32"], ["range", "f32"]],
+  "audio/set-listener": [["x", "f32"], ["y", "f32"]],
+  "audio/set-bus": [["volume", "f32"], ["muted", "bool"], ["bus", "str-rest"]],
+  "audio/bus": [["volume", "f32"], ["muted", "bool"], ["bus", "str-rest"]],
+  "audio/duck": [["level", "f32"], ["seconds", "f32"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

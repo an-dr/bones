@@ -1194,6 +1194,66 @@ The sender implements the effect of this name; effects calls it directly to star
 
 ## `audio/*`
 
+### `audio/play-on`
+
+Plays a loaded sound once on a mixer bus.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | |
+| `volume` | `f32` | |
+| `bus` | `str-rest` | sfx, voice, or music |
+
+### `audio/play-at`
+
+Plays a loaded sound from a place in the world, quieter with distance and panned.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | |
+| `volume` | `f32` | |
+| `x` | `f32` | |
+| `y` | `f32` | |
+| `range` | `f32` | world units |
+
+### `audio/set-listener`
+
+Where the world is heard from.
+
+| Field | Type |
+| --- | --- |
+| `x` | `f32` |
+| `y` | `f32` |
+
+### `audio/set-bus`
+
+Sets a mixer bus, remembered for the next start.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `volume` | `f32` | 0 to 1 |
+| `muted` | `bool` | |
+| `bus` | `str-rest` | master, music, sfx, or voice |
+
+### `audio/bus`
+
+A mixer bus as it is: at start and after a change.
+
+| Field | Type |
+| --- | --- |
+| `volume` | `f32` |
+| `muted` | `bool` |
+| `bus` | `str-rest` |
+
+### `audio/duck`
+
+Lowers the music for a while.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `level` | `f32` | 0 to 1 |
+| `seconds` | `f32` | |
+
 ### `audio/load-sound`
 
 | Field | Type | Meaning |

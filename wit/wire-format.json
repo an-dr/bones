@@ -1141,6 +1141,36 @@
       "name": "audio/*",
       "entries": [
         {
+          "topics": ["audio/play-on"],
+          "description": "Plays a loaded sound once on a mixer bus.",
+          "payload": { "fields": [ {"name": "id", "type": "u32"}, {"name": "volume", "type": "f32"}, {"name": "bus", "type": "str-rest", "meaning": "sfx, voice, or music"} ] }
+        },
+        {
+          "topics": ["audio/play-at"],
+          "description": "Plays a loaded sound from a place in the world, quieter with distance and panned.",
+          "payload": { "fields": [ {"name": "id", "type": "u32"}, {"name": "volume", "type": "f32"}, {"name": "x", "type": "f32"}, {"name": "y", "type": "f32"}, {"name": "range", "type": "f32", "meaning": "world units"} ] }
+        },
+        {
+          "topics": ["audio/set-listener"],
+          "description": "Where the world is heard from.",
+          "payload": { "fields": [ {"name": "x", "type": "f32"}, {"name": "y", "type": "f32"} ] }
+        },
+        {
+          "topics": ["audio/set-bus"],
+          "description": "Sets a mixer bus, remembered for the next start.",
+          "payload": { "fields": [ {"name": "volume", "type": "f32", "meaning": "0 to 1"}, {"name": "muted", "type": "bool"}, {"name": "bus", "type": "str-rest", "meaning": "master, music, sfx, or voice"} ] }
+        },
+        {
+          "topics": ["audio/bus"],
+          "description": "A mixer bus as it is: at start and after a change.",
+          "payload": { "fields": [ {"name": "volume", "type": "f32"}, {"name": "muted", "type": "bool"}, {"name": "bus", "type": "str-rest"} ] }
+        },
+        {
+          "topics": ["audio/duck"],
+          "description": "Lowers the music for a while.",
+          "payload": { "fields": [ {"name": "level", "type": "f32", "meaning": "0 to 1"}, {"name": "seconds", "type": "f32"} ] }
+        },
+        {
           "topics": ["audio/load-sound"],
           "payload": {
             "fields": [
