@@ -617,6 +617,48 @@ The topic is the whole message.
 | `x`, `y` | `f32` each | window coordinate |
 | `dx`, `dy` | `f32` each | movement since the previous event |
 
+### `states/push`, `states/replace`, `states/reset`
+
+Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `pauses` | `u8` | what the state pauses, as bits: 1 the world, 2 effects, 4 sound |
+| `name` | `str-rest` | the state's name |
+
+### `states/pop`
+
+Removes the top state if it has this name; an empty name removes any.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `states/entered`, `states/exited`
+
+A state joined or left the stack.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `states/changed`
+
+The state stack after a change.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `paused` | `u8` | what the stack pauses, as bits |
+| `stack` | `str-rest` | the names bottom to top, one per line |
+
+### `effects/pause`, `audio/pause`
+
+Freezes effects and particles, or holds sound effects and voices; music plays on.
+
+| Field | Type |
+| --- | --- |
+| `paused` | `bool` |
+
 ### `input/text`
 
 Characters the player typed, as the keyboard layout and input method make them.
