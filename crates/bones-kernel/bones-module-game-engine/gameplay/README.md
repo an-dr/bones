@@ -103,11 +103,39 @@ A machine's movement proposes at priority `5`: above the built-in movement, belo
 
 `sense` (`{near, far}`) announces `target.near` and `target.far` about its entity.
 
+## Tweens and timers
+
+`tween` changes values over time and `timer` announces `timer.<name>`; each takes one entry or an array. This pickup fades in once and bobs for good:
+
+```json
+"components": {
+  "tween": [
+    {"property": "alpha", "from": 0, "to": 255, "duration": 0.5},
+    {"property": "offset", "to": [0, -6], "duration": 0.6, "ease": "quad_in_out", "repeat": "forever", "yoyo": true}
+  ],
+  "timer": {"name": "sparkle", "after": 2, "repeat": true}
+}
+```
+
+| Tween field         | Meaning                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `property`          | `alpha` and `tint` (the sprite's), `scale` and `offset` (components game-core draws by), `position` (moves the entity), `zoom` (the following camera's), or `value` |
+| `from`, `to`        | a number, or `[r, g, b, a]` or `[x, y]`; without `from` it starts from the property's untouched value, a position from where the entity is                          |
+| `duration`, `delay` | seconds                                                                                                                                                             |
+| `ease`              | `linear`, or `quad`, `cubic`, `back`, `elastic` with `_in`, `_out`, or `_in_out`                                                                                    |
+| `repeat`            | extra passes, or `"forever"`                                                                                                                                        |
+| `yoyo`              | every second pass runs backwards                                                                                                                                    |
+| `name`              | announces `tween.done`, and labels `value`                                                                                                                          |
+
+A `value` tween is how an owner animates its own numbers, such as a game screen's: each frame announces `tween.value` with `{name, value}`. `gameplay/tween` and `gameplay/timer` attach the same without a component.
+
 ## Topics
 
 | Topic                       | Direction | Meaning                                                               |
 | --------------------------- | --------- | --------------------------------------------------------------------- |
 | `gameplay/script-behaviour` | in        | the sender implements the behaviours of a component name              |
+| `gameplay/tween`            | in        | attach tweens to an entity                                            |
+| `gameplay/timer`            | in        | attach timers to an entity                                            |
 | `gameplay/actor`            | in        | declare or replace an entity's behaviours                             |
 | `gameplay/remove`           | in        | drop an actor; the entity stays                                       |
 | `gameplay/target`           | in        | add an entity actors pursue and hurt                                  |
