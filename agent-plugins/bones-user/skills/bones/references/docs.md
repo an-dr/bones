@@ -559,6 +559,15 @@ Published by the engine each frame to `core/tick` subscribers (ADR-004).
 | --- | --- | --- |
 | `dt` | `f32` | seconds since the previous tick |
 
+### `core/phase`
+
+Ordered game frame phase; tick runs during physics.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `phase` | `u8` | `0` input, `1` pre-physics, `2` physics, `3` post-physics, `4` presentation |
+| `dt` | `f32` | |
+
 ### `core/lifecycle`
 
 Published by the engine when an extension's state changes.
@@ -1208,6 +1217,18 @@ What is on screen, published whenever it changes: every shown screen's layout du
 | --- | --- | --- |
 | `text` | `str-rest` | one line per visible node |
 
+## `game/*`
+
+### `game/event`
+
+A named game event with optional entity and JSON data.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `str` | |
+| `entity` | `u32` | zero when no entity is associated |
+| `data` | `str-rest` | JSON event data |
+
 ## `gameplay/*`
 
 ### `gameplay/actor`
@@ -1550,6 +1571,24 @@ A burst of square particles in world space, flying outward and fading over `life
 | `b` | `u8` | |
 | `a` | `u8` | starting opacity |
 
+### `effects/play`
+
+Starts or replaces an effect instance.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `str` | |
+| `id` | `u32` | |
+| `params` | `str-rest` | JSON parameters |
+
+### `effects/stop`
+
+Stops an effect instance by id.
+
+| Field | Type |
+| --- | --- |
+| `id` | `u32` |
+
 ## `audio/*`
 
 ### `audio/load-sound`
@@ -1597,6 +1636,9 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 10 | set-sprite-tint | `entity_id`: `u32`; `r`, `g`, `b`, `a`: `u8` |
 | 11 | set-sprite-source | `entity_id`, `source_x`, `source_y`: `u32`; `pivot_x`, `pivot_y`: `f32` |
 | 12 | shake-camera | `amplitude`, `duration`: `f32` |
+| 13 | set-component | `entity_id`: `u32`; `name`: `str`; `json`: `str-rest` |
+| 14 | remove-component | `entity_id`: `u32`; `name`: `str-rest` |
+| 15 | clear-tilemap | none |
 
 #### spawn
 
@@ -2108,7 +2150,17 @@ Request and result for the application's installation on this machine: placing i
 
 ## Direct-send endpoints
 
-A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply. Three endpoints are core-owned.
+A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.
+
+### `game-core`
+
+Queries named entity components and world geometry.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `query` | `str-rest` | JSON query object |
+
+An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string.
 
 ### `persistence`, `persistence/save`
 
