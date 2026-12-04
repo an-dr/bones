@@ -51,6 +51,7 @@ if action.owner == MY_NAME && action.screen == "pause" {
 | --- | --- | --- |
 | `game-ui/show` | owner | Shows a screen under a name, or replaces its document. The sender owns it. |
 | `game-ui/hide` | owner | Removes one of the sender's screens. |
+| `game-ui/image` | owner | Gives the sender's screens a PNG image by name; sending a name again replaces it. |
 | `game-ui/set` | owner | Sets a bound value: bool, number, text, or a list of records as a JSON array. A value may be set before the screen is shown. |
 | `game-ui/action` | module | A button was activated, or Back pressed, on a screen; names the owner and the screen. |
 | `game-ui/frame` | module | Every shown screen's layout dump, bottom first, whenever it changes. |
@@ -90,7 +91,7 @@ Every node has `"type"` and any of the [common fields](#common-fields).
 | `label` | `text` | Text. Supports [bindings](#bindings). |
 | `button` | `text`, `action`, `disabled` | Focusable; sends `action` when activated |
 | `bar` | `value`, `max`, `fill` | Progress or health bar; `fill` is the filled part's colour |
-| `image` | `image`, `src` | A registered image (`ui.register_image`), optionally a source rectangle `[x, y, w, h]` |
+| `image` | `image`, `src` | An image the owner sent with `game-ui/image`, optionally a source rectangle `[x, y, w, h]` |
 | `spacer` | — | Empty space. Give it `grow: 1` to push siblings apart. |
 | `list` | `items`, `template`, `direction` | Repeats `template` for every record of the list value `items` (`"column"` or `"row"`) |
 
@@ -175,7 +176,12 @@ bus::publish(&Set {
 
 - A default font is embedded ([Hack](fonts/Hack-LICENSE.txt), MIT). With `Ui` directly, `ui.load_font("title", ttf_bytes)` adds another, and `"font": "title"` uses it; the module has no topic for fonts yet.
 - Glyphs are rasterised into an atlas on first use ([fontdue](https://github.com/mooman219/fontdue)). Layout uses the font's real metrics, so text never overflows its measured box.
-- With `Ui` directly, `ui.register_image("coin", ImageInfo { sprite: 42, width: 16, height: 16 })` makes a sprite available as `"image": "coin"`. The module does not draw images yet.
+- An owner sends `game-ui/image` with a name and PNG bytes; every screen it shows can then use `"image": "coin"`. The module decodes the PNG once and uploads it as its own UI texture, because the draw-target cannot reach the renderer's sprites. An owner's images go when it stops.
+- With `Ui` directly, `ui.register_image("coin", ImageInfo { sprite: 42, width: 16, height: 16 })` registers an image by size for layout and `diagnostics`.
+
+## Localisation
+
+Bind every visible string (`"text": "{t.start}"`) and set the values from the game's own string table for the chosen language. Switching language is setting the values again; layouts follow the new text widths.
 
 ## Checking a screen without the game
 
@@ -198,4 +204,4 @@ In a running game, `game-ui/frame` carries the same text for every shown screen,
 
 ## Not yet
 
-Images (the draw-target cannot reach the renderer's sprites yet), text rasterised at the window's scale, animation and transitions, rich text, text input, scrolling, localisation, and a layout language. A layout language can compile to the same document model.
+Text rasterised at the window's scale, animation and transitions, rich text, text input, scrolling, a built-in string table, and a layout language. A layout language can compile to the same document model.

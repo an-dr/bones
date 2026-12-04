@@ -67,6 +67,7 @@ Most readers want the [architecture chapter](../architecture/index.md) instead. 
 | [057](ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)                                        | Gameplay behaviours are a module configured by data                        | active                                                                                                                                               |
 | [058](ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)                                | Areas are data with optional scripts behind a versioned API                | active                                                                                                                                               |
 | [059](ADR-059-the-game-engine-is-one-composed-module.md)                                                     | The game engine is one composed module                                     | active                                                                                                                                               |
+| [060](ADR-060-game-engine-parts-for-input-effects-and-world-state.md)                                                     | Game engine parts for input, effects, and world state                                     | active                                                                                                                                               |
 
 ## The two reversals
 
