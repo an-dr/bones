@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "sections": {
+    "workflow": {
+      "schemaVersion": 1,
+      "flow": "Vibe",
+      "phase": "COMMIT",
+      "baseBranch": "main",
+      "baseCommit": "c4c139bbf4814e806a912cf784320ccbdb868eeb",
+      "featureBranch": "feature/game-engine-extensibility",
+      "requirements": {
+        "goal": "Implement the game engine extensibility roadmap",
+        "constraints": null,
+        "done": null,
+        "outOfScope": null
+      },
+      "currentIncrementId": null,
+      "commitBaseline": null,
+      "increments": [],
+      "requests": [],
+      "questions": [],
+      "approvals": [],
+      "history": [
+        {
+          "at": "2026-12-04T18:43:39.6835090Z",
+          "action": "start",
+          "detail": "Started Vibe workflow."
+        },
+        {
+          "at": "2026-12-04T18:44:07.2594410Z",
+          "action": "set-branch",
+          "detail": "Reassigned work branch None -> feature/game-engine-extensibility."
+        },
+        {
+          "at": "2026-12-04T18:44:28.6658550Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T18:45:38.7177100Z",
+          "action": "add-note",
+          "detail": "Notebook #1 (decision)."
+        },
+        {
+          "at": "2026-12-04T18:45:56.9901100Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T19:14:04.7961150Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T19:14:11.1608720Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T20:16:14.8792090Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T20:16:22.3845470Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T20:36:58.6838730Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T20:36:59.5451890Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T20:37:13.5612260Z",
+          "action": "return-to-build",
+          "detail": "Returned from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-04T20:47:52.7338090Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T20:47:53.5764500Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T20:47:54.5264670Z",
+          "action": "add-note",
+          "detail": "Notebook #2 (result)."
+        },
+        {
+          "at": "2026-12-04T20:55:55.0169210Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T20:55:55.9124340Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:03:49.8116720Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:03:50.6578710Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:14:29.2834310Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:14:30.5192690Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:20:42.5997190Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:20:43.7355290Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:28:22.4376600Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:28:23.2335550Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:36:31.2703370Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:36:31.9931520Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:44:05.0219610Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:44:05.7643930Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T21:53:39.2540040Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T21:53:40.0821860Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T22:03:03.8549530Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T22:03:04.6907100Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T22:12:27.9750450Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T22:12:29.0349750Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T22:59:52.7232870Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T22:59:53.9074250Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-04T23:01:45.1185990Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-04T23:01:45.9604490Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-04T23:01:46.8026260Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to HANDOVER."
+        },
+        {
+          "at": "2026-12-04T23:03:24.1606540Z",
+          "action": "add-note",
+          "detail": "Notebook #3 (result)."
+        },
+        {
+          "at": "2026-12-04T23:03:25.0172200Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-04T23:03:25.8302390Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-05T11:30:00.6302170Z",
+          "action": "return-to-build",
+          "detail": "Returned from HANDOVER to BUILD."
+        },
+        {
+          "at": "2026-12-05T11:30:01.8184390Z",
+          "action": "add-note",
+          "detail": "Notebook #4 (decision)."
+        },
+        {
+          "at": "2026-12-05T11:31:47.4462330Z",
+          "action": "add-note",
+          "detail": "Notebook #5 (decision)."
+        },
+        {
+          "at": "2026-12-05T12:02:49.0187830Z",
+          "action": "add-note",
+          "detail": "Notebook #6 (result)."
+        },
+        {
+          "at": "2026-12-05T12:02:50.2871320Z",
+          "action": "add-note",
+          "detail": "Notebook #7 (decision)."
+        },
+        {
+          "at": "2026-12-05T12:02:51.6715410Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-05T12:02:52.9532740Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-05T12:02:54.2104310Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's files."
+        },
+        {
+          "at": "2026-12-05T12:03:10.5188050Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-05T12:03:11.7443560Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-05T13:35:52.3180230Z",
+          "action": "return-to-build",
+          "detail": "Returned from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-05T13:35:54.0846920Z",
+          "action": "add-note",
+          "detail": "Notebook #8 (result)."
+        },
+        {
+          "at": "2026-12-05T13:42:49.1304780Z",
+          "action": "add-note",
+          "detail": "Notebook #9 (result)."
+        },
+        {
+          "at": "2026-12-05T13:42:50.3168050Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-05T13:42:51.4566550Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-05T13:42:52.6984180Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-05T13:42:53.9274140Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-05T14:09:22.4889820Z",
+          "action": "return-to-build",
+          "detail": "Returned from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-05T14:09:23.7664920Z",
+          "action": "add-note",
+          "detail": "Notebook #10 (decision)."
+        },
+        {
+          "at": "2026-12-05T18:20:07.7931980Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-05T18:20:09.5028710Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-05T18:20:25.0095210Z",
+          "action": "add-note",
+          "detail": "Notebook #11 (result)."
+        },
+        {
+          "at": "2026-12-05T18:20:26.7543620Z",
+          "action": "add-note",
+          "detail": "Notebook #12 (result)."
+        },
+        {
+          "at": "2026-12-05T18:37:46.5538300Z",
+          "action": "add-note",
+          "detail": "Notebook #13 (result)."
+        },
+        {
+          "at": "2026-12-05T18:37:47.8401240Z",
+          "action": "add-note",
+          "detail": "Notebook #14 (decision)."
+        },
+        {
+          "at": "2026-12-05T18:37:49.0242880Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's done."
+        },
+        {
+          "at": "2026-12-05T18:37:50.2833920Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
+        },
+        {
+          "at": "2026-12-05T18:38:12.4523380Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-05T18:38:13.6614080Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        }
+      ],
+      "handoff": {
+        "next": [
+          "Await result approval of the docs work",
+          "Option: schema-generate gameplay behaviour params, state/tween fields, input player config (needs schemars on gameplay and input types)",
+          "After approval: bump vendor/bones in the game repo"
+        ],
+        "done": [
+          "Phase 1 topic tables (wire-format descriptions, topics blocks)",
+          "Phase 2 snippets: every Rust block compiled from examples/guide",
+          "Phase 3 schemas: area.json and game-ui document tables from schemas/"
+        ],
+        "files": [
+          "docs/user-guide/",
+          "docs/developer-guide/documentation.md",
+          "agent-plugins/",
+          "xtask/src/plugin_docs.rs"
+        ]
+      },
+      "notebook": [
+        {
+          "number": 1,
+          "at": "2026-12-04T18:45:38.7176090Z",
+          "kind": "decision",
+          "text": "Use JSON on the wire and a cached typed native view: a release Rust microbenchmark over 500 three-field actors and 10000 passes measured 1.249 s for cloning and deserializing JSON versus 13.05 ms for typed values. This is not a full-engine benchmark.",
+          "evidence": [
+            "C:/Users/mail/AppData/Local/Temp/bones-component-measure/src/main.rs"
+          ]
+        },
+        {
+          "number": 2,
+          "at": "2026-12-04T20:47:54.5263940Z",
+          "kind": "result",
+          "text": "Engine crates and 72 game tests pass with built-ins hosted on the behaviour contract; clippy clean.",
+          "evidence": [
+            "cargo test",
+            "cargo clippy -D warnings"
+          ]
+        },
+        {
+          "number": 3,
+          "at": "2026-12-04T23:03:24.1606050Z",
+          "kind": "result",
+          "text": "cargo xtask test passed after devtools stopped recording core/phase; phases had pushed traffic out of the recording"
+        },
+        {
+          "number": 4,
+          "at": "2026-12-05T11:30:01.8184390Z",
+          "kind": "decision",
+          "text": "User withholds the result approval until bones has proper docs: split docs by audience into user-guide (engine users, educational, per-module with examples) and developer-guide (engine developers); media lives in a folder named after the Markdown file that uses it, with docs/README/ for the root README as the one exception; AI instructions separate bones-user and bones-dev and give each the skills it needs. Continued in the same Vibe flow on the same branch."
+        },
+        {
+          "number": 5,
+          "at": "2026-12-05T11:31:47.4462330Z",
+          "kind": "decision",
+          "text": "Docs layout: docs/README/ holds the root README's images; docs/user-guide/ (concepts, tools, app modules, extensions, game engine; one educational page per module: idea, try it, how-to, reference, limits) and docs/developer-guide/ (architecture, design, adr, use-cases, contributing, code-style, roadmap). User-facing reference moves out of crate READMEs into the guide; crate READMEs keep what working on the crate needs. Any other page's media sits in a folder named after the page, beside it. No ADR: documentation layout is a process choice, recorded in the developer guide's documentation page."
+        },
+        {
+          "number": 6,
+          "at": "2026-12-05T12:02:49.0187830Z",
+          "kind": "result",
+          "text": "User guide complete: concepts, every app module, every game engine part, extensions (index, wasm, lua), tools (devtools, testing); crate READMEs slimmed to working-on content; all doc links resolve; markdown checks pass; cargo test -p xtask and cargo xtask plugins pass"
+        },
+        {
+          "number": 7,
+          "at": "2026-12-05T12:02:50.2871320Z",
+          "kind": "decision",
+          "text": "bones-user references split by topic (start, app, game-engine, extensions, testing, wire-format) generated by cargo xtask plugin-docs; tests fail when a guide page is in no topic or a stale reference remains; Lua guests have no file watcher, so docs say the application triggers reload"
+        },
+        {
+          "number": 8,
+          "at": "2026-12-05T13:35:54.0846920Z",
+          "kind": "result",
+          "text": "Coverage probe: 27 of 171 core topics are not named in the user guide (gfx/*, input/*, renderer/*, window/close-requested, core/extensions/unload|reload); all 24 kernel features are named"
+        },
+        {
+          "number": 9,
+          "at": "2026-12-05T13:42:49.1304780Z",
+          "kind": "result",
+          "text": "Doc enforcement built: xtask docs_coverage test (all 171 wire topics/endpoints and 24 kernel features named in the guide; negative check fails as expected), cargo xtask check-docs CI warning (fires on 74ec68d), bones-dev skill requires guide update; drawing-and-input page added and its example compiles for wasm32-wasip2; found and fixed native bus.publish(&msg) snippets (native Bus takes an Envelope) and the persistence save description"
+        },
+        {
+          "number": 10,
+          "at": "2026-12-05T14:09:23.7664920Z",
+          "kind": "decision",
+          "text": "Docs strategy C (user's choice): what only a person can say (idea, why, recipes, limits) is hand-written; what code can state (topics, fields, types, defaults) is generated into marked blocks from its authority (wire-format.json; schemars schemas of serde types); code blocks are pulled from compiled sources by region. Phases: topic tables, snippets, schemas. Coverage test relaxed to count generated blocks and links."
+        },
+        {
+          "number": 11,
+          "at": "2026-12-05T18:20:25.0095210Z",
+          "kind": "result",
+          "text": "Phase 2 (snippets) done: all 48 Rust blocks in the user guide are generated from examples/guide (app native, guest fragments, extension drawing page). Compiling found 2 wrong examples (missing WidgetProps import; ? in unit-returning handlers). cargo xtask test steps pass (fmt, clippy, default and all features, standalone crates, rustdoc)."
+        },
+        {
+          "number": 12,
+          "at": "2026-12-05T18:20:26.7543620Z",
+          "kind": "result",
+          "text": "Environment: C: was 99% full; target/debug (91 GB) held rlibs truncated by disk-full and was cleaned with cargo clean --profile dev."
+        },
+        {
+          "number": 13,
+          "at": "2026-12-05T18:37:46.5538300Z",
+          "kind": "result",
+          "text": "Phase 3 (schemas) done for area.json and game-ui documents: schemas/ made by schemars from the types, cargo xtask schemas, schema blocks render one table per definition with type, required, default, meaning. Gameplay behaviour params, state machine and tween fields, and input bindings are still hand-written tables."
+        },
+        {
+          "number": 14,
+          "at": "2026-12-05T18:37:47.8401240Z",
+          "kind": "decision",
+          "text": "Schemas live in a root schemas/ folder beside wit/, so a user can point an editor at them; each owning crate test writes its file (BONES_WRITE_SCHEMAS), as vectors does."
+        }
+      ],
+      "finishedAt": null,
+      "createdAt": "2026-12-04T18:43:39.6407980Z",
+      "updatedAt": "2026-12-05T18:38:13.6614080Z"
+    }
+  }
+}
