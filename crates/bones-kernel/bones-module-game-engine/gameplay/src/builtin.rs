@@ -1,23 +1,31 @@
 //! The built-in behaviours: what the actor format configures, written on the
 //! same [`crate::Behaviour`] contract a game's own behaviours use.
 
+mod character;
 mod chase;
+mod dash;
 mod flee;
 mod health;
+mod jump;
 mod melee;
 mod patrol;
 mod ranged;
+mod run;
 mod sense;
 mod state_machine;
 mod timer;
 mod tween;
 
+pub(crate) use character::CharacterBehaviour;
 pub(crate) use chase::ChaseBehaviour;
+pub(crate) use dash::DashBehaviour;
 pub(crate) use flee::FleeBehaviour;
 pub(crate) use health::HealthBehaviour;
+pub(crate) use jump::JumpBehaviour;
 pub(crate) use melee::MeleeBehaviour;
 pub(crate) use patrol::PatrolBehaviour;
 pub(crate) use ranged::RangedBehaviour;
+pub(crate) use run::RunBehaviour;
 pub(crate) use sense::SenseBehaviour;
 pub(crate) use state_machine::StateMachineBehaviour;
 pub(crate) use timer::TimerBehaviour;
@@ -52,7 +60,14 @@ fn one_or_many<T: DeserializeOwned>(params: &Value) -> Result<Vec<T>, String> {
 /// Every built-in behaviour, by component name.
 pub(crate) fn factories() -> Vec<(&'static str, BehaviourFactory)> {
     vec![
+        (
+            "character",
+            Box::new(|| Box::<CharacterBehaviour>::default()),
+        ),
         ("chase", Box::new(|| Box::<ChaseBehaviour>::default())),
+        ("dash", Box::new(|| Box::<DashBehaviour>::default())),
+        ("jump", Box::new(|| Box::<JumpBehaviour>::default())),
+        ("run", Box::new(|| Box::<RunBehaviour>::default())),
         ("flee", Box::new(|| Box::<FleeBehaviour>::default())),
         ("health", Box::new(|| Box::<HealthBehaviour>::default())),
         ("melee", Box::new(|| Box::<MeleeBehaviour>::default())),

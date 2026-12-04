@@ -176,6 +176,7 @@ fn map_collision_rectangles_block_ranged_actors() {
             velocity: (0.0, 0.0),
             shape: QueryShape::Rect,
             layer: 1,
+            solid: true,
         }],
         Vec::new(),
     );

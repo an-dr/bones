@@ -6,7 +6,7 @@
 //! simulated state into `gfx/*` draw-command batches, same as any other
 //! module — no rendering authority of its own.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
@@ -107,6 +107,8 @@ pub struct GameCore {
     // target unclamped rather than pinning to `(0, 0)`.
     level_size_px: Option<(f32, f32)>,
     camera: Camera,
+    /// Entities spawned with a fixed body.
+    fixed: HashSet<u32>,
 }
 
 /// A sprite's scale factors and drawing offset.
@@ -143,6 +145,7 @@ impl GameCore {
             tile_draws: Vec::new(),
             level_size_px: None,
             camera: Camera::new(),
+            fixed: HashSet::new(),
             paused: false,
         }
     }
@@ -392,6 +395,9 @@ impl GameCore {
         // Replaces any entity already spawned under this id — the same
         // replace-on-republish semantics `gfx::DrawSprite` batches use.
         self.despawn(entity_id);
+        if matches!(body_kind, WireBodyKind::Fixed) {
+            self.fixed.insert(entity_id);
+        }
 
         let transform = Transform { x, y };
         let animation = sprite.map(|sprite| {
@@ -653,6 +659,7 @@ impl GameCore {
     /// A no-op if `entity_id` names no entity — despawning twice, or an id
     /// never spawned, is not an error.
     fn despawn(&mut self, entity_id: u32) {
+        self.fixed.remove(&entity_id);
         self.parents.remove(&entity_id);
         let detached: Vec<_> = self
             .parents
@@ -859,12 +866,15 @@ impl GameCore {
                 let layer = components
                     .get_typed::<CollisionFilter>(id, "collision")
                     .map_or(1, |filter| filter.layer);
-                let shape =
-                    if primary.world == PhysicsWorldKind::Retro || collider.shape == Shape::Rect {
-                        QueryShape::Rect
-                    } else {
-                        QueryShape::Triangle
-                    };
+                // The retro world collides everything as a box; a fixed
+                // triangle is still one to characters and rays.
+                let solid = self.fixed.contains(&id);
+                let boxed = primary.world == PhysicsWorldKind::Retro && !solid;
+                let shape = if boxed || collider.shape == Shape::Rect {
+                    QueryShape::Rect
+                } else {
+                    QueryShape::Triangle
+                };
                 bodies.push(ColliderSnapshot {
                     entity: Some(id),
                     position,
@@ -872,6 +882,7 @@ impl GameCore {
                     velocity: (velocity.x, velocity.y),
                     shape,
                     layer,
+                    solid,
                 });
             }
         }
@@ -883,6 +894,7 @@ impl GameCore {
                 velocity: (0.0, 0.0),
                 shape: QueryShape::Rect,
                 layer: 1,
+                solid: true,
             });
         }
         bodies.sort_by_key(|body| body.entity);

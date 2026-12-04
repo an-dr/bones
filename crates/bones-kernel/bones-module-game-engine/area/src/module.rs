@@ -50,6 +50,8 @@ pub struct Areas {
     scripts: Option<Box<dyn Scripts>>,
     running_script: Option<String>,
     watch: Option<Watch>,
+    /// An area to load on the first frame.
+    start: Option<String>,
     registry: Option<Registry>,
     flags_restored: bool,
     /// The loaded area's flags go out on the next tick, once its script
@@ -90,6 +92,7 @@ impl Areas {
             scripts: None,
             running_script: None,
             watch: None,
+            start: None,
             registry: None,
             flags_restored: false,
             flags_pending: false,
@@ -127,6 +130,13 @@ impl Areas {
             clock: 0.0,
             stamp: None,
         });
+        self
+    }
+
+    /// Loads this area on the first frame, for a game with no code that
+    /// sends `area/load`.
+    pub fn start(mut self, area: impl Into<String>) -> Self {
+        self.start = Some(area.into());
         self
     }
 
@@ -294,6 +304,9 @@ impl Module for Areas {
 
     fn before_tick(&mut self) {
         self.flags_ready |= std::mem::take(&mut self.flags_pending);
+        if let Some(area) = self.start.take() {
+            self.load(&area);
+        }
     }
 
     /// Answers a direct `send` with the area list as JSON: an array of
