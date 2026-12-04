@@ -20,6 +20,7 @@ mod config;
 mod module;
 mod navigation;
 mod projectiles;
+mod script;
 mod swing;
 
 pub use actors::{select_target, Actors, Event, Shot, Swing, Target};

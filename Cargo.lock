@@ -574,6 +574,8 @@ dependencies = [
  "bones-module-web",
  "bones-module-window-manager",
  "sdl3",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 
