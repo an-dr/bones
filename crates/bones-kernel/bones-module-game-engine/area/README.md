@@ -41,6 +41,7 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
   "order": 1,
   "map": {"tmx": "grass-field.tmx", "tilesets": {"grass": {"image": "assets:grass.png"}}},
   "spawn": [464, 464],
+  "gravity": 0,
   "camera": {"viewport": [800, 600], "zoom": 1, "smoothing": 5},
   "sprites": {"box": {"image": "assets:box.png"}},
   "prefabs": {
@@ -54,9 +55,11 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
 ```
 
 - **`api`** is the area API major version the area is written for, `bones_messages::area::API_VERSION`. Another version is refused.
+- **`gravity`** is what characters fall under, down the screen in world units per second squared; `0`, the default, is a world seen from above.
+- **`player`** names a prefab spawned at `spawn` and followed by the camera, for a game that follows no entity of its own.
 - **`map`** is a Tiled map and the image for each tileset it names; `extrude: [tile, pad]` pads tiles against seams.
 - **`sprites`** are whole images (`image`, optionally `frames`, `fps`, `loop`), a sprite-sheet animation (`sheet`, `animation`, `feet`), or an asset-pack entry (`pack`, `asset`, `animation`).
-- **`prefabs`** are entity templates: `sprite`, `collider` half extents, `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
+- **`prefabs`** are entity templates: `sprite`, `collider` half extents, its `shape` (`rect`, or `triangle` for a hill characters walk over), `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
 - **`entities`** are placed at load: a `prefab`, a position, and optionally a `name`, a `collider`, and an `actor` merged over the prefab's.
 - **`sounds`** name sound files; **`music`** loops one of them while the area is loaded. A prefab's `sounds` plays one at a gameplay state, such as `{"hurt": "squish"}`.
 - **`triggers`** are named regions. When the followed entity enters or leaves one, the module publishes `area/entered` or `area/exited`. With `load`, entering loads that area: a door. With `once`, it fires only once, ever.
@@ -74,6 +77,7 @@ Paths are relative to the area folder, or `assets:<path>` in the shared assets. 
 
 The whole area is read before it replaces the current one, so a broken file leaves the running area in place and logs the error. Files are read on every load, so an edit takes effect the next time the area is entered.
 
+- **`Areas::start(area)`** loads an area on the first frame, for a game with no code that sends `area/load`.
 - **`Areas::watch(seconds)`** reloads the loaded area, script included, when a file in its folder changes. Use it while editing areas.
 - **`Areas::check()`** loads every area into a throwaway loader and returns each one's problem, publishing nothing: a validator for a build step or a `--check-areas` flag.
 
@@ -81,20 +85,20 @@ The whole area is read before it replaces the current one, so a broken file leav
 
 What a script, or any other owner, may do to the loaded area. These topics are the versioned contract.
 
-| Topic              | Direction | Meaning                                                    |
-| ------------------ | --------- | ---------------------------------------------------------- |
-| `area/spawn`       | in        | spawn a prefab under a new name                            |
-| `area/despawn`     | in        | remove a named entity                                      |
-| `area/reward`      | in        | grant the player a reward, for the game to apply           |
-| `area/transition`  | in        | ask the game to move the player to another area            |
-| `area/interact`    | in        | the player's code asks what it faces                       |
-| `area/interacted`  | out       | the player interacted with a named entity                  |
-| `area/defeated`    | out       | a named entity with behaviours was defeated                |
-| `area/entered`     | out       | the followed entity entered a named trigger                |
-| `area/exited`      | out       | the followed entity left a named trigger                   |
-| `area/picked`      | out       | the followed entity took a named pickup                    |
-| `area/set-flag`    | in        | set or clear one of the loaded area's saved flags          |
-| `area/flags`       | out       | the loaded area's saved flags, as a JSON object            |
+| Topic             | Direction | Meaning                                           |
+| ----------------- | --------- | ------------------------------------------------- |
+| `area/spawn`      | in        | spawn a prefab under a new name                   |
+| `area/despawn`    | in        | remove a named entity                             |
+| `area/reward`     | in        | grant the player a reward, for the game to apply  |
+| `area/transition` | in        | ask the game to move the player to another area   |
+| `area/interact`   | in        | the player's code asks what it faces              |
+| `area/interacted` | out       | the player interacted with a named entity         |
+| `area/defeated`   | out       | a named entity with behaviours was defeated       |
+| `area/entered`    | out       | the followed entity entered a named trigger       |
+| `area/exited`     | out       | the followed entity left a named trigger          |
+| `area/picked`     | out       | the followed entity took a named pickup           |
+| `area/set-flag`   | in        | set or clear one of the loaded area's saved flags |
+| `area/flags`      | out       | the loaded area's saved flags, as a JSON object   |
 
 `area/load`, `unload`, `loaded`, and `unloaded` belong to the application. Field layouts are in [wire-format.md](../../../../wit/wire-format.md#area).
 
