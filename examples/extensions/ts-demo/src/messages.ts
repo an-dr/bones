@@ -332,6 +332,12 @@ export interface GameUiHide {
   screen: string;
 }
 
+/** `game-ui/image` */
+export interface GameUiImage {
+  name: string;
+  png_bytes: Uint8Array;
+}
+
 /** `game-ui/action` */
 export interface GameUiAction {
   owner: string;
@@ -406,6 +412,34 @@ export interface GameplayDefeated {
   rewards: string;
 }
 
+/** `gameplay/untarget` */
+export interface GameplayUntarget {
+  entity_id: number;
+}
+
+/** `gameplay/obstacles` */
+export interface GameplayObstacles {
+  rects: string;
+}
+
+/** `gameplay/projectile` */
+export interface GameplayProjectile {
+  id: number;
+  owner: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  kind: string;
+}
+
+/** `gameplay/projectile-end` */
+export interface GameplayProjectileEnd {
+  id: number;
+  x: number;
+  y: number;
+}
+
 /** `area/load` */
 export interface AreaLoad {
   area: string;
@@ -468,6 +502,83 @@ export interface AreaInteracted {
 export interface AreaDefeated {
   name: string;
   prefab: string;
+}
+
+/** `area/entered` */
+export interface AreaEntered {
+  name: string;
+}
+
+/** `area/exited` */
+export interface AreaExited {
+  name: string;
+}
+
+/** `area/picked` */
+export interface AreaPicked {
+  name: string;
+  prefab: string;
+}
+
+/** `area/set-flag` */
+export interface AreaSetFlag {
+  key: string;
+  value: string;
+}
+
+/** `area/flags` */
+export interface AreaFlags {
+  area: string;
+  flags: string;
+}
+
+/** `actions/bind` */
+export interface ActionsBind {
+  bindings: string;
+}
+
+/** `actions/capture` */
+export interface ActionsCapture {
+  action: string;
+}
+
+/** `actions/bound` */
+export interface ActionsBound {
+  action: string;
+  binding: string;
+}
+
+/** `actions/pressed` */
+export interface ActionsPressed {
+  action: string;
+}
+
+/** `actions/released` */
+export interface ActionsReleased {
+  action: string;
+}
+
+/** `effects/fade` */
+export interface EffectsFade {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+  duration: number;
+}
+
+/** `effects/particles` */
+export interface EffectsParticles {
+  x: number;
+  y: number;
+  count: number;
+  speed: number;
+  life: number;
+  size: number;
+  r: number;
+  g: number;
+  b: number;
+  a: number;
 }
 
 /** `audio/load-sound` */
@@ -779,6 +890,7 @@ export interface Messages {
   "ui/reached-end": UiReachedEnd;
   "game-ui/show": GameUiShow;
   "game-ui/hide": GameUiHide;
+  "game-ui/image": GameUiImage;
   "game-ui/action": GameUiAction;
   "game-ui/frame": GameUiFrame;
   "gameplay/actor": GameplayActor;
@@ -790,6 +902,10 @@ export interface Messages {
   "gameplay/damage": GameplayDamage;
   "gameplay/state": GameplayState;
   "gameplay/defeated": GameplayDefeated;
+  "gameplay/untarget": GameplayUntarget;
+  "gameplay/obstacles": GameplayObstacles;
+  "gameplay/projectile": GameplayProjectile;
+  "gameplay/projectile-end": GameplayProjectileEnd;
   "area/load": AreaLoad;
   "area/unload": AreaUnload;
   "area/loaded": AreaLoaded;
@@ -801,6 +917,18 @@ export interface Messages {
   "area/interact": AreaInteract;
   "area/interacted": AreaInteracted;
   "area/defeated": AreaDefeated;
+  "area/entered": AreaEntered;
+  "area/exited": AreaExited;
+  "area/picked": AreaPicked;
+  "area/set-flag": AreaSetFlag;
+  "area/flags": AreaFlags;
+  "actions/bind": ActionsBind;
+  "actions/capture": ActionsCapture;
+  "actions/bound": ActionsBound;
+  "actions/pressed": ActionsPressed;
+  "actions/released": ActionsReleased;
+  "effects/fade": EffectsFade;
+  "effects/particles": EffectsParticles;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -889,6 +1017,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "ui/reached-end": [["id", "u32"]],
   "game-ui/show": [["screen", "str"], ["document", "str-rest"]],
   "game-ui/hide": [["screen", "str-rest"]],
+  "game-ui/image": [["name", "str"], ["png_bytes", "rest"]],
   "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
   "game-ui/frame": [["text", "str-rest"]],
   "gameplay/actor": [["entity_id", "u32"], ["config", "str-rest"]],
@@ -900,6 +1029,10 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],
   "gameplay/state": [["entity_id", "u32"], ["state", "str-rest"]],
   "gameplay/defeated": [["entity_id", "u32"], ["x", "f32"], ["y", "f32"], ["rewards", "str-rest"]],
+  "gameplay/untarget": [["entity_id", "u32"]],
+  "gameplay/obstacles": [["rects", "str-rest"]],
+  "gameplay/projectile": [["id", "u32"], ["owner", "u32"], ["x", "f32"], ["y", "f32"], ["vx", "f32"], ["vy", "f32"], ["kind", "str-rest"]],
+  "gameplay/projectile-end": [["id", "u32"], ["x", "f32"], ["y", "f32"]],
   "area/load": [["area", "str-rest"]],
   "area/unload": [],
   "area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],
@@ -911,6 +1044,18 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "area/interact": [["x", "f32"], ["y", "f32"], ["reach", "f32"]],
   "area/interacted": [["name", "str-rest"]],
   "area/defeated": [["name", "str"], ["prefab", "str-rest"]],
+  "area/entered": [["name", "str-rest"]],
+  "area/exited": [["name", "str-rest"]],
+  "area/picked": [["name", "str"], ["prefab", "str-rest"]],
+  "area/set-flag": [["key", "str"], ["value", "str-rest"]],
+  "area/flags": [["area", "str"], ["flags", "str-rest"]],
+  "actions/bind": [["bindings", "str-rest"]],
+  "actions/capture": [["action", "str-rest"]],
+  "actions/bound": [["action", "str"], ["binding", "str-rest"]],
+  "actions/pressed": [["action", "str-rest"]],
+  "actions/released": [["action", "str-rest"]],
+  "effects/fade": [["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["duration", "f32"]],
+  "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

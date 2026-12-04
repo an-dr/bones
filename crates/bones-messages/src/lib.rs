@@ -4,10 +4,15 @@
 
 #![warn(missing_docs)]
 
+#[macro_use]
+mod wire_macro;
+
+pub mod actions;
 pub mod area;
 pub mod audio;
 pub mod catalogue;
 pub mod codec;
+pub mod effects;
 pub mod extension_control;
 pub mod files;
 pub mod game_core;

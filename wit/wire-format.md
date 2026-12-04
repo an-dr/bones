@@ -688,6 +688,15 @@ Removes one of the sender's screens; hiding a screen that is not shown does noth
 | --- | --- | --- |
 | `screen` | `str-rest` | the name the screen was shown under |
 
+### `game-ui/image`
+
+Gives the sender's screens an image by name, drawn by `image` nodes that name it; sending a name again replaces it.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `str` | the name documents use |
+| `png_bytes` | `rest` | a PNG image |
+
 ### `game-ui/set`
 
 Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.
@@ -744,7 +753,7 @@ Removes an actor's behaviours; the entity stays in game-core.
 
 ### `gameplay/target`
 
-Names the entity that actors pursue and hurt, usually the player.
+Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.
 
 | Field | Type |
 | --- | --- |
@@ -811,6 +820,46 @@ An actor lost its last health.
 | `x` | `f32` | |
 | `y` | `f32` | |
 | `rewards` | `str-rest` | a JSON object of counts, such as `{"coins":2}` |
+
+### `gameplay/untarget`
+
+Removes an entity from the targets actors pursue and hurt.
+
+| Field | Type |
+| --- | --- |
+| `entity_id` | `u32` |
+
+### `gameplay/obstacles`
+
+The static obstacles actors walk around, replacing earlier ones.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `rects` | `str-rest` | a JSON list of `[centre_x, centre_y, half_w, half_h]` boxes |
+
+### `gameplay/projectile`
+
+An actor fired a projectile; the module moves it and resolves what it hits.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | unique while it flies |
+| `owner` | `u32` | the actor that fired it |
+| `x` | `f32` | |
+| `y` | `f32` | |
+| `vx` | `f32` | world pixels per second |
+| `vy` | `f32` | |
+| `kind` | `str-rest` | what the actor's configuration calls it |
+
+### `gameplay/projectile-end`
+
+A projectile stopped: it hit a target or an obstacle, or ran out of range.
+
+| Field | Type |
+| --- | --- |
+| `id` | `u32` |
+| `x` | `f32` |
+| `y` | `f32` |
 
 ## `area/*`
 
@@ -908,6 +957,123 @@ Area API: a named entity with behaviours was defeated.
 | `name` | `str` |
 | `prefab` | `str-rest` |
 
+### `area/entered`
+
+Area API: the player entered a named trigger region.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `area/exited`
+
+Area API: the player left a named trigger region.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `area/picked`
+
+Area API: the player picked up a named pickup; its reward follows as `area/reward`.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str` |
+| `prefab` | `str-rest` |
+
+### `area/set-flag`
+
+Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session.
+
+| Field | Type |
+| --- | --- |
+| `key` | `str` |
+| `value` | `str-rest` |
+
+### `area/flags`
+
+Area API: the current area's saved flags, published when its script starts and after each change.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `area` | `str` | |
+| `flags` | `str-rest` | a JSON object from flag to value |
+
+## `actions/*`
+
+### `actions/bind`
+
+Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `bindings` | `str-rest` | a JSON object from action name to a list of bindings |
+
+### `actions/capture`
+
+Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.
+
+| Field | Type |
+| --- | --- |
+| `action` | `str-rest` |
+
+### `actions/bound`
+
+A capture finished: the action and the binding it now has.
+
+| Field | Type |
+| --- | --- |
+| `action` | `str` |
+| `binding` | `str-rest` |
+
+### `actions/pressed`
+
+An action started: one of its bindings went down while none was held.
+
+| Field | Type |
+| --- | --- |
+| `action` | `str-rest` |
+
+### `actions/released`
+
+An action stopped: its last held binding went up.
+
+| Field | Type |
+| --- | --- |
+| `action` | `str-rest` |
+
+## `effects/*`
+
+### `effects/fade`
+
+Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `r` | `u8` | |
+| `g` | `u8` | |
+| `b` | `u8` | |
+| `a` | `u8` | the opacity to reach |
+| `duration` | `f32` | seconds; `0` is immediate |
+
+### `effects/particles`
+
+A burst of square particles in world space, flying outward and fading over `life` seconds.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `x` | `f32` | |
+| `y` | `f32` | |
+| `count` | `u8` | |
+| `speed` | `f32` | world pixels per second |
+| `life` | `f32` | seconds |
+| `size` | `f32` | world pixels |
+| `r` | `u8` | |
+| `g` | `u8` | |
+| `b` | `u8` | |
+| `a` | `u8` | starting opacity |
+
 ## `audio/*`
 
 ### `audio/load-sound`
@@ -953,6 +1119,8 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 8 | set-camera-smoothing | `responsiveness`: `f32` |
 | 9 | reset | none |
 | 10 | set-sprite-tint | `entity_id`: `u32`; `r`, `g`, `b`, `a`: `u8` |
+| 11 | set-sprite-source | `entity_id`, `source_x`, `source_y`: `u32`; `pivot_x`, `pivot_y`: `f32` |
+| 12 | shake-camera | `amplitude`, `duration`: `f32` |
 
 #### spawn
 

@@ -112,6 +112,8 @@ game-ui/show 050070617573657b7d screen=pause;document={}
 
 game-ui/hide 7061757365 screen=pause
 
+game-ui/image 0400636f696e89504e47 name=coin;png_bytes=89504e47
+
 game-ui/set 030068756405006c697665730001 screen=hud;name=lives;tag=0;flag=1
 
 game-ui/set 030068756402007870010000003f screen=hud;name=xp;tag=1;number=0.5
@@ -197,6 +199,42 @@ game-core/entity-op 0800000041 tag=8;responsiveness=8
 game-core/entity-op 09 tag=9
 
 game-core/entity-op 0a01000000ff8000ff tag=10;entity_id=1;r=255;g=128;b=0;a=255
+
+game-core/entity-op 0b0100000000000000600000000000404200009c42 tag=11;entity_id=1;source_x=0;source_y=96;pivot_x=48;pivot_y=78
+
+game-core/entity-op 0c000080400000803e tag=12;amplitude=4;duration=0.25
+
+actions/bind 7b2261747461636b223a5b225370616365225d7d bindings={"attack":["Space"]}
+
+actions/capture 61747461636b action=attack
+
+actions/bound 060061747461636b7061643a61 action=attack;binding=pad:a
+
+actions/pressed 6d6f76655f6c656674 action=move_left
+
+actions/released 6d6f76655f6c656674 action=move_left
+
+effects/fade 000000ff0000803e r=0;g=0;b=0;a=255;duration=0.25
+
+effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255
+
+gameplay/untarget 01000000 entity_id=1
+
+gameplay/obstacles 5b5b31302c31302c342c345d5d rects=[[10,10,4,4]]
+
+gameplay/projectile 03000000a18601000000803f000000400000f0c20000000073706974 id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit
+
+gameplay/projectile-end 030000000000804000000040 id=3;x=4;y=2
+
+area/entered 646f636b name=dock
+
+area/exited 646f636b name=dock
+
+area/picked 0600636f696e2d31636f696e name=coin-1;prefab=coin
+
+area/set-flag 040070616964796573 key=paid;value=yes
+
+area/flags 0d0077686974652d686172626f75727b2270616964223a22796573227d area=white-harbour;flags={"paid":"yes"}
 
 game-core/entity-transform 030000000000a03f0000a0bf entity_id=3;x=1.25;y=-1.25
 
