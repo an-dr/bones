@@ -1,6 +1,6 @@
 //! `wire_message!`: a message that is a list of fields, written once.
 //!
-//! Field kinds: `u8`, `u32`, `f32`, `bool` (one byte), `str` (length-
+//! Field kinds: `u8`, `u32`, `i32`, `f32`, `bool` (one byte), `str` (length-
 //! prefixed), and `rest` (the payload's remaining bytes as UTF-8, last
 //! field only). A message without a `rest` field rejects trailing bytes.
 
@@ -10,6 +10,7 @@ macro_rules! wire_ty {
     ($lt:lifetime; $kind:ident) => { wire_ty!($kind) };
     (u8) => { u8 };
     (u32) => { u32 };
+    (i32) => { i32 };
     (f32) => { f32 };
     (bool) => { bool };
 }
@@ -20,6 +21,9 @@ macro_rules! wire_put {
     };
     ($w:expr, u32, $v:expr) => {
         $w.u32($v)
+    };
+    ($w:expr, i32, $v:expr) => {
+        $w.i32($v)
     };
     ($w:expr, f32, $v:expr) => {
         $w.f32($v)
@@ -41,6 +45,9 @@ macro_rules! wire_get {
     };
     ($r:expr, u32) => {
         $r.read_u32()?
+    };
+    ($r:expr, i32) => {
+        $r.read_i32()?
     };
     ($r:expr, f32) => {
         $r.read_f32()?

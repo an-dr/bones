@@ -45,6 +45,15 @@ wire_message!(
 );
 
 wire_message!(
+    /// The sender implements the effect of this name: effects calls it
+    /// directly to start and advance each instance. Normally sent by a
+    /// script through `bones.effect`.
+    ScriptEffect<'a>, "effects/script-effect",
+    { /// The effect name.
+    name: rest, }
+);
+
+wire_message!(
     /// Fades a full-screen colour to `a` over `duration` seconds, above the
     /// scene and below game screens. `a = 0` fades it out.
     Fade, "effects/fade",

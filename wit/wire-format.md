@@ -788,6 +788,17 @@ Freezes or resumes every actor.
 | --- | --- |
 | `paused` | `bool` |
 
+### `gameplay/script-behaviour`
+
+The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `phase` | `u8` | the frame phase it ticks in, as core/phase numbers them |
+| `priority` | `i32` | tick order within the phase: higher runs first |
+| `moves` | `bool` | its entities walk: stopped when nothing proposes |
+| `name` | `str-rest` | the component name |
+
 ### `gameplay/attack`
 
 One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.
@@ -1113,6 +1124,14 @@ Stops an effect instance by id.
 | --- | --- |
 | `id` | `u32` |
 
+### `effects/script-effect`
+
+The sender implements the effect of this name; effects calls it directly to start and advance each instance.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
 ## `audio/*`
 
 ### `audio/load-sound`
@@ -1163,6 +1182,7 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 13 | set-component | `entity_id`: `u32`; `name`: `str`; `json`: `str-rest` |
 | 14 | remove-component | `entity_id`: `u32`; `name`: `str-rest` |
 | 15 | clear-tilemap | none |
+| 16 | remove-collider | `entity_id`: `u32` |
 
 #### spawn
 

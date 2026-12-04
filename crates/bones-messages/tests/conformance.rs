@@ -725,7 +725,7 @@ fn vectors() -> Vec<Vector> {
         vector(&EntityOpMessage(EntityOp::ClearTilemap), "tag=15"),
         vector(
             &EntityOpMessage(EntityOp::RemoveCollider { entity_id: 7 }),
-            "tag=16 entity_id=7",
+            "tag=16;entity_id=7",
         ),
         vector(&bones_messages::game::Event { name: "door.opened", entity: 1, data: "{}" }, "name=door.opened;entity=1;data={}"),
         vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
@@ -737,6 +737,8 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
         vector(&bones_messages::effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),
         vector(&bones_messages::effects::Stop { id: 5 }, "id=5"),
+        vector(&bones_messages::effects::ScriptEffect { name: "flash" }, "name=flash"),
+        vector(&bones_messages::gameplay::ScriptBehaviour { phase: 1, priority: -5, moves: true, name: "circle" }, "phase=1;priority=-5;moves=1;name=circle"),
         vector(&bones_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),
         vector(&bones_messages::gameplay::Obstacles { rects: "[[10,10,4,4]]" }, "rects=[[10,10,4,4]]"),
         vector(&bones_messages::gameplay::Projectile { id: 3, owner: 100001, x: 1.0, y: 2.0, vx: -120.0, vy: 0.0, kind: "spit" }, "id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit"),

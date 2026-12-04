@@ -786,6 +786,16 @@
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
+          "topics": ["gameplay/script-behaviour"],
+          "description": "The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one.",
+          "payload": { "fields": [
+            { "name": "phase", "type": "u8", "meaning": "the frame phase it ticks in, as core/phase numbers them" },
+            { "name": "priority", "type": "i32", "meaning": "tick order within the phase: higher runs first" },
+            { "name": "moves", "type": "bool", "meaning": "its entities walk: stopped when nothing proposes" },
+            { "name": "name", "type": "str-rest", "meaning": "the component name" }
+          ] }
+        },
+        {
           "topics": ["gameplay/attack"],
           "description": "One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.",
           "payload": { "fields": [
@@ -1073,7 +1083,8 @@
           ] }
         },
         { "topics": ["effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
-        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } }
+        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } },
+        { "topics": ["effects/script-effect"], "description": "The sender implements the effect of this name; effects calls it directly to start and advance each instance.", "payload": { "fields": [{ "name": "name", "type": "str-rest" }] } }
       ]
     },
     {

@@ -212,7 +212,7 @@ game-core/entity-op 0e0100000073636f7265 tag=14;entity_id=1;name=score
 
 game-core/entity-op 0f tag=15
 
-game-core/entity-op 1007000000 tag=16 entity_id=7
+game-core/entity-op 1007000000 tag=16;entity_id=7
 
 game/event 0b00646f6f722e6f70656e6564010000007b7d name=door.opened;entity=1;data={}
 
@@ -233,6 +233,10 @@ effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;c
 effects/play 0500666c617368050000007b7d name=flash;id=5;params={}
 
 effects/stop 05000000 id=5
+
+effects/script-effect 666c617368 name=flash
+
+gameplay/script-behaviour 01fbffffff01636972636c65 phase=1;priority=-5;moves=1;name=circle
 
 gameplay/untarget 01000000 entity_id=1
 

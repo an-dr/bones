@@ -384,6 +384,14 @@ export interface GameplayPause {
   paused: boolean;
 }
 
+/** `gameplay/script-behaviour` */
+export interface GameplayScriptBehaviour {
+  phase: number;
+  priority: number;
+  moves: boolean;
+  name: string;
+}
+
 /** `gameplay/attack` */
 export interface GameplayAttack {
   sequence: number;
@@ -604,6 +612,11 @@ export interface EffectsPlay {
 /** `effects/stop` */
 export interface EffectsStop {
   id: number;
+}
+
+/** `effects/script-effect` */
+export interface EffectsScriptEffect {
+  name: string;
 }
 
 /** `audio/load-sound` */
@@ -924,6 +937,7 @@ export interface Messages {
   "gameplay/remove": GameplayRemove;
   "gameplay/target": GameplayTarget;
   "gameplay/pause": GameplayPause;
+  "gameplay/script-behaviour": GameplayScriptBehaviour;
   "gameplay/attack": GameplayAttack;
   "gameplay/hit": GameplayHit;
   "gameplay/damage": GameplayDamage;
@@ -958,6 +972,7 @@ export interface Messages {
   "effects/particles": EffectsParticles;
   "effects/play": EffectsPlay;
   "effects/stop": EffectsStop;
+  "effects/script-effect": EffectsScriptEffect;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -1055,6 +1070,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/remove": [["entity_id", "u32"]],
   "gameplay/target": [["entity_id", "u32"]],
   "gameplay/pause": [["paused", "bool"]],
+  "gameplay/script-behaviour": [["phase", "u8"], ["priority", "i32"], ["moves", "bool"], ["name", "str-rest"]],
   "gameplay/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
   "gameplay/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
   "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],
@@ -1089,6 +1105,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
   "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
   "effects/stop": [["id", "u32"]],
+  "effects/script-effect": [["name", "str-rest"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],
