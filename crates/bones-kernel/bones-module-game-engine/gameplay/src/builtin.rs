@@ -7,6 +7,8 @@ mod health;
 mod melee;
 mod patrol;
 mod ranged;
+mod sense;
+mod state_machine;
 
 pub(crate) use chase::ChaseBehaviour;
 pub(crate) use flee::FleeBehaviour;
@@ -14,6 +16,8 @@ pub(crate) use health::HealthBehaviour;
 pub(crate) use melee::MeleeBehaviour;
 pub(crate) use patrol::PatrolBehaviour;
 pub(crate) use ranged::RangedBehaviour;
+pub(crate) use sense::SenseBehaviour;
+pub(crate) use state_machine::StateMachineBehaviour;
 
 use serde_json::Value;
 
@@ -37,5 +41,10 @@ pub(crate) fn factories() -> Vec<(&'static str, BehaviourFactory)> {
         ("melee", Box::new(|| Box::<MeleeBehaviour>::default())),
         ("patrol", Box::new(|| Box::<PatrolBehaviour>::default())),
         ("ranged", Box::new(|| Box::<RangedBehaviour>::default())),
+        ("sense", Box::new(|| Box::<SenseBehaviour>::default())),
+        (
+            "state_machine",
+            Box::new(|| Box::<StateMachineBehaviour>::default()),
+        ),
     ]
 }
