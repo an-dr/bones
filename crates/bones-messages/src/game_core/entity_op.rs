@@ -265,6 +265,20 @@ pub enum EntityOp {
         /// Entity that stops colliding.
         entity_id: u32,
     },
+    /// Moves an entity to a world position at once, keeping its velocity.
+    SetPosition {
+        /// The entity to move.
+        entity_id: u32,
+        /// World-space x of its centre.
+        x: f32,
+        /// World-space y of its centre.
+        y: f32,
+    },
+    /// Changes the following camera's zoom; `SetCameraFollow` sets it too.
+    SetCameraZoom {
+        /// Screen pixels per world unit; above 0.
+        zoom: f32,
+    },
 }
 
 const TAG_SPAWN: u8 = 0;
@@ -284,6 +298,8 @@ const TAG_SET_COMPONENT: u8 = 13;
 const TAG_REMOVE_COMPONENT: u8 = 14;
 const TAG_CLEAR_TILEMAP: u8 = 15;
 const TAG_REMOVE_COLLIDER: u8 = 16;
+const TAG_SET_POSITION: u8 = 17;
+const TAG_SET_CAMERA_ZOOM: u8 = 18;
 
 impl EntityOp {
     pub(super) fn encode_into(&self, writer: Writer) -> Writer {
@@ -430,6 +446,10 @@ impl EntityOp {
             EntityOp::RemoveCollider { entity_id } => {
                 writer.u8(TAG_REMOVE_COLLIDER).u32(*entity_id)
             }
+            EntityOp::SetPosition { entity_id, x, y } => {
+                writer.u8(TAG_SET_POSITION).u32(*entity_id).f32(*x).f32(*y)
+            }
+            EntityOp::SetCameraZoom { zoom } => writer.u8(TAG_SET_CAMERA_ZOOM).f32(*zoom),
         }
     }
 
@@ -576,6 +596,14 @@ impl EntityOp {
             TAG_CLEAR_TILEMAP => Ok(EntityOp::ClearTilemap),
             TAG_REMOVE_COLLIDER => Ok(EntityOp::RemoveCollider {
                 entity_id: reader.read_u32()?,
+            }),
+            TAG_SET_POSITION => Ok(EntityOp::SetPosition {
+                entity_id: reader.read_u32()?,
+                x: reader.read_f32()?,
+                y: reader.read_f32()?,
+            }),
+            TAG_SET_CAMERA_ZOOM => Ok(EntityOp::SetCameraZoom {
+                zoom: reader.read_f32()?,
             }),
             _ => Err(DecodeError::InvalidTag {
                 message: "game-core entity op",

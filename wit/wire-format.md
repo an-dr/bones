@@ -799,6 +799,24 @@ The sender implements behaviours for components of this name; gameplay calls it 
 | `moves` | `bool` | its entities walk: stopped when nothing proposes |
 | `name` | `str-rest` | the component name |
 
+### `gameplay/tween`
+
+Attaches tweens to an entity, replacing those this topic set before.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `entity_id` | `u32` | zero for the camera's zoom or a value |
+| `spec` | `str-rest` | one tween, or an array of them, as JSON |
+
+### `gameplay/timer`
+
+Attaches timers to an entity, replacing those this topic set before.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `entity_id` | `u32` | zero for none |
+| `spec` | `str-rest` | one timer, or an array of them, as JSON |
+
 ### `gameplay/attack`
 
 One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.
@@ -1183,6 +1201,8 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 14 | remove-component | `entity_id`: `u32`; `name`: `str-rest` |
 | 15 | clear-tilemap | none |
 | 16 | remove-collider | `entity_id`: `u32` |
+| 17 | set-position | `entity_id`: `u32`; `x`, `y`: `f32` |
+| 18 | set-camera-zoom | `zoom`: `f32` — screen pixels per world unit |
 
 #### spawn
 
