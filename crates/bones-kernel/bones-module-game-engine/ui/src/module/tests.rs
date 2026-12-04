@@ -2,9 +2,12 @@ use std::sync::{Arc, Mutex};
 
 use bones_kernel_infra::bus::{Bus, Envelope, Module, ModuleContext, ServiceRegistry};
 use bones_kernel_infra::draw_target::{DrawTarget, DrawTargetService, UiMesh};
-use bones_messages::game_ui::{Action, Frame, Hide, Set, Show, Value as WireValue};
-use bones_messages::input::KeyDown;
+use bones_messages::game_ui::{
+    Action, Frame, Hide, Language, Set, Show, Strings, Value as WireValue,
+};
+use bones_messages::input::{KeyDown, Text};
 use bones_messages::lifecycle::{Event, LifecycleEvent};
+use bones_messages::tick::Tick;
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 use super::*;
@@ -239,4 +242,75 @@ fn without_a_window_screens_still_take_input_and_report_frames() {
         .collect();
     assert!(topics.contains(&Action::TOPIC.to_string()), "{topics:?}");
     assert!(topics.contains(&Frame::TOPIC.to_string()), "{topics:?}");
+}
+
+#[test]
+fn a_screen_with_a_way_out_leaves_over_ticks() {
+    let mut h = harness();
+    let document = r#"{ "exit": {"duration": 0.2},
+        "root": { "type": "button", "text": "Bye", "action": "bye" } }"#;
+    h.send(
+        "menu",
+        &Show {
+            screen: "bye",
+            document,
+        },
+    );
+    h.module.render();
+    h.send("menu", &Hide { screen: "bye" });
+    h.send("platform", &KeyDown { key: "Return" });
+    assert!(
+        h.heard(Action::TOPIC).is_empty(),
+        "a leaving screen is deaf"
+    );
+    h.send("kernel", &Tick { dt: 0.1 });
+    assert!(h.target.0.lock().unwrap().freed.is_empty());
+    h.send("kernel", &Tick { dt: 0.15 });
+    assert!(!h.target.0.lock().unwrap().freed.is_empty());
+}
+
+#[test]
+fn letters_go_into_an_input_and_strings_follow_the_language() {
+    let mut h = harness();
+    let document = r#"{ "root": { "type": "column", "children": [
+        { "type": "input", "value": "name", "action": "name" },
+        { "type": "button", "text": "{@ok}", "action": "ok" } ] } }"#;
+    h.send(
+        "menu",
+        &Show {
+            screen: "hero",
+            document,
+        },
+    );
+    h.send(
+        "menu",
+        &Strings {
+            language: "en",
+            table: r#"{"ok": "Accept"}"#,
+        },
+    );
+    h.send(
+        "menu",
+        &Strings {
+            language: "ru",
+            table: r#"{"ok": "Da"}"#,
+        },
+    );
+    // S would move down if the input did not take it.
+    h.send("platform", &KeyDown { key: "S" });
+    h.send("platform", &Text { text: "s" });
+    h.send("platform", &KeyDown { key: "Return" });
+    let actions = h.heard(Action::TOPIC);
+    assert_eq!(Action::decode(&actions[0]).unwrap().action, "name:s");
+    h.module.after_tick();
+    h.send("settings", &Language { code: "ru" });
+    h.module.after_tick();
+    let frames = h.heard(Frame::TOPIC);
+    let text = |at: usize| Frame::decode(&frames[at]).unwrap().text.to_owned();
+    assert!(text(0).contains("Accept"), "{}", text(0));
+    assert!(
+        text(frames.len() - 1).contains("\"Da\""),
+        "{}",
+        text(frames.len() - 1)
+    );
 }

@@ -168,8 +168,17 @@ impl GameEngine {
     /// Adds game screens. Needs a window.
     #[cfg(feature = "ui")]
     pub fn ui(mut self) -> Self {
-        self.ui = Some(ui::GameUi::new());
+        if self.ui.is_none() {
+            self.ui = Some(ui::GameUi::new());
+        }
         self
+    }
+
+    /// Adds game screens with a node type of the game's own.
+    #[cfg(feature = "ui")]
+    pub fn widget(mut self, name: &str, widget: impl ui::Widget + 'static) -> Result<Self, String> {
+        self.ui = Some(self.ui.take().unwrap_or_default().widget(name, widget)?);
+        Ok(self)
     }
 
     /// The parts as modules, in registration order: the simulation first,

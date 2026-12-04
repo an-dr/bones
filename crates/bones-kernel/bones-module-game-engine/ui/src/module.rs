@@ -4,18 +4,21 @@
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_kernel_infra::draw_target::DrawTargetService;
-use bones_messages::game_ui::{Action, Frame, Hide, Image, Set, Show, Value as WireValue};
+use bones_messages::game_ui::{
+    Action, Frame, Hide, Image, Language, Set, Show, Strings, Value as WireValue,
+};
 use bones_messages::input::{
-    GamepadAxis, GamepadButtonDown, KeyDown, MouseDown, MouseMove, MouseUp,
+    GamepadAxis, GamepadButtonDown, KeyDown, MouseDown, MouseMove, MouseUp, MouseWheel, Text,
 };
 use bones_messages::lifecycle::{Event, LifecycleEvent};
 use bones_messages::renderer::LogicalCanvas;
+use bones_messages::tick::Tick;
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::images::Images;
 use crate::mesh::{self, WHITE};
-use crate::screens::{button_for, key_for, Entry, Screens};
-use crate::{Input, Record, Value};
+use crate::screens::{button_for, key_for, types, Entry, Screens};
+use crate::{Input, Record, Value, Widget};
 
 /// The native module. Register it after the window, so the renderer's
 /// `draw-target` exists when it initialises. Without a window it still
@@ -31,6 +34,8 @@ pub struct GameUi {
     target: Option<DrawTargetService>,
     white_uploaded: bool,
     images: Images,
+    /// Where the pointer last was, in UI units; the wheel turns there.
+    pointer: (i32, i32),
 }
 
 impl GameUi {
@@ -41,7 +46,14 @@ impl GameUi {
             target: None,
             white_uploaded: false,
             images: Images::default(),
+            pointer: (0, 0),
         }
+    }
+
+    /// Adds a node type of the game's own that documents may name.
+    pub fn widget(mut self, name: &str, widget: impl Widget + 'static) -> Result<Self, String> {
+        self.screens.widgets_mut().register(name, widget)?;
+        Ok(self)
     }
 
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
@@ -91,7 +103,8 @@ impl GameUi {
         self.screens.set_window(window.0, window.1);
         let view = self.screens.view();
         for entry in self.screens.entries_mut() {
-            let frame = entry.ui.paint(view.width, view.height);
+            let mut frame = entry.ui.paint(view.width, view.height);
+            entry.animate(&mut frame);
             for atlas in entry.ui.take_atlas_updates() {
                 let id = mesh::atlas_texture(entry.serial, atlas.atlas);
                 target.set_ui_texture(
@@ -146,6 +159,11 @@ impl Module for GameUi {
             MouseUp::TOPIC,
             GamepadButtonDown::TOPIC,
             GamepadAxis::TOPIC,
+            MouseWheel::TOPIC,
+            Text::TOPIC,
+            Strings::TOPIC,
+            Language::TOPIC,
+            Tick::TOPIC,
             LogicalCanvas::TOPIC,
             LifecycleEvent::TOPIC,
         ] {
@@ -230,8 +248,13 @@ impl Handler for GameUi {
                 }
             }
             KeyDown::TOPIC => {
-                if let Some(key) = KeyDown::decode(payload).ok().and_then(|k| key_for(k.key)) {
-                    self.input(Input::Key(key));
+                if let Ok(down) = KeyDown::decode(payload) {
+                    // A letter typed into an input arrives as text.
+                    if let Some(key) = key_for(down.key) {
+                        if !(types(down.key) && self.screens.typing()) {
+                            self.input(Input::Key(key));
+                        }
+                    }
                 }
             }
             GamepadButtonDown::TOPIC => {
@@ -252,6 +275,7 @@ impl Handler for GameUi {
             MouseMove::TOPIC => {
                 if let Ok(m) = MouseMove::decode(payload) {
                     let (x, y) = self.screens.pointer(m.x, m.y);
+                    self.pointer = (x, y);
                     self.input(Input::PointerMove { x, y });
                 }
             }
@@ -269,6 +293,41 @@ impl Handler for GameUi {
                         let (x, y) = self.screens.pointer(m.x, m.y);
                         self.input(Input::PointerUp { x, y });
                     }
+                }
+            }
+            MouseWheel::TOPIC => {
+                if let Ok(wheel) = MouseWheel::decode(payload) {
+                    let (x, y) = self.pointer;
+                    let steps = wheel.y.round() as i32;
+                    self.input(Input::Wheel { x, y, steps });
+                }
+            }
+            Text::TOPIC => {
+                if let Ok(typed) = Text::decode(payload) {
+                    for c in typed.text.chars() {
+                        self.input(Input::Char(c));
+                    }
+                }
+            }
+            Strings::TOPIC => {
+                if let Ok(strings) = Strings::decode(payload) {
+                    if let Err(err) =
+                        self.screens
+                            .set_strings(owner, strings.language, strings.table)
+                    {
+                        eprintln!("game-ui: {err}");
+                    }
+                }
+            }
+            Language::TOPIC => {
+                if let Ok(language) = Language::decode(payload) {
+                    self.screens.set_language(language.code);
+                }
+            }
+            Tick::TOPIC => {
+                if let Ok(tick) = Tick::decode(payload) {
+                    let gone = self.screens.advance(tick.dt);
+                    self.free(gone);
                 }
             }
             _ => {}

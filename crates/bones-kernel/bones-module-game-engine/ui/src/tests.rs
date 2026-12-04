@@ -467,3 +467,5 @@ fn a_slider_moves_by_keys_and_the_pointer_and_reports_it() {
     ui.input(Input::Key(Key::Confirm));
     assert_eq!(ui.take_actions(), ["done"]);
 }
+
+mod interaction;
