@@ -15,6 +15,14 @@ Two kinds of sound, treated differently because they are used differently:
 
 Loading is separate from playing for the same reason sprites are: decoding on every play would put file I/O in the frame path.
 
+## Buses, places, and ducking
+
+Effects, music, and voices play on their own buses under a master, because a player turns them down separately. The settings are the module's own state: it saves and restores them itself, so every application gets persistent volumes without writing the code, and tells the bus what they are so a settings screen can follow.
+
+A placed sound is attenuated and panned once, when it starts: effects are short, and moving a sound already playing would need the caller to track it. Where the world is heard from is a message rather than a camera the module reads, so audio stays independent of any simulation.
+
+Music ducks under voices without being asked, because that is what a line of dialogue wants every time.
+
 ## Volume is amplitude
 
 Every volume field is **linear amplitude** — `0.0` silent, `1.0` unity gain — not decibels. The wire format says so and the module converts internally to whatever its backend wants.
