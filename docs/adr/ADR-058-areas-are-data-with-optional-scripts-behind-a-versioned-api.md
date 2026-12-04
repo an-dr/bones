@@ -1,5 +1,7 @@
 # ADR-058: Areas are data with optional scripts behind a versioned API
 
+Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-062](ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), and [ADR-064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+
 ## Problem
 
 A game's levels were programs: each embedded its map, spawned its entities, and contained its own behaviour. Adding a level meant writing and compiling code, a level could not be shipped apart from the game, and nothing a level did was checked against a contract.

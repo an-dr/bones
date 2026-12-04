@@ -36,7 +36,7 @@ graph TD
         UI["ui (egui)"]
         Web["web (wry)"]
         Audio["audio"]
-        GameEngine["game engine<br/>core · ui · gameplay · area"]
+        GameEngine["game engine<br/>core · ui · gameplay · area · …"]
         OS["os"]
         App["instance · install<br/>devtools"]
         Host["wasm — extension host (wasmtime)"]
@@ -64,18 +64,20 @@ graph TD
 
 ## The shipped modules
 
-Fourteen modules ship first-party. Six of them form the **game engine**, one crate that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-059](../adr/ADR-059-the-game-engine-is-one-composed-module.md)). An embedder may replace any module or add their own.
+Sixteen modules ship first-party. Eight of them form the **game engine**, one crate that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-059](../adr/ADR-059-the-game-engine-is-one-composed-module.md)). An embedder may replace any module or add their own.
 
 - **renderer** — owns all drawing. Extensions never draw; they publish batches of draw commands and the renderer executes them against the window ([ADR-002](../adr/ADR-002-engine-owned-rendering.md)).
 - **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-005](../adr/ADR-005-egui-ui-layer.md), [ADR-048](../adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).
 - **web** — wry OS webviews for rich or web-technology UI, exchanging JSON with their pages. A presentation may also attach to a live headless engine and release its window when closed ([ADR-006](../adr/ADR-006-wry-web-panels.md), [ADR-028](../adr/ADR-028-detachable-native-modules-and-wry-presentation.md)).
-- **audio** — sound effects and music on `audio/*`.
-- **game-core** — a 2D simulation: entities, collision, tilemaps, sprite animation. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md)).
-- **actions** — input actions: keys, gamepad buttons, and stick directions bound to named actions in a table, published as `actions/pressed` and `released`, and rebindable at run time ([ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
-- **effects** — screen fades and world-space particle bursts on `effects/*`, drawn above the scene and below game screens ([ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
-- **game-ui** — game screens as data: menus, HUDs, and dialogs shown over `game-ui/*` as JSON documents, laid out with flexbox, stacked, navigated by keyboard, mouse, or gamepad, with images the owner sends, and drawn above the gfx scene ([ADR-056](../adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
-- **gameplay** — behaviours most action games share, attached to game-core entities by configuration: health, rewards, chasing, a wind-up melee attack, ranged shots, patrols, and fleeing, with grid pathfinding around obstacles, several targets, and swings and shots resolved into events ([ADR-057](../adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
-- **area** — areas written as data: a Tiled map, sprites, sounds, prefabs, triggers, pickups, spawners, and placed entities in a folder, loaded and unloaded whole, with saved per-area flags and an optional Lua script behind the versioned `area/*` API ([ADR-058](../adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
+- **audio** — sound effects and music on `audio/*`, with volume buses, sounds placed in the world, ducking, and pause.
+- **game-core** — a 2D simulation: entities with named components, collision with layers and world queries, tilemaps, sprite animation, and the cameras. It publishes authoritative transform snapshots the presentation draws ([ADR-019](../adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](../adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md), [ADR-061](../adr/ADR-061-game-engine-extension-contracts.md)).
+- **actions** — input actions: keys, gamepad buttons, and stick directions bound to named buttons and two-way vectors, per local player, and rebindable at run time ([ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md), [ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
+- **effects** — fades, particle bursts, and effects a game registers by name on `effects/*`, drawn above the scene and below game screens ([ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md), [ADR-061](../adr/ADR-061-game-engine-extension-contracts.md)).
+- **game-ui** — game screens as data: menus, HUDs, and dialogs shown over `game-ui/*` as JSON documents, laid out with flexbox, stacked, navigated by keyboard, mouse, or gamepad, with text inputs, scrolling, widgets a game registers, string tables, and transitions ([ADR-056](../adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md), [ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
+- **gameplay** — behaviours attached to game-core entities by their components: health, combat, chasing and patrols with pathfinding, state machines, tweens, timers, and a character controller. A game registers its own natively or from Lua, and they meet through named events and ordered frame phases ([ADR-057](../adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../adr/ADR-061-game-engine-extension-contracts.md), [ADR-062](../adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [ADR-063](../adr/ADR-063-characters-are-moved-by-a-built-in-controller.md)).
+- **area** — areas written as data: a Tiled map, sprites, sounds, composable prefabs, triggers, pickups, spawners, and placed entities in a folder, loaded and unloaded whole, with saved flags, save slots, and an optional Lua script behind the versioned `area/*` API ([ADR-058](../adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [ADR-062](../adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
+- **states** — the game's state stack, which pauses the world, effects, and sound as the states in it ask ([ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
+- **inspector** — what an entity of a running game carries and what drives it, over direct sends and an on-screen overlay ([ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
 - **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-054](../adr/ADR-054-installation-is-one-optional-module.md)).
@@ -83,7 +85,7 @@ Fourteen modules ship first-party. Six of them form the **game engine**, one cra
 
 Two modules also offer capabilities for code before or without a running kernel: the single-instance claim in `main`, and installation or registration commands. Kernel libraries provide program launching, folder watching, and consent without a bus module. The launcher selects and starts an installed version without linking the kernel ([structure.md](structure.md#kernel-libraries)).
 
-Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, game-ui, input actions, effects, gameplay, area, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
+Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, game-ui, input actions, effects, gameplay, area, states, inspector, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
 
 Implementation detail for each module lives in its crate README; the module system itself is in [design/modules.md](../design/modules.md).
 

@@ -1,5 +1,7 @@
 # ADR-060: Game engine parts for input, effects, and world state
 
+Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-063](ADR-063-characters-are-moved-by-a-built-in-controller.md), and [ADR-064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+
 ## Problem
 
 A game built on the game engine (ADR-059) still wrote engine work by hand. It read raw keys, so controls could not be rebound and a gamepad needed its own code. It had no screen fades, particles, or camera shake. Enemies could only walk straight at one target, so walls stopped them. Areas could not play sounds, mark regions, or hold pickups, and nothing they changed survived a reload. Screens could not show images. Each game would solve these again, differently.

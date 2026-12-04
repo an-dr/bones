@@ -1,5 +1,7 @@
 # ADR-056: Game screens are a native module driven by data
 
+Superseded in part by [ADR-064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+
 ## Problem
 
 bones has two ways to draw an interface, and neither fits a game. The `ui` module is egui, built for application UI: desktop widgets, the desktop's look (ADR-049). `gfx/*` draws a game's scene, but a menu built from it has to place every rectangle and glyph itself. [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) removed the guest game UI toolkit of [ADR-025](ADR-025-game-ui-is-a-theme-free-guest-toolkit.md) and left nothing in its place.
