@@ -360,6 +360,13 @@ impl Module for Gameplay {
         NAME
     }
 
+    /// `{"inspect": id}` answers what drives the entity, or `null`.
+    fn respond(&mut self, _sender: &str, payload: &[u8]) -> Option<Vec<u8>> {
+        let query: serde_json::Value = serde_json::from_slice(payload).ok()?;
+        let entity = u32::try_from(query.get("inspect")?.as_u64()?).ok()?;
+        serde_json::to_vec(&self.actors.inspect(entity)).ok()
+    }
+
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         self.bus = Some(
             ctx.get_service::<Bus>()

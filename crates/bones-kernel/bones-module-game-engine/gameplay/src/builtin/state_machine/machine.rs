@@ -93,6 +93,10 @@ impl StateMachineBehaviour {
 }
 
 impl Behaviour for StateMachineBehaviour {
+    fn inspect(&self) -> Value {
+        serde_json::json!({"state": self.current, "elapsed": self.elapsed})
+    }
+
     fn configure(&mut self, params: &Value) -> Result<(), String> {
         self.config = Some(MachineConfig::parse(params)?);
         Ok(())

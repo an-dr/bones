@@ -364,3 +364,61 @@ fn a_game_adds_a_widget_node_type() {
     let frame = heard.lock().unwrap();
     assert!(frame.contains("widget radar @0,0 64x64"), "{frame}");
 }
+
+#[cfg(feature = "game-inspector")]
+#[test]
+fn the_inspector_shows_a_state_machine_at_work() {
+    use bones_kernel::inspector::Inspector;
+
+    let engine = GameEngine::new().gameplay().inspector(Inspector::new());
+    let mut kernel = Kernel::new().game_engine(engine).build().unwrap();
+    let mut send = |topic: &str, payload: Vec<u8>| {
+        kernel.runner.bus().publish(Envelope {
+            topic: topic.into(),
+            sender: "test".into(),
+            correlation: None,
+            payload,
+        });
+        for _ in 0..3 {
+            kernel.step(1.0 / 60.0);
+        }
+        let ask = |query: &str| -> Value {
+            let reply = kernel
+                .registry
+                .call("test", "inspector", query.as_bytes())
+                .unwrap();
+            serde_json::from_slice(&reply).unwrap()
+        };
+        (ask(r#"{"at": [10, 20]}"#), ask("{}"))
+    };
+    send(
+        EntityOpMessage::TOPIC,
+        EntityOpMessage(EntityOp::Spawn {
+            entity_id: 9,
+            x: 10.0,
+            y: 20.0,
+            sprite: None,
+            square_color: (0, 0, 0, 0),
+            shape: Shape::Rect,
+            collider_half_w: 8.0,
+            collider_half_h: 8.0,
+            body_kind: BodyKind::Kinematic,
+            worlds: PhysicsWorlds::default(),
+        })
+        .encode(),
+    );
+    let (seen, all) = send(
+        EntityOpMessage::TOPIC,
+        EntityOpMessage(EntityOp::SetComponent {
+            entity_id: 9,
+            name: "state_machine".into(),
+            json: r#"{"initial": "rest", "states": {"rest": {}}}"#.into(),
+        })
+        .encode(),
+    );
+    assert_eq!(seen["entity"], 9, "{seen}");
+    let behaviour = &seen["gameplay"]["behaviours"][0];
+    assert_eq!(behaviour["name"], "state_machine", "{seen}");
+    assert_eq!(behaviour["detail"]["state"], "rest", "{seen}");
+    assert_eq!(all["entities"][0]["components"][0], "state_machine");
+}
