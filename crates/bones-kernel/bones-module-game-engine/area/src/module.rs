@@ -5,7 +5,9 @@ use std::path::PathBuf;
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
-use bones_messages::area::{Despawn, Interact, Load, SetFlag, Spawn, Unload};
+use bones_messages::area::{
+    ClearFlags, ClearSlot, Despawn, Interact, Load, LoadSlot, SaveSlot, SetFlag, Spawn, Unload,
+};
 use bones_messages::game_core::EntityTransform;
 use bones_messages::gameplay::{Defeated, Projectile, ProjectileEnd, State};
 use bones_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
@@ -181,7 +183,7 @@ impl Areas {
                     sender: NAME.to_string(),
                     correlation: None,
                     payload: Save {
-                        bytes: &self.loader.flags_json(),
+                        bytes: &self.loader.saved_json(),
                     }
                     .encode(),
                 });
@@ -216,20 +218,27 @@ impl Areas {
             .as_ref()
             .and_then(|registry| registry.call(NAME, PERSISTENCE, &[]).ok());
         if let Some(bytes) = saved.filter(|bytes| !bytes.is_empty()) {
-            self.loader.restore_flags(&bytes);
+            self.loader.restore_saved(&bytes);
         }
     }
 
     fn load(&mut self, area: &str) {
         self.restore_flags();
-        match self.loader.load(area) {
+        let loaded = self.loader.load(area);
+        self.entered(loaded);
+    }
+
+    /// Publishes a load and starts the new area's script.
+    fn entered(&mut self, loaded: Result<Vec<Out>, String>) {
+        match loaded {
             Ok(outs) => {
                 self.stop_script();
                 self.publish(outs);
+                let area = self.loader.current().unwrap_or_default().to_string();
                 if let Some(scripts) = &self.scripts {
-                    if self.loader.has_script(area) {
-                        scripts.start(area);
-                        self.running_script = Some(area.to_string());
+                    if self.loader.has_script(&area) {
+                        scripts.start(&area);
+                        self.running_script = Some(area);
                     }
                 }
                 self.flags_pending = true;
@@ -284,6 +293,10 @@ impl Module for Areas {
             Defeated::TOPIC,
             EntityTransform::TOPIC,
             SetFlag::TOPIC,
+            ClearFlags::TOPIC,
+            SaveSlot::TOPIC,
+            LoadSlot::TOPIC,
+            ClearSlot::TOPIC,
             Projectile::TOPIC,
             ProjectileEnd::TOPIC,
             bones_messages::game::Event::TOPIC,
@@ -304,6 +317,11 @@ impl Module for Areas {
 
     fn before_tick(&mut self) {
         self.flags_ready |= std::mem::take(&mut self.flags_pending);
+        if !self.flags_restored {
+            self.restore_flags();
+            let slots = self.loader.slots_out();
+            self.publish(vec![slots]);
+        }
         if let Some(area) = self.start.take() {
             self.load(&area);
         }
@@ -388,6 +406,41 @@ impl Handler for Areas {
                     self.publish(moved.outs);
                     if let Some(area) = moved.load {
                         self.load(&area);
+                    }
+                }
+            }
+            ClearFlags::TOPIC => {
+                if ClearFlags::decode(payload).is_ok() && self.authorized(sender) {
+                    self.restore_flags();
+                    let outs = self.loader.clear_flags();
+                    self.publish(outs);
+                }
+            }
+            SaveSlot::TOPIC => {
+                if let Ok(save) = SaveSlot::decode(payload) {
+                    if self.authorized(sender) {
+                        match self.loader.save_slot(save.slot, save.data) {
+                            Ok(outs) => self.publish(outs),
+                            Err(err) => eprintln!("area: save: {err}"),
+                        }
+                    }
+                }
+            }
+            LoadSlot::TOPIC => {
+                if let Ok(load) = LoadSlot::decode(payload) {
+                    if self.authorized(sender) {
+                        self.restore_flags();
+                        let loaded = self.loader.load_slot(load.slot);
+                        self.entered(loaded);
+                    }
+                }
+            }
+            ClearSlot::TOPIC => {
+                if let Ok(clear) = ClearSlot::decode(payload) {
+                    if self.authorized(sender) {
+                        self.restore_flags();
+                        let outs = self.loader.clear_slot(clear.slot);
+                        self.publish(outs);
                     }
                 }
             }
