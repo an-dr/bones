@@ -811,6 +811,7 @@
             { "name": "spec", "type": "str-rest", "meaning": "one timer, or an array of them, as JSON" }
           ] }
         },
+        { "topics": ["gameplay/gravity"], "description": "The world's gravity for characters, down the screen; zero is a world seen from above.", "payload": { "fields": [{ "name": "y", "type": "f32", "meaning": "world units per second squared" }] } },
         {
           "topics": ["gameplay/attack"],
           "description": "One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.",

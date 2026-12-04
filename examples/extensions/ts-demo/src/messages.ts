@@ -404,6 +404,11 @@ export interface GameplayTimer {
   spec: string;
 }
 
+/** `gameplay/gravity` */
+export interface GameplayGravity {
+  y: number;
+}
+
 /** `gameplay/attack` */
 export interface GameplayAttack {
   sequence: number;
@@ -952,6 +957,7 @@ export interface Messages {
   "gameplay/script-behaviour": GameplayScriptBehaviour;
   "gameplay/tween": GameplayTween;
   "gameplay/timer": GameplayTimer;
+  "gameplay/gravity": GameplayGravity;
   "gameplay/attack": GameplayAttack;
   "gameplay/hit": GameplayHit;
   "gameplay/damage": GameplayDamage;
@@ -1087,6 +1093,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/script-behaviour": [["phase", "u8"], ["priority", "i32"], ["moves", "bool"], ["name", "str-rest"]],
   "gameplay/tween": [["entity_id", "u32"], ["spec", "str-rest"]],
   "gameplay/timer": [["entity_id", "u32"], ["spec", "str-rest"]],
+  "gameplay/gravity": [["y", "f32"]],
   "gameplay/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
   "gameplay/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
   "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],

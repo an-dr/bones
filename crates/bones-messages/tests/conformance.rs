@@ -747,6 +747,7 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::effects::Stop { id: 5 }, "id=5"),
         vector(&bones_messages::gameplay::Tween { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
         vector(&bones_messages::gameplay::Timer { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
+        vector(&bones_messages::gameplay::Gravity { y: 900.0 }, "y=900"),
         vector(&bones_messages::effects::ScriptEffect { name: "flash" }, "name=flash"),
         vector(&bones_messages::gameplay::ScriptBehaviour { phase: 1, priority: -5, moves: true, name: "circle" }, "phase=1;priority=-5;moves=1;name=circle"),
         vector(&bones_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),
