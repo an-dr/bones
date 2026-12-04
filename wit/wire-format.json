@@ -930,6 +930,36 @@
       "name": "area/*",
       "entries": [
         {
+          "topics": ["area/clear-flags"],
+          "description": "Forgets every area's saved flags.",
+          "payload": { "fields": [  ] }
+        },
+        {
+          "topics": ["area/save-slot"],
+          "description": "Saves the game into a numbered slot.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "data", "type": "str-rest", "meaning": "the owner's own"} ] }
+        },
+        {
+          "topics": ["area/load-slot"],
+          "description": "Brings a saved slot back.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
+        },
+        {
+          "topics": ["area/clear-slot"],
+          "description": "Empties a slot.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
+        },
+        {
+          "topics": ["area/slot-loaded"],
+          "description": "A slot was brought back.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "x", "type": "f32", "meaning": "where the followed entity was"}, {"name": "y", "type": "f32"}, {"name": "area", "type": "str"}, {"name": "data", "type": "str-rest"} ] }
+        },
+        {
+          "topics": ["area/slots"],
+          "description": "The filled slots, at start and after each change.",
+          "payload": { "fields": [ {"name": "list", "type": "str-rest", "meaning": "a JSON array of {slot, area, title, data}"} ] }
+        },
+        {
           "topics": ["area/load"],
           "description": "Loads an area by its folder name, unloading the current one first.",
           "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }

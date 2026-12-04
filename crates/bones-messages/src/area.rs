@@ -341,5 +341,85 @@ wire_message!(
     }
 );
 
+/// Forgets every area's saved flags, as when progress is reset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClearFlags;
+
+impl Message for ClearFlags {
+    const TOPIC: &'static str = "area/clear-flags";
+}
+
+impl EncodeMessage for ClearFlags {
+    fn encode(&self) -> Vec<u8> {
+        Vec::new()
+    }
+}
+
+impl<'a> DecodeMessage<'a> for ClearFlags {
+    fn decode(payload: &'a [u8]) -> Result<Self, DecodeError> {
+        Reader::new(payload).finish()?;
+        Ok(Self)
+    }
+}
+
+wire_message!(
+    /// Saves the game into a numbered slot: the loaded area, where the
+    /// followed entity is, every area's flags, the components its prefabs
+    /// mark as saved, and the owner's own data.
+    SaveSlot<'a>, "area/save-slot",
+    {
+        /// The slot.
+        slot: u32,
+        /// Whatever the owner wants back with it.
+        data: rest,
+    }
+);
+
+wire_message!(
+    /// Brings a saved slot back: its flags, its area, and the saved
+    /// components, answered with `area/slot-loaded`.
+    LoadSlot, "area/load-slot",
+    {
+        /// The slot.
+        slot: u32,
+    }
+);
+
+wire_message!(
+    /// Empties a slot.
+    ClearSlot, "area/clear-slot",
+    {
+        /// The slot.
+        slot: u32,
+    }
+);
+
+wire_message!(
+    /// A slot was brought back.
+    SlotLoaded<'a>, "area/slot-loaded",
+    {
+        /// The slot.
+        slot: u32,
+        /// Where the followed entity was.
+        x: f32,
+        /// Where the followed entity was.
+        y: f32,
+        /// The area.
+        area: str,
+        /// The owner's data, as it was saved.
+        data: rest,
+    }
+);
+
+wire_message!(
+    /// The filled slots, as a JSON array of `{slot, area, title, data}`:
+    /// sent at start and after each change.
+    Slots<'a>, "area/slots",
+    {
+        /// The array.
+        list: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests;

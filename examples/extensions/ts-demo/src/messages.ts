@@ -490,6 +490,40 @@ export interface GameplayProjectileEnd {
   y: number;
 }
 
+/** `area/clear-flags` */
+export interface AreaClearFlags {
+}
+
+/** `area/save-slot` */
+export interface AreaSaveSlot {
+  slot: number;
+  data: string;
+}
+
+/** `area/load-slot` */
+export interface AreaLoadSlot {
+  slot: number;
+}
+
+/** `area/clear-slot` */
+export interface AreaClearSlot {
+  slot: number;
+}
+
+/** `area/slot-loaded` */
+export interface AreaSlotLoaded {
+  slot: number;
+  x: number;
+  y: number;
+  area: string;
+  data: string;
+}
+
+/** `area/slots` */
+export interface AreaSlots {
+  list: string;
+}
+
 /** `area/load` */
 export interface AreaLoad {
   area: string;
@@ -1035,6 +1069,12 @@ export interface Messages {
   "gameplay/obstacles": GameplayObstacles;
   "gameplay/projectile": GameplayProjectile;
   "gameplay/projectile-end": GameplayProjectileEnd;
+  "area/clear-flags": AreaClearFlags;
+  "area/save-slot": AreaSaveSlot;
+  "area/load-slot": AreaLoadSlot;
+  "area/clear-slot": AreaClearSlot;
+  "area/slot-loaded": AreaSlotLoaded;
+  "area/slots": AreaSlots;
   "area/load": AreaLoad;
   "area/unload": AreaUnload;
   "area/loaded": AreaLoaded;
@@ -1180,6 +1220,12 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/obstacles": [["rects", "str-rest"]],
   "gameplay/projectile": [["id", "u32"], ["owner", "u32"], ["x", "f32"], ["y", "f32"], ["vx", "f32"], ["vy", "f32"], ["kind", "str-rest"]],
   "gameplay/projectile-end": [["id", "u32"], ["x", "f32"], ["y", "f32"]],
+  "area/clear-flags": [],
+  "area/save-slot": [["slot", "u32"], ["data", "str-rest"]],
+  "area/load-slot": [["slot", "u32"]],
+  "area/clear-slot": [["slot", "u32"]],
+  "area/slot-loaded": [["slot", "u32"], ["x", "f32"], ["y", "f32"], ["area", "str"], ["data", "str-rest"]],
+  "area/slots": [["list", "str-rest"]],
   "area/load": [["area", "str-rest"]],
   "area/unload": [],
   "area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],

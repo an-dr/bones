@@ -779,6 +779,12 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::area::Exited { name: "dock" }, "name=dock"),
         vector(&bones_messages::area::Picked { name: "coin-1", prefab: "coin" }, "name=coin-1;prefab=coin"),
         vector(&bones_messages::area::SetFlag { key: "paid", value: "yes" }, "key=paid;value=yes"),
+        vector(&bones_messages::area::ClearFlags, ""),
+        vector(&bones_messages::area::SaveSlot { slot: 1, data: r#"{"coins":2}"# }, r#"slot=1;data={"coins":2}"#),
+        vector(&bones_messages::area::LoadSlot { slot: 1 }, "slot=1"),
+        vector(&bones_messages::area::ClearSlot { slot: 2 }, "slot=2"),
+        vector(&bones_messages::area::SlotLoaded { slot: 1, x: 4.0, y: -8.0, area: "hills", data: "d" }, "slot=1;x=4;y=-8;area=hills;data=d"),
+        vector(&bones_messages::area::Slots { list: "[]" }, "list=[]"),
         vector(&bones_messages::area::Flags { area: "white-harbour", flags: r#"{"paid":"yes"}"# }, r#"area=white-harbour;flags={"paid":"yes"}"#),
         vector(
             &EntityTransform {

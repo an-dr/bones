@@ -936,6 +936,57 @@ A projectile stopped: it hit a target or an obstacle, or ran out of range.
 
 ## `area/*`
 
+### `area/clear-flags`
+
+Forgets every area's saved flags.
+
+Empty payload, zero bytes.
+
+### `area/save-slot`
+
+Saves the game into a numbered slot.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `slot` | `u32` | |
+| `data` | `str-rest` | the owner's own |
+
+### `area/load-slot`
+
+Brings a saved slot back.
+
+| Field | Type |
+| --- | --- |
+| `slot` | `u32` |
+
+### `area/clear-slot`
+
+Empties a slot.
+
+| Field | Type |
+| --- | --- |
+| `slot` | `u32` |
+
+### `area/slot-loaded`
+
+A slot was brought back.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `slot` | `u32` | |
+| `x` | `f32` | where the followed entity was |
+| `y` | `f32` | |
+| `area` | `str` | |
+| `data` | `str-rest` | |
+
+### `area/slots`
+
+The filled slots, at start and after each change.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `list` | `str-rest` | a JSON array of {slot, area, title, data} |
+
 ### `area/load`
 
 Loads an area by its folder name, unloading the current one first.
