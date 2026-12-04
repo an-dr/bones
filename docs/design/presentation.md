@@ -14,6 +14,8 @@ One extension may use several backends at once (e.g. a game on `gfx/*` with a se
 
 ## gfx — draw commands
 
+RGBA primitive colors use alpha blending over the scene below them, including screen-space rectangles used by fades and effects.
+
 - An extension publishes an ordered **batch** of draw commands per frame, tagged with a **layer** number. The renderer draws layers bottom-up, and within a layer, batches in arrival order (per-sender FIFO makes each extension's own stream deterministic).
 - A batch fully replaces that extension's previous batch on the same layer — retained until replaced, so a paused extension keeps its last frame visible.
 - `gfx/clear-draw-batch` publishes an explicit empty batch for its sender, removing only that sender's retained draws on the next render pass.

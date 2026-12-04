@@ -53,12 +53,15 @@ The `input` phase walks that same order backward (ADR-031). Later registration m
 
 ## Services
 
+Each running frame publishes the ordered game phases input, pre-physics, physics, post-physics, and presentation. The bus drains between phases; the existing `core/tick` runs in the physics phase for compatibility. Thus commands published in pre-physics reach game-core before its step, and post-physics observes its resulting transforms.
+
 The bus carries *behavior*; **services** carry in-process plumbing that must not be per-frame message traffic. The registry is `TypeId`-keyed. `consume` transfers ownership and removes a service; `get` borrows without claiming it. Web borrows the SDL window and retains a cloned handle so its native child views can follow the live client area after renderer consumes the original handle. Providers register during engine construction or module `init`, and consumers look up by type. The allowed services are enumerated here — adding one is a design change, not a convenience:
 
 | Service | Provider | Consumers | Carries |
 | --- | --- | --- | --- |
 | window-surface | platform (kernel infrastructure), via `Kernel::build` | renderer, web | `sdl3::video::Window` |
 | bus | kernel infrastructure, via `Kernel::build` | game-core, game-ui, gameplay, area | `bus::Bus` |
+| game components | game-core | area and native game modules | Shared named JSON components with optional validated native values |
 | draw-target | renderer, via its own `init` | ui, game-ui | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
 | ui | ui, via its own `init` | any native module showing widgets | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed |
 | window-control | platform (kernel infrastructure), via `Kernel::build` | instance | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035) |
