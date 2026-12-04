@@ -434,5 +434,27 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// Attaches tweens to an entity, replacing those this topic set before.
+    Tween<'a>, "gameplay/tween",
+    {
+        /// The entity they change; `0` for the camera's zoom or a value.
+        entity_id: u32,
+        /// One tween, or an array of them, as the `tween` component takes.
+        spec: rest,
+    }
+);
+
+wire_message!(
+    /// Attaches timers to an entity, replacing those this topic set before.
+    Timer<'a>, "gameplay/timer",
+    {
+        /// The entity the events are about; `0` for none.
+        entity_id: u32,
+        /// One timer, or an array of them, as the `timer` component takes.
+        spec: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests;
