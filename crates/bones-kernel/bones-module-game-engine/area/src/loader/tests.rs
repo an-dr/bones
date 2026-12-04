@@ -102,6 +102,70 @@ fn topics(outs: &[Out]) -> Vec<&'static str> {
 }
 
 #[test]
+fn prefab_components_are_merged_with_placement_overrides() {
+    let mut w = world();
+    let field = FIELD
+        .replace("\"box\": {\"sprite\": \"box\",", "\"box\": {\"components\": {\"score\": {\"value\": 3, \"bonus\": 1}}, \"sprite\": \"box\",")
+        .replace("\"prefab\": \"box\", \"at\": [100, 100],", "\"prefab\": \"box\", \"at\": [100, 100], \"components\": {\"score\": {\"value\": 7}},");
+    write(
+        &w._dir.path().join("areas"),
+        "field/area.json",
+        field.as_bytes(),
+    );
+    let outs = w.loader.load("field").unwrap();
+    let component = ops(&outs)
+        .into_iter()
+        .find_map(|op| match op {
+            EntityOp::SetComponent {
+                entity_id: 5000,
+                name,
+                json,
+            } if name == "score" => Some(json),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&component).unwrap(),
+        serde_json::json!({"value": 7, "bonus": 1})
+    );
+}
+
+#[test]
+fn invalid_registered_component_rejects_an_area_before_unloading() {
+    let mut w = world();
+    let components = std::sync::Arc::new(std::sync::RwLock::new(
+        bones_game_engine_components::ComponentStore::default(),
+    ));
+    components
+        .write()
+        .unwrap()
+        .register::<u32>("score")
+        .unwrap();
+    w.loader.set_components(components);
+    w.loader.load("harbour").unwrap();
+    let field = FIELD.replace(
+        "\"box\": {\"sprite\": \"box\",",
+        "\"box\": {\"components\": {\"score\": \"bad\"}, \"sprite\": \"box\",",
+    );
+    write(
+        &w._dir.path().join("areas"),
+        "field/area.json",
+        field.as_bytes(),
+    );
+    assert!(w
+        .loader
+        .load("field")
+        .unwrap_err()
+        .contains("component `score`"));
+    assert_eq!(w.loader.current(), Some("harbour"));
+    assert!(w
+        .loader
+        .check_all()
+        .iter()
+        .any(|(name, result)| name == "field" && result.is_err()));
+}
+
+#[test]
 fn loading_publishes_sprites_the_map_entities_actors_the_camera_then_loaded() {
     let mut w = world();
     let outs = w.loader.load("field").unwrap();
@@ -189,6 +253,7 @@ fn loading_another_area_first_removes_the_current_one() {
     let mut w = world();
     w.loader.load("field").unwrap();
     let outs = w.loader.load("harbour").unwrap();
+    assert!(ops(&outs).contains(&EntityOp::ClearTilemap));
     let removed: Vec<u32> = outs
         .iter()
         .filter(|out| out.topic == Remove::TOPIC)
@@ -247,15 +312,9 @@ fn gameplay_states_change_the_sprite_death_drops_the_collider_and_gone_removes()
         }]
     ));
     let death = ops(&w.loader.state(5001, "death"));
-    assert!(matches!(death[0], EntityOp::Despawn { entity_id: 5001 }));
     assert!(matches!(
-        death[1],
-        EntityOp::Spawn {
-            entity_id: 5001,
-            x: 210.0,
-            collider_half_w: 0.0,
-            ..
-        }
+        death[0],
+        EntityOp::RemoveCollider { entity_id: 5001 }
     ));
     let defeated = w.loader.defeated(5001);
     let defeated = AreaDefeated::decode(&defeated[0].payload).unwrap();
@@ -374,17 +433,17 @@ fn sounds_load_music_loops_and_states_play_their_sound() {
 fn triggers_report_entering_and_leaving_and_a_door_loads_once() {
     let mut w = keep();
     w.loader.load("keep").unwrap();
-    assert_eq!(
-        topics(&w.loader.moved(1, 100.0, 0.0).outs),
-        vec!["area/entered"]
-    );
+    let entered = w.loader.moved(1, 100.0, 0.0).outs;
+    assert_eq!(topics(&entered), vec!["area/entered", "game/event"]);
+    let event = bones_messages::game::Event::decode(&entered[1].payload).unwrap();
+    assert_eq!((event.name, event.entity), ("area.entered", 1));
     assert!(
         w.loader.moved(1, 100.0, 5.0).outs.is_empty(),
         "still inside"
     );
     assert_eq!(
         topics(&w.loader.moved(1, 150.0, 0.0).outs),
-        vec!["area/exited"]
+        vec!["area/exited", "game/event"]
     );
     let door = w.loader.moved(1, 300.0, 0.0);
     assert_eq!(door.load.as_deref(), Some("field"));
@@ -520,4 +579,49 @@ fn the_stamp_changes_when_an_area_file_changes() {
     let areas = w.loader.paths().areas.clone();
     write(&areas, "keep/notes.txt", b"x");
     assert!(w.loader.stamp().unwrap() > before);
+}
+
+#[test]
+fn attached_children_spawn_follow_and_leave_with_their_parent() {
+    let mut w = world();
+    let areas = w.loader.paths().areas.clone();
+    write(
+        &areas,
+        "court/area.json",
+        br#"{"api": 1, "title": "Court", "spawn": [0, 0],
+            "prefabs": {
+                "slime": {"collider": [8, 8], "actor": {"health": 2}},
+                "slime_king": {"extends": "slime", "actor": {"health": 9},
+                               "children": [{"prefab": "crown", "offset": [0, -12]}]},
+                "crown": {}
+            },
+            "entities": [{"prefab": "slime_king", "at": [100, 100], "name": "king"}]}"#,
+    );
+    let outs = w.loader.load("court").unwrap();
+    let sent = ops(&outs);
+    let spawned: Vec<_> = sent
+        .iter()
+        .filter_map(|op| match op {
+            EntityOp::Spawn {
+                entity_id, x, y, ..
+            } => Some((*entity_id, *x, *y)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(spawned.len(), 2);
+    assert_eq!((spawned[1].1, spawned[1].2), (100.0, 88.0));
+    assert!(sent.iter().any(|op| matches!(
+        op,
+        EntityOp::SetComponent { entity_id, name, .. }
+            if *entity_id == spawned[1].0 && name == "parent"
+    )));
+    let removed = ops(&w.loader.despawn_named("king"));
+    let despawned: Vec<_> = removed
+        .iter()
+        .filter_map(|op| match op {
+            EntityOp::Despawn { entity_id } => Some(*entity_id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(despawned, vec![spawned[1].0, spawned[0].0]);
 }

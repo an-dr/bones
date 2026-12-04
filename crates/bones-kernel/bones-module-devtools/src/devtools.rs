@@ -33,6 +33,10 @@ pub(crate) const HISTORY: usize = 500;
 pub(crate) const TICK_TOPIC: &str = "core/tick";
 const TICK_HEARTBEAT: Duration = Duration::from_secs(1);
 
+/// The runner's frame phases: several a frame and the same every frame, so
+/// they are never recorded. The tick's heartbeat already shows a stall.
+pub(crate) const PHASE_TOPIC: &str = "core/phase";
+
 /// The module. Inert unless its variable names a port when `init` runs.
 pub struct Devtools {
     variable: String,
@@ -143,6 +147,9 @@ impl Handler for Devtools {
                 return;
             }
             self.last_tick = Some(now);
+        }
+        if envelope.topic == PHASE_TOPIC {
+            return;
         }
         if envelope.topic == LifecycleEvent::TOPIC {
             self.track_lifecycle(&envelope.payload);

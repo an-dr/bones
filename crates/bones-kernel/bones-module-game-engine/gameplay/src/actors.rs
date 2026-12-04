@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use bones_messages::gameplay::Direction;
 
 use crate::config::ActorConfig;
-use crate::navigation::{blocked, next_waypoint, Obstacle};
+use crate::navigation::{blocked, clear_shot, next_waypoint, Obstacle};
 
 /// Something the module publishes as a result of a tick or a swing.
 #[derive(Debug, Clone, PartialEq)]
@@ -252,6 +252,15 @@ impl Actors {
 
     pub fn is_empty(&self) -> bool {
         self.actors.is_empty()
+    }
+
+    pub(crate) fn movement_locked(&self, entity_id: u32) -> bool {
+        self.actors.get(&entity_id).is_some_and(|actor| {
+            matches!(
+                actor.mode,
+                Mode::Attack | Mode::Hurt | Mode::Death | Mode::Gone
+            )
+        })
     }
 
     /// Records where game-core put an entity. Defeated actors keep the
@@ -536,7 +545,11 @@ fn step(
     if let (Some(ranged), Some(d), Some(at), Some((_, goal))) =
         (actor.config.ranged.clone(), distance, actor.at, target)
     {
-        if d <= ranged.range && d > f32::EPSILON && actor.shot_cooldown <= 0.0 {
+        if d <= ranged.range
+            && d > f32::EPSILON
+            && actor.shot_cooldown <= 0.0
+            && clear_shot(obstacles, at, goal)
+        {
             actor.shot_cooldown = ranged.cooldown;
             let scale = ranged.speed / d;
             events.push(Event::Projectile {

@@ -35,3 +35,5 @@ Kernel::new()
 | [area](area/README.md)             | Areas as data: sounds, triggers, pickups, spawners, saved flags, optional Lua scripts (ADR-058, ADR-060) | `area`, `area-scripts` |
 
 Each part keeps its own bus endpoint, and an application may register one alone with `.module(...)`.
+
+The shared component contract is a library rather than a module. Game-core owns its service; area loading and native extensions use that service without depending on the game-core module.

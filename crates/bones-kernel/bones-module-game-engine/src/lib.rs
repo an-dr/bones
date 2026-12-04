@@ -81,6 +81,20 @@ impl GameEngine {
         self
     }
 
+    /// Registers the native representation of a named JSON component.
+    pub fn register_component<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
+        mut self,
+        name: &str,
+    ) -> Result<Self, String> {
+        self.core.components_mut().register::<T>(name)?;
+        Ok(self)
+    }
+
+    /// Shared component service, also usable for offline area checks.
+    pub fn component_service(&self) -> core::ComponentService {
+        self.core.component_service()
+    }
+
     /// Adds input actions, configured by the caller.
     #[cfg(feature = "input")]
     pub fn actions(mut self, actions: input::InputActions) -> Self {
@@ -91,22 +105,55 @@ impl GameEngine {
     /// Adds screen fades and particles.
     #[cfg(feature = "effects")]
     pub fn effects(mut self) -> Self {
-        self.effects = Some(effects::Effects::new());
+        if self.effects.is_none() {
+            self.effects = Some(effects::Effects::new());
+        }
         self
+    }
+
+    /// Registers a native named effect.
+    #[cfg(feature = "effects")]
+    pub fn effect<F>(mut self, name: &str, factory: F) -> Result<Self, String>
+    where
+        F: Fn() -> Box<dyn effects::Effect> + Send + Sync + 'static,
+    {
+        self.effects
+            .get_or_insert_with(effects::Effects::new)
+            .effect(name, Box::new(factory))?;
+        Ok(self)
     }
 
     /// Adds gameplay behaviours.
     #[cfg(feature = "gameplay")]
     pub fn gameplay(mut self) -> Self {
-        self.gameplay = Some(gameplay::Gameplay::new());
+        if self.gameplay.is_none() {
+            self.gameplay = Some(gameplay::Gameplay::new());
+        }
         self
+    }
+
+    /// Registers a native behavior for a component name.
+    #[cfg(feature = "gameplay")]
+    pub fn behaviour<F>(mut self, name: &str, factory: F) -> Result<Self, String>
+    where
+        F: Fn() -> Box<dyn gameplay::Behaviour> + Send + Sync + 'static,
+    {
+        let factory = std::sync::Arc::new(factory);
+        let validator = factory.clone();
+        self.core
+            .components_mut()
+            .register_validator(name, move |params| validator().configure(params))?;
+        self.gameplay
+            .get_or_insert_with(gameplay::Gameplay::new)
+            .behaviour(name, Box::new(move || factory()))?;
+        Ok(self)
     }
 
     /// Adds the area loader, configured by the caller, and the gameplay
     /// behaviours it declares actors to.
     #[cfg(feature = "area")]
     pub fn areas(mut self, areas: area::Areas) -> Self {
-        self.areas = Some(areas);
+        self.areas = Some(areas.components(self.core.component_service()));
         self.gameplay()
     }
 
@@ -122,7 +169,7 @@ impl GameEngine {
     /// screens last, so they
     /// draw above the scene and are offered input first.
     pub fn into_modules(self) -> Vec<Box<dyn Module>> {
-        let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
+        let modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
         #[cfg(feature = "input")]
         if let Some(actions) = self.actions {
             modules.push(Box::new(actions));

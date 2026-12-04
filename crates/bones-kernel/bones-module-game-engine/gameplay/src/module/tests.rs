@@ -56,6 +56,157 @@ impl Harness {
 }
 
 #[test]
+fn registered_behaviour_runs_from_component_and_is_removed_with_it() {
+    use crate::{Behaviour, BehaviourCtx, VelocityProposal};
+    use bones_messages::tick::{Phase, PhaseKind};
+    #[derive(Default)]
+    struct Dash {
+        speed: f32,
+    }
+    impl Behaviour for Dash {
+        fn configure(&mut self, value: &serde_json::Value) -> Result<(), String> {
+            self.speed = value
+                .get("speed")
+                .and_then(|v| v.as_f64())
+                .ok_or("missing speed")? as f32;
+            Ok(())
+        }
+        fn tick(&mut self, _: u32, ctx: &mut BehaviourCtx<'_>, _: f32) {
+            ctx.propose_velocity(VelocityProposal {
+                priority: 10,
+                vx: self.speed,
+                vy: 0.0,
+            });
+        }
+    }
+    let mut h = harness();
+    h.module
+        .behaviour("dash", Box::new(|| Box::new(Dash::default())))
+        .unwrap();
+    h.send(
+        "area",
+        &Actor {
+            entity_id: 9,
+            config: r#"{"chase":{"speed":10,"awareness":100}}"#,
+        },
+    );
+    h.send("area", &Target { entity_id: 1 });
+    h.send(
+        "game-core",
+        &EntityTransform {
+            entity_id: 1,
+            x: 50.0,
+            y: 0.0,
+        },
+    );
+    h.send(
+        "game-core",
+        &EntityTransform {
+            entity_id: 9,
+            x: 0.0,
+            y: 0.0,
+        },
+    );
+    h.send(
+        "area",
+        &EntityOpMessage(EntityOp::SetComponent {
+            entity_id: 9,
+            name: "dash".into(),
+            json: "{\"speed\":20}".into(),
+        }),
+    );
+    h.send(
+        "runner",
+        &Phase {
+            phase: PhaseKind::PrePhysics,
+            dt: 0.1,
+        },
+    );
+    let ops = h.heard(EntityOpMessage::TOPIC);
+    assert_eq!(
+        EntityOpMessage::decode(&ops[0]).unwrap().0,
+        EntityOp::SetVelocity {
+            entity_id: 9,
+            vx: 20.0,
+            vy: 0.0
+        }
+    );
+    h.send("area", &bones_messages::gameplay::Pause { paused: true });
+    h.send(
+        "runner",
+        &Phase {
+            phase: PhaseKind::PrePhysics,
+            dt: 0.1,
+        },
+    );
+    assert!(h.heard(EntityOpMessage::TOPIC).is_empty());
+    h.send("area", &bones_messages::gameplay::Pause { paused: false });
+    h.send(
+        "area",
+        &EntityOpMessage(EntityOp::RemoveComponent {
+            entity_id: 9,
+            name: "dash".into(),
+        }),
+    );
+    h.send(
+        "runner",
+        &Phase {
+            phase: PhaseKind::PrePhysics,
+            dt: 0.1,
+        },
+    );
+    let remaining = h.heard(EntityOpMessage::TOPIC);
+    assert!(remaining.iter().all(|bytes| !matches!(EntityOpMessage::decode(bytes).unwrap().0, EntityOp::SetVelocity { vx, .. } if vx == 20.0)));
+}
+
+#[test]
+fn map_collision_rectangles_block_ranged_actors() {
+    use bones_game_engine_components::{ColliderSnapshot, QueryShape, WorldQuery};
+    let mut h = harness();
+    let mut world = WorldQuery::default();
+    world.replace(
+        vec![ColliderSnapshot {
+            entity: None,
+            position: (50.0, 0.0),
+            half: (5.0, 20.0),
+            velocity: (0.0, 0.0),
+            shape: QueryShape::Rect,
+            layer: 1,
+        }],
+        Vec::new(),
+    );
+    h.module.queries = Some(Arc::new(std::sync::RwLock::new(world)));
+    h.send(
+        "area",
+        &Actor {
+            entity_id: 9,
+            config: r#"{"ranged":{"range":200,"speed":100}}"#,
+        },
+    );
+    h.send("area", &Target { entity_id: 1 });
+    h.send(
+        "game-core",
+        &EntityTransform {
+            entity_id: 1,
+            x: 100.0,
+            y: 0.0,
+        },
+    );
+    h.send(
+        "game-core",
+        &EntityTransform {
+            entity_id: 9,
+            x: 0.0,
+            y: 0.0,
+        },
+    );
+    h.send("core", &Tick { dt: 0.1 });
+    assert!(h
+        .heard(bones_messages::gameplay::Projectile::TOPIC)
+        .is_empty());
+}
+
+#[test]
 fn a_declared_chaser_walks_toward_the_target_through_game_core() {
     let mut h = harness();
     h.send(

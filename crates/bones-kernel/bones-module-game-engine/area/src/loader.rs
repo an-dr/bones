@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
+use bones_game_engine_components::ComponentService;
 use bones_messages::area::{
     Defeated as AreaDefeated, Entered, Exited, Flags, Interacted, Loaded, Picked, Reward, Unloaded,
     API_VERSION,
@@ -62,6 +63,8 @@ struct Placed {
     entity_id: u32,
     prefab: String,
     at: (f32, f32),
+    /// Names of the attached entities, removed with this one.
+    children: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -106,6 +109,7 @@ const FIRST_SOUND_ID: u32 = 10_000;
 
 /// Loads one area at a time.
 pub struct Loader {
+    components: Option<ComponentService>,
     paths: Paths,
     first_sprite_id: u32,
     first_entity_id: u32,
@@ -126,6 +130,7 @@ impl Loader {
     /// entities wear.
     pub fn new(paths: Paths, first_sprite_id: u32, first_entity_id: u32) -> Self {
         Self {
+            components: None,
             paths,
             first_sprite_id,
             first_entity_id,
@@ -136,6 +141,11 @@ impl Loader {
             flags: BTreeMap::new(),
             flags_changed: false,
         }
+    }
+
+    /// Sets the component registry used to validate area values.
+    pub fn set_components(&mut self, components: ComponentService) {
+        self.components = Some(components);
     }
 
     /// Replaces every area's flags with saved ones: the JSON
@@ -261,6 +271,7 @@ impl Loader {
                     self.first_sprite_id,
                     self.first_entity_id,
                 );
+                scratch.components = self.components.clone();
                 let result = scratch.load(&info.name).map(|_| ());
                 (info.name, result)
             })
@@ -345,6 +356,32 @@ impl Loader {
     /// the new area is published.
     pub fn load(&mut self, name: &str) -> Result<Vec<Out>, String> {
         let area = self.read(name)?;
+        if let Some(service) = &self.components {
+            let registry = service.read().map_err(|error| error.to_string())?;
+            for (prefab_name, prefab) in &area.prefabs {
+                for (component, value) in &prefab.components {
+                    registry.validate(component, value).map_err(|error| {
+                        format!("{name}: prefab `{prefab_name}` component `{component}`: {error}")
+                    })?;
+                }
+            }
+            for (index, placement) in area.entities.iter().enumerate() {
+                let mut values = area.prefabs[&placement.prefab].components.clone();
+                for (component, value) in &placement.components {
+                    merge(
+                        values
+                            .entry(component.clone())
+                            .or_insert(serde_json::Value::Null),
+                        value,
+                    );
+                }
+                for (component, value) in &values {
+                    registry.validate(component, value).map_err(|error| {
+                        format!("{name}: placement {index} component `{component}`: {error}")
+                    })?;
+                }
+            }
+        }
         let mut outs = Vec::new();
         let mut sprites = BTreeMap::new();
         let mut next_sprite = self.first_sprite_id + 1;
@@ -451,6 +488,7 @@ impl Loader {
                 (placement.at[0], placement.at[1]),
                 placement.collider,
                 actor,
+                Some(&placement.components),
                 &mut outs,
             );
         }
@@ -599,6 +637,7 @@ impl Loader {
         at: (f32, f32),
         collider: Option<[f32; 2]>,
         actor: Option<serde_json::Value>,
+        components: Option<&BTreeMap<String, serde_json::Value>>,
         outs: &mut Vec<Out>,
     ) {
         let prefab = current.area.prefabs[prefab_name].clone();
@@ -621,6 +660,24 @@ impl Loader {
             body_kind: prefab.body.kind(),
             worlds: PhysicsWorlds::RETRO,
         }));
+        let mut values = prefab.components.clone();
+        if let Some(overrides) = components {
+            for (name, value) in overrides {
+                merge(
+                    values
+                        .entry(name.clone())
+                        .or_insert(serde_json::Value::Null),
+                    value,
+                );
+            }
+        }
+        for (name, value) in values {
+            outs.push(op(EntityOp::SetComponent {
+                entity_id,
+                name,
+                json: value.to_string(),
+            }));
+        }
         outs.push(op(EntityOp::SetSprite {
             entity_id,
             presentation,
@@ -638,14 +695,38 @@ impl Loader {
                 .insert(name.to_string(), SpawnerState::default());
         }
         current.names.insert(entity_id, name.to_string());
+        let children: Vec<String> = (0..prefab.children.len())
+            .map(|index| format!("{name}.{index}"))
+            .collect();
         current.entities.insert(
             name.to_string(),
             Placed {
                 entity_id,
                 prefab: prefab_name.to_string(),
                 at,
+                children: children.clone(),
             },
         );
+        for (child, child_name) in prefab.children.iter().zip(children) {
+            let actor = current.area.prefabs[&child.prefab].actor.clone();
+            let child_at = (at.0 + child.offset[0], at.1 + child.offset[1]);
+            let child_id = self.next_entity_id;
+            self.spawn(
+                current,
+                &child_name,
+                &child.prefab,
+                child_at,
+                None,
+                actor,
+                None,
+                outs,
+            );
+            outs.push(op(EntityOp::SetComponent {
+                entity_id: child_id,
+                name: "parent".into(),
+                json: serde_json::json!({"entity": entity_id, "offset": child.offset}).to_string(),
+            }));
+        }
     }
 
     /// Removes everything the current area placed or spawned.
@@ -661,6 +742,9 @@ impl Loader {
             outs.push(op(EntityOp::Despawn {
                 entity_id: placed.entity_id,
             }));
+        }
+        if current.area.map.is_some() {
+            outs.push(op(EntityOp::ClearTilemap));
         }
         if current.area.music.is_some() {
             outs.push(out(&StopMusic));
@@ -685,7 +769,7 @@ impl Loader {
         } else if let Some(definition) = current.area.prefabs.get(prefab) {
             let mut outs = Vec::new();
             let actor = definition.actor.clone();
-            self.spawn(&mut current, name, prefab, at, None, actor, &mut outs);
+            self.spawn(&mut current, name, prefab, at, None, actor, None, &mut outs);
             Ok(outs)
         } else {
             Err(format!("no prefab `{prefab}`"))
@@ -704,14 +788,18 @@ impl Loader {
         };
         current.names.remove(&placed.entity_id);
         current.spawners.remove(name);
-        vec![
-            out(&Remove {
-                entity_id: placed.entity_id,
-            }),
-            op(EntityOp::Despawn {
-                entity_id: placed.entity_id,
-            }),
-        ]
+        let mut outs: Vec<Out> = placed
+            .children
+            .iter()
+            .flat_map(|child| self.despawn_named(child))
+            .collect();
+        outs.push(out(&Remove {
+            entity_id: placed.entity_id,
+        }));
+        outs.push(op(EntityOp::Despawn {
+            entity_id: placed.entity_id,
+        }));
+        outs
     }
 
     /// Records where game-core put one of the area's entities. A move of the
@@ -747,6 +835,11 @@ impl Loader {
                 moved.outs.push(out(&Entered {
                     name: &trigger.name,
                 }));
+                moved.outs.push(out(&bones_messages::game::Event {
+                    name: "area.entered",
+                    entity: entity_id,
+                    data: &serde_json::json!({"name": trigger.name}).to_string(),
+                }));
                 if trigger.once {
                     new_flags.push(flag);
                 }
@@ -759,6 +852,11 @@ impl Loader {
                     moved.outs.push(out(&Exited {
                         name: &trigger.name,
                     }));
+                    moved.outs.push(out(&bones_messages::game::Event {
+                        name: "area.exited",
+                        entity: entity_id,
+                        data: &serde_json::json!({"name": trigger.name}).to_string(),
+                    }));
                 }
             }
         }
@@ -768,14 +866,25 @@ impl Loader {
             .filter(|(_, placed)| placed.entity_id != entity_id)
             .filter_map(|(name, placed)| {
                 let pickup = current.area.prefabs[&placed.prefab].pickup.clone()?;
-                ((placed.at.0 - x).hypot(placed.at.1 - y) <= pickup.reach)
-                    .then(|| (name.clone(), placed.prefab.clone(), pickup))
+                ((placed.at.0 - x).hypot(placed.at.1 - y) <= pickup.reach).then(|| {
+                    (
+                        name.clone(),
+                        placed.prefab.clone(),
+                        placed.entity_id,
+                        pickup,
+                    )
+                })
             })
             .collect();
-        for (name, prefab_name, pickup) in touched {
+        for (name, prefab_name, picked_id, pickup) in touched {
             moved.outs.push(out(&Picked {
                 name: &name,
                 prefab: &prefab_name,
+            }));
+            moved.outs.push(out(&bones_messages::game::Event {
+                name: "area.picked",
+                entity: picked_id,
+                data: &serde_json::json!({"name": name, "prefab": prefab_name}).to_string(),
             }));
             moved.outs.push(out(&Reward {
                 amount: pickup.amount,
@@ -834,6 +943,7 @@ impl Loader {
                 placed.at,
                 None,
                 actor,
+                None,
                 &mut outs,
             );
         }
@@ -862,6 +972,7 @@ impl Loader {
                     kind,
                     at,
                     Some([0.0, 0.0]),
+                    None,
                     None,
                     &mut outs,
                 );
@@ -917,19 +1028,7 @@ impl Loader {
         };
         let (presentation, source) = self.presentation(current, prefab, sprite);
         if state == "death" && prefab.collider != [0.0, 0.0] {
-            outs.push(op(EntityOp::Despawn { entity_id }));
-            outs.push(op(EntityOp::Spawn {
-                entity_id,
-                x: placed.at.0,
-                y: placed.at.1,
-                sprite: Some(presentation.sprite),
-                square_color: (0, 0, 0, 0),
-                shape: Shape::Rect,
-                collider_half_w: 0.0,
-                collider_half_h: 0.0,
-                body_kind: bones_messages::game_core::BodyKind::Fixed,
-                worlds: PhysicsWorlds::RETRO,
-            }));
+            outs.push(op(EntityOp::RemoveCollider { entity_id }));
         }
         outs.push(op(EntityOp::SetSprite {
             entity_id,
@@ -962,6 +1061,7 @@ impl Loader {
                     placed.at,
                     None,
                     actor,
+                    None,
                     &mut outs,
                 );
             }
