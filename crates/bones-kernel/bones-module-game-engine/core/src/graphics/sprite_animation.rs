@@ -16,6 +16,10 @@ pub struct SpriteAnimation {
     pub advance_while_stopped: bool,
     pub flip_h: bool,
     pub flip_v: bool,
+    /// Where the animation's first frame starts in the sheet.
+    pub origin: (u32, u32),
+    /// The frame point that sits on the entity; `None` is the frame centre.
+    pub pivot: Option<(f32, f32)>,
     elapsed: f32,
 }
 
@@ -40,6 +44,8 @@ impl SpriteAnimation {
             advance_while_stopped: false,
             flip_h: false,
             flip_v: false,
+            origin: (0, 0),
+            pivot: None,
             elapsed: 0.0,
         }
     }
@@ -63,6 +69,8 @@ impl SpriteAnimation {
             advance_while_stopped: presentation.advance_while_stopped,
             flip_h: presentation.flip_h,
             flip_v: presentation.flip_v,
+            origin: (0, 0),
+            pivot: None,
             elapsed: 0.0,
         }
     }
@@ -93,12 +101,37 @@ impl SpriteAnimation {
     /// The source-rectangle x offset for `current_frame`, in sprite-sheet
     /// pixels.
     pub fn current_src_x(&self) -> i32 {
-        (self.current_frame() % self.frames_per_row * self.frame_w) as i32
+        (self.origin.0 + self.current_frame() % self.frames_per_row * self.frame_w) as i32
     }
 
     /// The source-rectangle y offset for the current grid frame.
     pub fn current_src_y(&self) -> i32 {
-        (self.current_frame() / self.frames_per_row * self.frame_h) as i32
+        (self.origin.1 + self.current_frame() / self.frames_per_row * self.frame_h) as i32
+    }
+
+    /// Where the drawn frame's top-left corner goes for an entity at `(x, y)`:
+    /// the pivot, scaled from frame to draw size and mirrored with the frame,
+    /// lands on the entity.
+    pub fn draw_origin(&self, x: f32, y: f32) -> (f32, f32) {
+        let scale_x = self.draw_w as f32 / self.frame_w.max(1) as f32;
+        let scale_y = self.draw_h as f32 / self.frame_h.max(1) as f32;
+        let (pivot_x, pivot_y) = match self.pivot {
+            Some((px, py)) => {
+                let px = if self.flip_h {
+                    self.frame_w as f32 - px
+                } else {
+                    px
+                };
+                let py = if self.flip_v {
+                    self.frame_h as f32 - py
+                } else {
+                    py
+                };
+                (px * scale_x, py * scale_y)
+            }
+            None => (self.draw_w as f32 / 2.0, self.draw_h as f32 / 2.0),
+        };
+        (x - pivot_x, y - pivot_y)
     }
 
     pub fn is_finished(&self) -> bool {

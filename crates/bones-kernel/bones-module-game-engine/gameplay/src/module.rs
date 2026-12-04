@@ -4,12 +4,14 @@ use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_kernel_infra::runner::read_tick_dt;
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
 use bones_messages::gameplay::{
-    Actor, Attack, Damage, Defeated, Hit, Pause, Remove, State, Target,
+    Actor, Attack, Damage, Defeated, Hit, Obstacles, Pause, Projectile, ProjectileEnd, Remove,
+    State, Target, Untarget,
 };
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::actors::{Actors, Event, Swing};
 use crate::config::ActorConfig;
+use crate::navigation::Obstacle;
 
 /// The bus endpoint and the sender of everything the module publishes.
 const NAME: &str = "gameplay";
@@ -75,6 +77,26 @@ impl Gameplay {
                     x: at.0,
                     y: at.1,
                 }),
+                Event::Projectile {
+                    id,
+                    owner,
+                    at,
+                    velocity,
+                    kind,
+                } => self.publish(&Projectile {
+                    id,
+                    owner,
+                    x: at.0,
+                    y: at.1,
+                    vx: velocity.0,
+                    vy: velocity.1,
+                    kind: &kind,
+                }),
+                Event::ProjectileEnd { id, at } => self.publish(&ProjectileEnd {
+                    id,
+                    x: at.0,
+                    y: at.1,
+                }),
                 Event::Defeated {
                     entity_id,
                     at,
@@ -105,6 +127,8 @@ impl Module for Gameplay {
             Actor::TOPIC,
             Remove::TOPIC,
             Target::TOPIC,
+            Untarget::TOPIC,
+            Obstacles::TOPIC,
             Pause::TOPIC,
             Attack::TOPIC,
             EntityTransform::TOPIC,
@@ -144,6 +168,21 @@ impl Handler for Gameplay {
             Target::TOPIC => {
                 if let Ok(target) = Target::decode(payload) {
                     self.actors.set_target(target.entity_id);
+                }
+            }
+            Untarget::TOPIC => {
+                if let Ok(untarget) = Untarget::decode(payload) {
+                    self.actors.untarget(untarget.entity_id);
+                }
+            }
+            Obstacles::TOPIC => {
+                if let Ok(obstacles) = Obstacles::decode(payload) {
+                    match Obstacle::parse_list(obstacles.rects) {
+                        Ok(list) => self.actors.set_obstacles(list),
+                        Err(err) => {
+                            eprintln!("gameplay: obstacles from {}: {err}", envelope.sender)
+                        }
+                    }
                 }
             }
             Pause::TOPIC => {

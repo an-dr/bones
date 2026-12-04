@@ -185,3 +185,99 @@ fn unusable_configurations_are_refused() {
     .is_err());
     assert_eq!(ActorConfig::parse("{}").unwrap().health, 1);
 }
+
+#[test]
+fn each_actor_goes_for_its_nearest_target() {
+    let mut actors = field((300.0, 0.0), (0.0, 0.0));
+    actors.set_target(2);
+    actors.update_position(2, -100.0, 0.0);
+    let (vx, _) = velocity(&actors.tick(0.1), SLIME).unwrap();
+    assert!(vx < 0.0, "walks toward the nearer target, got {vx}");
+    actors.untarget(2);
+    let (vx, _) = velocity(&actors.tick(0.1), SLIME).unwrap();
+    assert!(vx > 0.0, "back to the remaining target, got {vx}");
+}
+
+#[test]
+fn a_chaser_walks_around_a_wall() {
+    let mut actors = field((200.0, 0.0), (0.0, 0.0));
+    actors.set_obstacles(vec![crate::Obstacle {
+        centre: (100.0, 0.0),
+        half: (8.0, 60.0),
+    }]);
+    let (vx, vy) = velocity(&actors.tick(0.1), SLIME).unwrap();
+    assert!(
+        vx > 0.0 && vy.abs() > 1.0,
+        "steers past the wall, got ({vx}, {vy})"
+    );
+}
+
+#[test]
+fn a_ranged_actor_shoots_and_the_shot_hits() {
+    let mut actors = Actors::new();
+    actors.declare(
+        SLIME,
+        ActorConfig::parse(
+            r#"{"ranged": {"range": 200, "speed": 400, "cooldown": 1, "kind": "arrow"}}"#,
+        )
+        .unwrap(),
+    );
+    actors.set_target(PLAYER);
+    actors.update_position(PLAYER, 100.0, 0.0);
+    actors.update_position(SLIME, 0.0, 0.0);
+    let events = actors.tick(0.0);
+    let fired = events.iter().find_map(|event| match event {
+        Event::Projectile {
+            id, kind, velocity, ..
+        } => Some((*id, kind.clone(), *velocity)),
+        _ => None,
+    });
+    let (id, kind, (vx, _)) = fired.expect("fires");
+    assert_eq!((kind.as_str(), vx), ("arrow", 400.0));
+    let mut events = Vec::new();
+    for _ in 0..10 {
+        events.extend(actors.tick(0.05));
+    }
+    assert!(damage(&events));
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, Event::ProjectileEnd { id: end, .. } if *end == id)));
+    let shots = events
+        .iter()
+        .filter(|e| matches!(e, Event::Projectile { .. }))
+        .count();
+    assert_eq!(shots, 0, "the cooldown holds the next shot");
+}
+
+#[test]
+fn a_hurt_actor_flees() {
+    let mut actors = Actors::new();
+    actors.declare(
+        SLIME,
+        ActorConfig::parse(r#"{"health": 2, "flee": {"speed": 50, "distance": 100, "health": 1}}"#)
+            .unwrap(),
+    );
+    actors.set_target(PLAYER);
+    actors.update_position(PLAYER, 50.0, 0.0);
+    actors.update_position(SLIME, 0.0, 0.0);
+    assert_eq!(velocity(&actors.tick(0.1), SLIME), Some((0.0, 0.0)));
+    actors.attack(swing(1, (60.0, 0.0), Direction::Left));
+    let (vx, _) = velocity(&actors.tick(1.0), SLIME).unwrap();
+    assert!(vx < 0.0, "runs away, got {vx}");
+}
+
+#[test]
+fn a_patrol_visits_its_points_in_turn() {
+    let mut actors = Actors::new();
+    actors.declare(
+        SLIME,
+        ActorConfig::parse(r#"{"patrol": {"points": [[100, 0], [0, 0]], "speed": 50}}"#).unwrap(),
+    );
+    actors.update_position(SLIME, 0.0, 0.0);
+    let (vx, _) = velocity(&actors.tick(0.1), SLIME).unwrap();
+    assert!(vx > 0.0);
+    actors.update_position(SLIME, 100.0, 0.0);
+    actors.tick(0.1);
+    let (vx, _) = velocity(&actors.tick(0.1), SLIME).unwrap();
+    assert!(vx < 0.0, "turns to the next point, got {vx}");
+}

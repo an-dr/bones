@@ -182,6 +182,17 @@ impl GameCore {
                 presentation,
             } => self.set_sprite(entity_id, presentation),
             EntityOp::SetSpriteTint { entity_id, tint } => self.set_sprite_tint(entity_id, tint),
+            EntityOp::SetSpriteSource {
+                entity_id,
+                source_x,
+                source_y,
+                pivot_x,
+                pivot_y,
+            } => self.set_sprite_source(entity_id, (source_x, source_y), (pivot_x, pivot_y)),
+            EntityOp::ShakeCamera {
+                amplitude,
+                duration,
+            } => self.camera.shake(amplitude, duration),
             EntityOp::SetCameraSmoothing { responsiveness } => {
                 self.camera.set_responsiveness(responsiveness)
             }
@@ -204,6 +215,17 @@ impl GameCore {
         };
         if let Ok(mut square_color) = self.world.get::<&mut SquareColor>(entity) {
             square_color.0 = color;
+        }
+    }
+
+    /// A no-op if `entity_id` names no entity, or one with no sprite.
+    fn set_sprite_source(&mut self, entity_id: u32, origin: (u32, u32), pivot: (f32, f32)) {
+        let Some(&entity) = self.entities.get(&entity_id) else {
+            return;
+        };
+        if let Ok(mut animation) = self.world.get::<&mut SpriteAnimation>(entity) {
+            animation.origin = origin;
+            animation.pivot = (pivot.0.is_finite() && pivot.1.is_finite()).then_some(pivot);
         }
     }
 
@@ -698,10 +720,11 @@ impl GameCore {
             // — without this conversion the visible sprite sits offset from
             // its actual collider, so contact with other colliders looks
             // wrong even though the physics underneath is already correct.
+            let (dst_x, dst_y) = animation.draw_origin(transform.x, transform.y);
             self.publish(DrawSprite {
                 id: animation.sprite_id,
-                dst_x: (transform.x - animation.draw_w as f32 / 2.0) as i32,
-                dst_y: (transform.y - animation.draw_h as f32 / 2.0) as i32,
+                dst_x: dst_x as i32,
+                dst_y: dst_y as i32,
                 dst_w: animation.draw_w,
                 dst_h: animation.draw_h,
                 src_x: animation.current_src_x(),

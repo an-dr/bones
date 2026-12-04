@@ -30,6 +30,15 @@ pub struct ActorConfig {
     /// Attacks the target when it is in range.
     #[serde(default)]
     pub melee: Option<Melee>,
+    /// Shoots projectiles at the target when it is in range.
+    #[serde(default)]
+    pub ranged: Option<Ranged>,
+    /// Walks a loop of points while no target is near.
+    #[serde(default)]
+    pub patrol: Option<Patrol>,
+    /// Runs from the target when it is close, optionally only when hurt.
+    #[serde(default)]
+    pub flee: Option<Flee>,
 }
 
 fn one() -> u8 {
@@ -74,6 +83,65 @@ pub struct Melee {
     pub damage: u8,
 }
 
+/// A projectile attack.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ranged {
+    /// It shoots when the target is this close.
+    pub range: f32,
+    /// Projectile speed, in world units per second.
+    pub speed: f32,
+    /// Seconds between shots.
+    #[serde(default)]
+    pub cooldown: f32,
+    /// Health the target loses on a hit.
+    #[serde(default = "one")]
+    pub damage: u8,
+    /// Seconds a projectile flies before it ends.
+    #[serde(default = "two")]
+    pub life: f32,
+    /// Distance from the target's centre that counts as a hit.
+    #[serde(default = "default_radius")]
+    pub radius: f32,
+    /// What the owner shows for the projectile, passed on in `gameplay/projectile`.
+    #[serde(default)]
+    pub kind: String,
+}
+
+/// A loop of points walked while no target is near.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Patrol {
+    /// The points, in world units, visited in order and then from the first again.
+    pub points: Vec<[f32; 2]>,
+    /// Walking speed, in world units per second.
+    pub speed: f32,
+    /// Seconds it waits at each point.
+    #[serde(default)]
+    pub wait: f32,
+}
+
+/// Running away from the target.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Flee {
+    /// Running speed, in world units per second.
+    pub speed: f32,
+    /// It runs while the target is closer than this.
+    pub distance: f32,
+    /// It runs only at this much health or less; absent means always.
+    #[serde(default)]
+    pub health: Option<u8>,
+}
+
+fn two() -> f32 {
+    2.0
+}
+
+fn default_radius() -> f32 {
+    16.0
+}
+
 fn half_way() -> f32 {
     0.5
 }
@@ -110,6 +178,27 @@ impl ActorConfig {
             if !(0.0..=1.0).contains(&melee.impact) {
                 return Err("melee.impact must be between 0 and 1".into());
             }
+        }
+        if let Some(ranged) = &self.ranged {
+            numbers.extend([
+                ("ranged.range", ranged.range),
+                ("ranged.speed", ranged.speed),
+                ("ranged.cooldown", ranged.cooldown),
+                ("ranged.life", ranged.life),
+                ("ranged.radius", ranged.radius),
+            ]);
+        }
+        if let Some(patrol) = &self.patrol {
+            numbers.extend([("patrol.speed", patrol.speed), ("patrol.wait", patrol.wait)]);
+            for point in &patrol.points {
+                numbers.extend([("patrol.points", point[0]), ("patrol.points", point[1])]);
+            }
+            if patrol.points.is_empty() {
+                return Err("patrol.points needs at least one point".into());
+            }
+        }
+        if let Some(flee) = self.flee {
+            numbers.extend([("flee.speed", flee.speed), ("flee.distance", flee.distance)]);
         }
         match numbers
             .into_iter()

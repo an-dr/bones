@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use bones_messages::gameplay::Direction;
 
 use crate::config::ActorConfig;
+use crate::navigation::{blocked, next_waypoint, Obstacle};
 
 /// Something the module publishes as a result of a tick or a swing.
 #[derive(Debug, Clone, PartialEq)]
@@ -26,6 +27,16 @@ pub enum Event {
         entity_id: u32,
         at: (f32, f32),
     },
+    /// An actor fired a projectile; the module moves it from here on.
+    Projectile {
+        id: u32,
+        owner: u32,
+        at: (f32, f32),
+        velocity: (f32, f32),
+        kind: String,
+    },
+    /// A projectile hit something, ran out of time, or struck a wall.
+    ProjectileEnd { id: u32, at: (f32, f32) },
     /// An actor lost its last health; `rewards` is a JSON object of counts.
     Defeated {
         entity_id: u32,
@@ -140,11 +151,17 @@ struct Actor {
     remaining: f32,
     impact_pending: bool,
     cooldown: f32,
+    shot_cooldown: f32,
+    patrol_index: usize,
+    patrol_wait: f32,
 }
 
 impl Actor {
     fn moves(&self) -> bool {
-        self.config.chase.is_some() || self.config.melee.is_some()
+        self.config.chase.is_some()
+            || self.config.melee.is_some()
+            || self.config.patrol.is_some()
+            || self.config.flee.is_some()
     }
 
     fn alive(&self) -> bool {
@@ -152,12 +169,26 @@ impl Actor {
     }
 }
 
-/// Every actor, the target, and whether the world is paused.
+/// A projectile in flight.
+#[derive(Debug, Clone)]
+struct Shot {
+    at: (f32, f32),
+    velocity: (f32, f32),
+    life: f32,
+    radius: f32,
+    damage: u8,
+}
+
+/// Every actor, the targets, the obstacles, the projectiles in flight, and
+/// whether the world is paused.
 #[derive(Debug, Default)]
 pub struct Actors {
     actors: BTreeMap<u32, Actor>,
-    target: Option<u32>,
-    target_at: Option<(f32, f32)>,
+    /// Entities actors pursue and attack, with their last known positions.
+    targets: BTreeMap<u32, Option<(f32, f32)>>,
+    obstacles: Vec<Obstacle>,
+    shots: BTreeMap<u32, Shot>,
+    next_shot: u32,
     paused: bool,
     last_sequence: Option<u32>,
 }
@@ -180,6 +211,9 @@ impl Actors {
                 remaining: 0.0,
                 impact_pending: false,
                 cooldown: 0.0,
+                shot_cooldown: 0.0,
+                patrol_index: 0,
+                patrol_wait: 0.0,
             },
         );
     }
@@ -188,11 +222,19 @@ impl Actors {
         self.actors.remove(&entity_id);
     }
 
+    /// Adds an entity to the targets; each actor goes for the nearest one.
     pub fn set_target(&mut self, entity_id: u32) {
-        if self.target != Some(entity_id) {
-            self.target = Some(entity_id);
-            self.target_at = None;
-        }
+        self.targets.entry(entity_id).or_insert(None);
+    }
+
+    /// Removes an entity from the targets.
+    pub fn untarget(&mut self, entity_id: u32) {
+        self.targets.remove(&entity_id);
+    }
+
+    /// Replaces the boxes actors walk around and projectiles stop at.
+    pub fn set_obstacles(&mut self, obstacles: Vec<Obstacle>) {
+        self.obstacles = obstacles;
     }
 
     pub fn set_paused(&mut self, paused: bool) {
@@ -218,8 +260,8 @@ impl Actors {
         if !x.is_finite() || !y.is_finite() {
             return;
         }
-        if self.target == Some(entity_id) {
-            self.target_at = Some((x, y));
+        if let Some(at) = self.targets.get_mut(&entity_id) {
+            *at = Some((x, y));
         }
         if let Some(actor) = self.actors.get_mut(&entity_id) {
             if actor.alive() {
@@ -232,7 +274,11 @@ impl Actors {
     pub fn tick(&mut self, dt: f32) -> Vec<Event> {
         let dt = if dt.is_finite() { dt.max(0.0) } else { 0.0 };
         let mut events = Vec::new();
-        let target = self.target.zip(self.target_at);
+        let targets: Vec<(u32, (f32, f32))> = self
+            .targets
+            .iter()
+            .filter_map(|(&id, at)| at.map(|at| (id, at)))
+            .collect();
         for (&entity_id, actor) in &mut self.actors {
             if actor.mode == Mode::Gone {
                 continue;
@@ -247,9 +293,75 @@ impl Actors {
                 }
                 continue;
             }
-            step(entity_id, actor, target, dt, &mut events);
+            let target = actor.at.and_then(|at| nearest(&targets, at, entity_id));
+            step(entity_id, actor, target, &self.obstacles, dt, &mut events);
+        }
+        if !self.paused {
+            self.launch(&mut events);
+            self.fly(&targets, dt, &mut events);
         }
         events
+    }
+
+    /// Gives every newly fired projectile an id and starts tracking it.
+    fn launch(&mut self, events: &mut [Event]) {
+        for event in events.iter_mut() {
+            if let Event::Projectile {
+                id,
+                owner,
+                at,
+                velocity,
+                ..
+            } = event
+            {
+                let Some(ranged) = self
+                    .actors
+                    .get(owner)
+                    .and_then(|a| a.config.ranged.as_ref())
+                else {
+                    continue;
+                };
+                self.next_shot = self.next_shot.wrapping_add(1);
+                *id = self.next_shot;
+                self.shots.insert(
+                    *id,
+                    Shot {
+                        at: *at,
+                        velocity: *velocity,
+                        life: ranged.life,
+                        radius: ranged.radius,
+                        damage: ranged.damage,
+                    },
+                );
+            }
+        }
+    }
+
+    /// Moves projectiles; one ends on a target, a wall, or at the end of its life.
+    fn fly(&mut self, targets: &[(u32, (f32, f32))], dt: f32, events: &mut Vec<Event>) {
+        let mut ended = Vec::new();
+        for (&id, shot) in &mut self.shots {
+            shot.at.0 += shot.velocity.0 * dt;
+            shot.at.1 += shot.velocity.1 * dt;
+            shot.life -= dt;
+            let struck = targets.iter().find(|(_, (tx, ty))| {
+                (tx - shot.at.0).powi(2) + (ty - shot.at.1).powi(2) <= shot.radius.powi(2)
+            });
+            if let Some(&(target, _)) = struck {
+                events.push(Event::Damage {
+                    target,
+                    amount: shot.damage,
+                    source: shot.at,
+                });
+            }
+            if struck.is_some() || shot.life <= 0.0 || blocked(&self.obstacles, shot.at, 0.0) {
+                events.push(Event::ProjectileEnd { id, at: shot.at });
+                ended.push(id);
+            }
+        }
+        for id in ended {
+            self.shots.remove(&id);
+        }
     }
 
     /// Strikes the nearest living actor in the swing's lane. A swing with a
@@ -316,6 +428,39 @@ impl Actors {
     }
 }
 
+/// The nearest target to `at`, never the actor itself. Ties go to the lower id.
+fn nearest(targets: &[(u32, (f32, f32))], at: (f32, f32), own: u32) -> Option<(u32, (f32, f32))> {
+    targets
+        .iter()
+        .filter(|(id, _)| *id != own)
+        .min_by(|(_, a), (_, b)| {
+            let da = (a.0 - at.0).powi(2) + (a.1 - at.1).powi(2);
+            let db = (b.0 - at.0).powi(2) + (b.1 - at.1).powi(2);
+            da.total_cmp(&db)
+        })
+        .copied()
+}
+
+/// The velocity that walks from `at` toward `goal` at `speed`, around obstacles.
+fn steer(
+    obstacles: &[Obstacle],
+    at: (f32, f32),
+    goal: (f32, f32),
+    speed: f32,
+    margin: f32,
+) -> (f32, f32) {
+    let Some(point) = next_waypoint(obstacles, at, goal, margin) else {
+        return (0.0, 0.0);
+    };
+    let (dx, dy) = (point.0 - at.0, point.1 - at.1);
+    let length = (dx * dx + dy * dy).sqrt();
+    if length <= f32::EPSILON {
+        (0.0, 0.0)
+    } else {
+        (dx / length * speed, dy / length * speed)
+    }
+}
+
 fn enter(entity_id: u32, actor: &mut Actor, mode: Mode, seconds: f32, events: &mut Vec<Event>) {
     actor.mode = mode;
     actor.remaining = seconds;
@@ -338,10 +483,12 @@ fn step(
     entity_id: u32,
     actor: &mut Actor,
     target: Option<(u32, (f32, f32))>,
+    obstacles: &[Obstacle],
     dt: f32,
     events: &mut Vec<Event>,
 ) {
     actor.cooldown = (actor.cooldown - dt).max(0.0);
+    actor.shot_cooldown = (actor.shot_cooldown - dt).max(0.0);
     let distance = match (actor.at, target) {
         (Some((x, y)), Some((_, (tx, ty)))) => Some(((tx - x).powi(2) + (ty - y).powi(2)).sqrt()),
         _ => None,
@@ -386,6 +533,22 @@ fn step(
         }
     }
 
+    if let (Some(ranged), Some(d), Some(at), Some((_, goal))) =
+        (actor.config.ranged.clone(), distance, actor.at, target)
+    {
+        if d <= ranged.range && d > f32::EPSILON && actor.shot_cooldown <= 0.0 {
+            actor.shot_cooldown = ranged.cooldown;
+            let scale = ranged.speed / d;
+            events.push(Event::Projectile {
+                id: 0,
+                owner: entity_id,
+                at,
+                velocity: ((goal.0 - at.0) * scale, (goal.1 - at.1) * scale),
+                kind: ranged.kind,
+            });
+        }
+    }
+
     if !actor.moves() {
         if actor.mode != Mode::Idle {
             enter(entity_id, actor, Mode::Idle, 0.0, events);
@@ -401,17 +564,7 @@ fn step(
         }
     }
 
-    let in_melee_range =
-        matches!((actor.config.melee, distance), (Some(m), Some(d)) if d <= m.range);
-    let (vx, vy) = match (actor.config.chase, actor.at, target, distance) {
-        (Some(chase), Some((x, y)), Some((_, (tx, ty))), Some(d))
-            if !in_melee_range && d > chase.stop.max(f32::EPSILON) && d <= chase.awareness =>
-        {
-            let scale = chase.speed / d;
-            ((tx - x) * scale, (ty - y) * scale)
-        }
-        _ => (0.0, 0.0),
-    };
+    let (vx, vy) = wanted_velocity(actor, target, distance, obstacles, dt);
     let wanted = if vx == 0.0 && vy == 0.0 {
         Mode::Idle
     } else {
@@ -425,6 +578,68 @@ fn step(
         });
     }
     events.push(Event::Velocity { entity_id, vx, vy });
+}
+
+/// Where a free actor walks: away when fleeing, toward a target it chases,
+/// along its patrol when no target is near, or nowhere.
+fn wanted_velocity(
+    actor: &mut Actor,
+    target: Option<(u32, (f32, f32))>,
+    distance: Option<f32>,
+    obstacles: &[Obstacle],
+    dt: f32,
+) -> (f32, f32) {
+    let Some(at) = actor.at else {
+        return (0.0, 0.0);
+    };
+    let margin = actor.config.half[0]
+        .min(actor.config.half[1])
+        .min(crate::navigation::CELL);
+    if let (Some(flee), Some(d), Some((_, from))) = (actor.config.flee, distance, target) {
+        let hurt_enough = flee.health.is_none_or(|limit| actor.health <= limit);
+        if hurt_enough && d < flee.distance && d > f32::EPSILON {
+            let away = ((at.0 - from.0) / d, (at.1 - from.1) / d);
+            let ahead = (at.0 + away.0 * margin * 2.0, at.1 + away.1 * margin * 2.0);
+            if !blocked(obstacles, ahead, margin) {
+                return (away.0 * flee.speed, away.1 * flee.speed);
+            }
+            // Cornered: slide along whichever axis is open.
+            for side in [(away.0.signum(), 0.0), (0.0, away.1.signum())] {
+                let ahead = (at.0 + side.0 * margin * 2.0, at.1 + side.1 * margin * 2.0);
+                if side != (0.0, 0.0) && !blocked(obstacles, ahead, margin) {
+                    return (side.0 * flee.speed, side.1 * flee.speed);
+                }
+            }
+            return (0.0, 0.0);
+        }
+    }
+    let in_melee_range =
+        matches!((actor.config.melee, distance), (Some(m), Some(d)) if d <= m.range);
+    if let (Some(chase), Some((_, goal)), Some(d)) = (actor.config.chase, target, distance) {
+        if d <= chase.awareness {
+            if in_melee_range || d <= chase.stop.max(f32::EPSILON) {
+                return (0.0, 0.0);
+            }
+            return steer(obstacles, at, goal, chase.speed, margin);
+        }
+    }
+    if let Some(patrol) = &actor.config.patrol {
+        if actor.patrol_wait > 0.0 {
+            actor.patrol_wait = (actor.patrol_wait - dt).max(0.0);
+            return (0.0, 0.0);
+        }
+        let index = actor.patrol_index % patrol.points.len();
+        let [px, py] = patrol.points[index];
+        let near = (px - at.0).powi(2) + (py - at.1).powi(2)
+            <= (patrol.speed * dt.max(1.0 / 60.0)).powi(2) + 1.0;
+        if near {
+            actor.patrol_index = (index + 1) % patrol.points.len();
+            actor.patrol_wait = patrol.wait;
+            return (0.0, 0.0);
+        }
+        return steer(obstacles, at, (px, py), patrol.speed, margin);
+    }
+    (0.0, 0.0)
 }
 
 #[cfg(test)]

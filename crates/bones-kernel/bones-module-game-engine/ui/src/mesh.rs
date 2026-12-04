@@ -32,9 +32,15 @@ pub(crate) fn premultiplied(atlas: &AtlasImage) -> Vec<u8> {
 
 /// The meshes that draw `frame`, scaled from UI units to the window.
 ///
-/// Sprites the game registered as images are not drawn: the draw-target
-/// cannot reach the renderer's sprites. Glyphs and rectangles are.
-pub(crate) fn meshes(frame: &Frame, entry: &Entry, view: View, clip: (u32, u32)) -> Vec<UiMesh> {
+/// Images are the ones owners sent over `game-ui/image`, uploaded as UI
+/// textures; an image not uploaded yet is skipped.
+pub(crate) fn meshes(
+    frame: &Frame,
+    entry: &Entry,
+    images: &std::collections::BTreeMap<u32, (u32, u32)>,
+    view: View,
+    clip: (u32, u32),
+) -> Vec<UiMesh> {
     let clip = (0, 0, clip.0, clip.1);
     let mut out: Vec<UiMesh> = Vec::new();
     for command in &frame.commands {
@@ -58,7 +64,24 @@ pub(crate) fn meshes(frame: &Frame, entry: &Entry, view: View, clip: (u32, u32))
                 ];
                 (atlas_texture(entry.serial, atlas), dst, uv, tint)
             }
-            DrawCommand::Sprite { .. } => continue,
+            DrawCommand::Sprite {
+                source: SpriteSource::Sprite(index),
+                src,
+                dst,
+                tint,
+            } => {
+                let Some(&(w, h)) = images.get(&index) else {
+                    continue;
+                };
+                let (w, h) = (w as f32, h as f32);
+                let uv = [
+                    src.x as f32 / w,
+                    src.y as f32 / h,
+                    (src.x as f32 + src.w as f32) / w,
+                    (src.y as f32 + src.h as f32) / h,
+                ];
+                (crate::images::image_texture(index), dst, uv, tint)
+            }
         };
         // Consecutive quads on one texture share a mesh.
         if out.last().map(|m| m.texture) != Some(texture) {

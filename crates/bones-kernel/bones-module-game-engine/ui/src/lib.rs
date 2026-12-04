@@ -10,6 +10,7 @@
 //! The README describes the document format.
 
 mod fonts;
+mod images;
 mod layout;
 mod mesh;
 mod model;

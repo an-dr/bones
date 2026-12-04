@@ -161,6 +161,13 @@ impl Screens {
         Some(self.entries.remove(at))
     }
 
+    /// Gives every shown screen of `owner` an image.
+    pub fn register_image(&mut self, owner: &str, name: &str, info: crate::ImageInfo) {
+        for entry in self.entries.iter_mut().filter(|e| e.owner == owner) {
+            entry.ui.register_image(name, info);
+        }
+    }
+
     /// Sets a value, kept for the screen even while it is not shown.
     pub fn set(&mut self, owner: &str, name: &str, binding: &str, value: Value) {
         if let Some(entry) = self.find_mut(owner, name) {

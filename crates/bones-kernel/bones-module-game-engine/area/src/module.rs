@@ -3,11 +3,13 @@
 
 use std::path::PathBuf;
 
-use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-use bones_messages::area::{Despawn, Interact, Load, Spawn, Unload};
+use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
+use bones_kernel_infra::runner::read_tick_dt;
+use bones_messages::area::{Despawn, Interact, Load, SetFlag, Spawn, Unload};
 use bones_messages::game_core::EntityTransform;
-use bones_messages::gameplay::{Defeated, State};
-use bones_messages::{DecodeMessage, Message};
+use bones_messages::gameplay::{Defeated, Projectile, ProjectileEnd, State};
+use bones_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
+use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::loader::{Loader, Out, Paths};
 
@@ -47,6 +49,19 @@ pub struct Areas {
     controller: Option<String>,
     scripts: Option<Box<dyn Scripts>>,
     running_script: Option<String>,
+    watch: Option<Watch>,
+    registry: Option<Registry>,
+    flags_restored: bool,
+    /// The loaded area's flags go out on the next tick, once its script
+    /// has started and subscribed.
+    flags_pending: bool,
+}
+
+/// Live reload: how often to look, and what the area folder looked like.
+struct Watch {
+    every: f32,
+    clock: f32,
+    stamp: Option<std::time::SystemTime>,
 }
 
 impl Areas {
@@ -65,6 +80,10 @@ impl Areas {
             controller: None,
             scripts: None,
             running_script: None,
+            watch: None,
+            registry: None,
+            flags_restored: false,
+            flags_pending: false,
         }
     }
 
@@ -90,13 +109,64 @@ impl Areas {
         self
     }
 
+    /// Reloads the loaded area, script included, when a file in its folder
+    /// changes; checked every `seconds`. For editing areas while the game runs.
+    pub fn watch(mut self, seconds: f32) -> Self {
+        self.watch = Some(Watch {
+            every: seconds.max(0.05),
+            clock: 0.0,
+            stamp: None,
+        });
+        self
+    }
+
+    /// Every area's load problem, or `Ok`, without publishing anything.
+    pub fn check(&self) -> Vec<(String, Result<(), String>)> {
+        self.loader.check_all()
+    }
+
+    fn poll_watch(&mut self, dt: f32) {
+        let Some(watch) = &mut self.watch else {
+            return;
+        };
+        watch.clock += dt;
+        if watch.clock < watch.every {
+            return;
+        }
+        watch.clock = 0.0;
+        let stamp = self.loader.stamp();
+        let changed = watch.stamp.is_some() && stamp != watch.stamp;
+        watch.stamp = stamp;
+        if changed {
+            if let Some(area) = self.loader.current().map(str::to_string) {
+                eprintln!("area: `{area}` changed; reloading");
+                self.load(&area);
+            }
+        }
+    }
+
     /// Starts an area's script, its `init.lua`, while the area is loaded.
     pub fn scripts(mut self, scripts: impl Scripts + 'static) -> Self {
         self.scripts = Some(Box::new(scripts));
         self
     }
 
-    fn publish(&self, outs: Vec<Out>) {
+    /// Publishes, then saves the flags through the persistence module if
+    /// they changed.
+    fn publish(&mut self, outs: Vec<Out>) {
+        if self.loader.take_flags_changed() {
+            if let Some(bus) = &self.bus {
+                bus.publish(Envelope {
+                    topic: Save::TOPIC.to_string(),
+                    sender: NAME.to_string(),
+                    correlation: None,
+                    payload: Save {
+                        bytes: &self.loader.flags_json(),
+                    }
+                    .encode(),
+                });
+            }
+        }
         if let Some(bus) = &self.bus {
             for out in outs {
                 bus.publish(Envelope {
@@ -115,7 +185,23 @@ impl Areas {
         }
     }
 
+    /// Reads the saved flags once, before the first load, when every module
+    /// is registered.
+    fn restore_flags(&mut self) {
+        if std::mem::replace(&mut self.flags_restored, true) {
+            return;
+        }
+        let saved = self
+            .registry
+            .as_ref()
+            .and_then(|registry| registry.call(NAME, PERSISTENCE, &[]).ok());
+        if let Some(bytes) = saved.filter(|bytes| !bytes.is_empty()) {
+            self.loader.restore_flags(&bytes);
+        }
+    }
+
     fn load(&mut self, area: &str) {
+        self.restore_flags();
         match self.loader.load(area) {
             Ok(outs) => {
                 self.stop_script();
@@ -126,6 +212,7 @@ impl Areas {
                         self.running_script = Some(area.to_string());
                     }
                 }
+                self.flags_pending = true;
             }
             Err(err) => eprintln!("area: {err}"),
         }
@@ -160,6 +247,7 @@ impl Module for Areas {
                 .cloned()
                 .ok_or("no Bus service available")?,
         );
+        self.registry = ctx.get_service::<Registry>().cloned();
         for topic in [
             Load::TOPIC,
             Unload::TOPIC,
@@ -169,6 +257,10 @@ impl Module for Areas {
             State::TOPIC,
             Defeated::TOPIC,
             EntityTransform::TOPIC,
+            SetFlag::TOPIC,
+            Projectile::TOPIC,
+            ProjectileEnd::TOPIC,
+            "core/tick",
         ] {
             ctx.subscribe(topic);
         }
@@ -193,6 +285,15 @@ impl Module for Areas {
 
 impl Handler for Areas {
     fn handle(&mut self, envelope: &Envelope) {
+        if let Some(dt) = read_tick_dt(envelope) {
+            let mut outs = self.loader.tick(dt);
+            if std::mem::take(&mut self.flags_pending) {
+                outs.extend(self.loader.flags_out());
+            }
+            self.publish(outs);
+            self.poll_watch(dt);
+            return;
+        }
         let payload = envelope.payload.as_slice();
         let sender = envelope.sender.as_str();
         match envelope.topic.as_str() {
@@ -247,8 +348,36 @@ impl Handler for Areas {
             }
             EntityTransform::TOPIC if sender == "game-core" => {
                 if let Ok(transform) = EntityTransform::decode(payload) {
-                    self.loader
+                    let moved = self
+                        .loader
                         .moved(transform.entity_id, transform.x, transform.y);
+                    self.publish(moved.outs);
+                    if let Some(area) = moved.load {
+                        self.load(&area);
+                    }
+                }
+            }
+            SetFlag::TOPIC => {
+                if let Ok(flag) = SetFlag::decode(payload) {
+                    let outs = self.loader.set_flag(flag.key, flag.value);
+                    self.publish(outs);
+                }
+            }
+            Projectile::TOPIC if sender == "gameplay" => {
+                if let Ok(shot) = Projectile::decode(payload) {
+                    let outs = self.loader.projectile(
+                        shot.id,
+                        (shot.x, shot.y),
+                        (shot.vx, shot.vy),
+                        shot.kind,
+                    );
+                    self.publish(outs);
+                }
+            }
+            ProjectileEnd::TOPIC if sender == "gameplay" => {
+                if let Ok(end) = ProjectileEnd::decode(payload) {
+                    let outs = self.loader.projectile_end(end.id);
+                    self.publish(outs);
                 }
             }
             _ => {}

@@ -1,0 +1,133 @@
+//! The `actions` native module: runs [`Bindings`] on the bus.
+
+use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_messages::actions::{Bind, Bound, Capture, Pressed, Released};
+use bones_messages::input::{GamepadAxis, GamepadButtonDown, GamepadButtonUp, KeyDown, KeyUp};
+use bones_messages::{DecodeMessage, EncodeMessage, Message};
+
+use crate::bindings::{Bindings, Event, Input};
+
+/// The bus endpoint and the sender of everything the module publishes.
+const NAME: &str = "actions";
+
+/// The native module. Give it the starting bindings as JSON, from action
+/// name to a list of bindings; `actions/bind` replaces them later.
+pub struct InputActions {
+    bindings: Bindings,
+    bus: Option<Bus>,
+}
+
+impl InputActions {
+    /// Starts with `json` as the bindings; a malformed table is refused.
+    pub fn new(json: &str) -> Result<Self, String> {
+        let mut bindings = Bindings::default();
+        bindings.bind(Bindings::parse(json)?);
+        Ok(Self {
+            bindings,
+            bus: None,
+        })
+    }
+
+    fn publish<M: EncodeMessage + Message>(&self, message: &M) {
+        if let Some(bus) = &self.bus {
+            bus.publish(Envelope {
+                topic: M::TOPIC.to_string(),
+                sender: NAME.to_string(),
+                correlation: None,
+                payload: message.encode(),
+            });
+        }
+    }
+
+    fn publish_events(&self, events: Vec<Event>) {
+        for event in events {
+            match event {
+                Event::Pressed(action) => self.publish(&Pressed { action: &action }),
+                Event::Released(action) => self.publish(&Released { action: &action }),
+                Event::Bound(action, binding) => self.publish(&Bound {
+                    action: &action,
+                    binding: &binding.text(),
+                }),
+            }
+        }
+    }
+
+    fn input(&self, envelope: &Envelope) -> Option<Input> {
+        let payload = envelope.payload.as_slice();
+        match envelope.topic.as_str() {
+            KeyDown::TOPIC => KeyDown::decode(payload)
+                .ok()
+                .map(|key| Input::Key(key.key.to_string(), true)),
+            KeyUp::TOPIC => KeyUp::decode(payload)
+                .ok()
+                .map(|key| Input::Key(key.key.to_string(), false)),
+            GamepadButtonDown::TOPIC => GamepadButtonDown::decode(payload)
+                .ok()
+                .map(|button| Input::Pad(button.button.to_string(), true)),
+            GamepadButtonUp::TOPIC => GamepadButtonUp::decode(payload)
+                .ok()
+                .map(|button| Input::Pad(button.button.to_string(), false)),
+            GamepadAxis::TOPIC => GamepadAxis::decode(payload)
+                .ok()
+                .map(|axis| Input::Axis(axis.axis.to_string(), axis.value)),
+            _ => None,
+        }
+    }
+}
+
+impl Module for InputActions {
+    fn name(&self) -> &str {
+        NAME
+    }
+
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        self.bus = Some(
+            ctx.get_service::<Bus>()
+                .cloned()
+                .ok_or("no Bus service available")?,
+        );
+        for topic in [
+            KeyDown::TOPIC,
+            KeyUp::TOPIC,
+            GamepadButtonDown::TOPIC,
+            GamepadButtonUp::TOPIC,
+            GamepadAxis::TOPIC,
+            Bind::TOPIC,
+            Capture::TOPIC,
+        ] {
+            ctx.subscribe(topic);
+        }
+        Ok(())
+    }
+}
+
+impl Handler for InputActions {
+    fn handle(&mut self, envelope: &Envelope) {
+        let payload = envelope.payload.as_slice();
+        match envelope.topic.as_str() {
+            Bind::TOPIC => {
+                let Ok(bind) = Bind::decode(payload) else {
+                    return;
+                };
+                match Bindings::parse(bind.bindings) {
+                    Ok(table) => {
+                        let events = self.bindings.bind(table);
+                        self.publish_events(events);
+                    }
+                    Err(err) => eprintln!("actions: bindings from {}: {err}", envelope.sender),
+                }
+            }
+            Capture::TOPIC => {
+                if let Ok(capture) = Capture::decode(payload) {
+                    self.bindings.capture(capture.action);
+                }
+            }
+            _ => {
+                if let Some(input) = self.input(envelope) {
+                    let events = self.bindings.input(input);
+                    self.publish_events(events);
+                }
+            }
+        }
+    }
+}

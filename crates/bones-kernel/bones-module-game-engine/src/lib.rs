@@ -4,6 +4,8 @@
 //! - [`core`]: the simulation — entities, collision, tilemaps, sprite
 //!   animation (ADR-019).
 //! - [`ui`]: game screens as data (ADR-056), with the `ui` feature.
+//! - [`input`]: input actions with rebinding, with the `input` feature.
+//! - [`effects`]: screen fades and particles, with the `effects` feature.
 //! - [`gameplay`]: behaviours configured per entity (ADR-057), with the
 //!   `gameplay` feature.
 //! - [`area`]: areas as data with optional scripts (ADR-058), with the
@@ -19,8 +21,12 @@ use bones_kernel_infra::bus::Module;
 #[cfg(feature = "area")]
 pub use bones_game_engine_area as area;
 pub use bones_game_engine_core as core;
+#[cfg(feature = "effects")]
+pub use bones_game_engine_effects as effects;
 #[cfg(feature = "gameplay")]
 pub use bones_game_engine_gameplay as gameplay;
+#[cfg(feature = "input")]
+pub use bones_game_engine_input as input;
 #[cfg(feature = "ui")]
 pub use bones_game_engine_ui as ui;
 
@@ -39,6 +45,10 @@ pub use bones_game_engine_ui as ui;
 /// ```
 pub struct GameEngine {
     core: core::GameCore,
+    #[cfg(feature = "input")]
+    actions: Option<input::InputActions>,
+    #[cfg(feature = "effects")]
+    effects: Option<effects::Effects>,
     #[cfg(feature = "gameplay")]
     gameplay: Option<gameplay::Gameplay>,
     #[cfg(feature = "area")]
@@ -52,6 +62,10 @@ impl GameEngine {
     pub fn new() -> Self {
         Self {
             core: core::GameCore::new(),
+            #[cfg(feature = "input")]
+            actions: None,
+            #[cfg(feature = "effects")]
+            effects: None,
             #[cfg(feature = "gameplay")]
             gameplay: None,
             #[cfg(feature = "area")]
@@ -64,6 +78,20 @@ impl GameEngine {
     /// Replaces the default simulation with one configured by the caller.
     pub fn core(mut self, core: core::GameCore) -> Self {
         self.core = core;
+        self
+    }
+
+    /// Adds input actions, configured by the caller.
+    #[cfg(feature = "input")]
+    pub fn actions(mut self, actions: input::InputActions) -> Self {
+        self.actions = Some(actions);
+        self
+    }
+
+    /// Adds screen fades and particles.
+    #[cfg(feature = "effects")]
+    pub fn effects(mut self) -> Self {
+        self.effects = Some(effects::Effects::new());
         self
     }
 
@@ -90,10 +118,19 @@ impl GameEngine {
     }
 
     /// The parts as modules, in registration order: the simulation first,
-    /// then gameplay and areas, which act on it, and screens last, so they
+    /// then input actions and effects, then gameplay and areas, which act on it, and
+    /// screens last, so they
     /// draw above the scene and are offered input first.
     pub fn into_modules(self) -> Vec<Box<dyn Module>> {
         let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
+        #[cfg(feature = "input")]
+        if let Some(actions) = self.actions {
+            modules.push(Box::new(actions));
+        }
+        #[cfg(feature = "effects")]
+        if let Some(effects) = self.effects {
+            modules.push(Box::new(effects));
+        }
         #[cfg(feature = "gameplay")]
         if let Some(gameplay) = self.gameplay {
             modules.push(Box::new(gameplay));

@@ -22,6 +22,18 @@ pub use strip::{image_size, transparent_pixel};
 /// A source rectangle `[x, y, w, h]` in sheet pixels.
 pub type Rect = [u32; 4];
 
+/// An animation played from its place in a whole sheet: send
+/// `game-core` `SetSpriteSource` with these after `SetSprite`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Source {
+    /// The first frame's left edge, in sheet pixels.
+    pub x: u32,
+    /// The first frame's top edge, in sheet pixels.
+    pub y: u32,
+    /// The frame point that sits on the entity, in frame pixels.
+    pub pivot: (f32, f32),
+}
+
 #[derive(Debug)]
 pub enum SheetError {
     Json(serde_json::Error),
@@ -142,6 +154,39 @@ impl SpriteSheet {
     ) -> Result<Vec<u8>, SheetError> {
         let rects = self.rects(name)?;
         strip::cut(png_bytes, name, &rects, self.frame_size, shift)
+    }
+
+    /// Where an animation plays in the sheet itself, when its frames sit
+    /// left to right on one row: the first frame's corner and the pivot
+    /// that puts `origin_feet` where `feet` would have moved it, so the
+    /// sheet loads once and no frame is re-cut. `None` when the frames are
+    /// laid out any other way; [`Self::cut_strip`] handles those.
+    pub fn source(
+        &self,
+        name: &str,
+        feet: Option<(i32, i32)>,
+    ) -> Result<Option<Source>, SheetError> {
+        let rects = self.rects(name)?;
+        let [w, h] = self.frame_size;
+        let Some(first) = rects.first() else {
+            return Ok(None);
+        };
+        let in_a_row = rects
+            .iter()
+            .enumerate()
+            .all(|(index, rect)| *rect == [first[0] + index as u32 * w, first[1], w, h]);
+        if !in_a_row {
+            return Ok(None);
+        }
+        let (shift_x, shift_y) = feet.map_or((0, 0), |target| self.shift_feet_to(target));
+        Ok(Some(Source {
+            x: first[0],
+            y: first[1],
+            pivot: (
+                w as f32 / 2.0 - shift_x as f32,
+                h as f32 / 2.0 - shift_y as f32,
+            ),
+        }))
     }
 
     /// The shift that puts `origin_feet` on `target` (frame pixels).
