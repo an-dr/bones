@@ -1,0 +1,79 @@
+//! Typed `actions/*` messages: the contract of the game engine's input
+//! part, which turns keys, gamepad buttons, and stick directions into
+//! named actions such as `attack` or `move_left`.
+//!
+//! - The game sets the bindings (`Bind`) and may capture the next input
+//!   for an action, for a rebinding screen (`Capture`, answered by `Bound`).
+//! - Code that plays the game hears actions start and stop (`Pressed`,
+//!   `Released`) instead of reading keys.
+//!
+//! A binding is a key name as `input/key-down` gives it (`Space`, `A`), a
+//! gamepad button as `pad:<button>` (`pad:a`), or a stick direction as
+//! `axis:<axis>:+` or `axis:<axis>:-` (`axis:leftx:-`).
+
+wire_message!(
+    /// Replaces every binding.
+    Bind<'a>, "actions/bind",
+    {
+        /// A JSON object from action name to a list of bindings.
+        bindings: rest,
+    }
+);
+
+wire_message!(
+    /// Binds the next key, button, or stick direction pressed to an action,
+    /// replacing its bindings.
+    Capture<'a>, "actions/capture",
+    {
+        /// The action to bind.
+        action: rest,
+    }
+);
+
+wire_message!(
+    /// A capture finished: the action and the binding it now has.
+    Bound<'a>, "actions/bound",
+    {
+        /// The action.
+        action: str,
+        /// Its binding.
+        binding: rest,
+    }
+);
+
+wire_message!(
+    /// An action started: one of its bindings went down while none was held.
+    Pressed<'a>, "actions/pressed",
+    {
+        /// The action.
+        action: rest,
+    }
+);
+
+wire_message!(
+    /// An action stopped: its last held binding went up.
+    Released<'a>, "actions/released",
+    {
+        /// The action.
+        action: rest,
+    }
+);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{DecodeMessage, EncodeMessage};
+
+    #[test]
+    fn actions_round_trip() {
+        let bound = Bound {
+            action: "attack",
+            binding: "pad:a",
+        };
+        assert_eq!(Bound::decode(&bound.encode()), Ok(bound));
+        let bind = Bind {
+            bindings: r#"{"attack":["Space"]}"#,
+        };
+        assert_eq!(Bind::decode(&bind.encode()), Ok(bind));
+    }
+}

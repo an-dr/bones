@@ -9,12 +9,14 @@
 mod action;
 mod frame;
 mod hide;
+mod image;
 mod set;
 mod show;
 
 pub use action::Action;
 pub use frame::Frame;
 pub use hide::Hide;
+pub use image::Image;
 pub use set::{Set, Value};
 pub use show::Show;
 

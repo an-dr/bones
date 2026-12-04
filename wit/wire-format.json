@@ -708,6 +708,16 @@
           "payload": { "fields": [{ "name": "screen", "type": "str-rest", "meaning": "the name the screen was shown under" }] }
         },
         {
+          "topics": ["game-ui/image"],
+          "description": "Gives the sender's screens an image by name, drawn by `image` nodes that name it; sending a name again replaces it.",
+          "payload": {
+            "fields": [
+              { "name": "name", "type": "str", "meaning": "the name documents use" },
+              { "name": "png_bytes", "type": "rest", "meaning": "a PNG image" }
+            ]
+          }
+        },
+        {
           "topics": ["game-ui/set"],
           "description": "Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.",
           "payload": {
@@ -760,7 +770,7 @@
         },
         {
           "topics": ["gameplay/target"],
-          "description": "Names the entity that actors pursue and hurt, usually the player.",
+          "description": "Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.",
           "payload": { "fields": [{ "name": "entity_id", "type": "u32" }] }
         },
         {
@@ -826,6 +836,42 @@
             { "name": "x", "type": "f32" },
             { "name": "y", "type": "f32" },
             { "name": "rewards", "type": "str-rest", "meaning": "a JSON object of counts, such as `{\"coins\":2}`" }
+          ] }
+        },
+        {
+          "topics": ["gameplay/untarget"],
+          "description": "Removes an entity from the targets actors pursue and hurt.",
+          "payload": { "fields": [
+            {"name": "entity_id", "type": "u32"}
+          ] }
+        },
+        {
+          "topics": ["gameplay/obstacles"],
+          "description": "The static obstacles actors walk around, replacing earlier ones.",
+          "payload": { "fields": [
+            {"name": "rects", "type": "str-rest", "meaning": "a JSON list of `[centre_x, centre_y, half_w, half_h]` boxes"}
+          ] }
+        },
+        {
+          "topics": ["gameplay/projectile"],
+          "description": "An actor fired a projectile; the module moves it and resolves what it hits.",
+          "payload": { "fields": [
+            {"name": "id", "type": "u32", "meaning": "unique while it flies"},
+            {"name": "owner", "type": "u32", "meaning": "the actor that fired it"},
+            {"name": "x", "type": "f32"},
+            {"name": "y", "type": "f32"},
+            {"name": "vx", "type": "f32", "meaning": "world pixels per second"},
+            {"name": "vy", "type": "f32"},
+            {"name": "kind", "type": "str-rest", "meaning": "what the actor's configuration calls it"}
+          ] }
+        },
+        {
+          "topics": ["gameplay/projectile-end"],
+          "description": "A projectile stopped: it hit a target or an obstacle, or ran out of range.",
+          "payload": { "fields": [
+            {"name": "id", "type": "u32"},
+            {"name": "x", "type": "f32"},
+            {"name": "y", "type": "f32"}
           ] }
         }
       ]
@@ -907,6 +953,117 @@
             { "name": "name", "type": "str" },
             { "name": "prefab", "type": "str-rest" }
           ] }
+        },
+        {
+          "topics": ["area/entered"],
+          "description": "Area API: the player entered a named trigger region.",
+          "payload": { "fields": [
+            {"name": "name", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["area/exited"],
+          "description": "Area API: the player left a named trigger region.",
+          "payload": { "fields": [
+            {"name": "name", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["area/picked"],
+          "description": "Area API: the player picked up a named pickup; its reward follows as `area/reward`.",
+          "payload": { "fields": [
+            {"name": "name", "type": "str"},
+            {"name": "prefab", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["area/set-flag"],
+          "description": "Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session.",
+          "payload": { "fields": [
+            {"name": "key", "type": "str"},
+            {"name": "value", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["area/flags"],
+          "description": "Area API: the current area's saved flags, published when its script starts and after each change.",
+          "payload": { "fields": [
+            {"name": "area", "type": "str"},
+            {"name": "flags", "type": "str-rest", "meaning": "a JSON object from flag to value"}
+          ] }
+        }
+      ]
+    },
+    {
+      "name": "actions/*",
+      "entries": [
+        {
+          "topics": ["actions/bind"],
+          "description": "Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`.",
+          "payload": { "fields": [
+            {"name": "bindings", "type": "str-rest", "meaning": "a JSON object from action name to a list of bindings"}
+          ] }
+        },
+        {
+          "topics": ["actions/capture"],
+          "description": "Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.",
+          "payload": { "fields": [
+            {"name": "action", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["actions/bound"],
+          "description": "A capture finished: the action and the binding it now has.",
+          "payload": { "fields": [
+            {"name": "action", "type": "str"},
+            {"name": "binding", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["actions/pressed"],
+          "description": "An action started: one of its bindings went down while none was held.",
+          "payload": { "fields": [
+            {"name": "action", "type": "str-rest"}
+          ] }
+        },
+        {
+          "topics": ["actions/released"],
+          "description": "An action stopped: its last held binding went up.",
+          "payload": { "fields": [
+            {"name": "action", "type": "str-rest"}
+          ] }
+        }
+      ]
+    },
+    {
+      "name": "effects/*",
+      "entries": [
+        {
+          "topics": ["effects/fade"],
+          "description": "Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out.",
+          "payload": { "fields": [
+            {"name": "r", "type": "u8"},
+            {"name": "g", "type": "u8"},
+            {"name": "b", "type": "u8"},
+            {"name": "a", "type": "u8", "meaning": "the opacity to reach"},
+            {"name": "duration", "type": "f32", "meaning": "seconds; `0` is immediate"}
+          ] }
+        },
+        {
+          "topics": ["effects/particles"],
+          "description": "A burst of square particles in world space, flying outward and fading over `life` seconds.",
+          "payload": { "fields": [
+            {"name": "x", "type": "f32"},
+            {"name": "y", "type": "f32"},
+            {"name": "count", "type": "u8"},
+            {"name": "speed", "type": "f32", "meaning": "world pixels per second"},
+            {"name": "life", "type": "f32", "meaning": "seconds"},
+            {"name": "size", "type": "f32", "meaning": "world pixels"},
+            {"name": "r", "type": "u8"},
+            {"name": "g", "type": "u8"},
+            {"name": "b", "type": "u8"},
+            {"name": "a", "type": "u8", "meaning": "starting opacity"}
+          ] }
         }
       ]
     },
@@ -965,7 +1122,9 @@
                 { "tag": 7, "name": "set-sprite", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "presentation", "type": "sprite presentation" }] },
                 { "tag": 8, "name": "set-camera-smoothing", "fields": [{ "name": "responsiveness", "type": "f32" }] },
                 { "tag": 9, "name": "reset" },
-                { "tag": 10, "name": "set-sprite-tint", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "r", "type": "u8" }, { "name": "g", "type": "u8" }, { "name": "b", "type": "u8" }, { "name": "a", "type": "u8" }] }
+                { "tag": 10, "name": "set-sprite-tint", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "r", "type": "u8" }, { "name": "g", "type": "u8" }, { "name": "b", "type": "u8" }, { "name": "a", "type": "u8" }] },
+                { "tag": 11, "name": "set-sprite-source", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "source_x", "type": "u32" }, { "name": "source_y", "type": "u32" }, { "name": "pivot_x", "type": "f32" }, { "name": "pivot_y", "type": "f32" }] },
+                { "tag": 12, "name": "shake-camera", "fields": [{ "name": "amplitude", "type": "f32" }, { "name": "duration", "type": "f32" }] }
               ]
             }
           },

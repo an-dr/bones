@@ -205,6 +205,31 @@ pub enum EntityOp {
         /// RGBA multiplied into every pixel; opaque white leaves it unchanged.
         tint: (u8, u8, u8, u8),
     },
+    /// Where a sprite's frames start in its sheet and which point of a frame
+    /// sits on the entity. Sent after `SetSprite`, which resets both: frames
+    /// from the sheet's origin, anchored at the frame's centre. With it an
+    /// animation plays from its own row of a shared sheet, and the art's
+    /// feet can sit on the collider without moving pixels.
+    SetSpriteSource {
+        /// The sprite entity.
+        entity_id: u32,
+        /// Left edge of the animation's first frame, in sheet pixels.
+        source_x: u32,
+        /// Top edge of the animation's first frame, in sheet pixels.
+        source_y: u32,
+        /// The anchor's x within a frame, in frame pixels; mirrored with the frame.
+        pivot_x: f32,
+        /// The anchor's y within a frame, in frame pixels.
+        pivot_y: f32,
+    },
+    /// Shakes the camera for `duration` seconds, by up to `amplitude` world
+    /// pixels, easing out. A new shake replaces a weaker one in progress.
+    ShakeCamera {
+        /// The largest offset, in world pixels.
+        amplitude: f32,
+        /// Seconds the shake lasts.
+        duration: f32,
+    },
     /// Sets camera-follow responsiveness in inverse seconds. `0.0` keeps the
     /// established immediate-follow behavior; positive values ease toward the
     /// target on each tick before applying the level-edge clamp.
@@ -229,6 +254,8 @@ const TAG_SET_SPRITE: u8 = 7;
 const TAG_SET_CAMERA_SMOOTHING: u8 = 8;
 const TAG_RESET: u8 = 9;
 const TAG_SET_SPRITE_TINT: u8 = 10;
+const TAG_SET_SPRITE_SOURCE: u8 = 11;
+const TAG_SHAKE_CAMERA: u8 = 12;
 
 impl EntityOp {
     pub(super) fn encode_into(&self, writer: Writer) -> Writer {
@@ -341,6 +368,23 @@ impl EntityOp {
                     .u8(b)
                     .u8(a)
             }
+            EntityOp::SetSpriteSource {
+                entity_id,
+                source_x,
+                source_y,
+                pivot_x,
+                pivot_y,
+            } => writer
+                .u8(TAG_SET_SPRITE_SOURCE)
+                .u32(*entity_id)
+                .u32(*source_x)
+                .u32(*source_y)
+                .f32(*pivot_x)
+                .f32(*pivot_y),
+            EntityOp::ShakeCamera {
+                amplitude,
+                duration,
+            } => writer.u8(TAG_SHAKE_CAMERA).f32(*amplitude).f32(*duration),
         }
     }
 
@@ -464,6 +508,17 @@ impl EntityOp {
                 );
                 Ok(EntityOp::SetSpriteTint { entity_id, tint })
             }
+            TAG_SET_SPRITE_SOURCE => Ok(EntityOp::SetSpriteSource {
+                entity_id: reader.read_u32()?,
+                source_x: reader.read_u32()?,
+                source_y: reader.read_u32()?,
+                pivot_x: reader.read_f32()?,
+                pivot_y: reader.read_f32()?,
+            }),
+            TAG_SHAKE_CAMERA => Ok(EntityOp::ShakeCamera {
+                amplitude: reader.read_f32()?,
+                duration: reader.read_f32()?,
+            }),
             _ => Err(DecodeError::InvalidTag {
                 message: "game-core entity op",
                 tag,

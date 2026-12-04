@@ -87,9 +87,15 @@ entity_message!(
     "gameplay/remove"
 );
 entity_message!(
-    /// Names the entity that actors pursue and hurt, usually the player.
+    /// Adds an entity that actors pursue and hurt, such as a player; each
+    /// actor goes for the nearest target.
     Target,
     "gameplay/target"
+);
+entity_message!(
+    /// Removes an entity from the targets.
+    Untarget,
+    "gameplay/untarget"
 );
 
 /// Freezes or resumes every actor.
@@ -366,6 +372,50 @@ impl<'a> DecodeMessage<'a> for Defeated<'a> {
         })
     }
 }
+
+wire_message!(
+    /// The static obstacles actors walk around, replacing earlier ones.
+    Obstacles<'a>, "gameplay/obstacles",
+    {
+        /// A JSON list of boxes, each `[centre_x, centre_y, half_w, half_h]`.
+        rects: rest,
+    }
+);
+
+wire_message!(
+    /// An actor fired a projectile. The module moves it and resolves what it
+    /// hits; its owner may show it, for example as an entity of `kind`.
+    Projectile<'a>, "gameplay/projectile",
+    {
+        /// The projectile, unique while it flies.
+        id: u32,
+        /// The actor that fired it.
+        owner: u32,
+        /// Where it starts.
+        x: f32,
+        /// Where it starts.
+        y: f32,
+        /// Its velocity, in world pixels per second.
+        vx: f32,
+        /// Its velocity, in world pixels per second.
+        vy: f32,
+        /// What the actor's configuration calls it.
+        kind: rest,
+    }
+);
+
+wire_message!(
+    /// A projectile stopped: it hit a target or an obstacle, or ran out of range.
+    ProjectileEnd, "gameplay/projectile-end",
+    {
+        /// The projectile.
+        id: u32,
+        /// Where it stopped.
+        x: f32,
+        /// Where it stopped.
+        y: f32,
+    }
+);
 
 #[cfg(test)]
 mod tests;

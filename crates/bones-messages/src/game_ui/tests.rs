@@ -64,3 +64,12 @@ fn set_rejects_an_unknown_value_tag_and_trailing_bytes() {
     bytes.push(0);
     assert!(Set::decode(&bytes).is_err());
 }
+
+#[test]
+fn image_round_trips() {
+    let image = Image {
+        name: "coin",
+        png_bytes: &[1, 2, 3],
+    };
+    assert_eq!(Image::decode(&image.encode()), Ok(image));
+}

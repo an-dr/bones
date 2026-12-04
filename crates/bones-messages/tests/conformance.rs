@@ -33,8 +33,8 @@ use bones_messages::game_core::{
     Shape, Sprite, SpritePresentation, TilesetImage,
 };
 use bones_messages::game_ui::{
-    Action as GameUiAction, Frame as GameUiFrame, Hide as GameUiHide, Set as GameUiSet,
-    Show as GameUiShow, Value as GameUiValue,
+    Action as GameUiAction, Frame as GameUiFrame, Hide as GameUiHide, Image as GameUiImage,
+    Set as GameUiSet, Show as GameUiShow, Value as GameUiValue,
 };
 use bones_messages::gameplay::{
     Actor as GameplayActor, Attack as GameplayAttack, Damage as GameplayDamage,
@@ -418,6 +418,13 @@ fn vectors() -> Vec<Vector> {
         ),
         vector(&GameUiHide { screen: "pause" }, "screen=pause"),
         vector(
+            &GameUiImage {
+                name: "coin",
+                png_bytes: &[0x89, 0x50, 0x4e, 0x47],
+            },
+            "name=coin;png_bytes=89504e47",
+        ),
+        vector(
             &GameUiSet {
                 screen: "hud",
                 name: "lives",
@@ -695,6 +702,39 @@ fn vectors() -> Vec<Vector> {
             }),
             "tag=10;entity_id=1;r=255;g=128;b=0;a=255",
         ),
+        vector(
+            &EntityOpMessage(EntityOp::SetSpriteSource {
+                entity_id: 1,
+                source_x: 0,
+                source_y: 96,
+                pivot_x: 48.0,
+                pivot_y: 78.0,
+            }),
+            "tag=11;entity_id=1;source_x=0;source_y=96;pivot_x=48;pivot_y=78",
+        ),
+        vector(
+            &EntityOpMessage(EntityOp::ShakeCamera {
+                amplitude: 4.0,
+                duration: 0.25,
+            }),
+            "tag=12;amplitude=4;duration=0.25",
+        ),
+        vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
+        vector(&bones_messages::actions::Capture { action: "attack" }, "action=attack"),
+        vector(&bones_messages::actions::Bound { action: "attack", binding: "pad:a" }, "action=attack;binding=pad:a"),
+        vector(&bones_messages::actions::Pressed { action: "move_left" }, "action=move_left"),
+        vector(&bones_messages::actions::Released { action: "move_left" }, "action=move_left"),
+        vector(&bones_messages::effects::Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.25 }, "r=0;g=0;b=0;a=255;duration=0.25"),
+        vector(&bones_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
+        vector(&bones_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),
+        vector(&bones_messages::gameplay::Obstacles { rects: "[[10,10,4,4]]" }, "rects=[[10,10,4,4]]"),
+        vector(&bones_messages::gameplay::Projectile { id: 3, owner: 100001, x: 1.0, y: 2.0, vx: -120.0, vy: 0.0, kind: "spit" }, "id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit"),
+        vector(&bones_messages::gameplay::ProjectileEnd { id: 3, x: 4.0, y: 2.0 }, "id=3;x=4;y=2"),
+        vector(&bones_messages::area::Entered { name: "dock" }, "name=dock"),
+        vector(&bones_messages::area::Exited { name: "dock" }, "name=dock"),
+        vector(&bones_messages::area::Picked { name: "coin-1", prefab: "coin" }, "name=coin-1;prefab=coin"),
+        vector(&bones_messages::area::SetFlag { key: "paid", value: "yes" }, "key=paid;value=yes"),
+        vector(&bones_messages::area::Flags { area: "white-harbour", flags: r#"{"paid":"yes"}"# }, r#"area=white-harbour;flags={"paid":"yes"}"#),
         vector(
             &EntityTransform {
                 entity_id: 3,

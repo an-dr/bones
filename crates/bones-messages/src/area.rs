@@ -287,5 +287,59 @@ impl<'a> DecodeMessage<'a> for Defeated<'a> {
     }
 }
 
+wire_message!(
+    /// Area API: the player entered a named trigger region.
+    Entered<'a>, "area/entered",
+    {
+        /// The trigger's name.
+        name: rest,
+    }
+);
+
+wire_message!(
+    /// Area API: the player left a named trigger region.
+    Exited<'a>, "area/exited",
+    {
+        /// The trigger's name.
+        name: rest,
+    }
+);
+
+wire_message!(
+    /// Area API: the player picked up a named pickup; its reward follows as
+    /// `area/reward`.
+    Picked<'a>, "area/picked",
+    {
+        /// The pickup's name.
+        name: str,
+        /// Its prefab.
+        prefab: rest,
+    }
+);
+
+wire_message!(
+    /// Area API: sets one of the current area's saved flags; an empty value
+    /// clears it. Flags outlive the area and the session.
+    SetFlag<'a>, "area/set-flag",
+    {
+        /// The flag.
+        key: str,
+        /// Its value.
+        value: rest,
+    }
+);
+
+wire_message!(
+    /// Area API: the current area's saved flags, published when its script
+    /// starts and after each change.
+    Flags<'a>, "area/flags",
+    {
+        /// The area.
+        area: str,
+        /// A JSON object from flag to value.
+        flags: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests;
