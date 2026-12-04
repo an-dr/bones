@@ -320,6 +320,22 @@
           }
         },
         {
+          "topics": ["gfx/set-view"],
+          "description": "A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view.",
+          "payload": {
+            "fields": [
+              { "name": "view", "type": "u8" },
+              { "name": "x", "type": "u32" },
+              { "name": "y", "type": "u32" },
+              { "name": "w", "type": "u32" },
+              { "name": "h", "type": "u32" },
+              { "name": "camera_x", "type": "f32" },
+              { "name": "camera_y", "type": "f32" },
+              { "name": "zoom", "type": "f32" }
+            ]
+          }
+        },
+        {
           "topics": ["gfx/set-display"],
           "payload": {
             "fields": [
@@ -1184,7 +1200,10 @@
                 { "tag": 15, "name": "clear-tilemap" },
                 { "tag": 16, "name": "remove-collider", "fields": [{ "name": "entity_id", "type": "u32" }] },
                 { "tag": 17, "name": "set-position", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "x", "type": "f32" }, { "name": "y", "type": "f32" }] },
-                { "tag": 18, "name": "set-camera-zoom", "fields": [{ "name": "zoom", "type": "f32", "meaning": "screen pixels per world unit" }] }
+                { "tag": 18, "name": "set-camera-zoom", "fields": [{ "name": "zoom", "type": "f32", "meaning": "screen pixels per world unit" }] },
+                { "tag": 19, "name": "set-camera-bounds", "fields": [{ "name": "min_x", "type": "f32" }, { "name": "min_y", "type": "f32" }, { "name": "max_x", "type": "f32" }, { "name": "max_y", "type": "f32" }] },
+                { "tag": 20, "name": "set-camera-look-ahead", "fields": [{ "name": "distance", "type": "f32", "meaning": "world units shown ahead of a moving target" }] },
+                { "tag": 21, "name": "set-camera-view", "fields": [{ "name": "view", "type": "u8" }, { "name": "entity_id", "type": "u32" }, { "name": "left", "type": "u32" }, { "name": "top", "type": "u32" }, { "name": "width", "type": "u32", "meaning": "0 removes the view" }, { "name": "height", "type": "u32" }, { "name": "zoom", "type": "f32" }] }
               ]
             }
           },

@@ -218,6 +218,14 @@ game-core/entity-op 11070000000000c03f000000c0 tag=17;entity_id=7;x=1.5;y=-2
 
 game-core/entity-op 1200000040 tag=18;zoom=2
 
+game-core/entity-op 13000080bf000000000000c84200004842 tag=19;min_x=-1;min_y=0;max_x=100;max_y=50
+
+game-core/entity-op 1400002042 tag=20;distance=40
+
+game-core/entity-op 1501070000005802000008000000c00000006c0000000000803e tag=21;view=1;entity_id=7;left=600;top=8;width=192;height=108;zoom=0.25
+
+gfx/set-view 015802000008000000c00000006c000000000080c0000020400000803e view=1;x=600;y=8;w=192;h=108;camera_x=-4;camera_y=2.5;zoom=0.25
+
 game/event 0b00646f6f722e6f70656e6564010000007b7d name=door.opened;entity=1;data={}
 
 actions/bind 7b2261747461636b223a5b225370616365225d7d bindings={"attack":["Space"]}

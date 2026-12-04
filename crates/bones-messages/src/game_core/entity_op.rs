@@ -279,6 +279,41 @@ pub enum EntityOp {
         /// Screen pixels per world unit; above 0.
         zoom: f32,
     },
+    /// Keeps what the camera shows inside a world rectangle, instead of the
+    /// loaded map. An empty rectangle goes back to the map.
+    SetCameraBounds {
+        /// Left edge.
+        min_x: f32,
+        /// Top edge.
+        min_y: f32,
+        /// Right edge.
+        max_x: f32,
+        /// Bottom edge.
+        max_y: f32,
+    },
+    /// Shows this much more of the world ahead of a moving target.
+    SetCameraLookAhead {
+        /// World units; `0` keeps the target centred.
+        distance: f32,
+    },
+    /// A viewport onto the world with a camera of its own, such as a split
+    /// screen half or a minimap. View `0` only places the main camera.
+    SetCameraView {
+        /// The view.
+        view: u8,
+        /// The entity it follows; ignored for view `0`.
+        entity_id: u32,
+        /// Left edge on screen.
+        left: u32,
+        /// Top edge on screen.
+        top: u32,
+        /// Width; `0` removes the view.
+        width: u32,
+        /// Height.
+        height: u32,
+        /// The view's zoom; ignored for view `0`.
+        zoom: f32,
+    },
 }
 
 const TAG_SPAWN: u8 = 0;
@@ -300,6 +335,9 @@ const TAG_CLEAR_TILEMAP: u8 = 15;
 const TAG_REMOVE_COLLIDER: u8 = 16;
 const TAG_SET_POSITION: u8 = 17;
 const TAG_SET_CAMERA_ZOOM: u8 = 18;
+const TAG_SET_CAMERA_BOUNDS: u8 = 19;
+const TAG_SET_CAMERA_LOOK_AHEAD: u8 = 20;
+const TAG_SET_CAMERA_VIEW: u8 = 21;
 
 impl EntityOp {
     pub(super) fn encode_into(&self, writer: Writer) -> Writer {
@@ -450,6 +488,37 @@ impl EntityOp {
                 writer.u8(TAG_SET_POSITION).u32(*entity_id).f32(*x).f32(*y)
             }
             EntityOp::SetCameraZoom { zoom } => writer.u8(TAG_SET_CAMERA_ZOOM).f32(*zoom),
+            EntityOp::SetCameraBounds {
+                min_x,
+                min_y,
+                max_x,
+                max_y,
+            } => writer
+                .u8(TAG_SET_CAMERA_BOUNDS)
+                .f32(*min_x)
+                .f32(*min_y)
+                .f32(*max_x)
+                .f32(*max_y),
+            EntityOp::SetCameraLookAhead { distance } => {
+                writer.u8(TAG_SET_CAMERA_LOOK_AHEAD).f32(*distance)
+            }
+            EntityOp::SetCameraView {
+                view,
+                entity_id,
+                left,
+                top,
+                width,
+                height,
+                zoom,
+            } => writer
+                .u8(TAG_SET_CAMERA_VIEW)
+                .u8(*view)
+                .u32(*entity_id)
+                .u32(*left)
+                .u32(*top)
+                .u32(*width)
+                .u32(*height)
+                .f32(*zoom),
         }
     }
 
@@ -601,6 +670,24 @@ impl EntityOp {
                 entity_id: reader.read_u32()?,
                 x: reader.read_f32()?,
                 y: reader.read_f32()?,
+            }),
+            TAG_SET_CAMERA_BOUNDS => Ok(EntityOp::SetCameraBounds {
+                min_x: reader.read_f32()?,
+                min_y: reader.read_f32()?,
+                max_x: reader.read_f32()?,
+                max_y: reader.read_f32()?,
+            }),
+            TAG_SET_CAMERA_LOOK_AHEAD => Ok(EntityOp::SetCameraLookAhead {
+                distance: reader.read_f32()?,
+            }),
+            TAG_SET_CAMERA_VIEW => Ok(EntityOp::SetCameraView {
+                view: reader.read_u8()?,
+                entity_id: reader.read_u32()?,
+                left: reader.read_u32()?,
+                top: reader.read_u32()?,
+                width: reader.read_u32()?,
+                height: reader.read_u32()?,
+                zoom: reader.read_f32()?,
             }),
             TAG_SET_CAMERA_ZOOM => Ok(EntityOp::SetCameraZoom {
                 zoom: reader.read_f32()?,
