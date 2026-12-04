@@ -18,11 +18,13 @@ One topic carries every entity operation, as a tagged union rather than a topic 
 | --- | --- |
 | Existence | `Spawn`, `Despawn`, `Reset` |
 | Motion | `SetVelocity` |
-| Appearance | `SetColor`, `SetSprite`, `SetSpriteTint` |
-| Camera | `SetCameraFollow`, `SetCameraSmoothing` |
+| Appearance | `SetColor`, `SetSprite`, `SetSpriteTint`, `SetSpriteSource` |
+| Camera | `SetCameraFollow`, `SetCameraSmoothing`, `ShakeCamera` |
 | Global state | `SetPaused`, `SetDebugHitboxes` |
 
 Every entity is addressed by a **caller-assigned id**. The module never invents one, so a caller can refer to an entity it spawned without waiting for a reply — which is what keeps the interface one-way and cheap. An operation naming an unknown id is a no-op rather than an error: a caller that despawns an entity twice, or addresses one the simulation already removed, is not doing anything wrong.
+
+`SetSpriteSource` plays an entity's animation from a point in a shared sheet: the first frame's top-left corner, with frames following left to right, and a pivot in frame pixels that lands on the entity's position. One sheet image then serves every animation drawn from it, scaled and mirrored with the sprite. Without a pivot the frame's centre is used. `ShakeCamera` offsets the view by a deterministic wobble that eases out over its duration ([ADR-060](../adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
 
 Tilemaps load on their own topic, not as an entity operation — a one-shot asset load rather than a per-entity command. Collision geometry and ground tiles are read from named layers; other layers are ignored, and a map missing either layer loads and contributes nothing for the part it lacks.
 

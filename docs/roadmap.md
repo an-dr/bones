@@ -2,6 +2,17 @@
 
 Add future work here only when it has a demonstrable completion artifact; completed work belongs in git history.
 
+## An extensible game engine
+
+The game engine is closed in the places a game extends most: actor behaviours, effects, entity data, events, UI node types, and game states each need a bones edit today. [roadmap-game-engine-extensibility.md](roadmap-game-engine-extensibility.md) is the full plan, in four phases:
+
+- **A:** the extension points: components by name, behaviours and effects as registered plugins, generic events, and tick phases.
+- **B:** prefab composition, data-driven state machines, and tweens and timers.
+- **C:** physics queries with layers, and a character controller with run, jump, and dash.
+- **D:** independent systems: input axes and local co-op, cameras, audio buses, a save system, UI widgets and text input, a game-state stack, and debug tooling.
+
+Completion artifact: an extension test crate that registers a behaviour, an effect, a component, and a widget from outside the engine crates, plus Artificial Will adding `dash`, `jump`, `run`, and a `flash` effect in its own repository with no bones change.
+
 ## Android
 
 bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. There is no Android release of the `bones` executable. An Android user installs apps rather than dropping files into a folder, and since extensions are optional ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)), the binary-plus-extensions model is not one the engine has to offer there. Other ABIs and Play Store signing are out of scope for the first version.

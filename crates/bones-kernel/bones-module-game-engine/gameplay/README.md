@@ -34,10 +34,21 @@ Every field is optional; `{}` is an actor with one health and no rewards that ne
 | `death`   | `0`        | seconds `death` lasts before the actor is `gone`                                              |
 | `chase`   | none       | `{speed, awareness, stop}`: walks toward the target within `awareness`, stopping at `stop`    |
 | `melee`   | none       | `{range, hit_range, duration, impact, cooldown, damage}`: a wind-up attack, described below   |
+| `ranged`  | none       | `{range, speed, cooldown, damage, life, radius, kind}`: shoots a projectile at the target within `range` |
+| `patrol`  | none       | `{points, speed, wait}`: walks the points in a loop, waiting `wait` seconds at each, while no target is near |
+| `flee`    | none       | `{speed, distance, health}`: runs from a target closer than `distance`; with `health`, only at that health or less |
 
 A melee attack starts when the target is within `range`. It lands at `impact` (a fraction of `duration`, default `0.5`) only if the target is still within `hit_range`, so the target can step away; hurting the actor during the wind-up cancels it. `cooldown` separates attacks, and `damage` (default `1`) is what the target loses.
 
-An actor without `chase` is never sent a velocity, so a pushable box stays pushable.
+An actor without `chase`, `melee`, `patrol`, or `flee` is never sent a velocity, so a pushable box stays pushable.
+
+**Targets.** `gameplay/target` adds an entity to the targets and `gameplay/untarget` removes it; each actor goes for the nearest one.
+
+**Obstacles.** `gameplay/obstacles` sets the boxes actors walk around: when the straight line to where an actor is going crosses one, it follows a grid A* path (16-unit cells) instead. The area module sends the boxes of its fixed bodies.
+
+**Projectiles.** A `ranged` shot is announced as `gameplay/projectile` with an id and the `kind` from the actor's configuration, so an owner can show it. The module moves it; it ends on a target within `radius` (dealing `damage`), at an obstacle, or after `life` seconds (default `2`), announced as `gameplay/projectile-end`.
+
+**Priority.** A free actor flees first, then attacks in melee range, then chases a target within `awareness`, then patrols. A ranged actor shoots whenever its cooldown allows, whatever it does.
 
 ## Topics
 
@@ -45,13 +56,17 @@ An actor without `chase` is never sent a velocity, so a pushable box stays pusha
 | ------------------- | --------- | ------------------------------------------------------------------------------ |
 | `gameplay/actor`    | in        | declare or replace an entity's behaviours                                      |
 | `gameplay/remove`   | in        | drop an actor; the entity stays                                                |
-| `gameplay/target`   | in        | the entity actors pursue and hurt                                              |
+| `gameplay/target`   | in        | add an entity actors pursue and hurt                                           |
+| `gameplay/untarget` | in        | remove a target                                                                |
+| `gameplay/obstacles`| in        | the boxes actors path around and projectiles stop at                           |
 | `gameplay/pause`    | in        | freeze or resume every actor                                                   |
 | `gameplay/attack`   | in        | a swing; strikes at most the nearest living actor in its lane                  |
 | `gameplay/hit`      | out       | the actor a swing struck                                                       |
 | `gameplay/damage`   | out       | an actor's attack landed on the target                                         |
 | `gameplay/state`    | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes          |
 | `gameplay/defeated` | out       | an actor lost its last health, with its rewards                                |
+| `gameplay/projectile` | out     | a ranged actor fired; the module moves the shot                                |
+| `gameplay/projectile-end` | out | a shot hit, struck an obstacle, or ran out of time                             |
 
 Field layouts are in [wire-format.md](../../../../wit/wire-format.md#gameplay).
 

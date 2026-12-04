@@ -40,7 +40,10 @@ An area is a folder holding `area.json`:
   "prefabs": {
     "box": {"sprite": "box", "collider": [20, 28], "body": "frictionless", "actor": {"rewards": {"coins": 1}}}
   },
-  "entities": [{"prefab": "box", "at": [242, 442], "name": "box-1"}]
+  "entities": [{"prefab": "box", "at": [242, 442], "name": "box-1"}],
+  "sounds": {"squish": "assets:squish.wav", "theme": "theme.ogg"},
+  "music": {"sound": "theme", "volume": 0.6},
+  "triggers": [{"name": "gate", "at": [600, 40], "half": [32, 16], "load": "ruins", "once": false}]
 }
 ```
 
@@ -49,10 +52,24 @@ An area is a folder holding `area.json`:
 - **`sprites`** are whole images (`image`, optionally `frames`, `fps`, `loop`), a sprite-sheet animation (`sheet`, `animation`, `feet`), or an asset-pack entry (`pack`, `asset`, `animation`).
 - **`prefabs`** are entity templates: `sprite`, `collider` half extents, `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
 - **`entities`** are placed at load: a `prefab`, a position, and optionally a `name`, a `collider`, and an `actor` merged over the prefab's.
+- **`sounds`** name sound files; **`music`** loops one of them while the area is loaded. A prefab's `sounds` plays one at a gameplay state, such as `{"hurt": "squish"}`.
+- **`triggers`** are named regions. When the followed entity enters or leaves one, the module publishes `area/entered` or `area/exited`. With `load`, entering loads that area: a door. With `once`, it fires only once, ever.
+- A prefab's **`pickup`** `{kind, amount, reach, once}` is taken when the followed entity comes within `reach` (default `24`). The module publishes `area/picked` and `area/reward` and removes the pickup. With `once`, a placed pickup stays taken.
+- A prefab's **`drops`** names a prefab spawned where it is defeated.
+- A prefab's **`spawner`** `{prefab, every, max, total}` spawns `prefab` at its position every `every` seconds while fewer than `max` of its spawns are alive, up to `total` in all.
+
+**Obstacles.** After a load, the module sends `gameplay/obstacles` with the box of every placed fixed body that has a collider, so actors path around walls and props.
+
+**Projectiles.** For each `gameplay/projectile` whose `kind` names a prefab, the module spawns that prefab moving with the shot and removes it at `gameplay/projectile-end`.
+
+**Saved flags.** Each area keeps flags that outlive the area and the session. A script sets one with `area/set-flag` (an empty value clears it). Taken `once` pickups and spent `once` triggers set their own. The module saves every area's flags through the persistence module and sends the loaded area's flags as `area/flags` on the tick after a load, once the area's script has subscribed, and after each change.
 
 Paths are relative to the area folder, or `assets:<path>` in the shared assets. Absolute paths and `..` are refused. A death drops an entity's collider; `gone` removes it.
 
 The whole area is read before it replaces the current one, so a broken file leaves the running area in place and logs the error. Files are read on every load, so an edit takes effect the next time the area is entered.
+
+- **`Areas::watch(seconds)`** reloads the loaded area, script included, when a file in its folder changes. Use it while editing areas.
+- **`Areas::check()`** loads every area into a throwaway loader and returns each one's problem, publishing nothing: a validator for a build step or a `--check-areas` flag.
 
 ## The area API
 
@@ -67,6 +84,11 @@ What a script, or any other owner, may do to the loaded area. These topics are t
 | `area/interact`    | in        | the player's code asks what it faces                       |
 | `area/interacted`  | out       | the player interacted with a named entity                  |
 | `area/defeated`    | out       | a named entity with behaviours was defeated                |
+| `area/entered`     | out       | the followed entity entered a named trigger                |
+| `area/exited`      | out       | the followed entity left a named trigger                   |
+| `area/picked`      | out       | the followed entity took a named pickup                    |
+| `area/set-flag`    | in        | set or clear one of the loaded area's saved flags          |
+| `area/flags`       | out       | the loaded area's saved flags, as a JSON object            |
 
 `area/load`, `unload`, `loaded`, and `unloaded` belong to the application. Field layouts are in [wire-format.md](../../../../wit/wire-format.md#area).
 
@@ -89,4 +111,4 @@ end
 
 ## Sprite sheets
 
-`sheet` reads sprite-sheet descriptions and asset-pack manifests and cuts an animation into the single-row strip the renderer plays. A game's native code uses it for its own characters.
+`sheet` reads sprite-sheet descriptions and asset-pack manifests. When an animation's frames sit left to right in one row, `SpriteSheet::source` gives its position in the sheet and a pivot, and the area loads the sheet once and plays every animation from it with game-core's `SetSpriteSource`. Other layouts are cut into a single-row strip. A game's native code uses it for its own characters.
