@@ -111,6 +111,8 @@ pub enum Kind {
     Button,
     /// A progress or health bar.
     Bar,
+    /// A focusable bar whose value left and right, or a click, change.
+    Slider,
     /// A registered image.
     Image,
     /// Empty space.
@@ -146,10 +148,10 @@ pub struct Node {
     /// Whether a `button` is disabled: `true`, `false`, or a binding name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disabled: Option<BoolOrBinding>,
-    /// Current value of a `bar`: a number or a binding name.
+    /// Current value of a `bar` or `slider`: a number or a binding name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<NumberOrBinding>,
-    /// Full value of a `bar` (1 when unset): a number or a binding name.
+    /// Full value of a `bar` or `slider` (1 when unset): a number or a binding name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<NumberOrBinding>,
     /// Colour of a `bar`'s filled part.
