@@ -27,7 +27,7 @@ Then publish a menu and handle the choice:
 use bones_messages::tray::{Item, ItemKind, Menu, Selected};
 
 let entry = |id, label| Item { id, label, kind: ItemKind::Action, checked: false, enabled: true };
-bus.publish(&Menu { tooltip: "App", items: vec![entry("show", "Show"), entry("quit", "Quit")] });
+bus::publish(&Menu { tooltip: "App", items: vec![entry("show", "Show"), entry("quit", "Quit")] });
 // on tray/selected: "show" raises the window, "quit" exits
 ```
 

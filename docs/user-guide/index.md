@@ -30,17 +30,18 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 
 ## Make a desktop application
 
-| Page                                         | Covers                                                     |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| [Composing an application](app/composing.md) | the builder, features, your own modules                    |
-| [Widget UI](app/ui.md)                       | immediate-mode widgets, from native code or an extension   |
-| [Web panels](app/web.md)                     | HTML interfaces in a webview, talking to your code         |
-| [Audio](app/audio.md)                        | effects, music, volume buses, sounds in the world          |
-| [Desktop capabilities](app/os.md)            | clipboard, browser, file dialogs, HTTPS fetch              |
-| [Tray icon](app/tray.md)                     | a menu in the notification area, keep running when closed  |
-| [Window manager](app/window-manager.md)      | the desktop's windows, global hotkeys, overlays            |
-| [Single instance](app/single-instance.md)    | one running copy; later launches hand over their arguments |
-| [Installing and updating](app/install.md)    | install, register, self-update, roll back                  |
+| Page                                          | Covers                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| [Composing an application](app/composing.md)  | the builder, features, your own modules                          |
+| [Drawing and input](app/drawing-and-input.md) | sprites, shapes, text, the camera; raw keys, mouse, and gamepads |
+| [Widget UI](app/ui.md)                        | immediate-mode widgets, from native code or an extension         |
+| [Web panels](app/web.md)                      | HTML interfaces in a webview, talking to your code               |
+| [Audio](app/audio.md)                         | effects, music, volume buses, sounds in the world                |
+| [Desktop capabilities](app/os.md)             | clipboard, browser, file dialogs, HTTPS fetch                    |
+| [Tray icon](app/tray.md)                      | a menu in the notification area, keep running when closed        |
+| [Window manager](app/window-manager.md)       | the desktop's windows, global hotkeys, overlays                  |
+| [Single instance](app/single-instance.md)     | one running copy; later launches hand over their arguments       |
+| [Installing and updating](app/install.md)     | install, register, self-update, roll back                        |
 
 ## Extend an application at run time
 

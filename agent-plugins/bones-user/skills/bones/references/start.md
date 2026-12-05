@@ -37,17 +37,18 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 
 ## Make a desktop application
 
-| Page                                         | Covers                                                     |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| [Composing an application](app/composing.md) | the builder, features, your own modules                    |
-| [Widget UI](app/ui.md)                       | immediate-mode widgets, from native code or an extension   |
-| [Web panels](app/web.md)                     | HTML interfaces in a webview, talking to your code         |
-| [Audio](app/audio.md)                        | effects, music, volume buses, sounds in the world          |
-| [Desktop capabilities](app/os.md)            | clipboard, browser, file dialogs, HTTPS fetch              |
-| [Tray icon](app/tray.md)                     | a menu in the notification area, keep running when closed  |
-| [Window manager](app/window-manager.md)      | the desktop's windows, global hotkeys, overlays            |
-| [Single instance](app/single-instance.md)    | one running copy; later launches hand over their arguments |
-| [Installing and updating](app/install.md)    | install, register, self-update, roll back                  |
+| Page                                          | Covers                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| [Composing an application](app/composing.md)  | the builder, features, your own modules                          |
+| [Drawing and input](app/drawing-and-input.md) | sprites, shapes, text, the camera; raw keys, mouse, and gamepads |
+| [Widget UI](app/ui.md)                        | immediate-mode widgets, from native code or an extension         |
+| [Web panels](app/web.md)                      | HTML interfaces in a webview, talking to your code               |
+| [Audio](app/audio.md)                         | effects, music, volume buses, sounds in the world                |
+| [Desktop capabilities](app/os.md)             | clipboard, browser, file dialogs, HTTPS fetch                    |
+| [Tray icon](app/tray.md)                      | a menu in the notification area, keep running when closed        |
+| [Window manager](app/window-manager.md)       | the desktop's windows, global hotkeys, overlays                  |
+| [Single instance](app/single-instance.md)     | one running copy; later launches hand over their arguments       |
+| [Installing and updating](app/install.md)     | install, register, self-update, roll back                        |
 
 ## Extend an application at run time
 
@@ -127,17 +128,21 @@ A message has two shapes:
 
 What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
 
-Messages the engine defines are **typed**. In Rust you publish a value, `bus.publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(payload)`; the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+Messages the engine defines are **typed**: the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+
+The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
 
 ## One frame at a time
 
 The kernel owns the only loop. Every frame it takes input from the platform, delivers the queued messages, steps everything that subscribed to the tick (`core/tick`), draws, and presents. A game is stepped every frame; a tool that does not subscribe to the tick sleeps until a message arrives.
 
-The game engine splits the step into ordered phases — input, pre-physics, physics, post-physics, presentation — so a behaviour knows whether it sees positions before or after physics moved them ([game engine](game-engine/index.md)).
+The game engine splits the step into ordered phases — input, pre-physics, physics, post-physics, presentation, each announced as `core/phase` — so a behaviour knows whether it sees positions before or after physics moved them ([game engine](game-engine/index.md)).
 
 ## Saved state
 
-The `persistence` endpoint keeps each endpoint's own state across runs, keyed by who saves it. Several modules use it themselves: audio keeps its volumes there, and the game engine its save slots. Your code saves and restores its own state with a direct send to `persistence`.
+The `persistence` endpoint keeps each part's own state across runs, as one block of bytes keyed by who saved it, so nobody can overwrite another's. Several modules use it themselves: audio keeps its volumes there, and the game engine its save slots.
+
+To save, publish the whole state on `persistence/save`; to restore, make a direct send to `persistence` with an empty payload, and the reply is what was saved, or empty. An extension has the two as `bus::save_state(&bytes)` and `bus::load_state()`. Granted files are read the same way: a direct send to `files` with a path, or `bus::read_file(path)`, inside the one folder the application grants with `.files_root(path)` ([composing](app/composing.md)).
 
 ## Extensions: optional guests
 
