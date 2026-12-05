@@ -120,6 +120,8 @@ All three share one shape; the topic is the verb.
 
 ### `window/close-requested`
 
+Published by the kernel when the application starts shutting down, before any module stops: the last moment to save.
+
 Empty payload, zero bytes.
 
 The topic is the whole message.
@@ -127,6 +129,8 @@ The topic is the whole message.
 ## `input/*`
 
 ### `input/key-down`, `input/key-up`
+
+Published by the platform when a key goes down or up, unless a web panel or widget above the game took it.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -136,12 +140,16 @@ The topic is the whole message.
 
 ### `input/mouse-down`, `input/mouse-up`
 
+Published by the platform when a mouse button goes down or up over the game.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `button` | `u8` | platform button index; 1 is left |
 | `x`, `y` | `f32` each | window coordinate |
 
 ### `input/mouse-move`
+
+Published by the platform when the pointer moves over the game.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -208,6 +216,8 @@ Characters the player typed, as the keyboard layout and input method make them.
 
 ### `input/mouse-wheel`
 
+Published by the platform when the wheel or touchpad scrolls over the game.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `x` | `f32` | horizontal scroll |
@@ -215,11 +225,15 @@ Characters the player typed, as the keyboard layout and input method make them.
 
 ### `input/gamepad-connected`, `input/gamepad-disconnected`
 
+Published by the platform when a gamepad is connected or disconnected.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | gamepad instance id |
 
 ### `input/gamepad-button-down`, `input/gamepad-button-up`
+
+Published by the platform when a gamepad button goes down or up.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -229,6 +243,8 @@ Characters the player typed, as the keyboard layout and input method make them.
 `button` is `str`, not `str-rest`, because the fixed-shape check still applies after it — a decoder must find no bytes beyond it.
 
 ### `input/gamepad-axis`
+
+Published by the platform when a gamepad stick or trigger moves.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -242,15 +258,21 @@ Draw commands an extension publishes and the renderer executes (ADR-002). Colors
 
 ### `gfx/clear`
 
+Sets the colour the frame is cleared to.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `r`, `g`, `b`, `a` | `u8` each | the color to clear to |
 
 ### `gfx/clear-draw-batch`
 
+Replaces the sender's draws with an empty batch; everyone else's stay.
+
 Empty payload, zero bytes.
 
 ### `gfx/load-sprite`
+
+Decodes a PNG once and keeps it under an id for `gfx/draw-sprite`.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -258,6 +280,8 @@ Empty payload, zero bytes.
 | `png_bytes` | `rest` | a PNG image |
 
 ### `gfx/draw-sprite`
+
+Draws part of a loaded sprite, scaled, rotated, flipped, and tinted.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -274,6 +298,8 @@ Empty payload, zero bytes.
 
 ### `gfx/draw-rect`
 
+Draws a rectangle, filled or outlined, in world or screen space.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `x` | `i32` | |
@@ -287,6 +313,8 @@ Empty payload, zero bytes.
 
 ### `gfx/draw-line`
 
+Draws a line in world space.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `x1` | `i32` | |
@@ -298,6 +326,8 @@ Empty payload, zero bytes.
 
 ### `gfx/draw-circle`
 
+Draws a circle, filled or outlined, in world space.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `x` | `i32` | |
@@ -308,6 +338,8 @@ Empty payload, zero bytes.
 | `layer` | `u8` | |
 
 ### `gfx/draw-triangle`
+
+Draws a triangle, filled or outlined, in world space.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -338,6 +370,8 @@ Empty payload, zero bytes.
 
 ### `gfx/set-camera`
 
+Sets the one camera every world-space draw goes through; kept until changed, and the last sender wins.
+
 | Field | Type |
 | --- | --- |
 | `x` | `f32` |
@@ -361,6 +395,8 @@ A viewport onto the world with its own camera; view 0 places the main one, and a
 
 ### `gfx/set-display`
 
+Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.
+
 | Field | Type |
 | --- | --- |
 | `width` | `u32` |
@@ -372,6 +408,8 @@ A viewport onto the world with its own camera; view 0 places the main one, and a
 Published by the renderer, except `renderer/capture`, which asks it for an image.
 
 ### `renderer/display-changed`, `renderer/logical-canvas`
+
+Published by the renderer: the window size after `gfx/set-display` (`display-changed`), or the fixed coordinate space every draw uses, announced when an extension loads (`logical-canvas`).
 
 | Field | Type |
 | --- | --- |
@@ -661,11 +699,15 @@ Empty payload, zero bytes.
 
 ### `ui/clicked`
 
+Published back to the owner when one of its `Button` widgets is clicked.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the widget id from the spec |
 
 ### `ui/changed`
+
+Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1389,12 +1431,16 @@ Lowers the music for a while.
 
 ### `audio/load-sound`
 
+Decodes a WAV, MP3, OGG, or FLAC file and keeps it under an id.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | sound id this clip is addressed by afterwards |
 | `bytes` | `rest` | encoded audio |
 
 ### `audio/play-sound`, `audio/play-music`
+
+Plays a loaded sound once on the sfx bus (`play-sound`), or loops it as the music (`play-music`).
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1403,11 +1449,15 @@ Lowers the music for a while.
 
 ### `audio/set-music-volume`
 
+Changes the music's volume.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `volume` | `f32` | `0.0` to `1.0` |
 
 ### `audio/stop-music`
+
+Stops the music.
 
 Empty payload, zero bytes.
 
@@ -1497,12 +1547,16 @@ Authoritative position, published by game-core each frame (ADR-026).
 
 ### `game-core/collision`
 
+Published by game-core when two spawned colliders start touching; never for the tilemap, never for separating.
+
 | Field | Type |
 | --- | --- |
 | `entity_id_a` | `u32` |
 | `entity_id_b` | `u32` |
 
 ### `game-core/load-tilemap`
+
+Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1528,12 +1582,16 @@ Published by the web module, not to it — panels are opened by a direct `send` 
 
 ### `web/panel-opened`, `web/panel-closed`
 
+Published by the web module when one of the owner's panels is ready, or has closed.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `owner` | `str` | the extension that owns the panel |
 | `panel` | `str-rest` | owner-local panel id |
 
 ### `web/panel-failed`
+
+Published by the web module when opening or operating one of the owner's panels failed.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1542,6 +1600,8 @@ Published by the web module, not to it — panels are opened by a direct `send` 
 | `reason` | `str-rest` | human-readable failure |
 
 ### `web/page-message`
+
+Published by the web module with JSON a panel's page posted to its owner.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1557,6 +1617,8 @@ Published by the instance module when a later launch of a single-instance applic
 
 ### `instance/launched`
 
+Published by the running instance when a later launch handed over its arguments and working directory.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `cwd` | `str` | the launching process's working directory |
@@ -1568,6 +1630,8 @@ Published by the instance module when a later launch of a single-instance applic
 The application's tray icon menu (ADR-052). Whoever owns the menu publishes `tray/menu`; the tray module shows it and publishes `tray/selected` when the user picks an entry. The icon is fixed when the module is built.
 
 ### `tray/menu`
+
+Replaces the tray icon's tooltip and every menu entry, in order.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1588,6 +1652,8 @@ One menu entry.
 | `enabled` | `bool` | a disabled entry is greyed and cannot be picked |
 
 ### `tray/selected`
+
+Published by the tray module when the user picks a menu entry.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1887,6 +1953,8 @@ Desktop OS capabilities. Every completion is broadcast on os/reply with host-sta
 
 ### `os/request`
 
+Asks the os module for a desktop capability; answered on `os/reply` with the same id.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `request_id` | `u32` | chosen by the caller, echoed on the result |
@@ -1894,6 +1962,8 @@ Desktop OS capabilities. Every completion is broadcast on os/reply with host-sta
 | `value` | `str` | the action's argument: text to copy, a URL, a dialog title, or a directory; empty when it takes none |
 
 ### `os/result`
+
+The answer without the requester, kept for older callers; use `os/reply`.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1903,6 +1973,8 @@ Desktop OS capabilities. Every completion is broadcast on os/reply with host-sta
 | `error` | `str` | why the action failed; empty unless it did |
 
 ### `os/reply`
+
+Published by the os module: the answer to an `os/request`, naming who asked and its id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1918,6 +1990,8 @@ Request and result for the application's installation on this machine: placing i
 
 ### `install/request`
 
+Asks the install module to act on the application it runs in; answered on `install/result` with the same id.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `request_id` | `u32` | chosen by the caller, echoed on the result |
@@ -1932,6 +2006,8 @@ Request and result for the application's installation on this machine: placing i
 - **registration-status** reports whether every part is present.
 
 ### `install/result`
+
+Published by the install module: how one request ended, with its id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1966,6 +2042,8 @@ An entity query returns a JSON object of components; a component query returns a
 
 ### `persistence`, `persistence/save`
 
+Keeps a part's own state across runs, keyed by who saved it; a direct send to `persistence` reads it back.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `bytes` | `rest` | the whole state to keep, opaque to the engine |
@@ -1989,7 +2067,7 @@ Empty covers every failure — no such file, not a file, over the size limit, or
 
 ### `web`
 
-`send` to `web` with a tagged-union payload. Panels report back on `web/*`, above.
+Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`.
 
 | Tag | Variant | Fields after the tag |
 | ---: | --- | --- |
