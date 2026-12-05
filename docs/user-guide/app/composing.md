@@ -13,13 +13,17 @@ Building a kernel is two decisions, and they are independent:
 
 The builder calls read like a description of the program:
 
+<!-- generated: snippet examples/guide/app/src/composing.rs#chain -->
+
 ```rust
 Kernel::new()
-    .window("Notes", 900, 600)   // a window and the renderer that draws into it
-    .ui()                        // desktop widgets
+    .window("Notes", 900, 600) // a window and the renderer that draws into it
+    .ui() // desktop widgets
     .module(Tray::new(logger, icon, "Notes")) // any module, built in or yours
-    .run()?;                     // the frame loop, until the window closes
+    .run()?; // the frame loop, until the window closes
 ```
+
+<!-- /generated -->
 
 Order matters in one way: modules draw in the order they are registered and are offered input in reverse, so the last one composed draws on top and sees input first.
 
@@ -27,11 +31,18 @@ Order matters in one way: modules draw in the order they are registered and are 
 
 `bones-develop new` writes a working composition in `app/src/app.rs`. To start from nothing, a window with desktop widgets is three calls:
 
+<!-- generated: snippet examples/guide/app/src/composing.rs#hello -->
+
 ```rust
 fn main() -> bones_kernel::Result<()> {
-    bones_kernel::Kernel::new().window("Hello", 800, 600).ui().run()
+    bones_kernel::Kernel::new()
+        .window("Hello", 800, 600)
+        .ui()
+        .run()
 }
 ```
+
+<!-- /generated -->
 
 Then add your own module (below) and publish a widget tree from it ([widget UI](ui.md)).
 
@@ -40,6 +51,8 @@ Then add your own module (below) and publish a widget tree from it ([widget UI](
 ### Write your own module
 
 A module is a type that implements `Module` (its name and setup) and `Handler` (what it does with each message). This one opens a menu when the `menu` action is pressed, trimmed from the [slots example](../../../crates/bones-kernel/examples/slots.rs):
+
+<!-- generated: snippet examples/guide/app/src/composing.rs#module -->
 
 ```rust
 use bones_kernel::bus::{Bus, Envelope, Handler, Module, ModuleContext};
@@ -50,18 +63,27 @@ use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 const NAME: &str = "menu";
 
 #[derive(Default)]
-struct Menu { bus: Option<Bus> }
+struct Menu {
+    bus: Option<Bus>,
+}
 
 impl Menu {
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope { topic: M::TOPIC.into(), sender: NAME.into(), correlation: None, payload: message.encode() });
+            bus.publish(Envelope {
+                topic: M::TOPIC.into(),
+                sender: NAME.into(),
+                correlation: None,
+                payload: message.encode(),
+            });
         }
     }
 }
 
 impl Module for Menu {
-    fn name(&self) -> &str { NAME }
+    fn name(&self) -> &str {
+        NAME
+    }
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         self.bus = ctx.get_service::<Bus>().cloned(); // to publish later
@@ -75,11 +97,16 @@ impl Handler for Menu {
         if envelope.topic == Pressed::TOPIC
             && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
         {
-            self.publish(&Show { screen: NAME, document: MENU });
+            self.publish(&Show {
+                screen: NAME,
+                document: MENU,
+            });
         }
     }
 }
 ```
+
+<!-- /generated -->
 
 Register it with `.module(Menu::default())`. Its name is its bus endpoint: other parts can send to it, and an area or a state stack can name it as their controller.
 

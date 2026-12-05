@@ -66,6 +66,8 @@ Move with A and D, run with Shift, jump with Space, dash with J. Here is everyth
 
 **1. The key table** names actions and says what drives them. `move` is a two-way action; the others are buttons:
 
+<!-- generated: snippet examples/guide/app/src/lib.rs#bindings -->
+
 ```rust
 const BINDINGS: &str = r#"{
     "move": {
@@ -77,6 +79,8 @@ const BINDINGS: &str = r#"{
     "dash": ["J", "pad:East"]
 }"#;
 ```
+
+<!-- /generated -->
 
 **2. The area** declares gravity, a player prefab built from behaviour components, and the level geometry (trimmed from [`hills/area.json`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json)):
 
@@ -101,13 +105,20 @@ const BINDINGS: &str = r#"{
 
 **3. The composition** adds the parts and starts the area:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#platformer -->
+
 ```rust
 let areas = Areas::new("examples/platformer/areas").start("hills");
 let engine = GameEngine::new()
     .actions(InputActions::new(BINDINGS)?)
     .areas(areas);
-Kernel::new().window("Platformer", 1280, 720).game_engine(engine).run()?;
+Kernel::new()
+    .window("Platformer", 1280, 720)
+    .game_engine(engine)
+    .run()?;
 ```
+
+<!-- /generated -->
 
 What happens each frame: `actions` publishes `move` and `jump` from the keys; the hero's `run` and `jump` behaviours hear them and propose velocities; the `character` behaviour moves the hero through the ground and hills under gravity; game-core draws everything and the camera follows the hero.
 
@@ -119,15 +130,19 @@ Change `"gravity": 900` to `0` and the same hero walks in four directions seen f
 
 `GameEngine::new()` is game-core alone. Each builder call adds a part, and the kernel registers them in the order they depend on each other:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#parts -->
+
 ```rust
-GameEngine::new()
+let engine = GameEngine::new()
     .states(States::new().controller("session")) // menu, play, pause
-    .actions(InputActions::new(BINDINGS)?)       // named input actions
-    .effects()                                   // fades and particles
-    .areas(Areas::new("areas"))                  // areas, and gameplay with them
-    .ui()                                        // menus and HUDs
-    .inspector(Inspector::new())                 // look inside, in development
+    .actions(InputActions::new(BINDINGS)?) // named input actions
+    .effects() // fades and particles
+    .areas(Areas::new("areas")) // areas, and gameplay with them
+    .ui() // menus and HUDs
+    .inspector(Inspector::new()); // look inside, in development
 ```
+
+<!-- /generated -->
 
 `.gameplay()` adds behaviours without areas, for a game that spawns its own entities.
 
@@ -141,12 +156,18 @@ When a rule belongs to an entity rather than to the game — how a slime moves, 
 
 Name a component and use it; no registration is needed. To have the engine check the value when an area loads and give native code a typed copy, register a Rust type for the name:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#component -->
+
 ```rust
 #[derive(serde::Deserialize)]
-struct Stamina { max: f32 }
+struct Stamina {
+    max: f32,
+}
 
-GameEngine::new().register_component::<Stamina>("stamina")?;
+let engine = GameEngine::new().register_component::<Stamina>("stamina")?;
 ```
+
+<!-- /generated -->
 
 A value that does not deserialize fails the area check with the component's name.
 

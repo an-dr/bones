@@ -16,16 +16,43 @@ Camera shake is not here: game-core owns the camera, so it is game-core's `Shake
 
 Open an area out of black, and throw sparks where an enemy fell:
 
+<!-- generated: snippet examples/guide/guest/src/effects.rs#built-in -->
+
 ```rust
 use bones_messages::effects::{Fade, Particles};
 
 // Black at once, then fade it out over half a second.
-bus::publish(&Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.0 });
-bus::publish(&Fade { r: 0, g: 0, b: 0, a: 0, duration: 0.5 });
+bus::publish(&Fade {
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 255,
+    duration: 0.0,
+});
+bus::publish(&Fade {
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 0,
+    duration: 0.5,
+});
 
 // Fourteen green sparks flying out from (300, 200).
-bus::publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45, size: 4.0, r: 150, g: 230, b: 140, a: 255 });
+bus::publish(&Particles {
+    x: 300.0,
+    y: 200.0,
+    count: 14,
+    speed: 90.0,
+    life: 0.45,
+    size: 4.0,
+    r: 150,
+    g: 230,
+    b: 140,
+    a: 255,
+});
 ```
+
+<!-- /generated -->
 
 A fade goes from wherever the current fade is to opacity `a`, so fading in after fading out needs no bookkeeping.
 
@@ -35,16 +62,23 @@ A fade goes from wherever the current fade is to opacity `a`, so fading in after
 
 An effect implements `Effect`: `start` reads its parameters, `tick` advances it and says whether it is still running, and `draw` adds draw commands. This flash, from a real game, whitens the screen and fades:
 
+<!-- generated: snippet examples/guide/app/src/effects.rs#flash -->
+
 ```rust
 use bones_kernel::effects::{DrawList, Effect};
 use bones_kernel::messages::gfx::DrawRect;
 
 #[derive(Default)]
-pub struct Flash { remaining: f32, duration: f32 }
+pub struct Flash {
+    remaining: f32,
+    duration: f32,
+}
 
 impl Effect for Flash {
     fn start(&mut self, params: &serde_json::Value) -> Result<(), String> {
-        self.duration = params["duration"].as_f64().ok_or("flash requires a duration")? as f32;
+        self.duration = params["duration"]
+            .as_f64()
+            .ok_or("flash requires a duration")? as f32;
         self.remaining = self.duration;
         Ok(())
     }
@@ -57,22 +91,46 @@ impl Effect for Flash {
     fn draw(&self, out: &mut DrawList) {
         let alpha = (100.0 * self.remaining / self.duration) as u8;
         out.rectangles.push(DrawRect {
-            x: 0, y: 0, w: 1 << 16, h: 1 << 16, filled: true,
-            color: (255, 255, 255, alpha), layer: 200, screen_space: true,
+            x: 0,
+            y: 0,
+            w: 1 << 16,
+            h: 1 << 16,
+            filled: true,
+            color: (255, 255, 255, alpha),
+            layer: 200,
+            screen_space: true,
         });
     }
 }
 ```
 
+<!-- /generated -->
+
 Register it, then start it from anywhere, including a state machine's `{"effect": {...}}` action:
 
-```rust
-GameEngine::new().effects().effect("flash", || Box::new(Flash::default()))?
-```
+<!-- generated: snippet examples/guide/app/src/effects.rs#register -->
 
 ```rust
-bus::publish(&Play { name: "flash", id: 1, params: r#"{"duration": 0.2}"# });
+let engine = GameEngine::new()
+    .effects()
+    .effect("flash", || Box::new(Flash::default()))?;
 ```
+
+<!-- /generated -->
+
+<!-- generated: snippet examples/guide/guest/src/effects.rs#play -->
+
+```rust
+use bones_messages::effects::Play;
+
+bus::publish(&Play {
+    name: "flash",
+    id: 1,
+    params: r#"{"duration": 0.2}"#,
+});
+```
+
+<!-- /generated -->
 
 Playing an id that is already running replaces it; `effects/stop` ends one early.
 

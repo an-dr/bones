@@ -25,24 +25,42 @@ States are names, not code. Changing the stack is a message, and each change is 
 
 Drive a whole game's flow with four messages from the controller:
 
+<!-- generated: snippet examples/guide/guest/src/states.rs#flow -->
+
 ```rust
 use bones_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
-bus::publish(&Reset { pauses: PAUSE_WORLD, name: "title" });   // the world waits behind the title
-bus::publish(&Reset { pauses: 0, name: "play" });              // playing
-bus::publish(&Push { pauses: PAUSE_WORLD | PAUSE_EFFECTS | PAUSE_SOUND, name: "pause" });
-bus::publish(&Pop { name: "pause" });                          // back to playing
+bus::publish(&Reset {
+    pauses: PAUSE_WORLD,
+    name: "title",
+}); // the world waits behind the title
+bus::publish(&Reset {
+    pauses: 0,
+    name: "play",
+}); // playing
+bus::publish(&Push {
+    pauses: PAUSE_WORLD | PAUSE_EFFECTS | PAUSE_SOUND,
+    name: "pause",
+});
+bus::publish(&Pop { name: "pause" }); // back to playing
 ```
+
+<!-- /generated -->
 
 After each one the module publishes `states/changed` with the stack, bottom to top, and what it pauses. Hear it and show the top state's screen with [game-ui](game-ui.md):
 
+<!-- generated: snippet examples/guide/app/src/states.rs#changed -->
+
 ```rust
 if envelope.topic == Changed::TOPIC {
-    let changed = Changed::decode(&envelope.payload)?;
-    let top = changed.stack.lines().last().unwrap_or("");
-    // show the pause menu when top == "pause", hide it otherwise
+    if let Ok(changed) = Changed::decode(&envelope.payload) {
+        let top = changed.stack.lines().last().unwrap_or("");
+        // show the pause menu when top == "pause", hide it otherwise
+    }
 }
 ```
+
+<!-- /generated -->
 
 ## How to
 

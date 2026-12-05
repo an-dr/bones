@@ -16,12 +16,16 @@ Hotkeys, overlays, and menus belong to the guest that asked for them, and are re
 
 Compose it before the guest host, so guests can query it during their own `init`:
 
+<!-- generated: snippet examples/guide/app/src/window_manager.rs#compose -->
+
 ```rust
 use bones_kernel::window_manager::{native_backend, WindowManager};
 
-let kernel = bones_kernel::Kernel::new()
-    .module(WindowManager::new(logger.clone(), native_backend()));
+let kernel =
+    bones_kernel::Kernel::new().module(WindowManager::new(logger.clone(), native_backend()));
 ```
+
+<!-- /generated -->
 
 Then, from a Lua guest, ask what is open:
 

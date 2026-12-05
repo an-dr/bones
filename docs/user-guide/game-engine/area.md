@@ -108,12 +108,19 @@ A placement merges over its prefab the same way, so one entity can differ from t
 
 Subscribe to the area API's outbound topics. A coin counter:
 
+<!-- generated: snippet examples/guide/app/src/area.rs#reward -->
+
 ```rust
 if envelope.topic == Reward::TOPIC {
-    let reward = Reward::decode(&envelope.payload)?;
-    if reward.kind == "coins" { self.coins += reward.amount; }
+    if let Ok(reward) = Reward::decode(&envelope.payload) {
+        if reward.kind == "coins" {
+            self.coins += reward.amount;
+        }
+    }
 }
 ```
+
+<!-- /generated -->
 
 The module publishes `area/entered` and `area/exited` for triggers, `area/picked` for pickups, `area/defeated` for named entities with behaviours, and `area/interacted` when the player interacts with an `interact` prefab.
 
@@ -129,10 +136,19 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 "hero": {"sprite": "hero", "save": ["health", "inventory"], "components": {"health": {"max": 5}}}
 ```
 
+<!-- generated: snippet examples/guide/guest/src/area.rs#slots -->
+
 ```rust
-bus::publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
+use bones_messages::area::{LoadSlot, SaveSlot};
+
+bus::publish(&SaveSlot {
+    slot: 1,
+    data: r#"{"coins": 12}"#,
+});
 bus::publish(&LoadSlot { slot: 1 });
 ```
+
+<!-- /generated -->
 
 `area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a two-slot menu in about a hundred lines.
 

@@ -35,6 +35,8 @@ end
 function shutdown() end
 ```
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#host -->
+
 ```rust
 use bones_kernel::lua::LuaHost;
 
@@ -42,18 +44,24 @@ let lua = LuaHost::new(logger.clone()).guests_dir("guests");
 Kernel::new().module(lua).run()?;
 ```
 
+<!-- /generated -->
+
 ## How to
 
 ### Reload after an edit
 
 The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or your own file watcher:
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#reload -->
+
 ```rust
 let lua = LuaHost::new(logger.clone()).guests_dir("guests");
-let control = lua.control();   // cheap to clone; drives the same host
-// later, on F5:
+let control = lua.control(); // cheap to clone; drives the same host
+                             // later, on F5:
 control.reload_all();
 ```
+
+<!-- /generated -->
 
 A guest whose replacement fails to load keeps running as it was. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
 
@@ -107,13 +115,17 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 
 ### Keep a guest away from the desktop
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
+
 ```rust
 use bones_kernel::lua::Permissions;
 
-LuaHost::new(logger.clone())
+let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
     .permissions("greeter", Permissions::deny(["os/*"]));
 ```
+
+<!-- /generated -->
 
 To let the user decide what a guest may do, pair it with `bones_kernel::consent`, which turns the user's answers into that deny-list.
 

@@ -1,0 +1,17 @@
+[workspace]
+
+# The guest code blocks of the user guide: the smallest extension in
+# lib.rs, and each page's fragments in a module of their own. Built for
+# wasm32-wasip2 with the test fixtures, so a fragment that stops compiling
+# fails the tests.
+[package]
+name = "guide-guest"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+bones-messages = { path = "../../../crates/bones-messages", features = ["guest"] }

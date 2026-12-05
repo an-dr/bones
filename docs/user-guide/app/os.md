@@ -26,18 +26,27 @@ Granting these capabilities is the application's decision: the module is off unl
 
 Ask for a file from a Rust extension, then pick its reply out of the broadcast:
 
+<!-- generated: snippet examples/guide/guest/src/os.rs#ask -->
+
 ```rust
 use bones_messages::os::{Action, Reply, Request};
 
 bus::subscribe::<Reply>();
-bus::publish(&Request { request_id: 7, action: Action::PickFile, value: "Open a level" });
+bus::publish(&Request {
+    request_id: 7,
+    action: Action::PickFile,
+    value: "Open a level",
+});
 
 // in on_message, for os/reply:
-let reply = Reply::decode(&payload)?;
-if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
-    let path = reply.value; // the chosen file
+if let Ok(reply) = Reply::decode(payload) {
+    if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
+        let path = reply.value; // the chosen file
+    }
 }
 ```
+
+<!-- /generated -->
 
 A cancelled dialog answers with `accepted: false` and no error.
 

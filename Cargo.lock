@@ -2336,6 +2336,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "guide-app"
+version = "0.0.0"
+dependencies = [
+ "bones-kernel",
+ "bones-test",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -19,6 +19,8 @@ Input comes the other way. The platform turns each operating-system event into a
 
 A rectangle that follows the arrow keys, in a WASM extension:
 
+<!-- generated: snippet examples/guide/extension/src/lib.rs#rectangle -->
+
 ```rust
 use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 
@@ -39,17 +41,44 @@ impl Guest for Extension {
 
     fn on_message(topic: String, _sender: String, payload: Vec<u8>) -> Option<Vec<u8>> {
         if let Ok(Inbound::KeyDown(key)) = Inbound::decode(&topic, &payload) {
-            let step = match key.key { "Left" => -10, "Right" => 10, _ => 0 };
+            let step = match key.key {
+                "Left" => -10,
+                "Right" => 10,
+                _ => 0,
+            };
             X.fetch_add(step, Relaxed);
         }
         None
     }
 
     fn on_tick(_dt: f32) {
-        bus::publish(&Clear { r: 20, g: 20, b: 30, a: 255 });
+        bus::publish(&Clear {
+            r: 20,
+            g: 20,
+            b: 30,
+            a: 255,
+        });
         let x = X.load(Relaxed);
-        bus::publish(&DrawRect { x, y: 200, w: 40, h: 40, filled: true, color: (240, 200, 80, 255), layer: 0, screen_space: false });
-        bus::publish(&DrawText { text: "arrows move", x: 10, y: 10, size: 16, color: (255, 255, 255, 255), layer: 1, screen_space: true, align: TextAlign::Left });
+        bus::publish(&DrawRect {
+            x,
+            y: 200,
+            w: 40,
+            h: 40,
+            filled: true,
+            color: (240, 200, 80, 255),
+            layer: 0,
+            screen_space: false,
+        });
+        bus::publish(&DrawText {
+            text: "arrows move",
+            x: 10,
+            y: 10,
+            size: 16,
+            color: (255, 255, 255, 255),
+            layer: 1,
+            screen_space: true,
+            align: TextAlign::Left,
+        });
     }
 
     fn shutdown() {}
@@ -58,7 +87,9 @@ impl Guest for Extension {
 bones_messages::guest::export!(Extension);
 ```
 
-The [sprite-demo](../../../examples/extensions/sprite-demo/README.md) adds a sprite, rotation, tint, and layers; the [keyecho-demo](../../../examples/extensions/keyecho-demo/README.md) logs every kind of input event.
+<!-- /generated -->
+
+[Testing an extension](../tools/testing.md#try-it) checks this one without a window. The [sprite-demo](../../../examples/extensions/sprite-demo/README.md) adds a sprite, rotation, tint, and layers; the [keyecho-demo](../../../examples/extensions/keyecho-demo/README.md) logs every kind of input event.
 
 ## How to
 

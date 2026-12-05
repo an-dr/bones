@@ -27,12 +27,19 @@ cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
 
 Move a slider, close the window, run it again: the volume is where you left it. Loading and playing an effect from code is two messages:
 
-```rust
-use bones_kernel::messages::audio::{LoadSound, PlaySound};
+<!-- generated: snippet examples/guide/guest/src/audio.rs#play -->
 
-bus::publish(&LoadSound { id: 1, bytes: include_bytes!("hit.wav") });
+```rust
+use bones_messages::audio::{LoadSound, PlaySound};
+
+bus::publish(&LoadSound {
+    id: 1,
+    bytes: include_bytes!("hit.wav"),
+});
 bus::publish(&PlaySound { id: 1, volume: 0.8 });
 ```
+
+<!-- /generated -->
 
 ## How to
 
