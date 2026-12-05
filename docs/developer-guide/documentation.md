@@ -47,7 +47,16 @@ A generated block is an HTML comment naming what to generate, then the content, 
 <!-- /generated -->
 ```
 
-`cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — for `topics <prefix>…`, the entry's `description` in `wit/wire-format.json` — and regenerate.
+Two kinds of block exist:
+
+| Block                     | Shows                                                                           | Its source                                                        |
+| ------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `topics <prefix>…`        | a table of the topics under each prefix: fields and meaning                     | each entry's `description` in `wit/wire-format.json`              |
+| `snippet <path>#<region>` | the lines of a source file between `// guide: <region>` and its `// guide: end` | `examples/guide/`: compiled crates whose code is the guide's code |
+
+Every Rust block on a guide page is a snippet, so it compiles and a renamed type or field breaks the build rather than the reader's copy. The crates in [examples/guide/](../../examples/guide/README.md) hold them: `app` for native code, `guest` for what an extension writes, and `extension` for the drawing page's extension, which the testing page's test runs. A region reads on its own: the code around it gives it only the names it uses. Regions nest, so one page can show a type and another a method of it.
+
+`cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — the entry's `description` for a topic, the region for a snippet — and regenerate.
 
 ## A user guide page
 
@@ -87,5 +96,5 @@ Capture images from the running engine (`bones-develop screenshot`, or `bones-te
 - A change users can see updates its user guide page in the same change.
 - The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-kernel` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
 - CI warns when commits change user-facing code — the kernel and its modules, the message types, the test harness, `bones-develop`, the wire format — but no user guide page (`cargo xtask check-docs <range>`). It is a warning because a refactor changes code without changing what users do.
-- `cargo xtask guide` refills the generated blocks; the workspace tests fail while one is stale.
+- `cargo xtask guide` refills the generated blocks; the workspace tests fail while one is stale. `cargo xtask test` builds the snippet crates, so a code block that stops compiling fails it.
 - `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide, one reference per topic. The workspace tests fail while a copy is stale or a guide page belongs to no topic in `xtask/src/plugin_docs.rs`.

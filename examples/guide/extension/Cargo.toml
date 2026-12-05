@@ -1,0 +1,16 @@
+[workspace]
+
+# The extension of the user guide's drawing page: a rectangle the arrow
+# keys move. The testing page's test loads it, so the example and the test
+# that shows how to check it are both compiled and run.
+[package]
+name = "guide-extension"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+bones-messages = { path = "../../../crates/bones-messages", features = ["guest"] }

@@ -27,26 +27,30 @@ pong/
 
 ## Try it
 
+<!-- generated: snippet examples/guide/app/src/testing.rs#test -->
+
 ```rust
-use bones_test::App;
 use bones_test::messages::gfx::DrawRect;
 use bones_test::messages::input::KeyDown;
+use bones_test::App;
 
 #[test]
-fn the_paddle_moves_up() {
+fn the_rectangle_moves_right() {
     let wasm = bones_test::build("../extension").unwrap(); // cargo build for wasm32-wasip2
     let mut app = App::load(&wasm).unwrap();
 
     app.step(1);
-    let before = app.published::<DrawRect>()[0].y;
+    let before = app.published::<DrawRect>()[0].x;
     app.clear();
 
-    app.send(&KeyDown { key: "Up" }).step(10);
-    assert!(app.published::<DrawRect>().last().unwrap().y < before);
+    app.send(&KeyDown { key: "Right" }).step(10);
+    assert!(app.published::<DrawRect>().last().unwrap().x > before);
 }
 ```
 
-Read it as a story: build the extension, run one frame and note where the paddle is, forget what was recorded, press Up for ten frames, and check that the paddle drew higher.
+<!-- /generated -->
+
+Read it as a story: build the extension, run one frame and note where the rectangle is, forget what was recorded, press Right and run ten frames, and check that the rectangle drew further right. The extension is the one on the [drawing page](../app/drawing-and-input.md#try-it), and the repository's tests run this test against it.
 
 ## How to
 

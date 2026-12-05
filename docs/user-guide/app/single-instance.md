@@ -15,16 +15,26 @@ The claim uses no bus and no window, which is what lets it run before `Kernel::n
 
 ## Try it
 
-```rust
-use std::time::Duration;
-use bones_kernel::instance::{claim, Claim, Handoff};
+<!-- generated: snippet examples/guide/app/src/single_instance.rs#claim -->
 
-let handoff = Handoff { args: std::env::args().skip(1).collect(), cwd: std::env::current_dir()? };
+```rust
+use bones_kernel::instance::{claim, Claim, Handoff};
+use std::time::Duration;
+
+let handoff = Handoff {
+    args: std::env::args().skip(1).collect(),
+    cwd: std::env::current_dir()?,
+};
 match claim("myapp", handoff, Duration::from_secs(2))? {
     Claim::HandedOff => return Ok(()),
-    Claim::Primary(primary) => Kernel::new().window("myapp", 800, 600).single_instance(primary).run()?,
+    Claim::Primary(primary) => Kernel::new()
+        .window("myapp", 800, 600)
+        .single_instance(primary)
+        .run()?,
 }
 ```
+
+<!-- /generated -->
 
 Run it twice: the second run exits at once, and the first one comes to the front and publishes `instance/launched` with the second run's arguments.
 

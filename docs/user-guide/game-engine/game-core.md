@@ -36,21 +36,35 @@ examples/extensions/game-core-demo/dist/extension-host
 
 Press H to outline every collider. The heart of it is one spawn and a velocity every frame, in Rust from an extension:
 
+<!-- generated: snippet examples/guide/guest/src/game_core.rs#spawn -->
+
 ```rust
 use bones_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
 use bones_messages::guest::bus;
 
 // A 32 x 32 red box that physics pushes around.
 bus::publish(&EntityOpMessage(EntityOp::Spawn {
-    entity_id: 1, x: 100.0, y: 100.0,
-    sprite: None, square_color: (220, 60, 60, 255), shape: Shape::Rect,
-    collider_half_w: 16.0, collider_half_h: 16.0,
-    body_kind: BodyKind::Dynamic, worlds: PhysicsWorlds::RAPIER2D,
+    entity_id: 1,
+    x: 100.0,
+    y: 100.0,
+    sprite: None,
+    square_color: (220, 60, 60, 255),
+    shape: Shape::Rect,
+    collider_half_w: 16.0,
+    collider_half_h: 16.0,
+    body_kind: BodyKind::Dynamic,
+    worlds: PhysicsWorlds::RAPIER2D,
 }));
 
 // Each tick: move it right at 80 pixels per second.
-bus::publish(&EntityOpMessage(EntityOp::SetVelocity { entity_id: 1, vx: 80.0, vy: 0.0 }));
+bus::publish(&EntityOpMessage(EntityOp::SetVelocity {
+    entity_id: 1,
+    vx: 80.0,
+    vy: 0.0,
+}));
 ```
+
+<!-- /generated -->
 
 ## How to
 
@@ -58,11 +72,17 @@ bus::publish(&EntityOpMessage(EntityOp::SetVelocity { entity_id: 1, vx: 80.0, vy
 
 Components are JSON values by name. Set one with an operation, and remove it the same way:
 
+<!-- generated: snippet examples/guide/guest/src/game_core.rs#component -->
+
 ```rust
 bus::publish(&EntityOpMessage(EntityOp::SetComponent {
-    entity_id: 7, name: "stamina".into(), json: r#"{"max": 100}"#.into(),
+    entity_id: 7,
+    name: "stamina".into(),
+    json: r#"{"max": 100}"#.into(),
 }));
 ```
+
+<!-- /generated -->
 
 Ask game-core with a direct send of JSON to the endpoint `game-core`:
 

@@ -52,19 +52,35 @@ The code does three things: it shows the document, it sets each slider's value w
 
 ### Show a screen and handle its buttons
 
+<!-- generated: snippet examples/guide/guest/src/game_ui.rs#show -->
+
 ```rust
 use bones_messages::game_ui::{Action, Set, Show, Value};
 
 bus::subscribe::<Action>();
-bus::publish(&Show { screen: "pause", document: PAUSE });
-bus::publish(&Set { screen: "pause", name: "lives", value: Value::Number(3.0) });
+bus::publish(&Show {
+    screen: "pause",
+    document: PAUSE,
+});
+bus::publish(&Set {
+    screen: "pause",
+    name: "lives",
+    value: Value::Number(3.0),
+});
 
 // in on_message, for game-ui/action:
-let action = Action::decode(payload)?;
-if action.owner == MY_NAME && action.screen == "pause" {
-    match action.action { "resume" => {}, "quit" => {}, _ => {} }
+if let Ok(action) = Action::decode(payload) {
+    if action.owner == MY_NAME && action.screen == "pause" {
+        match action.action {
+            "resume" => {}
+            "quit" => {}
+            _ => {}
+        }
+    }
 }
 ```
+
+<!-- /generated -->
 
 where `PAUSE` is:
 
@@ -89,9 +105,17 @@ where `PAUSE` is:
 
 Set a list value as a JSON array of records, and repeat a template for each:
 
+<!-- generated: snippet examples/guide/guest/src/game_ui.rs#list -->
+
 ```rust
-bus::publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
+bus::publish(&Set {
+    screen: "quests",
+    name: "quests",
+    value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#),
+});
 ```
+
+<!-- /generated -->
 
 ```json
 {"type": "list", "items": "quests", "template": {"type": "button", "text": "{item.title}", "action": "open:{index}"}}
@@ -123,22 +147,39 @@ Send each language's strings with `game-ui/strings`, such as `en` and `{"start":
 
 A minimap or a radial gauge is a `Widget`: it measures itself and draws with fills, text, and images inside its own box.
 
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#gauge -->
+
 ```rust
 use bones_kernel::game_ui::{Canvas, Rect, Widget};
 
 struct Gauge;
 
 impl Widget for Gauge {
-    fn measure(&self, _params: &serde_json::Value) -> (f32, f32) { (100.0, 12.0) }
+    fn measure(&self, _params: &serde_json::Value) -> (f32, f32) {
+        (100.0, 12.0)
+    }
 
     fn draw(&self, params: &serde_json::Value, canvas: &mut Canvas<'_, '_>) {
-        let full = params["value"].as_str().and_then(|v| v.parse().ok()).unwrap_or(0);
+        let full = params["value"]
+            .as_str()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0);
         canvas.fill(Rect::new(0, 0, full, canvas.height()), "accent");
     }
 }
-
-GameEngine::new().ui().widget("gauge", Gauge)?;
 ```
+
+<!-- /generated -->
+
+Register it by name:
+
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#register -->
+
+```rust
+let engine = GameEngine::new().ui().widget("gauge", Gauge)?;
+```
+
+<!-- /generated -->
 
 A document then writes `{"type": "gauge", "params": {"value": "{hp}"}}`; strings in `params` take bindings. With an `action` the widget is focusable like a button.
 
@@ -146,10 +187,20 @@ A document then writes `{"type": "gauge", "params": {"value": "{hp}"}}`; strings
 
 Every shown screen's layout is published as text on `game-ui/frame`, one line per visible node with its type, text, rectangle, state, and action, so tests and agents read a screen headless:
 
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#test -->
+
 ```rust
-let dump = ui.layout_dump(800, 600);
-assert!(dump.contains(r#"button "Resume" [action=resume] focused"#));
+use bones_kernel::game_ui::Ui;
+
+#[test]
+fn the_pause_menu_focuses_resume() {
+    let mut ui = Ui::from_json(PAUSE).unwrap();
+    let dump = ui.layout_dump(800, 600);
+    assert!(dump.contains(r#"button "Resume" [action=resume] focused"#));
+}
 ```
+
+<!-- /generated -->
 
 `Ui::from_json` builds one screen with no engine for such a test, and `ui.diagnostics()` lists unknown bindings, classes, fonts, and images.
 

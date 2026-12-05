@@ -87,16 +87,20 @@ The handful of ideas every other page of this guide relies on. Read this once; i
 
 bones is not a program you configure. It is a library, `bones-kernel`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
 
+<!-- generated: snippet examples/guide/app/src/concepts.rs#main -->
+
 ```rust
 use bones_kernel::Kernel;
 
 fn main() -> bones_kernel::Result<()> {
     Kernel::new()
         .window("My app", 800, 600) // a window, with the renderer that draws into it
-        .ui()                       // the widget layer
-        .run()                      // the frame loop, until the window closes
+        .ui() // the widget layer
+        .run() // the frame loop, until the window closes
 }
 ```
+
+<!-- /generated -->
 
 `bones-develop new` writes this for you in `app/src/app.rs`, together with a small **launcher** that starts the newest installed version of your application ([bones-develop](tools/bones-develop.md)).
 
