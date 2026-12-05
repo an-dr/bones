@@ -1,0 +1,112 @@
+# effects
+
+The short-lived visuals that make a game feel alive: screen fades, particle bursts, and effects of your own such as a damage flash. They draw above the world and below game screens, and finish by themselves.
+
+**Kernel feature:** `game-effects` · **Builder:** `GameEngine::new().effects()`
+
+## The idea
+
+An effect is fire-and-forget. You publish one message — fade to black, burst of sparks here, play `flash` — and the effects module runs it every frame until it is done, then clears its drawing. Nothing in your game has to keep a timer.
+
+Two effects are built in, each with its own topic: a full-screen **fade** and world-space **particles**. Anything else is a **named effect**: a small type you register under a name and start with `effects/play`, as many instances at once as you like, each with an id you choose.
+
+Camera shake is not here: game-core owns the camera, so it is game-core's `ShakeCamera` ([game-core](game-core.md#point-the-camera)).
+
+## Try it
+
+Open an area out of black, and throw sparks where an enemy fell:
+
+```rust
+use bones_messages::effects::{Fade, Particles};
+
+// Black at once, then fade it out over half a second.
+bus.publish(&Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.0 });
+bus.publish(&Fade { r: 0, g: 0, b: 0, a: 0, duration: 0.5 });
+
+// Fourteen green sparks flying out from (300, 200).
+bus.publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45, size: 4.0, r: 150, g: 230, b: 140, a: 255 });
+```
+
+A fade goes from wherever the current fade is to opacity `a`, so fading in after fading out needs no bookkeeping.
+
+## How to
+
+### Write your own effect
+
+An effect implements `Effect`: `start` reads its parameters, `tick` advances it and says whether it is still running, and `draw` adds draw commands. This flash, from a real game, whitens the screen and fades:
+
+```rust
+use bones_kernel::effects::{DrawList, Effect};
+use bones_kernel::messages::gfx::DrawRect;
+
+#[derive(Default)]
+pub struct Flash { remaining: f32, duration: f32 }
+
+impl Effect for Flash {
+    fn start(&mut self, params: &serde_json::Value) -> Result<(), String> {
+        self.duration = params["duration"].as_f64().ok_or("flash requires a duration")? as f32;
+        self.remaining = self.duration;
+        Ok(())
+    }
+
+    fn tick(&mut self, dt: f32) -> bool {
+        self.remaining = (self.remaining - dt).max(0.0);
+        self.remaining > 0.0
+    }
+
+    fn draw(&self, out: &mut DrawList) {
+        let alpha = (100.0 * self.remaining / self.duration) as u8;
+        out.rectangles.push(DrawRect {
+            x: 0, y: 0, w: 1 << 16, h: 1 << 16, filled: true,
+            color: (255, 255, 255, alpha), layer: 200, screen_space: true,
+        });
+    }
+}
+```
+
+Register it, then start it from anywhere, including a state machine's `{"effect": {...}}` action:
+
+```rust
+GameEngine::new().effects().effect("flash", || Box::new(Flash::default()))?
+```
+
+```rust
+bus.publish(&Play { name: "flash", id: 1, params: r#"{"duration": 0.2}"# });
+```
+
+Playing an id that is already running replaces it; `effects/stop` ends one early.
+
+### Write an effect in Lua
+
+A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`, and `draw` that returns rectangles ([Lua extensions](../extensions/lua.md)).
+
+### Hold effects still while paused
+
+`effects/pause` freezes every effect where it is. The [state stack](states.md) sends it for you when a state pauses effects.
+
+## Reference
+
+| Topic                   | Meaning                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `effects/fade`          | fade a full-screen colour to opacity `a` over `duration` seconds, from the current opacity                               |
+| `effects/particles`     | a burst of `count` square particles in world space around `(x, y)`, flying out at `speed` and fading over `life` seconds |
+| `effects/play`          | start, or replace, the effect `name` as instance `id` with JSON `params`                                                 |
+| `effects/stop`          | stop instance `id`                                                                                                       |
+| `effects/pause`         | freeze every effect where it is, or let them go on                                                                       |
+| `effects/script-effect` | the sender implements the effect of this name and is called for each instance                                            |
+
+- Fades are drawn in screen space and particles in world space, both on gfx layer 200.
+- At most 512 particles live at once; a burst beyond that keeps the newest.
+- An `Effect` may draw rectangles and sprites, and advances in the presentation phase unless its `phase` says otherwise.
+
+Field layouts are in the [wire format](../../../wit/wire-format.md#effects).
+
+## Limits
+
+- Each burst's particles are squares of one colour.
+- Fades and particles draw under game screens; for anything above a menu, use a game screen instead.
+
+## Go deeper
+
+- Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (fades and particles), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (registered effects).
+- [The crate](../../../crates/bones-kernel/bones-module-game-engine/effects/README.md) — working on effects.

@@ -1,0 +1,88 @@
+# states
+
+The game's flow as a stack: title, play, pause, a dialog over the pause menu. Each state says what it pauses — the world, effects, sound — and the stack pauses exactly that, so no game forgets to stop the music or the particles when the menu opens.
+
+**Kernel feature:** `game-states` · **Builder:** `GameEngine::new().states(States::new().controller("session"))`
+
+## The idea
+
+A game is always *in* something: the title screen, playing, paused, in a cutscene. Those situations nest — the pause menu sits *on top of* play, and an "are you sure?" dialog on top of the pause menu — so they form a **stack**:
+
+```mermaid
+flowchart LR
+    a["title"] -- "reset play" --> b["play"]
+    b -- "push pause" --> c["play, pause"]
+    c -- "push confirm" --> d["play, pause, confirm"]
+    d -- "pop" --> c
+    c -- "pop" --> b
+```
+
+Each state carries **pause bits**: `PAUSE_WORLD`, `PAUSE_EFFECTS`, `PAUSE_SOUND`. The stack pauses whatever any state in it asks for, so the confirm dialog needs no bits of its own: the pause menu under it already holds the world.
+
+States are names, not code. Changing the stack is a message, and each change is announced, so whatever should happen when a state begins or ends — showing its screen, saving — is a subscription.
+
+## Try it
+
+Drive a whole game's flow with four messages from the controller:
+
+```rust
+use bones_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+
+bus::publish(&Reset { pauses: PAUSE_WORLD, name: "title" });   // the world waits behind the title
+bus::publish(&Reset { pauses: 0, name: "play" });              // playing
+bus::publish(&Push { pauses: PAUSE_WORLD | PAUSE_EFFECTS | PAUSE_SOUND, name: "pause" });
+bus::publish(&Pop { name: "pause" });                          // back to playing
+```
+
+After each one the module publishes `states/changed` with the stack, bottom to top, and what it pauses. Hear it and show the top state's screen with [game-ui](game-ui.md):
+
+```rust
+if envelope.topic == Changed::TOPIC {
+    let changed = Changed::decode(&envelope.payload)?;
+    let top = changed.stack.lines().last().unwrap_or("");
+    // show the pause menu when top == "pause", hide it otherwise
+}
+```
+
+## How to
+
+### Decide who may change the stack
+
+`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller anyone may, so an application that runs scripts should name one, or deny them `states/*`.
+
+### Run code when a state begins or ends
+
+Subscribe to `states/entered` and `states/exited`; each names the state. That is the whole hook mechanism, and it works the same for native code, extensions, and tests.
+
+### Keep the music playing in the pause menu
+
+Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound effects and voices only; music always plays on.
+
+## Reference
+
+| Topic            | Direction | What it does                                                   |
+| ---------------- | --------- | -------------------------------------------------------------- |
+| `states/push`    | in        | puts a state on top; the one already there stays               |
+| `states/pop`     | in        | removes the top state if it has this name, or any when empty   |
+| `states/replace` | in        | swaps the top state                                            |
+| `states/reset`   | in        | leaves every state and enters one                              |
+| `states/exited`  | out       | a state left the stack                                         |
+| `states/entered` | out       | a state joined the stack                                       |
+| `states/changed` | out       | the stack bottom to top, one name per line, and what it pauses |
+
+| Bit             | Pauses                                                         |
+| --------------- | -------------------------------------------------------------- |
+| `PAUSE_WORLD`   | game-core (`SetPaused`) and gameplay (`gameplay/pause`)        |
+| `PAUSE_EFFECTS` | effects and particles hold still (`effects/pause`)             |
+| `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`) |
+
+Field layouts are in the [wire format](../../../wit/wire-format.md#statespush-statesreplace-statesreset).
+
+## Limits
+
+- Showing each state's screen is your code's work; the stack only says which state is on top.
+
+## Go deeper
+
+- Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
+- [The crate](../../../crates/bones-kernel/bones-module-game-engine/states/README.md) — working on the state stack.

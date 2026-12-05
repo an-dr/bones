@@ -1,0 +1,135 @@
+# input
+
+Named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
+
+**Kernel feature:** `game-input` · **Builder:** `GameEngine::new().actions(InputActions::new(table)?)` · **Example:** [`platformer.rs`](../../../crates/bones-kernel/examples/platformer.rs)
+
+## The idea
+
+Code that plays the game should ask *"is the player jumping?"*, not *"is Space down, or South, or W?"*. The `actions` module sits between the two:
+
+```mermaid
+flowchart LR
+    keys["keys, buttons, sticks"] --> actions["actions<br/>binding table"]
+    actions -- "actions/pressed jump" --> game["your game, behaviours"]
+    actions -- "actions/axis move" --> game
+```
+
+An action is one of two kinds:
+
+- A **button** — pressed or not. Any of its bindings holds it: `"jump": ["Space", "pad:South"]`.
+- A **two-way action** — a vector built from four directions, such as `move`. Keys count fully, a stick by how far it is pushed, and the vector never gets longer than 1, so diagonals are not faster.
+
+The built-in [movement behaviours](gameplay.md#move-a-character) read actions directly; your own code subscribes to the topics.
+
+## Try it
+
+The platformer's table is the whole input layer of a game:
+
+```rust
+const BINDINGS: &str = r#"{
+    "move": {
+        "left": ["A", "Left", "pad:DPadLeft", "axis:LeftX:-"],
+        "right": ["D", "Right", "pad:DPadRight", "axis:LeftX:+"]
+    },
+    "run": ["Left Shift", "pad:West"],
+    "jump": ["Space", "pad:South"],
+    "dash": ["J", "pad:East"]
+}"#;
+
+let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
+```
+
+Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
+
+```sh
+cargo run -p bones-kernel --example platformer --features area,game-input,devtools
+```
+
+## How to
+
+### Hear actions in your code
+
+Subscribe to `actions/pressed`, `actions/released`, and `actions/axis` from the sender `actions`:
+
+```rust
+match envelope.topic.as_str() {
+    Pressed::TOPIC => {
+        if Pressed::decode(&envelope.payload)?.action == "menu" { self.open_menu(); }
+    }
+    _ => {}
+}
+```
+
+An action is pressed once while any of its bindings is held; holding it does not repeat.
+
+### Require a hold, a tap, or a double tap
+
+Give the action an object instead of a list:
+
+| Action                               | Pressed                        | Released      |
+| ------------------------------------ | ------------------------------ | ------------- |
+| `{"keys": ["C"], "hold": 0.5}`       | after 0.5 s held               | when let go   |
+| `{"keys": ["C"], "tap": 0.2}`        | on letting go within 0.2 s     | at once after |
+| `{"keys": ["C"], "double_tap": 0.3}` | on a second press within 0.3 s | when let go   |
+
+### Let the player rebind a key
+
+A settings screen sends `actions/capture` for the action the player chose and shows "press a key". The next input that goes down becomes that action's only binding, and the module answers `actions/bound` with it as text. Store that text; at the next start, build the table from what you stored, or send it with `actions/bind`. `actions/capture` of `move.left` rebinds one direction.
+
+### Play with two players on one screen
+
+The shared table hears every device. A **local player** has a map of its own, fed by one device, and its actions arrive prefixed, as `p2:jump`:
+
+```rust
+InputActions::new(BINDINGS)?
+    .player(1, r#"{"device": "pad:1"}"#)?
+    .player(2, r#"{"device": "pad:2"}"#)?
+```
+
+`pad:<n>` is the nth gamepad in the order they connected, so you never handle platform gamepad ids. A player without `bindings` of its own uses the shared table. In the game engine, an entity with the component `"controls": 2` is driven by player 2. Run `cargo run -p bones-kernel --example platformer --features area,game-input,devtools -- duo` with two gamepads to see it.
+
+## Reference
+
+### Bindings
+
+| Binding             | Example        | Means                                                     |
+| ------------------- | -------------- | --------------------------------------------------------- |
+| a key name          | `Space`, `A`   | the key, as `input/key-down` names it                     |
+| `pad:<button>`      | `pad:South`    | a gamepad button, as `input/gamepad-button-down` names it |
+| `axis:<axis>:+`/`-` | `axis:LeftX:-` | a stick past half its travel in that direction            |
+
+A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}`; y points down the screen, and a stick counts beyond a dead zone of 0.2.
+
+### Local player config
+
+| Field      | Meaning                                        |
+| ---------- | ---------------------------------------------- |
+| `device`   | `keyboard`, `any`, or `pad:<n>`                |
+| `bindings` | a table of its own; the shared one when absent |
+
+`actions/player` adds or changes a player at run time, and an empty config removes it.
+
+### Topics
+
+| Topic              | Direction | Meaning                                                         |
+| ------------------ | --------- | --------------------------------------------------------------- |
+| `actions/bind`     | in        | replace the shared table; actions no longer held are released   |
+| `actions/player`   | in        | add, change, or remove a local player                           |
+| `actions/capture`  | in        | the next input that goes down becomes the action's only binding |
+| `actions/bound`    | out       | a capture bound an action, with the binding as text, for saving |
+| `actions/pressed`  | out       | an action started: its first binding went down                  |
+| `actions/released` | out       | an action stopped: its last held binding went up                |
+| `actions/axis`     | out       | a two-way action's vector changed                               |
+
+Field layouts are in the [wire format](../../../wit/wire-format.md#actions).
+
+## Limits
+
+- A captured input is not also a press, so the key the player chose does not fire the action on the same frame.
+- Mouse buttons are not bindings.
+
+## Go deeper
+
+- Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (input actions), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (two-way actions and local players).
+- [The crate](../../../crates/bones-kernel/bones-module-game-engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.
