@@ -84,6 +84,7 @@
         },
         {
           "topics": ["window/close-requested"],
+          "description": "Published by the kernel when the application starts shutting down, before any module stops: the last moment to save.",
           "payload": { "fields": [] },
           "notes": "The topic is the whole message."
         }
@@ -94,6 +95,7 @@
       "entries": [
         {
           "topics": ["input/key-down", "input/key-up"],
+          "description": "Published by the platform when a key goes down or up, unless a web panel or widget above the game took it.",
           "payload": {
             "fields": [
               { "name": "key", "type": "str-rest", "meaning": "key name, e.g. `\"A\"`, `\"Space\"`, `\"Left\"`" }
@@ -103,6 +105,7 @@
         },
         {
           "topics": ["input/mouse-down", "input/mouse-up"],
+          "description": "Published by the platform when a mouse button goes down or up over the game.",
           "payload": {
             "fields": [
               { "name": "button", "type": "u8", "meaning": "platform button index; 1 is left" },
@@ -113,6 +116,7 @@
         },
         {
           "topics": ["input/mouse-move"],
+          "description": "Published by the platform when the pointer moves over the game.",
           "payload": {
             "fields": [
               { "name": "x", "type": "f32", "meaning": "window coordinate" },
@@ -165,6 +169,7 @@
         },
         {
           "topics": ["input/mouse-wheel"],
+          "description": "Published by the platform when the wheel or touchpad scrolls over the game.",
           "payload": {
             "fields": [
               { "name": "x", "type": "f32", "meaning": "horizontal scroll" },
@@ -174,6 +179,7 @@
         },
         {
           "topics": ["input/gamepad-connected", "input/gamepad-disconnected"],
+          "description": "Published by the platform when a gamepad is connected or disconnected.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "gamepad instance id" }
@@ -182,6 +188,7 @@
         },
         {
           "topics": ["input/gamepad-button-down", "input/gamepad-button-up"],
+          "description": "Published by the platform when a gamepad button goes down or up.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "gamepad instance id" },
@@ -192,6 +199,7 @@
         },
         {
           "topics": ["input/gamepad-axis"],
+          "description": "Published by the platform when a gamepad stick or trigger moves.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "gamepad instance id" },
@@ -208,6 +216,7 @@
       "entries": [
         {
           "topics": ["gfx/clear"],
+          "description": "Sets the colour the frame is cleared to.",
           "payload": {
             "fields": [
               { "name": "r", "type": "u8", "meaning": "the color to clear to" },
@@ -219,10 +228,12 @@
         },
         {
           "topics": ["gfx/clear-draw-batch"],
+          "description": "Replaces the sender's draws with an empty batch; everyone else's stay.",
           "payload": { "fields": [] }
         },
         {
           "topics": ["gfx/load-sprite"],
+          "description": "Decodes a PNG once and keeps it under an id for `gfx/draw-sprite`.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "sprite id this image is addressed by afterwards" },
@@ -232,6 +243,7 @@
         },
         {
           "topics": ["gfx/draw-sprite"],
+          "description": "Draws part of a loaded sprite, scaled, rotated, flipped, and tinted.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "a previously loaded sprite id" },
@@ -256,6 +268,7 @@
         },
         {
           "topics": ["gfx/draw-rect"],
+          "description": "Draws a rectangle, filled or outlined, in world or screen space.",
           "payload": {
             "fields": [
               { "name": "x", "type": "i32" },
@@ -274,6 +287,7 @@
         },
         {
           "topics": ["gfx/draw-line"],
+          "description": "Draws a line in world space.",
           "payload": {
             "fields": [
               { "name": "x1", "type": "i32" },
@@ -290,6 +304,7 @@
         },
         {
           "topics": ["gfx/draw-circle"],
+          "description": "Draws a circle, filled or outlined, in world space.",
           "payload": {
             "fields": [
               { "name": "x", "type": "i32" },
@@ -306,6 +321,7 @@
         },
         {
           "topics": ["gfx/draw-triangle"],
+          "description": "Draws a triangle, filled or outlined, in world space.",
           "payload": {
             "fields": [
               { "name": "x1", "type": "i32" },
@@ -352,6 +368,7 @@
         },
         {
           "topics": ["gfx/set-camera"],
+          "description": "Sets the one camera every world-space draw goes through; kept until changed, and the last sender wins.",
           "payload": {
             "fields": [
               { "name": "x", "type": "f32" },
@@ -378,6 +395,7 @@
         },
         {
           "topics": ["gfx/set-display"],
+          "description": "Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.",
           "payload": {
             "fields": [
               { "name": "width", "type": "u32" },
@@ -394,6 +412,7 @@
       "entries": [
         {
           "topics": ["renderer/display-changed", "renderer/logical-canvas"],
+          "description": "Published by the renderer: the window size after `gfx/set-display` (`display-changed`), or the fixed coordinate space every draw uses, announced when an extension loads (`logical-canvas`).",
           "payload": {
             "fields": [
               { "name": "width", "type": "u32" },
@@ -657,6 +676,7 @@
         },
         {
           "topics": ["ui/clicked"],
+          "description": "Published back to the owner when one of its `Button` widgets is clicked.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "the widget id from the spec" }
@@ -665,6 +685,7 @@
         },
         {
           "topics": ["ui/changed"],
+          "description": "Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "the widget id from the spec" },
@@ -1256,6 +1277,7 @@
         },
         {
           "topics": ["audio/load-sound"],
+          "description": "Decodes a WAV, MP3, OGG, or FLAC file and keeps it under an id.",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "sound id this clip is addressed by afterwards" },
@@ -1265,6 +1287,7 @@
         },
         {
           "topics": ["audio/play-sound", "audio/play-music"],
+          "description": "Plays a loaded sound once on the sfx bus (`play-sound`), or loops it as the music (`play-music`).",
           "payload": {
             "fields": [
               { "name": "id", "type": "u32", "meaning": "a previously loaded sound id" },
@@ -1274,6 +1297,7 @@
         },
         {
           "topics": ["audio/set-music-volume"],
+          "description": "Changes the music's volume.",
           "payload": {
             "fields": [
               { "name": "volume", "type": "f32", "meaning": "`0.0` to `1.0`" }
@@ -1282,6 +1306,7 @@
         },
         {
           "topics": ["audio/stop-music"],
+          "description": "Stops the music.",
           "payload": { "fields": [] }
         }
       ]
@@ -1400,6 +1425,7 @@
         },
         {
           "topics": ["game-core/collision"],
+          "description": "Published by game-core when two spawned colliders start touching; never for the tilemap, never for separating.",
           "payload": {
             "fields": [
               { "name": "entity_id_a", "type": "u32" },
@@ -1409,6 +1435,7 @@
         },
         {
           "topics": ["game-core/load-tilemap"],
+          "description": "Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.",
           "payload": {
             "fields": [
               { "name": "tmx_bytes", "type": "blob", "meaning": "a Tiled TMX document" },
@@ -1439,6 +1466,7 @@
       "entries": [
         {
           "topics": ["web/panel-opened", "web/panel-closed"],
+          "description": "Published by the web module when one of the owner's panels is ready, or has closed.",
           "payload": {
             "fields": [
               { "name": "owner", "type": "str", "meaning": "the extension that owns the panel" },
@@ -1448,6 +1476,7 @@
         },
         {
           "topics": ["web/panel-failed"],
+          "description": "Published by the web module when opening or operating one of the owner's panels failed.",
           "payload": {
             "fields": [
               { "name": "owner", "type": "str", "meaning": "the extension that owns the panel" },
@@ -1458,6 +1487,7 @@
         },
         {
           "topics": ["web/page-message"],
+          "description": "Published by the web module with JSON a panel's page posted to its owner.",
           "payload": {
             "fields": [
               { "name": "owner", "type": "str", "meaning": "the extension that owns the panel" },
@@ -1475,6 +1505,7 @@
       "entries": [
         {
           "topics": ["instance/launched"],
+          "description": "Published by the running instance when a later launch handed over its arguments and working directory.",
           "payload": {
             "fields": [
               { "name": "cwd", "type": "str", "meaning": "the launching process's working directory" },
@@ -1491,6 +1522,7 @@
       "entries": [
         {
           "topics": ["tray/menu"],
+          "description": "Replaces the tray icon's tooltip and every menu entry, in order.",
           "payload": {
             "fields": [
               { "name": "tooltip", "type": "str", "meaning": "shown when the pointer rests on the icon" },
@@ -1516,6 +1548,7 @@
         },
         {
           "topics": ["tray/selected"],
+          "description": "Published by the tray module when the user picks a menu entry.",
           "payload": {
             "fields": [
               { "name": "id", "type": "str", "meaning": "the picked entry's id" }
@@ -2375,6 +2408,7 @@
       "entries": [
         {
           "topics": ["os/request"],
+          "description": "Asks the os module for a desktop capability; answered on `os/reply` with the same id.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
@@ -2397,6 +2431,7 @@
         },
         {
           "topics": ["os/result"],
+          "description": "The answer without the requester, kept for older callers; use `os/reply`.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "the request this answers" },
@@ -2410,6 +2445,7 @@
           "topics": [
             "os/reply"
           ],
+          "description": "Published by the os module: the answer to an `os/request`, naming who asked and its id.",
           "payload": {
             "fields": [
               {
@@ -2448,6 +2484,7 @@
       "entries": [
         {
           "topics": ["install/request"],
+          "description": "Asks the install module to act on the application it runs in; answered on `install/result` with the same id.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
@@ -2467,6 +2504,7 @@
         },
         {
           "topics": ["install/result"],
+          "description": "Published by the install module: how one request ended, with its id.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "the request this answers" }
@@ -2495,6 +2533,7 @@
         {
           "endpoints": ["persistence"],
           "topics": ["persistence/save"],
+          "description": "Keeps a part's own state across runs, keyed by who saved it; a direct send to `persistence` reads it back.",
           "payload": {
             "fields": [
               { "name": "bytes", "type": "rest", "meaning": "the whole state to keep, opaque to the engine" }
@@ -2514,7 +2553,7 @@
         },
         {
           "endpoints": ["web"],
-          "description": "`send` to `web` with a tagged-union payload. Panels report back on `web/*`, above.",
+          "description": "Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`.",
           "payload": {
             "union": {
               "tag": "tag",
