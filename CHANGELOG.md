@@ -40,6 +40,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Changed
 
+- **Documentation by audience.** [docs/](docs/index.md) is split into a [user guide](docs/user-guide/index.md), for people building on bones, with one page per module, tool, and extension host that teaches it with an example, recipes, and its full reference, and a [developer guide](docs/developer-guide/index.md) for people changing bones. Crate READMEs keep what working on the crate needs, and an image sits beside the page that shows it.
+
 - **Breaking:** **game crates moved.** `bones-module-game-core` is now `bones-game-engine-core`, under `crates/bones-kernel/bones-module-game-engine/core`. Code that uses `bones_kernel::game_core` needs no change; code that depends on the crate by name renames it.
 
 - **Breaking:** **`draw-target` is shared.** `DrawTarget` gains `share`, which returns a handle onto the same surface with its own texture namespace. Consumers borrow the service and keep a share instead of consuming it, so `ui` and other modules can draw above the gfx scene together. Implementors of `DrawTarget` add `share`.
@@ -171,7 +173,7 @@ Releases are source, and `bones-develop` is how bones is installed and used (ADR
 ### Changed
 
 - **`bones-develop` installs the engine** (ADR-047). `cargo install --git https://github.com/an-dr/bones bones-develop` is the one install step: `engine install/list/remove` builds engines from a tag into `~/.bones`; `dev`, `screenshot`, and MCP's `launch` run the engine the project pins, building it on first use; `new --tag` writes a project from that tag's templates and agent files, and `--submodule` vendors bones in it instead; `upgrade <tag>` moves a project, and its agent files, to another tag; `add` makes an existing program an embedder; `self-update` reinstalls the tool. CI checks the engine builds through `engine install` on every platform.
-- **A bones-develop manual and a standard release footer.** [docs/manual/bones-develop.md](docs/manual/bones-develop.md) is the user manual; every GitHub Release ends with this release's install command and a link to the manual at its tag. The crate README is now for working on the tool.
+- **A bones-develop manual and a standard release footer.** [docs/user-guide/tools/bones-develop.md](docs/user-guide/tools/bones-develop.md) is the user manual; every GitHub Release ends with this release's install command and a link to the manual at its tag. The crate README is now for working on the tool.
 - **`bones-cli` is now `bones-develop`.** The crate, the binary, and the `command` in a new project's `.mcp.json` are renamed; there is no `bones-cli` alias. Edit `bones-cli` to `bones-develop` in an existing project's `.mcp.json`.
 - **Releases publish source, not binary archives** (ADR-046). A GitHub Release carries the tag's changelog section and GitHub's source archives. Build the engine and `bones-cli` at a tag with `cargo xtask dist`; CI still builds every platform and variant on every push and uploads nothing.
 - **`Kernel::devtools_redacting(predicate)`** keeps matching envelopes' payloads out of the channel `devtools_from_env` opens, and **`bones_kernel::devtools::LogHistory`** is re-exported, so an application that redacts secrets no longer builds the channel by hand or depends on `bones-module-devtools` directly.
@@ -305,7 +307,7 @@ Every new module is off by default: each is something an application chooses to 
 - **X11 without touching the environment.** With `.web()` on Linux, the engine selects SDL's X11 video driver through an SDL hint, as GTK's backend already was through GDK, so an application no longer exports `SDL_VIDEO_DRIVER` or `GDK_BACKEND` for itself and children inherit the user's own values. Not yet measured on a Wayland session.
 - **Examples.** [single-instance-app](examples/embedding/single-instance-app/README.md) is new. [self-updating-app](examples/embedding/self-updating-app/README.md) now updates through the `upgrader` module and has an `--install` that registers with the desktop.
 
-Not in this release: serving an `Html` panel while the frame thread is busy. Measured on Windows, no way of serving the page loads before the thread resumes; [roadmap.md](docs/roadmap.md) has the evidence and the two ways forward.
+Not in this release: serving an `Html` panel while the frame thread is busy. Measured on Windows, no way of serving the page loads before the thread resumes; [roadmap.md](docs/developer-guide/roadmap.md) has the evidence and the two ways forward.
 
 ### ABI
 

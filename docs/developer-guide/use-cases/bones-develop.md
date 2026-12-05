@@ -1,6 +1,6 @@
 # Use cases: bones-develop
 
-`bones-develop` creates, runs, builds, and upgrades products that own their application executable and launcher. The [manual](../manual/bones-develop.md) gives exact commands.
+`bones-develop` creates, runs, builds, and upgrades products that own their application executable and launcher. The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
 
 ## Getting bones
 

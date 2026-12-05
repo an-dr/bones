@@ -17,7 +17,7 @@ Supersedes ADR-021's crate split. `physics-rapier2d`, `physics-retro`, and the `
 ## Rationale
 
 - Nothing outside `game-core` ever depended on `physics`, `physics-rapier2d`, or `physics-retro` — the split crates added workspace surface area (three more `Cargo.toml`s, READMEs, entries in `structure.md`'s dependency graph) without a second consumer to justify the boundary.
-- `structure.md`'s "one directory per component" rule describes first-party *modules and kernel pieces* (renderer, audio, game-core itself) — internal implementation structure inside one of those components has always been a file-layout concern (`docs/code-style.md`), not a new crate. Physics/tiles/graphics submodules inside `game-core` fit that existing convention directly.
+- `structure.md`'s "one directory per component" rule describes first-party *modules and kernel pieces* (renderer, audio, game-core itself) — internal implementation structure inside one of those components has always been a file-layout concern (`docs/developer-guide/code-style.md`), not a new crate. Physics/tiles/graphics submodules inside `game-core` fit that existing convention directly.
 - The `PhysicsBackend` trait's value — letting `game-core` hold multiple interchangeable backend implementations behind one interface — does not require a crate boundary to work; a trait with two impls in the same crate is exactly as swappable, just without the extra workspace ceremony.
 
 ## Rejected alternatives

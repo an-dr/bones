@@ -12,7 +12,7 @@
 
 ---
 
-An application owns its executable and composes `bones-kernel` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+An application owns its executable and composes `bones-kernel` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 Applications built with bones upgrade themselves. `bones-execs` generates editable source for two binaries with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. `bones-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-test](crates/bones-test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-test](crates/bones-test/README.md) runs a WASM extension headless and records draw commands as text.
 
 The shared [wire format](wit/README.md) describes every core topic. Rust WASM guests use `bones-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
 
@@ -43,13 +43,13 @@ bones-develop dev
 cargo test
 ```
 
-The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop dev` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/manual/bones-develop.md) and [migration guide](docs/manual/migrate-to-app-executables.md).
+The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop dev` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/user-guide/tools/bones-develop.md) and [migration guide](docs/user-guide/tools/migrate-to-app-executables.md).
 
 For an existing Rust application, `bones-develop add` adds a pinned `bones-kernel` dependency. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
 
 ## Developer tools
 
-A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-046](docs/adr/ADR-046-releases-publish-source-not-binary-archives.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
+A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-046](docs/developer-guide/adr/ADR-046-releases-publish-source-not-binary-archives.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
 
 ```sh
 git clone --recurse-submodules https://github.com/an-dr/bones
@@ -58,11 +58,11 @@ cargo xtask test
 cargo xtask dist --no-archive
 ```
 
-The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-packages` lists development packages. [Build instructions](docs/contributing/building.md) and [test gates](docs/contributing/testing.md) cover the repository workflow.
+The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-packages` lists development packages. [Build instructions](docs/developer-guide/contributing/building.md) and [test gates](docs/developer-guide/contributing/testing.md) cover the repository workflow.
 
 ## Two version lines
 
-The engine Rust API and the optional guest ABI have independent tags ([ADR-029](docs/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)):
+The engine Rust API and the optional guest ABI have independent tags ([ADR-029](docs/developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)):
 
 | Line | What it covers | Moves when |
 | --- | --- | --- |
@@ -101,16 +101,14 @@ Built something on bones? Add the badge to your README, and open a pull request 
 
 ## Documentation
 
-Start at [docs/index.md](docs/index.md) — the architecture, detailed designs, decisions (ADRs), and worked examples. The short version:
+The documentation is split by who reads it ([docs/index.md](docs/index.md)):
 
-- [docs/architecture/](docs/architecture/index.md) — the system: parts, structure, messaging, upgrading.
-- [docs/architecture/structure.md](docs/architecture/structure.md) — what lives where and what may depend on what.
-- [docs/adr/](docs/adr/) — why the design is the way it is.
-- [docs/roadmap.md](docs/roadmap.md) — what comes next.
+- [User guide](docs/user-guide/index.md) — for building on bones: the concepts, the tools, every module and the game engine, each taught with a runnable example.
+- [Developer guide](docs/developer-guide/index.md) — for changing bones: the architecture, detailed designs, decisions (ADRs), and how to build, test, and release.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and land a change, and [docs/contributing/releasing.md](docs/contributing/releasing.md) for cutting a release — pushing a `v*` tag is the whole of it.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and land a change, and [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) for cutting a release — pushing a `v*` tag is the whole of it.
 
 ## Built with AI
 

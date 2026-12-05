@@ -12,7 +12,7 @@
 
 **Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, install, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
 
-**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
+**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 
 ## Guest boundary
 
@@ -26,9 +26,9 @@
 
 **Guest library** — Rust code compiled into a WASM guest. `bones-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-[`wit/extension.wit`](../wit/README.md) defines the WASM host imports and guest exports. `bones-module-wasm` generates host bindings from it; `bones-messages::guest` generates Rust guest bindings.
+[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-module-wasm` generates host bindings from it; `bones-messages::guest` generates Rust guest bindings.
 
 ## Presentation
 
@@ -36,4 +36,4 @@
 
 **Widget kind** — one entry in the UI module's registry, defining how a widget draws and which events it reports. An application can add its own kinds.
 
-Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).

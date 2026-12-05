@@ -1,6 +1,6 @@
 # bones-game-engine-ui
 
-Game screens as data: menus, HUDs, and dialogs described as documents, laid out with flexbox, drawn above the gfx scene, and driven by keyboard, mouse, or gamepad ([ADR-056](../../../../docs/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
+Game screens as data: menus, HUDs, and dialogs described as documents, laid out with flexbox, drawn above the gfx scene, and driven by keyboard, mouse, or gamepad ([ADR-056](../../../../docs/developer-guide/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md)).
 
 A screen is a **document**: a tree of nodes in JSON. Its owner sets named **values** (`player.lives = 3`) and receives **actions** (`"start"`, `"level:2"`). It never writes coordinates and never draws.
 

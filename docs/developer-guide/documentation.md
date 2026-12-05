@@ -1,0 +1,67 @@
+# Documentation
+
+How bones documents itself: who each part is for, where a fact goes, how a user guide page is built, and where its images live. Writing documentation is engine work, so this page is in the developer guide.
+
+## Two audiences
+
+| Audience                                                               | Reads                                    | Wants                                                                                |
+| ---------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Users**: people who build an application, a tool, or a game on bones | [the user guide](../user-guide/index.md) | to get something working, then to understand it well enough to do it themselves      |
+| **Developers**: people who change bones itself                         | [this guide](index.md)                   | to know the current system, its contracts, and why it is that way before changing it |
+
+A page has one audience. When both need a fact, it lives with the audience that acts on it and the other links to it: the user guide says how a game screen's `slider` behaves, and the game-ui design document links there instead of repeating it.
+
+The AI instructions follow the same split: the `bones-user` plugin carries the user guide, and the `bones-dev` plugin points at this guide ([agent-plugins/](../../agent-plugins/README.md)). They are product behaviour, not documentation, and change in `feat(ai):` or `fix(ai):` commits.
+
+## Where a fact goes
+
+| Fact                                                                              | Home                                                                                              |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                       |
+| A message's fields and their encoding                                             | [wit/wire-format.json](../../wit/README.md), rendered as `wire-format.md`                         |
+| The API of a library a product depends on directly                                | that crate's README: `bones-kernel`, `bones-messages`, `bones-test`, `bones-execs`, `bones-build` |
+| What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                |
+| What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                  |
+| What the parts are and where the boundaries fall                                  | [architecture/](architecture/index.md)                                                            |
+| One subsystem's behaviour contract                                                | a [design](index.md#detailed-design) document                                                     |
+| Why a lasting architectural choice was made                                       | an [ADR](adr/index.md)                                                                            |
+| Why one piece of code is written the way it is                                    | a doc comment beside it                                                                           |
+
+A module reached through `bones-kernel`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page holds its fields, defaults, and topics, and the crate README links to it.
+
+## A user guide page
+
+One page per module, tool, or extension host, in the section that matches what the reader is building. Every page has the same shape, so a reader always knows where to look:
+
+1. **Title and opening** — what it gives you and when you would reach for it, in two or three sentences, then a line naming the kernel feature, the builder call, and the runnable example.
+2. **The idea** — the mental model: the few concepts the rest of the page relies on, with a diagram when the parts move. No API yet.
+3. **Try it** — the smallest complete thing that works, built step by step from a runnable example, ending with what the reader sees.
+4. **How to** — task recipes, each heading a task (`Pause the game`, `Save the player's health`). Short, and each one works on its own.
+5. **Reference** — tables of fields, defaults, and topics. Complete, and the only place they appear.
+6. **Limits** — what it does not do, so nobody searches for it.
+7. **Go deeper** — the design document, the ADRs, and the crate README.
+
+A page may drop a section it has nothing for, never reorder them. The first three sections teach and the last four look things up: [Diátaxis](https://diataxis.fr/) names the four kinds of documentation this mixes, and the order keeps them apart on the page.
+
+Write for someone who has read [concepts](../user-guide/concepts.md) and nothing else. Introduce a word before using it, show before explaining, and prefer one complete example over three fragments. Every code block must be correct for the current engine: take it from an example or a test that runs, and name that file.
+
+## Images
+
+An image belongs to the page that shows it and sits in a folder named after that page, beside it:
+
+```text
+docs/user-guide/game-engine/
+├── gameplay.md
+└── gameplay/
+    └── charge-attack.png
+```
+
+The one exception is the repository's root `README.md`, whose images are in `docs/README/` so the root stays clean. There is no shared media folder: an image that two pages show belongs to one of them, and the other links to that page.
+
+Capture images from the running engine (`bones-develop screenshot`, or `bones-test`'s rendered `App`), so they can be taken again when the look changes.
+
+## Checks
+
+- Every relative link resolves, and every image sits beside the page that shows it.
+- Markdown follows one paragraph per line, sentence-case headings, and fenced code with a language.
+- `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide; the workspace tests fail while it is stale.

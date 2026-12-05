@@ -1,6 +1,6 @@
 # notes-demo
 
-The worked example from [docs/examples/egui-app.md](../../../docs/examples/egui-app.md): a text field, an *Add* button, and the growing list of saved notes, all driven through the `ui/*` backend (ADR-005). Proves an extension can drive the ui module end to end.
+The worked example from [docs/user-guide/extensions/egui-app.md](../../../docs/user-guide/extensions/egui-app.md): a text field, an *Add* button, and the growing list of saved notes, all driven through the `ui/*` backend (ADR-005). Proves an extension can drive the ui module end to end.
 
 ## Build
 

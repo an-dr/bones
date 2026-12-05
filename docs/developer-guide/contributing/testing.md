@@ -1,6 +1,6 @@
 # Testing
 
-`cargo xtask test` is the whole suite, and it must be green before a pull request. [CI](../../.github/workflows/ci.yml) runs the same command on Windows x64 and ARM64 and on Linux x64 and ARM64 for every push and every pull request, so a gate lives here or nowhere. On Linux it runs under `xvfb-run`, because the SDL tests open real windows and need a display.
+`cargo xtask test` is the whole suite, and it must be green before a pull request. [CI](../../../.github/workflows/ci.yml) runs the same command on Windows x64 and ARM64 and on Linux x64 and ARM64 for every push and every pull request, so a gate lives here or nowhere. On Linux it runs under `xvfb-run`, because the SDL tests open real windows and need a display.
 
 ## What the command runs
 
@@ -14,7 +14,7 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 6. Runs the same checks for `bones-messages` and the custom-engine message crate, which the root workspace excludes so they can build for `wasm32-wasip2`.
 7. Builds the documentation with warnings denied.
 
-The list of fixtures and standalone crates lives in [xtask/src/test.rs](../../xtask/src/test.rs).
+The list of fixtures and standalone crates lives in [xtask/src/test.rs](../../../xtask/src/test.rs).
 
 ## The SDL main-thread trap
 

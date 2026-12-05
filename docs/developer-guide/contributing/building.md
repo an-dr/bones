@@ -9,7 +9,7 @@
 
 Clone with `--recurse-submodules`: `vendor/pubsub-bus` is one.
 
-Nothing else. The automation is a Rust program in [xtask/](../../xtask/), run through a cargo alias, so the toolchain that builds the engine also runs its build scripts.
+Nothing else. The automation is a Rust program in [xtask/](../../../xtask/), run through a cargo alias, so the toolchain that builds the engine also runs its build scripts.
 
 ## The commands
 

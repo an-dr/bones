@@ -2,7 +2,7 @@ use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 
 /// Draws a cached sprite region at a destination rectangle, on a given
 /// composite layer (`gfx/*` batches are composited layers bottom-up;
-/// `docs/design/presentation.md`), with optional rotation, flip, and tint.
+/// `docs/developer-guide/design/presentation.md`), with optional rotation, flip, and tint.
 // No `Eq`: `angle` is `f32`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DrawSprite {
