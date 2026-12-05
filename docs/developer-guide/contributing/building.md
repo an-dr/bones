@@ -22,6 +22,8 @@ cargo xtask check-commits <range>  # reject commits that credit an AI tool as an
 cargo xtask check-docs <range>     # warn when user-facing code changes but the user guide does not
 cargo xtask linux-packages     # the Debian/Ubuntu packages a Linux build needs
 cargo xtask vectors            # regenerate the wire format's conformance vectors (an ABI change)
+cargo xtask schemas            # regenerate schemas/ from the types that read each data format
+cargo xtask guide              # refill the user guide's generated tables and code blocks
 ```
 
 `cargo xtask dist --no-archive` stops after `dist/`. Product applications select the `web` kernel feature themselves and build their own binaries. `cargo xtask example` with no name lists the examples.

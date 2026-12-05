@@ -47,16 +47,19 @@ A generated block is an HTML comment naming what to generate, then the content, 
 <!-- /generated -->
 ```
 
-Two kinds of block exist:
+Three kinds of block exist:
 
-| Block                     | Shows                                                                           | Its source                                                        |
-| ------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `topics <prefix>…`        | a table of the topics under each prefix: fields and meaning                     | each entry's `description` in `wit/wire-format.json`              |
-| `snippet <path>#<region>` | the lines of a source file between `// guide: <region>` and its `// guide: end` | `examples/guide/`: compiled crates whose code is the guide's code |
+| Block                        | Shows                                                                               | Its source                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `topics <prefix>…`           | a table of the topics under each prefix: fields and meaning                         | each entry's `description` in `wit/wire-format.json`                                      |
+| `snippet <path>#<region>`    | the lines of a source file between `// guide: <region>` and its `// guide: end`     | `examples/guide/`: compiled crates whose code is the guide's code                         |
+| `schema <path>#<definition>` | the fields of a data format: type, default, and meaning, or an enumeration's values | a JSON Schema in `schemas/`, made from the doc comments of the types that read the format |
 
 Every Rust block on a guide page is a snippet, so it compiles and a renamed type or field breaks the build rather than the reader's copy. The crates in [examples/guide/](../../examples/guide/README.md) hold them: `app` for native code, `guest` for what an extension writes, and `extension` for the drawing page's extension, which the testing page's test runs. A region reads on its own: the code around it gives it only the names it uses. Regions nest, so one page can show a type and another a method of it.
 
-`cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — the entry's `description` for a topic, the region for a snippet — and regenerate.
+A data format's reference is its schema's tables, one per definition, under headings named like the definitions, so a type that names one leads the reader to its table. The [schemas](../../schemas/README.md) are written by `cargo xtask schemas` from the types' doc comments: a field's meaning is the doc comment of the field that reads it, and its default is the one the code applies.
+
+`cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — the entry's `description` for a topic, the region for a snippet, the doc comment for a schema field, then `cargo xtask schemas` — and regenerate.
 
 ## A user guide page
 
