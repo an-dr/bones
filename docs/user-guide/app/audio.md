@@ -30,8 +30,8 @@ Move a slider, close the window, run it again: the volume is where you left it. 
 ```rust
 use bones_kernel::messages::audio::{LoadSound, PlaySound};
 
-bus.publish(&LoadSound { id: 1, bytes: include_bytes!("hit.wav") });
-bus.publish(&PlaySound { id: 1, volume: 0.8 });
+bus::publish(&LoadSound { id: 1, bytes: include_bytes!("hit.wav") });
+bus::publish(&PlaySound { id: 1, volume: 0.8 });
 ```
 
 ## How to

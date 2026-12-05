@@ -90,7 +90,7 @@ where `PAUSE` is:
 Set a list value as a JSON array of records, and repeat a template for each:
 
 ```rust
-bus.publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
+bus::publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
 ```
 
 ```json

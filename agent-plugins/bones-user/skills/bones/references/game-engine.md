@@ -327,8 +327,8 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 ```
 
 ```rust
-bus.publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
-bus.publish(&LoadSlot { slot: 1 });
+bus::publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
+bus::publish(&LoadSlot { slot: 1 });
 ```
 
 `area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a two-slot menu in about a hundred lines.
@@ -492,11 +492,11 @@ Open an area out of black, and throw sparks where an enemy fell:
 use bones_messages::effects::{Fade, Particles};
 
 // Black at once, then fade it out over half a second.
-bus.publish(&Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.0 });
-bus.publish(&Fade { r: 0, g: 0, b: 0, a: 0, duration: 0.5 });
+bus::publish(&Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.0 });
+bus::publish(&Fade { r: 0, g: 0, b: 0, a: 0, duration: 0.5 });
 
 // Fourteen green sparks flying out from (300, 200).
-bus.publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45, size: 4.0, r: 150, g: 230, b: 140, a: 255 });
+bus::publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45, size: 4.0, r: 150, g: 230, b: 140, a: 255 });
 ```
 
 A fade goes from wherever the current fade is to opacity `a`, so fading in after fading out needs no bookkeeping.
@@ -543,7 +543,7 @@ GameEngine::new().effects().effect("flash", || Box::new(Flash::default()))?
 ```
 
 ```rust
-bus.publish(&Play { name: "flash", id: 1, params: r#"{"duration": 0.2}"# });
+bus::publish(&Play { name: "flash", id: 1, params: r#"{"duration": 0.2}"# });
 ```
 
 Playing an id that is already running replaces it; `effects/stop` ends one early.
@@ -854,7 +854,7 @@ where `PAUSE` is:
 Set a list value as a JSON array of records, and repeat a template for each:
 
 ```rust
-bus.publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
+bus::publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
 ```
 
 ```json
@@ -1102,7 +1102,7 @@ The coin above the ledge fades in over half a second, then floats up and down. T
 }
 ```
 
-Then tell gameplay who it chases: `bus.publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
+Then tell gameplay who it chases: `bus::publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
 
 The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living actor in its lane; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
 
