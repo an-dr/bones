@@ -4,13 +4,15 @@
 use std::collections::BTreeMap;
 
 use bones_messages::game_core::{BodyKind, Shape};
+use schemars::JsonSchema;
 use serde::Deserialize;
 
 /// `area.json`.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Area")]
 pub struct AreaFile {
-    /// The area API major version the area was written for.
+    /// The area API version it is written for, `1`; another is refused.
     pub api: u32,
     /// The name players see.
     pub title: String,
@@ -18,33 +20,39 @@ pub struct AreaFile {
     #[serde(default)]
     pub description: String,
     /// Where the area sorts in a list; lower first, then by folder name.
+    /// `title`, `description`, and `order` are what the area list shows.
     #[serde(default)]
     pub order: i32,
-    /// The tile map, if the area has one.
+    /// A Tiled map and an image per tileset, if the area has one.
     #[serde(default)]
     pub map: Option<MapDef>,
-    /// Where the player enters, in world units.
+    /// Where the player starts, in world units.
     pub spawn: [f32; 2],
-    /// A prefab the area spawns at `spawn` as the followed entity, for a
-    /// game with no player of its own.
+    /// A prefab spawned at `spawn` and followed, for a game with no player
+    /// entity of its own.
     #[serde(default)]
     pub player: Option<String>,
-    /// What characters fall under, in world units per second squared; `0`
-    /// is a world seen from above.
+    /// What characters fall under, in world units per second squared, down
+    /// the screen; `0` is a world seen from above.
     #[serde(default)]
     pub gravity: f32,
-    /// How far the world's sounds carry; `0` plays them all in full.
+    /// How far sounds carry from the camera's centre; `0` plays them in
+    /// full anywhere.
     #[serde(default)]
     pub hearing: f32,
-    /// Viewports besides the camera's.
+    /// More viewports: a split-screen half following a named entity, or a
+    /// minimap.
     #[serde(default)]
     pub views: Vec<ViewDef>,
+    /// How the camera follows the player and what it shows.
     #[serde(default)]
     pub camera: CameraDef,
-    /// Images and animations, by name.
+    /// Images and animations, by name: a still image or strip, a sheet
+    /// animation, or a pack entry.
     #[serde(default)]
     pub sprites: BTreeMap<String, SpriteDef>,
-    /// Entity templates, by name.
+    /// Entity templates, by name. A prefab may `extends` another, whose
+    /// fields and components it merges over.
     #[serde(default)]
     pub prefabs: BTreeMap<String, Prefab>,
     /// What the area places when it loads.
@@ -56,17 +64,19 @@ pub struct AreaFile {
     /// The sound that loops while the area is loaded.
     #[serde(default)]
     pub music: Option<Music>,
-    /// Regions the followed entity can enter and leave.
+    /// Regions the followed entity can enter and leave: doors, camera
+    /// confines, one-off events.
     #[serde(default)]
     pub triggers: Vec<Trigger>,
 }
 
 /// Looping background music.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Music {
     /// A name from `sounds`.
     pub sound: String,
+    /// From `0` to `1`.
     #[serde(default = "full")]
     pub volume: f32,
 }
@@ -76,7 +86,7 @@ fn full() -> f32 {
 }
 
 /// A named region of the area.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Trigger {
     /// Reported in `area/entered` and `area/exited`.
@@ -97,8 +107,9 @@ pub struct Trigger {
 }
 
 /// A Tiled map and the images of its tilesets.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Map")]
 pub struct MapDef {
     /// The `.tmx` file.
     pub tmx: String,
@@ -107,8 +118,10 @@ pub struct MapDef {
     pub tilesets: BTreeMap<String, TilesetDef>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+/// A tileset's image.
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Tileset")]
 pub struct TilesetDef {
     /// The tileset image.
     pub image: String,
@@ -119,14 +132,16 @@ pub struct TilesetDef {
 }
 
 /// A further viewport: a split screen half, or a minimap.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "View")]
 pub struct ViewDef {
     /// The placed entity it follows; the camera's own target when absent.
     #[serde(default)]
     pub follow: Option<String>,
     /// `[x, y, width, height]` on screen.
     pub rect: [u32; 4],
+    /// World magnification.
     #[serde(default = "unit")]
     pub zoom: f32,
 }
@@ -136,10 +151,13 @@ fn unit() -> f32 {
 }
 
 /// How the camera follows the player.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
+#[schemars(rename = "Camera")]
 pub struct CameraDef {
+    /// The world size it shows at zoom `1`.
     pub viewport: [f32; 2],
+    /// World magnification.
     pub zoom: f32,
     /// How quickly it catches up; `0` follows without easing.
     pub smoothing: f32,
@@ -171,9 +189,11 @@ impl Default for CameraDef {
 /// - `sheet` and `animation`: one animation of a sprite-sheet document;
 /// - `pack`, `asset`, and `animation`: one animation of a sheet in an asset
 ///   pack's manifest.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Sprite")]
 pub struct SpriteDef {
+    /// A still image, or a strip of `frames` equal frames left to right.
     #[serde(default)]
     pub image: Option<String>,
     /// Frames in an `image` strip.
@@ -185,12 +205,17 @@ pub struct SpriteDef {
     /// Whether an `image` strip loops.
     #[serde(rename = "loop", default = "yes")]
     pub looping: bool,
+    /// A sprite-sheet document; with `animation`, one of its animations.
     #[serde(default)]
     pub sheet: Option<String>,
+    /// An asset pack's manifest; with `asset` and `animation`, one
+    /// animation of one of its sheets.
     #[serde(default)]
     pub pack: Option<String>,
+    /// The sheet in `pack`.
     #[serde(default)]
     pub asset: Option<String>,
+    /// The animation of `sheet`, or of `asset` in `pack`.
     #[serde(default)]
     pub animation: Option<String>,
     /// Moves a sheet's `origin_feet` to this frame point, so feet land where
@@ -208,7 +233,7 @@ fn yes() -> bool {
 }
 
 /// How an entity's body behaves in game-core.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Body {
     /// Never moves; blocks others.
@@ -234,9 +259,11 @@ impl Body {
 }
 
 /// The outline of a prefab's collider.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
+#[schemars(rename = "Shape")]
 pub enum Outline {
+    /// The box itself.
     #[default]
     Rect,
     /// The isosceles triangle inscribed in the box, apex up: a hill.
@@ -253,19 +280,26 @@ impl Outline {
 }
 
 /// An entity template.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Prefab {
+    /// A prefab whose fields and components this one merges over, object by
+    /// object.
+    // Resolved before the file is read into these types, so always `None`
+    // here; declared so the schema allows it.
+    #[serde(default)]
+    pub extends: Option<String>,
     /// Components a save slot keeps for each placed entity of this prefab.
     #[serde(default)]
     pub save: Vec<String>,
-    /// The collider's outline.
+    /// The collider's outline; `rect` when absent.
     #[serde(default)]
     pub shape: Outline,
     /// Attached child prefabs, spawned recursively.
     #[serde(default)]
     pub children: Vec<ChildPrefab>,
-    /// Named JSON components attached when the prefab spawns.
+    /// Named values attached when the prefab spawns; a behaviour's name
+    /// attaches the behaviour.
     #[serde(default)]
     pub components: BTreeMap<String, serde_json::Value>,
     /// The sprite it shows; none is an invisible entity.
@@ -277,12 +311,13 @@ pub struct Prefab {
     /// Collider half extents; `[0, 0]` has no collider.
     #[serde(default)]
     pub collider: [f32; 2],
+    /// How its body moves and blocks; `fixed` when absent.
     #[serde(default)]
     pub body: Body,
     /// The sprite to show for each `gameplay/state`, such as `{"walk": "slime_walk"}`.
     #[serde(default)]
     pub states: BTreeMap<String, String>,
-    /// Behaviours, in the `gameplay` actor format.
+    /// Behaviours in the older `gameplay` actor format.
     #[serde(default)]
     pub actor: Option<serde_json::Value>,
     /// Whether the player can interact with it.
@@ -303,8 +338,9 @@ pub struct Prefab {
 }
 
 /// A prefab spawned at an offset from its parent.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "Child")]
 pub struct ChildPrefab {
     /// Name of the child prefab.
     pub prefab: String,
@@ -313,11 +349,12 @@ pub struct ChildPrefab {
 }
 
 /// What touching a pickup grants.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Pickup {
     /// Sent as `area/reward`'s kind, such as `coins`.
     pub kind: String,
+    /// Sent as `area/reward`'s amount.
     #[serde(default = "one")]
     pub amount: u32,
     /// Distance from the pickup's centre that counts as touching it.
@@ -333,9 +370,10 @@ fn default_reach() -> f32 {
 }
 
 /// A spawner: it keeps up to `max` of a prefab alive near itself.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Spawner {
+    /// What it spawns.
     pub prefab: String,
     /// Seconds between spawns.
     pub every: f32,
@@ -348,12 +386,13 @@ pub struct Spawner {
 }
 
 /// One placed entity.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Placement {
     /// Named values merged over prefab components.
     #[serde(default)]
     pub components: BTreeMap<String, serde_json::Value>,
+    /// What it is: a name from `prefabs`.
     pub prefab: String,
     /// Where its centre stands.
     pub at: [f32; 2],

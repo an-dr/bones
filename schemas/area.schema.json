@@ -1,0 +1,769 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Area",
+  "description": "`area.json`.",
+  "type": "object",
+  "properties": {
+    "api": {
+      "description": "The area API version it is written for, `1`; another is refused.",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "camera": {
+      "description": "How the camera follows the player and what it shows.",
+      "$ref": "#/$defs/Camera"
+    },
+    "description": {
+      "description": "One line about the area.",
+      "type": "string",
+      "default": ""
+    },
+    "entities": {
+      "description": "What the area places when it loads.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Placement"
+      }
+    },
+    "gravity": {
+      "description": "What characters fall under, in world units per second squared, down\nthe screen; `0` is a world seen from above.",
+      "type": "number",
+      "format": "float",
+      "default": 0.0
+    },
+    "hearing": {
+      "description": "How far sounds carry from the camera's centre; `0` plays them in\nfull anywhere.",
+      "type": "number",
+      "format": "float",
+      "default": 0.0
+    },
+    "map": {
+      "description": "A Tiled map and an image per tileset, if the area has one.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Map"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "music": {
+      "description": "The sound that loops while the area is loaded.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Music"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "order": {
+      "description": "Where the area sorts in a list; lower first, then by folder name.\n`title`, `description`, and `order` are what the area list shows.",
+      "type": "integer",
+      "format": "int32",
+      "default": 0
+    },
+    "player": {
+      "description": "A prefab spawned at `spawn` and followed, for a game with no player\nentity of its own.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "prefabs": {
+      "description": "Entity templates, by name. A prefab may `extends` another, whose\nfields and components it merges over.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Prefab"
+      }
+    },
+    "sounds": {
+      "description": "Sound files, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {}
+    },
+    "spawn": {
+      "description": "Where the player starts, in world units.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "float"
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "sprites": {
+      "description": "Images and animations, by name: a still image or strip, a sheet\nanimation, or a pack entry.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Sprite"
+      }
+    },
+    "title": {
+      "description": "The name players see.",
+      "type": "string"
+    },
+    "triggers": {
+      "description": "Regions the followed entity can enter and leave: doors, camera\nconfines, one-off events.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Trigger"
+      }
+    },
+    "views": {
+      "description": "More viewports: a split-screen half following a named entity, or a\nminimap.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/View"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "api",
+    "title",
+    "spawn"
+  ],
+  "$defs": {
+    "Body": {
+      "description": "How an entity's body behaves in game-core.",
+      "oneOf": [
+        {
+          "description": "Never moves; blocks others.",
+          "type": "string",
+          "const": "fixed"
+        },
+        {
+          "description": "Pushed by others.",
+          "type": "string",
+          "const": "dynamic"
+        },
+        {
+          "description": "Moves only as commanded; pushes others.",
+          "type": "string",
+          "const": "kinematic"
+        },
+        {
+          "description": "Moves as commanded or pushed, without friction.",
+          "type": "string",
+          "const": "frictionless"
+        }
+      ]
+    },
+    "Camera": {
+      "description": "How the camera follows the player.",
+      "type": "object",
+      "properties": {
+        "bounds": {
+          "description": "What it may show, `[left, top, right, bottom]`; the map when absent.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        "look_ahead": {
+          "description": "World units shown ahead of the followed entity as it moves.",
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "rect": {
+          "description": "The part of the screen it draws, `[x, y, width, height]`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        "smoothing": {
+          "description": "How quickly it catches up; `0` follows without easing.",
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "viewport": {
+          "description": "The world size it shows at zoom `1`.",
+          "type": "array",
+          "default": [
+            800.0,
+            600.0
+          ],
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "zoom": {
+          "description": "World magnification.",
+          "type": "number",
+          "format": "float",
+          "default": 1.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Child": {
+      "description": "A prefab spawned at an offset from its parent.",
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "World-space offset from its parent.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "prefab": {
+          "description": "Name of the child prefab.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefab",
+        "offset"
+      ]
+    },
+    "Map": {
+      "description": "A Tiled map and the images of its tilesets.",
+      "type": "object",
+      "properties": {
+        "tilesets": {
+          "description": "Each tileset the map draws from, by its `.tmx` name.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Tileset"
+          }
+        },
+        "tmx": {
+          "description": "The `.tmx` file.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tmx"
+      ]
+    },
+    "Music": {
+      "description": "Looping background music.",
+      "type": "object",
+      "properties": {
+        "sound": {
+          "description": "A name from `sounds`.",
+          "type": "string"
+        },
+        "volume": {
+          "description": "From `0` to `1`.",
+          "type": "number",
+          "format": "float",
+          "default": 1.0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sound"
+      ]
+    },
+    "Pickup": {
+      "description": "What touching a pickup grants.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Sent as `area/reward`'s amount.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "kind": {
+          "description": "Sent as `area/reward`'s kind, such as `coins`.",
+          "type": "string"
+        },
+        "once": {
+          "description": "A placed pickup taken once stays taken: the saved flags remember it.",
+          "type": "boolean",
+          "default": false
+        },
+        "reach": {
+          "description": "Distance from the pickup's centre that counts as touching it.",
+          "type": "number",
+          "format": "float",
+          "default": 24.0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ]
+    },
+    "Placement": {
+      "description": "One placed entity.",
+      "type": "object",
+      "properties": {
+        "actor": {
+          "description": "Merged over the prefab's actor, object by object.",
+          "default": null
+        },
+        "at": {
+          "description": "Where its centre stands.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "collider": {
+          "description": "Replaces the prefab's collider.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "components": {
+          "description": "Named values merged over prefab components.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "name": {
+          "description": "Its name for scripts; `<prefab>-<index>` when left out.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "prefab": {
+          "description": "What it is: a name from `prefabs`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefab",
+        "at"
+      ]
+    },
+    "Prefab": {
+      "description": "An entity template.",
+      "type": "object",
+      "properties": {
+        "actor": {
+          "description": "Behaviours in the older `gameplay` actor format.",
+          "default": null
+        },
+        "body": {
+          "description": "How its body moves and blocks; `fixed` when absent.",
+          "$ref": "#/$defs/Body"
+        },
+        "children": {
+          "description": "Attached child prefabs, spawned recursively.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Child"
+          }
+        },
+        "collider": {
+          "description": "Collider half extents; `[0, 0]` has no collider.",
+          "type": "array",
+          "default": [
+            0.0,
+            0.0
+          ],
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "components": {
+          "description": "Named values attached when the prefab spawns; a behaviour's name\nattaches the behaviour.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "draw": {
+          "description": "Drawn size; the sprite's frame size when left out.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "drops": {
+          "description": "A prefab spawned where it is defeated.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "extends": {
+          "description": "A prefab whose fields and components this one merges over, object by\nobject.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "interact": {
+          "description": "Whether the player can interact with it.",
+          "type": "boolean",
+          "default": false
+        },
+        "pickup": {
+          "description": "Picked up when the followed entity touches it.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pickup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "save": {
+          "description": "Components a save slot keeps for each placed entity of this prefab.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "shape": {
+          "description": "The collider's outline; `rect` when absent.",
+          "$ref": "#/$defs/Shape"
+        },
+        "sounds": {
+          "description": "The sound to play at each `gameplay/state`, such as `{\"hurt\": \"squish\"}`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "spawner": {
+          "description": "Spawns another prefab over time.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spawner"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sprite": {
+          "description": "The sprite it shows; none is an invisible entity.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "states": {
+          "description": "The sprite to show for each `gameplay/state`, such as `{\"walk\": \"slime_walk\"}`.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": false
+    },
+    "Shape": {
+      "description": "The outline of a prefab's collider.",
+      "oneOf": [
+        {
+          "description": "The box itself.",
+          "type": "string",
+          "const": "rect"
+        },
+        {
+          "description": "The isosceles triangle inscribed in the box, apex up: a hill.",
+          "type": "string",
+          "const": "triangle"
+        }
+      ]
+    },
+    "Spawner": {
+      "description": "A spawner: it keeps up to `max` of a prefab alive near itself.",
+      "type": "object",
+      "properties": {
+        "every": {
+          "description": "Seconds between spawns.",
+          "type": "number",
+          "format": "float"
+        },
+        "max": {
+          "description": "Most spawned entities alive at once.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "prefab": {
+          "description": "What it spawns.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Spawns stop after this many in total; absent means never.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "default": null,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "prefab",
+        "every"
+      ]
+    },
+    "Sprite": {
+      "description": "An image or an animation. One of three sources:\n\n- `image` alone: a still image, or a strip of `frames` equal frames left\n  to right;\n- `sheet` and `animation`: one animation of a sprite-sheet document;\n- `pack`, `asset`, and `animation`: one animation of a sheet in an asset\n  pack's manifest.",
+      "type": "object",
+      "properties": {
+        "animation": {
+          "description": "The animation of `sheet`, or of `asset` in `pack`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "asset": {
+          "description": "The sheet in `pack`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "feet": {
+          "description": "Moves a sheet's `origin_feet` to this frame point, so feet land where\nthe entity's collider ends.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "fps": {
+          "description": "Frames per second of an `image` strip.",
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "frames": {
+          "description": "Frames in an `image` strip.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "image": {
+          "description": "A still image, or a strip of `frames` equal frames left to right.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "loop": {
+          "description": "Whether an `image` strip loops.",
+          "type": "boolean",
+          "default": true
+        },
+        "pack": {
+          "description": "An asset pack's manifest; with `asset` and `animation`, one\nanimation of one of its sheets.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "sheet": {
+          "description": "A sprite-sheet document; with `animation`, one of its animations.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "Tileset": {
+      "description": "A tileset's image.",
+      "type": "object",
+      "properties": {
+        "extrude": {
+          "description": "`[tile, pad]`: pad every `tile`-sized cell with `pad` pixels of its own\nedge, for a `.tmx` tileset with margin `pad` and spacing `2 * pad`.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "image": {
+          "description": "The tileset image.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "image"
+      ]
+    },
+    "Trigger": {
+      "description": "A named region of the area.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The region's centre, in world units.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "confine": {
+          "description": "Keeps the camera inside the region while the followed entity is.",
+          "type": "boolean",
+          "default": false
+        },
+        "half": {
+          "description": "The region's half extents.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "load": {
+          "description": "An area to load on entering: a door.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "name": {
+          "description": "Reported in `area/entered` and `area/exited`.",
+          "type": "string"
+        },
+        "once": {
+          "description": "Fires once, then never again; the saved flags remember it.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "at",
+        "half"
+      ]
+    },
+    "View": {
+      "description": "A further viewport: a split screen half, or a minimap.",
+      "type": "object",
+      "properties": {
+        "follow": {
+          "description": "The placed entity it follows; the camera's own target when absent.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "rect": {
+          "description": "`[x, y, width, height]` on screen.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        "zoom": {
+          "description": "World magnification.",
+          "type": "number",
+          "format": "float",
+          "default": 1.0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rect"
+      ]
+    }
+  }
+}
