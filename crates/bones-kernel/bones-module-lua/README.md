@@ -1,6 +1,6 @@
 # bones-module-lua
 
-A native module that hosts Lua guests on the bus with the contract of `bones-module-wasm`: the same four host operations, lifecycle events on `core/lifecycle`, time budget and quarantine, atomic reload, and ADR-042 deny-lists ([ADR-051](../../../docs/adr/ADR-051-lua-guests-share-the-extension-contract.md)). Reached through `bones-kernel`'s `lua` feature as `bones_kernel::lua`. A guest is a folder of Luau source, so it is edited in any text editor and reloaded in place, where a `.wasm` extension is compiled.
+A native module that hosts Lua guests on the bus with the contract of `bones-module-wasm`: the same four host operations, lifecycle events on `core/lifecycle`, time budget and quarantine, atomic reload, and ADR-042 deny-lists ([ADR-051](../../../docs/developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md)). Reached through `bones-kernel`'s `lua` feature as `bones_kernel::lua`. A guest is a folder of Luau source, so it is edited in any text editor and reloaded in place, where a `.wasm` extension is compiled.
 
 ## A guest
 

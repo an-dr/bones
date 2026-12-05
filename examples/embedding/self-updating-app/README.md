@@ -30,7 +30,7 @@ $env:DEMO_APP_INSTALL_DIR = '.../dist/app'   # PowerShell
 .../dist/app/demo --previous --rollback                 # back to 1.0.0
 ```
 
-The update runs through the kernel's `install` module, the way a page or an extension would ask for one: the app builds a headless kernel with `.install(config)`, publishes `install/request` with the stage action, and waits for `install/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-054](../../../docs/adr/ADR-054-installation-is-one-optional-module.md)).
+The update runs through the kernel's `install` module, the way a page or an extension would ask for one: the app builds a headless kernel with `.install(config)`, publishes `install/request` with the stage action, and waits for `install/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-054](../../../docs/developer-guide/adr/ADR-054-installation-is-one-optional-module.md)).
 
 The app fetches over `file://` rather than HTTPS, so the example needs no server: `InstallConfig::fetch` supplies its own `Fetch`. A real app enables `install-download` and leaves it unset for HTTPS.
 

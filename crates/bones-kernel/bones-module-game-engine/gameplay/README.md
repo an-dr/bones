@@ -1,8 +1,8 @@
 # bones-game-engine-gameplay
 
-Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../../docs/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
+Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../../docs/developer-guide/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
 
-Every behaviour, built in or written by a game, implements one contract: a component with a registered behaviour name configures one instance for that entity ([ADR-061](../../../../docs/adr/ADR-061-game-engine-extension-contracts.md)).
+Every behaviour, built in or written by a game, implements one contract: a component with a registered behaviour name configures one instance for that entity ([ADR-061](../../../../docs/developer-guide/adr/ADR-061-game-engine-extension-contracts.md)).
 
 Actor navigation includes the map's collision rectangles as well as fixed placed bodies. Ranged actors fire only when the line to their target is clear of those obstacles.
 

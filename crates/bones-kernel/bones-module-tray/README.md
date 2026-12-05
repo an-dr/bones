@@ -1,6 +1,6 @@
 # bones-module-tray
 
-The application's tray icon, on SDL's own tray API ([ADR-052](../../../docs/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md)). Reached through `bones-kernel`'s `tray` feature as `bones_kernel::tray::Tray`.
+The application's tray icon, on SDL's own tray API ([ADR-052](../../../docs/developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md)). Reached through `bones-kernel`'s `tray` feature as `bones_kernel::tray::Tray`.
 
 | Platform | Where the icon appears |
 | --- | --- |

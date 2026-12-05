@@ -195,6 +195,6 @@ jobs:
             /^## / { if (found) exit; found = ($0 ~ "^## engine " v "( |$)") ; next }
             found' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "CHANGELOG.md has no '## engine $version' section"; exit 1; }
-          manual="https://github.com/an-dr/bones/blob/$GITHUB_REF_NAME/docs/manual/bones-develop.md"
+          manual="https://github.com/an-dr/bones/blob/$GITHUB_REF_NAME/docs/user-guide/tools/bones-develop.md"
           sed -e "s|{tag}|$GITHUB_REF_NAME|g" -e "s|{manual}|$manual|g" .github/release-notes.md >> notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "bones $GITHUB_REF_NAME" --notes-file notes.md

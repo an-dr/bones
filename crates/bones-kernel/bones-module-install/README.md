@@ -27,4 +27,4 @@ Registration writes per-user application entries on Windows and Linux. It may ad
 
 `InstallModule::uninstall` removes registration, autostart, and the installed tree when called from a process outside that tree. It refuses to delete a directory that lacks the expected launcher. A running installed application cannot remove its own executable on Windows, so its external removal step calls this method.
 
-Run `cargo test -p bones-module-install` from the repository root. See [ADR-054](../../../docs/adr/ADR-054-installation-is-one-optional-module.md) for the boundary.
+Run `cargo test -p bones-module-install` from the repository root. See [ADR-054](../../../docs/developer-guide/adr/ADR-054-installation-is-one-optional-module.md) for the boundary.

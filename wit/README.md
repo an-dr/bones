@@ -2,7 +2,7 @@
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../docs/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../docs/developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:
@@ -16,7 +16,7 @@ The split is not arbitrary. WIT can describe a `list<u8>` payload but not what i
 
 ## The specification as data
 
-`wire-format.json` is the source of the wire format, and nothing else is edited by hand ([ADR-041](../docs/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md)). `cargo xtask wire-format` renders it as `wire-format.md` and writes [`wire-format.schema.json`](wire-format.schema.json), the JSON Schema it follows, derived from the Rust types that read it. Point an editor at the schema through the file's `$schema` key and it completes and checks every key.
+`wire-format.json` is the source of the wire format, and nothing else is edited by hand ([ADR-041](../docs/developer-guide/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md)). `cargo xtask wire-format` renders it as `wire-format.md` and writes [`wire-format.schema.json`](wire-format.schema.json), the JSON Schema it follows, derived from the Rust types that read it. Point an editor at the schema through the file's `$schema` key and it completes and checks every key.
 
 Every entry names the topics or endpoints that share one payload, and the payload is a list of fields, optionally followed by a tagged union:
 

@@ -34,7 +34,7 @@ The native module answers questions a sandboxed extension cannot answer for itse
 cargo xtask example custom-engine
 ```
 
-Builds all three, plus the `hello-demo` example extension, into `dist/`. Run `dist/custom-engine(.exe)`. Requires a C toolchain and CMake — the engine links SDL3, built from source. The xtask build checks for both and configures the compiler and cmake generator for you (see [building.md](../../../docs/contributing/building.md)).
+Builds all three, plus the `hello-demo` example extension, into `dist/`. Run `dist/custom-engine(.exe)`. Requires a C toolchain and CMake — the engine links SDL3, built from source. The xtask build checks for both and configures the compiler and cmake generator for you (see [building.md](../../../docs/developer-guide/contributing/building.md)).
 
 The log shows `host-probe` asking the native module for each fact, and a widget panel shows two of them. `hello_demo` runs beside it untouched — an ordinary extension and a custom one in one process, against one engine.
 
@@ -50,7 +50,7 @@ That line is the whole of embedding. Everything else on this page exists to make
 
 ## Defining your own messages
 
-The bus is byte-oriented and open ([ADR-016](../../../docs/adr/ADR-016-typed-core-messages.md)): bones defines the wire contract for topics *it* owns, and treats everything else as opaque bytes it neither inspects nor constrains. So a vocabulary is yours to define, with no release to wait for and no topic to request.
+The bus is byte-oriented and open ([ADR-016](../../../docs/developer-guide/adr/ADR-016-typed-core-messages.md)): bones defines the wire contract for topics *it* owns, and treats everything else as opaque bytes it neither inspects nor constrains. So a vocabulary is yours to define, with no release to wait for and no topic to request.
 
 Two properties of the engine make one crate serve both sides of the sandbox, and both are deliberate:
 
@@ -63,7 +63,7 @@ Treat your vocabulary as the contract it is. Once an extension ships against it,
 
 ## Request/reply, not publish
 
-A question with an answer is a direct `send` ([ADR-010](../../../docs/adr/ADR-010-synchronous-send.md)) to a named endpoint, and it completes inside the caller's own call:
+A question with an answer is a direct `send` ([ADR-010](../../../docs/developer-guide/adr/ADR-010-synchronous-send.md)) to a named endpoint, and it completes inside the caller's own call:
 
 ```rust
 let reply = send(ENDPOINT, &FactsRequest { fact }.encode());
@@ -75,11 +75,11 @@ Note what happens when the contract is not met. Drop `host_probe.wasm` into the 
 
 ## Writing a native module
 
-A native module is a plain Rust type implementing two traits from `bones_kernel::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
+A native module is a plain Rust type implementing two traits from `bones_kernel::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
 
 - `Handler::handle` receives bus deliveries for whatever `init` subscribed to.
 - `Module::init` requests subscriptions and resolves services.
 - `Module::respond` answers direct sends addressed to it by name.
 - `filter_event`, `render`, `present`, and `shutdown` are the remaining hooks, each defaulting to a no-op.
 
-[engine/src/host_facts.rs](engine/src/host_facts.rs) uses three of them and ignores the rest. For the frame phases, the typed service registry modules use to reach each other, and the rules on what may depend on what, see [docs/design/modules.md](../../../docs/design/modules.md) and [docs/architecture/structure.md](../../../docs/architecture/structure.md).
+[engine/src/host_facts.rs](engine/src/host_facts.rs) uses three of them and ignores the rest. For the frame phases, the typed service registry modules use to reach each other, and the rules on what may depend on what, see [docs/developer-guide/design/modules.md](../../../docs/developer-guide/design/modules.md) and [docs/developer-guide/architecture/structure.md](../../../docs/developer-guide/architecture/structure.md).

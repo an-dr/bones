@@ -2,7 +2,7 @@
 
 Start a program in a folder, detached from the application, or open a terminal there. An "Open in VS Code / Terminal / Commits" button and an external diff tool are both this.
 
-A kernel library with no bus, reached through `bones-kernel`'s `launch` feature as `bones_kernel::launch`. Both of its callers are native code, and a guest-facing "start any program" action would reach past every boundary the sandbox draws ([ADR-034](../../../docs/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md)). Tool configuration, argument templates such as `{path}`, and settings stay in the application, which passes a finished `Program` here.
+A kernel library with no bus, reached through `bones-kernel`'s `launch` feature as `bones_kernel::launch`. Both of its callers are native code, and a guest-facing "start any program" action would reach past every boundary the sandbox draws ([ADR-034](../../../docs/developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md)). Tool configuration, argument templates such as `{path}`, and settings stay in the application, which passes a finished `Program` here.
 
 ## API
 

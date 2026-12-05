@@ -15,12 +15,12 @@ Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete 
 | --- | --- |
 | [hello-demo](extensions/hello-demo/README.md) | The whole extension contract in one file: subscribe in `init`, react to ticks and messages, publish, and clean up in `shutdown`. Also the extension-host test fixture |
 | [sprite-demo](extensions/sprite-demo/README.md) | An extension drives the renderer: loads a sprite, draws it every tick |
-| [notes-demo](extensions/notes-demo/README.md) | An extension drives the egui `ui/*` backend (ADR-005) — the worked example in [docs/examples/egui-app.md](../docs/examples/egui-app.md) |
-| [dashboard-demo](extensions/dashboard-demo/README.md) + [metrics-demo](extensions/metrics-demo/README.md) | Two extensions exchange pushed updates and direct history requests through a real wry web panel — see [docs/examples/web-app.md](../docs/examples/web-app.md) |
+| [notes-demo](extensions/notes-demo/README.md) | An extension drives the egui `ui/*` backend (ADR-005) — the worked example in [docs/user-guide/extensions/egui-app.md](../docs/user-guide/extensions/egui-app.md) |
+| [dashboard-demo](extensions/dashboard-demo/README.md) + [metrics-demo](extensions/metrics-demo/README.md) | Two extensions exchange pushed updates and direct history requests through a real wry web panel — see [docs/user-guide/extensions/web-app.md](../docs/user-guide/extensions/web-app.md) |
 | [keyecho-demo](extensions/keyecho-demo/README.md) | SDL keyboard, mouse, and gamepad input reaches an extension |
 | [audio-demo](extensions/audio-demo/README.md) | The audio module plays looping music and one-shot effects |
 | [game-core-demo](extensions/game-core-demo/README.md) | The game-core module: a Tiled level, ECS entities, collision, and a controllable sprite |
-| [level-demo](extensions/level-demo/README.md) | Hot reload — the Reloading state in [docs/design/extensions.md](../docs/design/extensions.md) |
+| [level-demo](extensions/level-demo/README.md) | Hot reload — the Reloading state in [docs/developer-guide/design/extensions.md](../docs/developer-guide/design/extensions.md) |
 | [persistence-demo](extensions/persistence-demo/README.md) | Extension state survives a reload because a real file backs it |
 | [runaway-demo](extensions/runaway-demo/README.md) | The time half of the watchdog (ADR-007): a hung `on-tick` is trapped and quarantined |
 | [flood-demo](extensions/flood-demo/README.md) | The queue half of the watchdog: a publish flood is dropped, counted, and faulted |

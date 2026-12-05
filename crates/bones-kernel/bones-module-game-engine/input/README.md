@@ -1,6 +1,6 @@
 # bones-game-engine-input
 
-Keys, gamepad buttons, and stick directions bound to named actions, and rebinding at run time ([ADR-060](../../../../docs/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)). Code that plays the game hears `actions/pressed` and `actions/released` and never reads keys.
+Keys, gamepad buttons, and stick directions bound to named actions, and rebinding at run time ([ADR-060](../../../../docs/developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)). Code that plays the game hears `actions/pressed` and `actions/released` and never reads keys.
 
 ## Quick start
 

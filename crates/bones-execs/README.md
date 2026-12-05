@@ -1,6 +1,6 @@
 # bones-execs
 
-Generates an editable Cargo package with an application and launcher binary ([ADR-055](../../docs/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)). `bones-develop new` uses its files; a product keeps and edits the generated source. The generated binaries do not depend on `bones-execs` at runtime.
+Generates an editable Cargo package with an application and launcher binary ([ADR-055](../../docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)). `bones-develop new` uses its files; a product keeps and edits the generated source. The generated binaries do not depend on `bones-execs` at runtime.
 
 `Spec::new` takes a product name, window title, and the `bones-kernel` and `bones-execs` dependency lines. `files` returns `Cargo.toml`, `src/main.rs`, `src/app.rs`, and `src/launcher.rs` as in-memory strings, so the caller chooses where to write them. `with_app_source` replaces the default `src/app.rs` composition for a project that needs different modules.
 
@@ -33,4 +33,4 @@ fn main() {
 
 with `winresource` as a build dependency. Linux and macOS take the icon from the desktop registration instead (`Integration::icon_png` in the install module).
 
-Run `cargo test -p bones-execs` from the repository root. See [ADR-039](../../docs/adr/ADR-039-versioning-is-pure-the-launcher-launches-and-the-upgrade-module-owns-installation.md) for the launcher's boundary and [ADR-055](../../docs/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) for why it lives here.
+Run `cargo test -p bones-execs` from the repository root. See [ADR-039](../../docs/developer-guide/adr/ADR-039-versioning-is-pure-the-launcher-launches-and-the-upgrade-module-owns-installation.md) for the launcher's boundary and [ADR-055](../../docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) for why it lives here.

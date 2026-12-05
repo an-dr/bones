@@ -1,8 +1,8 @@
 # audio
 
-Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018](../../../docs/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md)).
+Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018](../../../docs/developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md)).
 
-- Behaviour — the effect/music split, the volume convention, and why failures are silent: [docs/design/audio.md](../../../docs/design/audio.md).
+- Behaviour — the effect/music split, the volume convention, and why failures are silent: [docs/developer-guide/design/audio.md](../../../docs/developer-guide/design/audio.md).
 - Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
 
 - **Buses.** `master`, `music`, `sfx`, and `voice`. `audio/set-bus` sets a bus's volume and mute; the module saves them through persistence, restores them at the next start, and announces each as `audio/bus`, which is all a settings screen needs ([settings example](../examples/settings.rs)).

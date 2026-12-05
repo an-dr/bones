@@ -21,7 +21,7 @@ Completion artifact: the example APK on an arm64 device, adding an extension at 
 
 ## Supply-chain checks and the rest of the platform matrix
 
-[CI](../.github/workflows/ci.yml) runs `cargo xtask test` on Windows and Linux, x64 and ARM64, and builds every release variant there. Three gaps remain, and they are separable:
+[CI](../../.github/workflows/ci.yml) runs `cargo xtask test` on Windows and Linux, x64 and ARM64, and builds every release variant there. Three gaps remain, and they are separable:
 
 - **A dependency advisory and licence scan.** It matters more than usual here because the engine links its whole dependency tree statically and ships generated third-party notices.
 - **An MSRV policy**, or an explicit, documented decision that the policy is current-stable-only. Today there is neither.

@@ -69,7 +69,7 @@ fn on_message(topic: String, sender: String, _payload: Vec<u8>) -> Option<Vec<u8
 
 The raw `publish` and `subscribe` imports take a topic string; payloads are raw bytes. Two kinds of topic exist:
 
-- **Core-defined topics** — `core/tick`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `web/*`, `core/lifecycle`, and the rest in [`wit/wire-format.md`](../../../wit/wire-format.md). Their payloads are typed, and the encoders and decoders live in [`crates/bones-messages`](../../../crates/bones-messages/README.md). Use the typed calls — `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode` — rather than hand-rolling a format. The full topic table is in [`docs/design/messaging.md`](../../../docs/design/messaging.md).
+- **Core-defined topics** — `core/tick`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `web/*`, `core/lifecycle`, and the rest in [`wit/wire-format.md`](../../../wit/wire-format.md). Their payloads are typed, and the encoders and decoders live in [`crates/bones-messages`](../../../crates/bones-messages/README.md). Use the typed calls — `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode` — rather than hand-rolling a format. The full topic table is in [`docs/developer-guide/design/messaging.md`](../../../docs/developer-guide/design/messaging.md).
 - **Your own topics** — anything else, like `hello/received`. The engine treats these as opaque bytes and never inspects them; the extensions on both ends agree on the schema.
 
 For a reply-shaped exchange rather than a broadcast, use `send` to a named endpoint instead of `publish`. It completes within the call (ADR-010).

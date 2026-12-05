@@ -1,6 +1,6 @@
 # bones-develop
 
-The developer tool for products built on bones. It creates an application package, launcher, optional starter extension, and checks; runs the app with hot reload and devtools; and builds the product for distribution. User commands are in the [manual](../../docs/manual/bones-develop.md).
+The developer tool for products built on bones. It creates an application package, launcher, optional starter extension, and checks; runs the app with hot reload and devtools; and builds the product for distribution. User commands are in the [manual](../../docs/user-guide/tools/bones-develop.md).
 
 ## Boundaries
 
@@ -26,4 +26,4 @@ cargo test -p bones-develop
 
 Unit tests include project generation and path dependencies. `cargo xtask test` checks the whole workspace and generated agent documentation. A created project should also be checked with `cargo check -p <name>-app --bins` and `bones-develop build` when changing its templates.
 
-The [manual](../../docs/manual/bones-develop.md) and the [use cases](../../docs/use-cases/bones-develop.md) change with user-facing commands. Regenerate the `bones-user` plugin reference with `cargo xtask plugin-docs` after editing the manual.
+The [manual](../../docs/user-guide/tools/bones-develop.md) and the [use cases](../../docs/developer-guide/use-cases/bones-develop.md) change with user-facing commands. Regenerate the `bones-user` plugin reference with `cargo xtask plugin-docs` after editing the manual.
