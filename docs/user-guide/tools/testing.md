@@ -1,0 +1,82 @@
+# Testing an extension
+
+Test a built extension in an ordinary `cargo test`, without a window: load the real `.wasm`, send it input, step frames, and check what it published, down to the draw commands of each frame. When the pixels matter, take a screenshot from an offscreen window.
+
+**Crate:** [`bones-test`](../../../crates/bones-test/README.md) · **Example:** the `checks/` crate of any `bones-develop new --kind game` project
+
+## The idea
+
+An extension never draws pixels or touches the machine: everything it does is a message. So a test that records its messages sees everything it did, and its picture is plain data that a test compares as text.
+
+`bones-test` runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog, budgets, and permissions. Frames step at a fixed 1/60 s, so every run sees the same thing.
+
+An extension and its tests live in two crates side by side, because one crate cannot be both a `wasm32-wasip2` library and a native test:
+
+```text
+pong/
+├── extension/   the cdylib built for wasm32-wasip2
+└── checks/      native tests that depend on bones-test
+```
+
+## Try it
+
+```rust
+use bones_test::App;
+use bones_test::messages::gfx::DrawRect;
+use bones_test::messages::input::KeyDown;
+
+#[test]
+fn the_paddle_moves_up() {
+    let wasm = bones_test::build("../extension").unwrap(); // cargo build for wasm32-wasip2
+    let mut app = App::load(&wasm).unwrap();
+
+    app.step(1);
+    let before = app.published::<DrawRect>()[0].y;
+    app.clear();
+
+    app.send(&KeyDown { key: "Up" }).step(10);
+    assert!(app.published::<DrawRect>().last().unwrap().y < before);
+}
+```
+
+Read it as a story: build the extension, run one frame and note where the paddle is, forget what was recorded, press Up for ten frames, and check that the paddle drew higher.
+
+## How to
+
+### Check one frame's output
+
+`published` collects everything since the last `clear()`. For a single frame: `clear()`, `step(1)`, then read.
+
+### Catch any visual change
+
+`frame_text()` is the last frame as text, one draw command per line, grouped by sender. Compare it with a saved snapshot: any change to what the extension draws shows up as a diff.
+
+### Check the pixels
+
+Enable the `render` feature and use `App::rendered(&wasm, 800, 600)`; `screenshot()` returns the frame as composited, with `pixel(x, y)` and `save(path)`. It needs no display, so it runs in CI, but it builds SDL and so needs the engine's build prerequisites.
+
+### Test with game-core or other modules
+
+`App::with_kernel(kernel, &wasm)` takes a `Kernel` you composed yourself, with modules such as `game-core`, permissions, or budgets.
+
+### Stand in for a module the test does not compose
+
+An extension whose `init` sends to `web` fails without it. Register `Stub::new("web").reply(bytes)` on the kernel: it answers every send, and `received()` shows what was sent.
+
+### Test a restart
+
+Each `App` gets its own empty save folder. To test that state survives a restart, build two with `Kernel::new().saves_dir(dir)` and the same `dir`.
+
+## Reference
+
+The calls, in the order a test uses them, are listed in [the crate's README](../../../crates/bones-test/README.md#public-shape): `build`, `App::load`, `App::with_kernel`, `send`, `send_raw`, `request`, `step`, `published`, `messages`, `clear`, `frame_text`, `is_running`, `logs`, `Stub`.
+
+## Limits
+
+- Headless means no renderer, `ui`, `web`, or `audio`; a send to one of them gets `unknown-endpoint`, and a publish to their topics is still recorded.
+- Rendered `App`s take turns, one window per process; headless ones run alongside.
+
+## Go deeper
+
+- [WASM extensions](../extensions/wasm.md) — what is being tested.
+- [Devtools](devtools.md) — the same checks against the running application.
