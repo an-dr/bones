@@ -45,3 +45,16 @@ fn topics_list_a_namespace_with_a_link_to_the_layouts() {
     assert!(out.contains("](../../../wit/wire-format.md)"), "{out}");
     assert!(!out.contains("`gfx/"), "{out}");
 }
+
+#[test]
+fn a_snippet_is_its_region_without_markers_or_indentation() {
+    let text = "fn main() {\n    // guide: a\n    let x = 1;\n    // guide: inner\n    let y = 2;\n    // guide: end\n    let z = 3;\n    // guide: end\n}\n";
+    assert_eq!(
+        snippet::extract(text, "a").unwrap(),
+        ["let x = 1;", "let y = 2;", "let z = 3;"]
+    );
+    assert_eq!(snippet::extract(text, "inner").unwrap(), ["let y = 2;"]);
+    assert!(snippet::extract(text, "missing").is_none());
+    let padded = "// guide: b\n\nlet a = 1;\n\n// guide: end\n";
+    assert_eq!(snippet::extract(padded, "b").unwrap(), ["let a = 1;"]);
+}

@@ -4,6 +4,8 @@
 //! - A page says what to generate with a comment, and the generator owns
 //!   everything up to the closing comment:
 //!   `<!-- generated: topics audio/ -->` … `<!-- /generated -->`.
+//! - `topics <prefix>…` tabulates topics from `wit/wire-format.json`;
+//!   `snippet <path>#<region>` shows lines of a source file that compiles.
 //! - Why: a field, a type, a default, or a topic list is stated once, where
 //!   the code or the specification defines it. The page keeps what only a
 //!   person can say — the idea, the recipes, the limits — and shows the
@@ -19,6 +21,7 @@ use crate::wire_format::{self, Spec};
 use crate::Result;
 
 mod blocks;
+mod snippet;
 mod table;
 mod topics;
 
@@ -52,12 +55,14 @@ pub fn run(args: &[String]) -> Result {
 
 /// Everything a block may be generated from, read once.
 pub struct Sources {
+    pub root: std::path::PathBuf,
     pub spec: Spec,
 }
 
 impl Sources {
     pub fn load(root: &Path) -> Result<Self> {
         Ok(Self {
+            root: root.to_path_buf(),
             spec: wire_format::load(root)?,
         })
     }
@@ -69,7 +74,10 @@ pub fn render(sources: &Sources, page: &str, directive: &str) -> Result<String> 
     let arguments: Vec<&str> = arguments.split_whitespace().collect();
     match kind {
         "topics" => topics::render(&sources.spec, page, &arguments),
-        _ => Err(format!("unknown generated block `{kind}`; known: topics")),
+        "snippet" => snippet::render(&sources.root, &arguments),
+        _ => Err(format!(
+            "unknown generated block `{kind}`; known: topics, snippet"
+        )),
     }
 }
 
