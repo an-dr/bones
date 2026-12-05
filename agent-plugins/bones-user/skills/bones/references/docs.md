@@ -133,7 +133,7 @@ let mut app = App::rendered(&wasm, 800, 600).unwrap();
 app.step(1);
 let shot = app.screenshot().unwrap();
 assert_eq!(shot.pixel(0, 0), Some([20, 20, 30, 255]));
-shot.save("docs/media/title-screen.png").unwrap();
+shot.save("docs/README/title-screen.png").unwrap();
 ```
 
 - `App::rendered(path, width, height)` is `App::load` with the engine's renderer drawing into an offscreen window of that size. It needs no display, so it runs in CI.
