@@ -84,12 +84,12 @@ Windows x64 and ARM64 and Linux x64 and ARM64 are tested in CI. The optional web
 
 | Project | What it is | Screenshot |
 | --- | --- | --- |
-| [commits](https://github.com/an-dr/commits) | A desktop Git client. Embeds bones and runs its Git Graph view in a wry web panel | <img src="docs/media/commits.jpg" alt="Commits browsing a repository with branches, a commit graph, and changed files" width="320"> |
-| [crossWall](https://github.com/an-dr/cross-wall) | A cross-platform wallpaper manager that syncs across devices. Embeds bones as its engine | <img src="docs/media/crosswall.png" alt="The crossWall Library showing wallpapers as a gallery" width="320"> |
-| [DevPanel](https://github.com/an-dr/dev-panel) | A desktop dashboard for your git repositories: see which need a pull, push, or commit and fix them in one click. Built on bones | <img src="docs/media/dev-panel.png" alt="DevPanel listing tracked repositories with their branch and sync state" width="320"> |
-| [artificial-will-game-v2](https://github.com/an-dr/artificial-will-game-v2) | A game about a robot named Will. Embeds bones and ships its gameplay as extensions | <img src="docs/media/artificial-will-game.png" alt="Will, a TV-head robot, among breakable boxes on Level One, with the lives, level, XP, and coins HUD" width="320"> |
+| [commits](https://github.com/an-dr/commits) | A desktop Git client. Embeds bones and runs its Git Graph view in a wry web panel | <img src="docs/README/commits.jpg" alt="Commits browsing a repository with branches, a commit graph, and changed files" width="320"> |
+| [crossWall](https://github.com/an-dr/cross-wall) | A cross-platform wallpaper manager that syncs across devices. Embeds bones as its engine | <img src="docs/README/crosswall.png" alt="The crossWall Library showing wallpapers as a gallery" width="320"> |
+| [DevPanel](https://github.com/an-dr/dev-panel) | A desktop dashboard for your git repositories: see which need a pull, push, or commit and fix them in one click. Built on bones | <img src="docs/README/dev-panel.png" alt="DevPanel listing tracked repositories with their branch and sync state" width="320"> |
+| [artificial-will-game-v2](https://github.com/an-dr/artificial-will-game-v2) | A game about a robot named Will. Embeds bones and ships its gameplay as extensions | <img src="docs/README/artificial-will-game.png" alt="Will, a TV-head robot, among breakable boxes on Level One, with the lives, level, XP, and coins HUD" width="320"> |
 | [copper](https://github.com/an-dr-vibe/an-dr-copper) | A manifest-first automation host for AI-generated extensions. Embeds bones for its settings UI and tray | |
-| [Cozy Tools](https://github.com/an-dr/cozy-tools) | Desktop tools for Windows and Linux written as Lua scripts you edit and reload, starting with a tiling window manager. Runs them on bones' Lua host | <img src="docs/media/cozy-tools.png" alt="The Cozy Tools window with the tiler asking for its permissions" width="320"> |
+| [Cozy Tools](https://github.com/an-dr/cozy-tools) | Desktop tools for Windows and Linux written as Lua scripts you edit and reload, starting with a tiling window manager. Runs them on bones' Lua host | <img src="docs/README/cozy-tools.png" alt="The Cozy Tools window with the tiler asking for its permissions" width="320"> |
 
 Built something on bones? Add the badge to your README, and open a pull request to list it here:
 
