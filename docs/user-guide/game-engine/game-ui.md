@@ -231,18 +231,23 @@ The first button is focused when a screen appears, and focus survives `game-ui/s
 
 ### Topics
 
-| Topic              | From   | What it does                                                            |
-| ------------------ | ------ | ----------------------------------------------------------------------- |
-| `game-ui/show`     | owner  | shows a screen under a name, or replaces its document; values stay      |
-| `game-ui/hide`     | owner  | removes one of the sender's screens                                     |
-| `game-ui/set`      | owner  | sets a bound value: bool, number, text, or a list as a JSON array       |
-| `game-ui/image`    | owner  | gives the sender's screens a PNG by name                                |
-| `game-ui/strings`  | owner  | the sender's strings in one language, as a JSON object                  |
-| `game-ui/language` | any    | switches the language every screen shows                                |
-| `game-ui/action`   | module | a button was activated, or Back pressed; names the owner and the screen |
-| `game-ui/frame`    | module | every shown screen's layout dump, bottom first, whenever it changes     |
+<!-- generated: topics game-ui/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#game-ui).
+| Topic              | Fields                                                  | What it does                                                                                                                                      |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game-ui/show`     | `screen`, `document`                                    | Shows a screen, or replaces the document of a screen the sender already shows. The sender owns the screen.                                        |
+| `game-ui/hide`     | `screen`                                                | Removes one of the sender's screens; hiding a screen that is not shown does nothing.                                                              |
+| `game-ui/strings`  | `language`, `table`                                     | Gives the sender's screens their strings in one language; documents insert one with `{@key}`.                                                     |
+| `game-ui/language` | `code`                                                  | Switches the language every screen shows its strings in.                                                                                          |
+| `game-ui/image`    | `name`, `png_bytes`                                     | Gives the sender's screens an image by name, drawn by `image` nodes that name it; sending a name again replaces it.                               |
+| `game-ui/set`      | `screen`, `name`, then one of: bool, number, text, list | Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.                                                 |
+| `game-ui/action`   | `owner`, `screen`, `action`                             | A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed. |
+| `game-ui/frame`    | `text`                                                  | What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.                                          |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 

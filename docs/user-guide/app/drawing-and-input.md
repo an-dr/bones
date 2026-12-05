@@ -104,40 +104,49 @@ Publish `renderer/capture` with your own id; `renderer/captured` answers with a 
 
 ## Reference
 
-| Topic                  | Fields                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| `gfx/clear`            | `r`, `g`, `b`, `a`: the background colour                                                        |
-| `gfx/clear-draw-batch` | none: empties your batch                                                                         |
-| `gfx/load-sprite`      | `id`, `png_bytes`                                                                                |
-| `gfx/draw-sprite`      | `id`, destination and source rectangles, `layer`, `angle` in degrees, `flip_h`, `flip_v`, `tint` |
-| `gfx/draw-rect`        | `x`, `y`, `w`, `h`, `filled`, colour, `layer`, `screen_space`                                    |
-| `gfx/draw-line`        | `x1`, `y1`, `x2`, `y2`, colour, `layer`                                                          |
-| `gfx/draw-circle`      | `x`, `y`, `radius`, `filled`, colour, `layer`                                                    |
-| `gfx/draw-triangle`    | three corners, `filled`, colour, `layer`                                                         |
-| `gfx/draw-text`        | `text`, `x`, `y`, `size` in points, colour, `layer`, `screen_space`, `align`                     |
-| `gfx/set-camera`       | `x`, `y`, `zoom`                                                                                 |
-| `gfx/set-view`         | `view`, its rectangle `x`, `y`, `w`, `h`, and its camera `camera_x`, `camera_y`, `zoom`          |
-| `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                  |
+<!-- generated: topics gfx/ -->
+
+| Topic                  | Fields                                                                                                                                                     | What it does                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `gfx/clear`            | `r`, `g`, `b`, `a`                                                                                                                                         | Sets the colour the frame is cleared to.                                                                    |
+| `gfx/clear-draw-batch` | none                                                                                                                                                       | Replaces the sender's draws with an empty batch; everyone else's stay.                                      |
+| `gfx/load-sprite`      | `id`, `png_bytes`                                                                                                                                          | Decodes a PNG once and keeps it under an id for `gfx/draw-sprite`.                                          |
+| `gfx/draw-sprite`      | `id`, `dst_x`, `dst_y`, `dst_w`, `dst_h`, `src_x`, `src_y`, `src_w`, `src_h`, `layer`, `angle`, `flip_h`, `flip_v`, `tint_r`, `tint_g`, `tint_b`, `tint_a` | Draws part of a loaded sprite, scaled, rotated, flipped, and tinted.                                        |
+| `gfx/draw-rect`        | `x`, `y`, `w`, `h`, `filled`, `r`, `g`, `b`, `a`, `layer`, `screen_space`                                                                                  | Draws a rectangle, filled or outlined, in world or screen space.                                            |
+| `gfx/draw-line`        | `x1`, `y1`, `x2`, `y2`, `r`, `g`, `b`, `a`, `layer`                                                                                                        | Draws a line in world space.                                                                                |
+| `gfx/draw-circle`      | `x`, `y`, `radius`, `filled`, `r`, `g`, `b`, `a`, `layer`                                                                                                  | Draws a circle, filled or outlined, in world space.                                                         |
+| `gfx/draw-triangle`    | `x1`, `y1`, `x2`, `y2`, `x3`, `y3`, `filled`, `r`, `g`, `b`, `a`, `layer`                                                                                  | Draws a triangle, filled or outlined, in world space.                                                       |
+| `gfx/draw-text`        | `text`, `x`, `y`, `size`, `r`, `g`, `b`, `a`, `layer`, `screen_space`, `align`                                                                             | `text` comes **first** and is length-prefixed, because fixed fields follow it.                              |
+| `gfx/set-camera`       | `x`, `y`, `zoom`                                                                                                                                           | Sets the one camera every world-space draw goes through; kept until changed, and the last sender wins.      |
+| `gfx/set-view`         | `view`, `x`, `y`, `w`, `h`, `camera_x`, `camera_y`, `zoom`                                                                                                 | A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view. |
+| `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                                                                            | Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.          |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 Colours are straight-alpha RGBA; the Rust types group them as one `color: (u8, u8, u8, u8)`, and the sprite's as `tint`.
 
-| Topic                                                   | Published by | Carries                                                            |
-| ------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
-| `input/key-down`, `input/key-up`                        | platform     | `key`                                                              |
-| `input/text`                                            | platform     | `text`                                                             |
-| `input/mouse-down`, `input/mouse-up`                    | platform     | `button` (1 is left), `x`, `y` in window coordinates               |
-| `input/mouse-move`                                      | platform     | `x`, `y`, and the movement `dx`, `dy`                              |
-| `input/mouse-wheel`                                     | platform     | `x`, `y` scroll                                                    |
-| `input/gamepad-connected`, `input/gamepad-disconnected` | platform     | `id`                                                               |
-| `input/gamepad-button-down`, `input/gamepad-button-up`  | platform     | `id`, `button` by name, such as `South`                            |
-| `input/gamepad-axis`                                    | platform     | `id`, `axis` by name, such as `LeftX`, and its `value`             |
-| `window/close-requested`                                | kernel       | nothing: shutdown has begun                                        |
-| `renderer/logical-canvas`                               | renderer     | `width`, `height` of the coordinate space, when an extension loads |
-| `renderer/display-changed`                              | renderer     | `width`, `height` the window actually has after `gfx/set-display`  |
-| `renderer/capture`                                      | you          | `request_id`, `scope`                                              |
-| `renderer/captured`                                     | renderer     | `request_id`, `scope`, `width`, `height`, `png`; empty on failure  |
+<!-- generated: topics input/ window/ renderer/ -->
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md#gfx).
+| Topic                                                   | Fields                                          | What it does                                                                                                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window/close-requested`                                | none                                            | Published by the kernel when the application starts shutting down, before any module stops: the last moment to save.                                                                         |
+| `input/key-down`, `input/key-up`                        | `key`                                           | Published by the platform when a key goes down or up, unless a web panel or widget above the game took it.                                                                                   |
+| `input/mouse-down`, `input/mouse-up`                    | `button`, `x`, `y`                              | Published by the platform when a mouse button goes down or up over the game.                                                                                                                 |
+| `input/mouse-move`                                      | `x`, `y`, `dx`, `dy`                            | Published by the platform when the pointer moves over the game.                                                                                                                              |
+| `input/text`                                            | `text`                                          | Characters the player typed, as the keyboard layout and input method make them.                                                                                                              |
+| `input/mouse-wheel`                                     | `x`, `y`                                        | Published by the platform when the wheel or touchpad scrolls over the game.                                                                                                                  |
+| `input/gamepad-connected`, `input/gamepad-disconnected` | `id`                                            | Published by the platform when a gamepad is connected or disconnected.                                                                                                                       |
+| `input/gamepad-button-down`, `input/gamepad-button-up`  | `id`, `button`                                  | Published by the platform when a gamepad button goes down or up.                                                                                                                             |
+| `input/gamepad-axis`                                    | `id`, `axis`, `value`                           | Published by the platform when a gamepad stick or trigger moves.                                                                                                                             |
+| `renderer/display-changed`, `renderer/logical-canvas`   | `width`, `height`                               | Published by the renderer: the window size after `gfx/set-display` (`display-changed`), or the fixed coordinate space every draw uses, announced when an extension loads (`logical-canvas`). |
+| `renderer/capture`                                      | `request_id`, `scope`                           | Asks the renderer for an image of the next frame it presents. Published to the renderer, unlike the rest of `renderer/*`.                                                                    |
+| `renderer/captured`                                     | `request_id`, `scope`, `width`, `height`, `png` | The reply to `renderer/capture`: for the canvas, published once that frame is drawn and before it is shown; for the window, once it is shown.                                                |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 ## Limits
 

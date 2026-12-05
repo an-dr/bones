@@ -44,13 +44,13 @@ Existing projects with only a stock engine and extensions follow the [manual mig
 
 ## Other commands
 
-| Command | Does |
-| --- | --- |
-| `doctor` | Checks the machine and product prerequisites and names fixes. |
+| Command                                                                      | Does                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `doctor`                                                                     | Checks the machine and product prerequisites and names fixes.                               |
 | `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]` | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
-| `upgrade <tag>` | Moves release pins or a submodule and refreshes the product's agent files. |
-| `add [--tag <tag>]` | Adds a `bones-kernel` dependency to an existing Rust crate. |
-| `mcp` | Serves the devtools channel to an AI agent over stdio. |
+| `upgrade <tag>`                                                              | Moves release pins or a submodule and refreshes the product's agent files.                  |
+| `add [--tag <tag>]`                                                          | Adds a `bones-kernel` dependency to an existing Rust crate.                                 |
+| `mcp`                                                                        | Serves the devtools channel to an AI agent over stdio.                                      |
 
 The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 

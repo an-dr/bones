@@ -70,21 +70,20 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 
 ## Reference
 
-| Command (direct send to `web`) | Does                                    |
-| ------------------------------ | --------------------------------------- |
-| `Open(OpenPanel)`              | opens a panel with inline HTML or a URL |
-| `Navigate(Navigate)`           | points an open panel somewhere else     |
-| `SendJson(SendJson)`           | delivers JSON to the page               |
-| `Close(ClosePanel)`            | closes it                               |
+<!-- generated: topics web/ web -->
 
-| Event              | Means                |
-| ------------------ | -------------------- |
-| `web/panel-opened` | the panel is open    |
-| `web/panel-closed` | it closed            |
-| `web/panel-failed` | it could not open    |
-| `web/page-message` | the page posted JSON |
+| Topic                                  | Fields                                        | What it does                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/panel-opened`, `web/panel-closed` | `owner`, `panel`                              | Published by the web module when one of the owner's panels is ready, or has closed.                                                                                                |
+| `web/panel-failed`                     | `owner`, `panel`, `reason`                    | Published by the web module when opening or operating one of the owner's panels failed.                                                                                            |
+| `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
+| `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
 
-Opening sends directly to the `web` endpoint, so a kernel built without web panels answers `UnknownEndpoint` at once instead of dropping the request. Field layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
+Opening sends directly to the `web` endpoint, so a kernel built without web panels answers `UnknownEndpoint` at once instead of dropping the request.
 
 ## Limits
 

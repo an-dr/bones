@@ -1,0 +1,47 @@
+use super::*;
+
+#[test]
+fn every_page_is_current() {
+    let root = repo_root();
+    let sources = Sources::load(&root).unwrap_or_else(|error| panic!("{error}"));
+    for page in pages(&root).unwrap() {
+        let text = read(&root.join(&page)).unwrap().replace("\r\n", "\n");
+        let generated = blocks::regenerate(&text, |directive| render(&sources, &page, directive))
+            .unwrap_or_else(|error| panic!("{page}: {error}"));
+        assert!(
+            generated == text,
+            "{page} is stale; run `cargo xtask guide`"
+        );
+    }
+}
+
+#[test]
+fn a_block_is_refilled_and_the_rest_kept() {
+    let text = "before\n<!-- generated: x -->\nold\n<!-- /generated -->\nafter\n";
+    let out = blocks::regenerate(text, |directive| Ok(format!("new {directive}"))).unwrap();
+    assert_eq!(
+        out,
+        "before\n<!-- generated: x -->\n\nnew x\n\n<!-- /generated -->\nafter\n"
+    );
+}
+
+#[test]
+fn an_unclosed_block_is_an_error() {
+    let error = blocks::regenerate("<!-- generated: x -->\n", |_| Ok(String::new())).unwrap_err();
+    assert!(error.contains("no <!-- /generated -->"), "{error}");
+}
+
+#[test]
+fn an_unknown_kind_is_an_error() {
+    let sources = Sources::load(&repo_root()).unwrap();
+    assert!(render(&sources, "docs/user-guide/a.md", "pictures x").is_err());
+}
+
+#[test]
+fn topics_list_a_namespace_with_a_link_to_the_layouts() {
+    let sources = Sources::load(&repo_root()).unwrap();
+    let out = render(&sources, "docs/user-guide/app/audio.md", "topics audio/").unwrap();
+    assert!(out.contains("`audio/play-sound`"), "{out}");
+    assert!(out.contains("](../../../wit/wire-format.md)"), "{out}");
+    assert!(!out.contains("`gfx/"), "{out}");
+}

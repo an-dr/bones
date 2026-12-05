@@ -65,22 +65,26 @@ Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: t
 
 ## Reference
 
-| Topic                    | Does                                                            |
-| ------------------------ | --------------------------------------------------------------- |
-| `audio/load-sound`       | decodes a WAV, MP3, OGG, or FLAC file and caches it under an id |
-| `audio/play-sound`       | plays a loaded sound once on the sfx bus                        |
-| `audio/play-on`          | plays a loaded sound once on a named bus                        |
-| `audio/play-at`          | plays a loaded sound from a place in the world                  |
-| `audio/set-listener`     | where the world is heard from                                   |
-| `audio/play-music`       | loops a loaded sound as the music                               |
-| `audio/set-music-volume` | changes the music's volume                                      |
-| `audio/stop-music`       | stops the music                                                 |
-| `audio/set-bus`          | sets a bus's volume and mute; saved for the next start          |
-| `audio/bus`              | out: a bus as it is, at start and after a change                |
-| `audio/duck`             | lowers the music for a while                                    |
-| `audio/pause`            | holds or resumes effects and voices                             |
+<!-- generated: topics audio/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic                                  | Fields                            | What it does                                                                                      |
+| -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `audio/pause`                          | `paused`                          | Freezes effects and particles, or holds sound effects and voices; music plays on.                 |
+| `audio/play-on`                        | `id`, `volume`, `bus`             | Plays a loaded sound once on a mixer bus.                                                         |
+| `audio/play-at`                        | `id`, `volume`, `x`, `y`, `range` | Plays a loaded sound from a place in the world, quieter with distance and panned.                 |
+| `audio/set-listener`                   | `x`, `y`                          | Where the world is heard from.                                                                    |
+| `audio/set-bus`                        | `volume`, `muted`, `bus`          | Sets a mixer bus, remembered for the next start.                                                  |
+| `audio/bus`                            | `volume`, `muted`, `bus`          | A mixer bus as it is: at start and after a change.                                                |
+| `audio/duck`                           | `level`, `seconds`                | Lowers the music for a while.                                                                     |
+| `audio/load-sound`                     | `id`, `bytes`                     | Decodes a WAV, MP3, OGG, or FLAC file and keeps it under an id.                                   |
+| `audio/play-sound`, `audio/play-music` | `id`, `volume`                    | Plays a loaded sound once on the sfx bus (`play-sound`), or loops it as the music (`play-music`). |
+| `audio/set-music-volume`               | `volume`                          | Changes the music's volume.                                                                       |
+| `audio/stop-music`                     | none                              | Stops the music.                                                                                  |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 
@@ -353,40 +357,49 @@ Publish `renderer/capture` with your own id; `renderer/captured` answers with a 
 
 ## Reference
 
-| Topic                  | Fields                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| `gfx/clear`            | `r`, `g`, `b`, `a`: the background colour                                                        |
-| `gfx/clear-draw-batch` | none: empties your batch                                                                         |
-| `gfx/load-sprite`      | `id`, `png_bytes`                                                                                |
-| `gfx/draw-sprite`      | `id`, destination and source rectangles, `layer`, `angle` in degrees, `flip_h`, `flip_v`, `tint` |
-| `gfx/draw-rect`        | `x`, `y`, `w`, `h`, `filled`, colour, `layer`, `screen_space`                                    |
-| `gfx/draw-line`        | `x1`, `y1`, `x2`, `y2`, colour, `layer`                                                          |
-| `gfx/draw-circle`      | `x`, `y`, `radius`, `filled`, colour, `layer`                                                    |
-| `gfx/draw-triangle`    | three corners, `filled`, colour, `layer`                                                         |
-| `gfx/draw-text`        | `text`, `x`, `y`, `size` in points, colour, `layer`, `screen_space`, `align`                     |
-| `gfx/set-camera`       | `x`, `y`, `zoom`                                                                                 |
-| `gfx/set-view`         | `view`, its rectangle `x`, `y`, `w`, `h`, and its camera `camera_x`, `camera_y`, `zoom`          |
-| `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                  |
+<!-- generated: topics gfx/ -->
+
+| Topic                  | Fields                                                                                                                                                     | What it does                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `gfx/clear`            | `r`, `g`, `b`, `a`                                                                                                                                         | Sets the colour the frame is cleared to.                                                                    |
+| `gfx/clear-draw-batch` | none                                                                                                                                                       | Replaces the sender's draws with an empty batch; everyone else's stay.                                      |
+| `gfx/load-sprite`      | `id`, `png_bytes`                                                                                                                                          | Decodes a PNG once and keeps it under an id for `gfx/draw-sprite`.                                          |
+| `gfx/draw-sprite`      | `id`, `dst_x`, `dst_y`, `dst_w`, `dst_h`, `src_x`, `src_y`, `src_w`, `src_h`, `layer`, `angle`, `flip_h`, `flip_v`, `tint_r`, `tint_g`, `tint_b`, `tint_a` | Draws part of a loaded sprite, scaled, rotated, flipped, and tinted.                                        |
+| `gfx/draw-rect`        | `x`, `y`, `w`, `h`, `filled`, `r`, `g`, `b`, `a`, `layer`, `screen_space`                                                                                  | Draws a rectangle, filled or outlined, in world or screen space.                                            |
+| `gfx/draw-line`        | `x1`, `y1`, `x2`, `y2`, `r`, `g`, `b`, `a`, `layer`                                                                                                        | Draws a line in world space.                                                                                |
+| `gfx/draw-circle`      | `x`, `y`, `radius`, `filled`, `r`, `g`, `b`, `a`, `layer`                                                                                                  | Draws a circle, filled or outlined, in world space.                                                         |
+| `gfx/draw-triangle`    | `x1`, `y1`, `x2`, `y2`, `x3`, `y3`, `filled`, `r`, `g`, `b`, `a`, `layer`                                                                                  | Draws a triangle, filled or outlined, in world space.                                                       |
+| `gfx/draw-text`        | `text`, `x`, `y`, `size`, `r`, `g`, `b`, `a`, `layer`, `screen_space`, `align`                                                                             | `text` comes **first** and is length-prefixed, because fixed fields follow it.                              |
+| `gfx/set-camera`       | `x`, `y`, `zoom`                                                                                                                                           | Sets the one camera every world-space draw goes through; kept until changed, and the last sender wins.      |
+| `gfx/set-view`         | `view`, `x`, `y`, `w`, `h`, `camera_x`, `camera_y`, `zoom`                                                                                                 | A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view. |
+| `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                                                                            | Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.          |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 Colours are straight-alpha RGBA; the Rust types group them as one `color: (u8, u8, u8, u8)`, and the sprite's as `tint`.
 
-| Topic                                                   | Published by | Carries                                                            |
-| ------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
-| `input/key-down`, `input/key-up`                        | platform     | `key`                                                              |
-| `input/text`                                            | platform     | `text`                                                             |
-| `input/mouse-down`, `input/mouse-up`                    | platform     | `button` (1 is left), `x`, `y` in window coordinates               |
-| `input/mouse-move`                                      | platform     | `x`, `y`, and the movement `dx`, `dy`                              |
-| `input/mouse-wheel`                                     | platform     | `x`, `y` scroll                                                    |
-| `input/gamepad-connected`, `input/gamepad-disconnected` | platform     | `id`                                                               |
-| `input/gamepad-button-down`, `input/gamepad-button-up`  | platform     | `id`, `button` by name, such as `South`                            |
-| `input/gamepad-axis`                                    | platform     | `id`, `axis` by name, such as `LeftX`, and its `value`             |
-| `window/close-requested`                                | kernel       | nothing: shutdown has begun                                        |
-| `renderer/logical-canvas`                               | renderer     | `width`, `height` of the coordinate space, when an extension loads |
-| `renderer/display-changed`                              | renderer     | `width`, `height` the window actually has after `gfx/set-display`  |
-| `renderer/capture`                                      | you          | `request_id`, `scope`                                              |
-| `renderer/captured`                                     | renderer     | `request_id`, `scope`, `width`, `height`, `png`; empty on failure  |
+<!-- generated: topics input/ window/ renderer/ -->
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md#gfx).
+| Topic                                                   | Fields                                          | What it does                                                                                                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window/close-requested`                                | none                                            | Published by the kernel when the application starts shutting down, before any module stops: the last moment to save.                                                                         |
+| `input/key-down`, `input/key-up`                        | `key`                                           | Published by the platform when a key goes down or up, unless a web panel or widget above the game took it.                                                                                   |
+| `input/mouse-down`, `input/mouse-up`                    | `button`, `x`, `y`                              | Published by the platform when a mouse button goes down or up over the game.                                                                                                                 |
+| `input/mouse-move`                                      | `x`, `y`, `dx`, `dy`                            | Published by the platform when the pointer moves over the game.                                                                                                                              |
+| `input/text`                                            | `text`                                          | Characters the player typed, as the keyboard layout and input method make them.                                                                                                              |
+| `input/mouse-wheel`                                     | `x`, `y`                                        | Published by the platform when the wheel or touchpad scrolls over the game.                                                                                                                  |
+| `input/gamepad-connected`, `input/gamepad-disconnected` | `id`                                            | Published by the platform when a gamepad is connected or disconnected.                                                                                                                       |
+| `input/gamepad-button-down`, `input/gamepad-button-up`  | `id`, `button`                                  | Published by the platform when a gamepad button goes down or up.                                                                                                                             |
+| `input/gamepad-axis`                                    | `id`, `axis`, `value`                           | Published by the platform when a gamepad stick or trigger moves.                                                                                                                             |
+| `renderer/display-changed`, `renderer/logical-canvas`   | `width`, `height`                               | Published by the renderer: the window size after `gfx/set-display` (`display-changed`), or the fixed coordinate space every draw uses, announced when an extension loads (`logical-canvas`). |
+| `renderer/capture`                                      | `request_id`, `scope`                           | Asks the renderer for an image of the next frame it presents. Published to the renderer, unlike the rest of `renderer/*`.                                                                    |
+| `renderer/captured`                                     | `request_id`, `scope`, `width`, `height`, `png` | The reply to `renderer/capture`: for the canvas, published once that frame is drawn and before it is shown; for the window, once it is shown.                                                |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 ## Limits
 
@@ -509,6 +522,17 @@ Start the previous version with `myapp --previous`, and let its application remo
 
 `LastApplied` tells the first run after an update, to show what changed.
 
+<!-- generated: topics install/ -->
+
+| Topic             | Fields                                                                                                | What it does                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `install/request` | `request_id`, `action`                                                                                | Asks the install module to act on the application it runs in; answered on `install/result` with the same id. |
+| `install/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the install module: how one request ended, with its id.                                         |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 The same operations are methods on `InstallModule` for trusted startup code: `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
 
 ## Limits
@@ -598,13 +622,18 @@ A cancelled dialog answers with `accepted: false` and no error.
 | `OpenDirectory`  | the folder             | —                    |
 | `FetchUrl`       | the HTTPS URL          | the encoded body     |
 
-| Topic        | Direction | Meaning                                                                      |
-| ------------ | --------- | ---------------------------------------------------------------------------- |
-| `os/request` | in        | `{request_id, action, value}`                                                |
-| `os/reply`   | out       | `{requester, request_id, accepted, value, error}`                            |
-| `os/result`  | out       | the same answer without the requester, kept for older callers; do not use it |
+<!-- generated: topics os/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic        | Fields                                                  | What it does                                                                            |
+| ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `os/request` | `request_id`, `action`, `value`                         | Asks the os module for a desktop capability; answered on `os/reply` with the same id.   |
+| `os/result`  | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.               |
+| `os/reply`   | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to an `os/request`, naming who asked and its id. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 
@@ -671,6 +700,16 @@ The first argument of `claim` identifies the *application*, not one run of it: e
 | an invalid id, or an unusable runtime folder       | `Err`; starting normally is still a valid response            |
 
 Dropping the `Primary` releases the claim. A handoff frame is capped at 1 MiB.
+
+<!-- generated: topics instance/ -->
+
+| Topic               | Fields        | What it does                                                                                           |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| `instance/launched` | `cwd`, `args` | Published by the running instance when a later launch handed over its arguments and working directory. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 | Platform     | Endpoint                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------ |
@@ -740,10 +779,16 @@ Give the item the check kind and `checked`. Clicking it does not flip it by itse
 | `.close_to_tray(true)` | closing the window hides it instead of quitting; a quit the session asks for still quits |
 | `.start_hidden(true)`  | the window opens hidden                                                                  |
 
-| Topic           | Direction | Payload                                                                                                                         |
-| --------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `tray/menu`     | in        | `Menu { tooltip, items }`; each `Item` has an `id`, a `label`, a `kind` (action, check, or separator), `checked`, and `enabled` |
-| `tray/selected` | out       | `Selected { id }`: the entry the user picked                                                                                    |
+<!-- generated: topics tray/ -->
+
+| Topic           | Fields             | What it does                                                     |
+| --------------- | ------------------ | ---------------------------------------------------------------- |
+| `tray/menu`     | `tooltip`, `items` | Replaces the tray icon's tooltip and every menu entry, in order. |
+| `tray/selected` | `id`               | Published by the tray module when the user picks a menu entry.   |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 The icon is a PNG of any size; the platform scales it.
 
@@ -881,18 +926,27 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 
 ### Events
 
-| Topic            | Means                                                                  |
-| ---------------- | ---------------------------------------------------------------------- |
-| `ui/clicked`     | a button or clickable widget was clicked                               |
-| `ui/changed`     | a text field's text changed                                            |
-| `ui/submitted`   | Enter was pressed in a text field                                      |
-| `ui/selected`    | a `Select` option was chosen, or a `Tabs` page                         |
-| `ui/toggled`     | a checkbox was clicked                                                 |
-| `ui/value`       | a slider was dragged                                                   |
-| `ui/dropped`     | a `Draggable` container was dropped on a `DropTarget`                  |
-| `ui/key`         | Escape or an arrow key while nothing has focus, to the Screen's owner  |
-| `ui/appeared`    | a `Tile` is on screen for the first time                               |
-| `ui/reached-end` | a `Scroll` with an id neared its end, once each time its content grows |
+<!-- generated: topics ui/ -->
+
+| Topic            | Fields                              | What it does                                                                                                                                                                            |
+| ---------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui/spec`        | `root`, `body`                      | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-048). Not publishing it this frame draws nothing of the owner's. |
+| `ui/clicked`     | `id`                                | Published back to the owner when one of its `Button` widgets is clicked.                                                                                                                |
+| `ui/changed`     | `id`, `text`                        | Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.                                                                                         |
+| `ui/selected`    | `id`, `index`                       | A `select` widget's option was chosen.                                                                                                                                                  |
+| `ui/toggled`     | `id`, `on`                          | A `checkbox` widget was clicked.                                                                                                                                                        |
+| `ui/value`       | `id`, `value`                       | A `slider` widget was dragged.                                                                                                                                                          |
+| `ui/image`       | `handle`, `width`, `height`, `rgba` | Uploads an image the sender's `image` widgets show by handle, so a tree never carries pixels. Handles are per sender; a second upload under a handle replaces the first.                |
+| `ui/image-free`  | `handle`                            | Forgets an image the sender uploaded; widgets still naming it draw an empty box.                                                                                                        |
+| `ui/dropped`     | `id`, `payload`                     | A `draggable` container was dropped on a `drop-target` container.                                                                                                                       |
+| `ui/submitted`   | `id`                                | Enter was pressed in a `text-edit` widget.                                                                                                                                              |
+| `ui/key`         | `key`                               | A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.                                                                           |
+| `ui/appeared`    | `id`                                | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                              |
+| `ui/reached-end` | `id`                                | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                    |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 Each names the widget id. An extension receives only its own widgets' events.
 
@@ -996,21 +1050,20 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 
 ## Reference
 
-| Command (direct send to `web`) | Does                                    |
-| ------------------------------ | --------------------------------------- |
-| `Open(OpenPanel)`              | opens a panel with inline HTML or a URL |
-| `Navigate(Navigate)`           | points an open panel somewhere else     |
-| `SendJson(SendJson)`           | delivers JSON to the page               |
-| `Close(ClosePanel)`            | closes it                               |
+<!-- generated: topics web/ web -->
 
-| Event              | Means                |
-| ------------------ | -------------------- |
-| `web/panel-opened` | the panel is open    |
-| `web/panel-closed` | it closed            |
-| `web/panel-failed` | it could not open    |
-| `web/page-message` | the page posted JSON |
+| Topic                                  | Fields                                        | What it does                                                                                                                                                                       |
+| -------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/panel-opened`, `web/panel-closed` | `owner`, `panel`                              | Published by the web module when one of the owner's panels is ready, or has closed.                                                                                                |
+| `web/panel-failed`                     | `owner`, `panel`, `reason`                    | Published by the web module when opening or operating one of the owner's panels failed.                                                                                            |
+| `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
+| `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
 
-Opening sends directly to the `web` endpoint, so a kernel built without web panels answers `UnknownEndpoint` at once instead of dropping the request. Field layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
+Opening sends directly to the `web` endpoint, so a kernel built without web panels answers `UnknownEndpoint` at once instead of dropping the request.
 
 ## Limits
 
@@ -1082,11 +1135,32 @@ Give the module a `Trace` with `WindowManager::trace`, and a guest turns it on w
 
 ## Reference
 
-| Direction   | Topics under `window-manager/`                                                                                                                                                                                                                 |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Published   | `window-opened`, `window-closed`, `window-focused`, `window-minimized`, `window-moved`, `window-settled`, `window-maximized`, `drag-started`, `dragging`, `drag-ended`, `monitors-changed`, `hotkey-pressed`, `overlay-clicked`, `menu-chosen` |
-| Acted on    | `move`, `focus`, `minimize`, `restore`, `register-hotkey`, `unregister-hotkey`, `set-overlay`, `clear-overlay`, `menu`, `trace`                                                                                                                |
-| Direct send | to `window-manager`, an empty payload: the reply is a `window-manager/snapshot`                                                                                                                                                                |
+<!-- generated: topics window-manager/ window-manager -->
+
+| Topic                                                                                              | Fields                                                                                                                    | What it does                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `window-manager/window-opened`                                                                     | `window`                                                                                                                  | A window appeared, or came back from being minimized.                                                                                                  |
+| `window-manager/window-closed`, `window-manager/window-focused`, `window-manager/window-minimized` | `id`                                                                                                                      | A window closed, took the focus, or was minimized.                                                                                                     |
+| `window-manager/window-moved`                                                                      | `id`, `x`, `y`, `w`, `h`                                                                                                  | A window's position or size changed, for any reason.                                                                                                   |
+| `window-manager/window-settled`                                                                    | `id`, `x`, `y`, `w`, `h`, `requested_x`, `requested_y`, `requested_w`, `requested_h`                                      | The frame a window took after a requested move, sent whether or not it matches: a window may refuse a size.                                            |
+| `window-manager/window-maximized`                                                                  | `id`, `maximized`                                                                                                         | A window was maximized or restored from maximized.                                                                                                     |
+| `window-manager/drag-started`                                                                      | `id`, `cursor_x`, `cursor_y`                                                                                              | The user started dragging or resizing a window.                                                                                                        |
+| `window-manager/dragging`, `window-manager/drag-ended`                                             | `id`, `x`, `y`, `w`, `h`, `cursor_x`, `cursor_y`                                                                          | A drag or resize in progress, at most once a frame, and its end.                                                                                       |
+| `window-manager/monitors-changed`                                                                  | `monitors`                                                                                                                | A monitor was connected, removed, moved, or rescaled.                                                                                                  |
+| `window-manager/hotkey-pressed`, `window-manager/overlay-clicked`                                  | `owner`, `id`                                                                                                             | A registered hotkey was pressed, or an overlay's badge clicked.                                                                                        |
+| `window-manager/menu-chosen`                                                                       | `owner`, `id`, `chosen`, `item`                                                                                           | A popup menu closed.                                                                                                                                   |
+| `window-manager/focus`, `window-manager/minimize`, `window-manager/restore`                        | `id`                                                                                                                      | Gives a window the focus, bringing it to the front; minimizes it; or shows it at its normal size without the focus.                                    |
+| `window-manager/move`                                                                              | `id`, `x`, `y`, `w`, `h`, `raise`, `delay`                                                                                | Moves and resizes a window.                                                                                                                            |
+| `window-manager/trace`                                                                             | `on`                                                                                                                      | Turns the module's trace file on or off for the sender; it records what it sees and does while any sender has it on.                                   |
+| `window-manager/register-hotkey`                                                                   | `id`, `keys`                                                                                                              | Registers a global hotkey for the sender, or replaces its keys.                                                                                        |
+| `window-manager/unregister-hotkey`, `window-manager/clear-overlay`                                 | `id`                                                                                                                      | Removes one of the sender's hotkeys or overlays.                                                                                                       |
+| `window-manager/set-overlay`                                                                       | `id`, `x`, `y`, `w`, `h`, `color`, `width`, `fill`, `radius`, `badge`, `attach`, `fade_in`                                | Draws or replaces one of the sender's overlays: a border, optionally filled, or a round badge, above the windows, taking no input but a badge's click. |
+| `window-manager/menu`                                                                              | `id`, `at_x`, `at_y`, `accent`, `items`                                                                                   | Opens a popup menu for the sender at a screen position.                                                                                                |
+| `window-manager/snapshot`                                                                          | `list`, `move_windows`, `focus`, `minimize`, `hotkeys`, `overlays`, `menus`, `platform`, `windows`, `monitors`, `focused` | The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.       |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 | Desktop               | What works                                                                                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1097,7 +1171,6 @@ Give the module a `Trace` with `WindowManager::trace`, and a guest turns it on w
 
 `native_backend()` picks the desktop's backend; on another Wayland desktop every capability reports off. The environment variable `BONES_WINDOW_MANAGER` forces `x11`, `kde`, or `cosmic`.
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
 
 ## Go deeper
 

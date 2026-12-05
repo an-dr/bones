@@ -48,10 +48,16 @@ Give the item the check kind and `checked`. Clicking it does not flip it by itse
 | `.close_to_tray(true)` | closing the window hides it instead of quitting; a quit the session asks for still quits |
 | `.start_hidden(true)`  | the window opens hidden                                                                  |
 
-| Topic           | Direction | Payload                                                                                                                         |
-| --------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `tray/menu`     | in        | `Menu { tooltip, items }`; each `Item` has an `id`, a `label`, a `kind` (action, check, or separator), `checked`, and `enabled` |
-| `tray/selected` | out       | `Selected { id }`: the entry the user picked                                                                                    |
+<!-- generated: topics tray/ -->
+
+| Topic           | Fields             | What it does                                                     |
+| --------------- | ------------------ | ---------------------------------------------------------------- |
+| `tray/menu`     | `tooltip`, `items` | Replaces the tray icon's tooltip and every menu entry, in order. |
+| `tray/selected` | `id`               | Published by the tray module when the user picks a menu entry.   |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 The icon is a PNG of any size; the platform scales it.
 

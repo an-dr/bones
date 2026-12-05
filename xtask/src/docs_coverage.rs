@@ -4,7 +4,8 @@
 //!
 //! - A name counts when a guide page writes it in backticks, or writes its
 //!   last segment in backticks on a page that also names its prefix, as a
-//!   topics table under `audio/` lists `play-sound`.
+//!   topics table under `audio/` lists `play-sound`. A generated topics
+//!   block names every topic it covers, so it counts with no prose.
 //! - It catches a topic or feature added without documentation. Whether
 //!   the page explains it well is left to review.
 
