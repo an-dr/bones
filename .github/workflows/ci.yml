@@ -1,9 +1,9 @@
 # Every gate `cargo xtask test` enforces, on every platform bones claims, plus
-# the commit attribution check -- on every push to any branch and every pull
-# request. The workflow only calls xtask: the logic lives there, so a local
-# run and a CI run are the same command. The Rust version comes from
-# rust-toolchain.toml, which a local checkout reads too, and every action is
-# pinned to a commit.
+# the commit attribution check and the user guide warning -- on every push to
+# any branch and every pull request. The workflow only calls xtask: the logic
+# lives there, so a local run and a CI run are the same command. The Rust
+# version comes from rust-toolchain.toml, which a local checkout reads too,
+# and every action is pinned to a commit.
 name: CI
 
 on:
@@ -36,7 +36,8 @@ jobs:
       # everything the branch adds over main, which survives force-pushes. A
       # push to main: the new commits, or the head alone when "before" is
       # absent or no longer in history.
-      - name: No commit credits an AI tool as an author
+      - name: The commits this event adds
+        id: range
         shell: bash
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -44,14 +45,21 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           if [ -n "$PR_BASE" ]; then
-            cargo xtask check-commits "$PR_BASE..$PR_HEAD"
+            echo "args=$PR_BASE..$PR_HEAD" >> "$GITHUB_OUTPUT"
           elif [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            cargo xtask check-commits "origin/main..$GITHUB_SHA"
+            echo "args=origin/main..$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            cargo xtask check-commits "$BEFORE..$GITHUB_SHA"
+            echo "args=$BEFORE..$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           else
-            cargo xtask check-commits -1 "$GITHUB_SHA"
+            echo "args=-1 $GITHUB_SHA" >> "$GITHUB_OUTPUT"
           fi
+      - name: No commit credits an AI tool as an author
+        shell: bash
+        run: cargo xtask check-commits ${{ steps.range.outputs.args }}
+      # A warning, never a failure: see xtask/src/docs_check.rs.
+      - name: User-facing changes update the user guide
+        shell: bash
+        run: cargo xtask check-docs ${{ steps.range.outputs.args }}
   test:
     name: Test (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}

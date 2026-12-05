@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
-use std::path::Path;
 
 use super::*;
+use crate::files::markdown_under;
 
 #[test]
 fn the_committed_references_match_their_sources() {
@@ -32,9 +32,7 @@ fn every_user_guide_page_belongs_to_one_topic() {
         "a page is in two topics: {covered:?}"
     );
 
-    let mut pages = Vec::new();
-    collect_markdown(&root, Path::new("docs/user-guide"), &mut pages);
-    for page in pages {
+    for page in markdown_under(&root, "docs/user-guide") {
         assert!(
             unique.contains(&page),
             "{page} is in no topic of xtask/src/plugin_docs.rs, so the bones-user plugin lacks it"
@@ -65,21 +63,5 @@ fn the_skill_points_at_every_reference() {
             skill.contains(&format!("references/{file}")),
             "SKILL.md does not link references/{file}"
         );
-    }
-}
-
-/// Every Markdown file under `dir`, as a path relative to `root` with `/`.
-fn collect_markdown(root: &Path, dir: &Path, out: &mut Vec<String>) {
-    for entry in std::fs::read_dir(root.join(dir)).unwrap() {
-        let entry = entry.unwrap();
-        let relative = dir.join(entry.file_name());
-        if entry.path().is_dir() {
-            collect_markdown(root, &relative, out);
-        } else if relative
-            .extension()
-            .is_some_and(|extension| extension == "md")
-        {
-            out.push(relative.to_string_lossy().replace('\\', "/"));
-        }
     }
 }

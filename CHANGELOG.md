@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **The user guide is checked.** The workspace tests fail when a core topic, endpoint, or `bones-kernel` feature is named on no user guide page, and `cargo xtask check-docs`, run in CI, warns when commits change user-facing code but no guide page.
 - **An inspector.** The opt-in `game-inspector` part answers what any entity of a running game carries and what drives it, keeps recent game events, and draws an overlay describing the entity under the cursor (`inspector/overlay`, F4); behaviours show themselves through `Behaviour::inspect`.
 - **A game state stack.** The opt-in `game-states` part keeps menu, play, pause, and cutscene states that the controller pushes, pops, replaces, and resets, announces what entered and left, and pauses the world, effects, and sound as the states in it ask; `states/*`, `effects/pause`, and `audio/pause` are new messages.
 - **Richer game screens.** Games register their own node types with `GameEngine::widget`, screens gain text inputs, scroll containers, per-language string tables, and enter and exit transitions, and the platform publishes typed characters; `input/text`, `game-ui/strings`, and `game-ui/language` are new messages. The quests example is a name entry and a quest log.

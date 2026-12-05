@@ -10,6 +10,9 @@ mod archive;
 mod bench;
 mod commits;
 mod dist;
+mod docs_check;
+#[cfg(test)]
+mod docs_coverage;
 mod example;
 mod files;
 mod lucide;
@@ -36,6 +39,7 @@ usage: cargo xtask <command>
 commands:
   bench           prepare and score an agent benchmark task (tests/agent/README.md)
   check-commits   fail if a commit in a git log range credits an AI tool as an author
+  check-docs      warn if a git log range changes user-facing code but not the user guide
   doctor          check every prerequisite and say how to install what is missing
   dist            bundle bones-develop, the guest ABI, and product guidance
                   (--no-archive: dist/ only)
@@ -54,6 +58,7 @@ fn main() -> ExitCode {
     let result = match args.first().map(String::as_str) {
         Some("bench") => bench::run(&args[1..]),
         Some("check-commits") => commits::run(&args[1..]),
+        Some("check-docs") => docs_check::run(&args[1..]),
         Some("doctor") => prereq::run_doctor(),
         Some("dist") => dist::run(&args[1..]),
         Some("example") => example::run(&args[1..]),
