@@ -1,3 +1,5 @@
+use serde_json::json;
+
 use super::*;
 
 #[test]
@@ -57,4 +59,36 @@ fn a_snippet_is_its_region_without_markers_or_indentation() {
     assert!(snippet::extract(text, "missing").is_none());
     let padded = "// guide: b\n\nlet a = 1;\n\n// guide: end\n";
     assert_eq!(snippet::extract(padded, "b").unwrap(), ["let a = 1;"]);
+}
+
+#[test]
+fn a_schema_type_reads_as_words() {
+    let pair = json!({"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2});
+    assert_eq!(schema::type_of(&pair), "[number, number]");
+    let list = json!({"type": "array", "items": {"$ref": "#/$defs/View"}});
+    assert_eq!(schema::type_of(&list), "list of View");
+    let map = json!({"type": "object", "additionalProperties": {"$ref": "#/$defs/Sprite"}});
+    assert_eq!(schema::type_of(&map), "name → Sprite");
+    let optional = json!({"anyOf": [{"$ref": "#/$defs/Music"}, {"type": "null"}]});
+    assert_eq!(schema::type_of(&optional), "Music");
+    let nullable = json!({"type": ["string", "null"]});
+    assert_eq!(schema::type_of(&nullable), "string");
+    let values = json!({"oneOf": [{"enum": ["rect"]}, {"const": "triangle"}]});
+    assert_eq!(schema::type_of(&values), "`rect`, or `triangle`");
+    assert_eq!(schema::type_of(&json!({})), "any");
+}
+
+#[test]
+fn a_schema_row_marks_required_fields_and_real_defaults() {
+    let properties = json!({
+        "api": {"type": "integer", "description": "The API\nversion."},
+        "layer": {"type": "integer", "default": 200},
+        "styles": {"type": "object", "default": {}},
+        "viewport": {"type": "array", "default": [800.0, 600.5]}
+    });
+    let rows = schema::fields(properties.as_object().unwrap(), &["api"]);
+    assert_eq!(rows[0], ["`api`", "integer, required", "The API version."]);
+    assert_eq!(rows[1][1], "integer, default `200`");
+    assert_eq!(rows[2][1], "object");
+    assert_eq!(rows[3][1], "list of any, default `[800, 600.5]`");
 }

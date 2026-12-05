@@ -5,7 +5,9 @@
 //!   everything up to the closing comment:
 //!   `<!-- generated: topics audio/ -->` … `<!-- /generated -->`.
 //! - `topics <prefix>…` tabulates topics from `wit/wire-format.json`;
-//!   `snippet <path>#<region>` shows lines of a source file that compiles.
+//!   `snippet <path>#<region>` shows lines of a source file that compiles;
+//!   `schema <path>#<definition>` tabulates a data format's fields from its
+//!   JSON Schema in `schemas/`.
 //! - Why: a field, a type, a default, or a topic list is stated once, where
 //!   the code or the specification defines it. The page keeps what only a
 //!   person can say — the idea, the recipes, the limits — and shows the
@@ -21,6 +23,7 @@ use crate::wire_format::{self, Spec};
 use crate::Result;
 
 mod blocks;
+mod schema;
 mod snippet;
 mod table;
 mod topics;
@@ -75,8 +78,9 @@ pub fn render(sources: &Sources, page: &str, directive: &str) -> Result<String> 
     match kind {
         "topics" => topics::render(&sources.spec, page, &arguments),
         "snippet" => snippet::render(&sources.root, &arguments),
+        "schema" => schema::render(&sources.root, &arguments),
         _ => Err(format!(
-            "unknown generated block `{kind}`; known: topics, snippet"
+            "unknown generated block `{kind}`; known: topics, snippet, schema"
         )),
     }
 }
