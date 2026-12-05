@@ -1,0 +1,256 @@
+# game-ui
+
+Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
+
+**Kernel feature:** `game-ui` · **Builder:** `GameEngine::new().ui()` · **Examples:** [`settings.rs`](../../../crates/bones-kernel/examples/settings.rs), [`quests.rs`](../../../crates/bones-kernel/examples/quests.rs), [`slots.rs`](../../../crates/bones-kernel/examples/slots.rs)
+
+## The idea
+
+A screen has three parts, and the split is what keeps game code small:
+
+- The **document** — a tree of nodes in JSON: `column`, `row`, `label`, `button`, `bar`, `slider`, `list`. It describes layout and look, and can live in a file.
+- **Values** your code sets by name — `player.lives = 3` — which the document shows through **bindings** like `"LIVES {player.lives}"`.
+- **Actions** the screen sends back when a button is activated — `"start"`, `"level:2"`.
+
+```mermaid
+flowchart LR
+    owner["your code"] -- "game-ui/show document" --> ui["game-ui"]
+    owner -- "game-ui/set value" --> ui
+    ui -- "game-ui/action" --> owner
+```
+
+The code that shows a screen **owns** it: the screen's actions name it as their owner, and its screens disappear when it stops. Screens stack, and input goes to the top one.
+
+game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool windows in the desktop's look. game-ui is for screens that belong to the game's own art.
+
+## Try it
+
+The settings example is a sound settings screen with three sliders:
+
+```sh
+cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
+```
+
+Arrow keys move between the sliders, left and right change them, and the volumes persist to the next run. The document is the whole look:
+
+```json
+{
+  "theme": {"colors": {"back": "#101822", "accent": "#68dae8", "track": "#2a3a4c"}, "text_size": 28},
+  "styles": {"slider": {"width": 360, "height": 24, "background": "track"}},
+  "root": {"type": "column", "width": "100%", "height": "100%", "background": "back",
+           "align_items": "center", "justify": "center", "gap": 12, "children": [
+      {"type": "label", "text": "Sound", "size": 44},
+      {"type": "label", "text": "Music"},
+      {"type": "slider", "class": "slider", "fill": "accent", "value": "music", "action": "volume:music"}
+  ]}
+}
+```
+
+The code does three things: it shows the document, it sets each slider's value when audio announces a volume, and when a slider sends `volume:music:0.7`, it tells audio. Read the example's `handle` function: that is the whole pattern every screen follows.
+
+## How to
+
+### Show a screen and handle its buttons
+
+```rust
+use bones_messages::game_ui::{Action, Set, Show, Value};
+
+bus::subscribe::<Action>();
+bus::publish(&Show { screen: "pause", document: PAUSE });
+bus::publish(&Set { screen: "pause", name: "lives", value: Value::Number(3.0) });
+
+// in on_message, for game-ui/action:
+let action = Action::decode(payload)?;
+if action.owner == MY_NAME && action.screen == "pause" {
+    match action.action { "resume" => {}, "quit" => {}, _ => {} }
+}
+```
+
+where `PAUSE` is:
+
+```json
+{
+  "back": "resume",
+  "root": {
+    "type": "column", "align_items": "center", "justify": "center",
+    "width": "100%", "height": "100%", "gap": 12,
+    "children": [
+      {"type": "label", "text": "PAUSED  {lives} lives", "size": 40},
+      {"type": "button", "text": "Resume", "action": "resume"},
+      {"type": "button", "text": "Quit", "action": "quit"}
+    ]
+  }
+}
+```
+
+`back` is the action Escape or the gamepad's B sends from anywhere on the screen. `game-ui/hide` removes it.
+
+### Show a list
+
+Set a list value as a JSON array of records, and repeat a template for each:
+
+```rust
+bus.publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
+```
+
+```json
+{"type": "list", "items": "quests", "template": {"type": "button", "text": "{item.title}", "action": "open:{index}"}}
+```
+
+Put it in a `scroll` with a height when it can grow past the screen.
+
+### Let the player type
+
+An `input` node edits a value; confirming sends `action:typed text`. The [quests example](../../../crates/bones-kernel/examples/quests.rs) has a name entry:
+
+```json
+{"type": "input", "value": "player.name", "text": "Your name", "max": 16, "action": "name"}
+```
+
+### Share a theme between screens
+
+Show a document with no `root` under a name such as `theme`; it is not drawn. Other documents write `"extends": "theme"` and take its colours, settings, and styles, and follow it when it changes.
+
+### Translate the game
+
+Send each language's strings with `game-ui/strings`, such as `en` and `{"start": "Start", "lives": "Lives: {lives}"}`, and write `{@start}` in documents. `game-ui/language` switches every screen at once, and layouts follow the new text widths. A key missing from a language falls back to `en`.
+
+### Animate a screen in and out
+
+`"enter": {"duration": 0.2, "offset": [0, 40]}` slides and fades the screen in; `exit` does the reverse when it is hidden. A leaving screen takes no input.
+
+### Add a node type of your own
+
+A minimap or a radial gauge is a `Widget`: it measures itself and draws with fills, text, and images inside its own box.
+
+```rust
+use bones_kernel::game_ui::{Canvas, Rect, Widget};
+
+struct Gauge;
+
+impl Widget for Gauge {
+    fn measure(&self, _params: &serde_json::Value) -> (f32, f32) { (100.0, 12.0) }
+
+    fn draw(&self, params: &serde_json::Value, canvas: &mut Canvas<'_, '_>) {
+        let full = params["value"].as_str().and_then(|v| v.parse().ok()).unwrap_or(0);
+        canvas.fill(Rect::new(0, 0, full, canvas.height()), "accent");
+    }
+}
+
+GameEngine::new().ui().widget("gauge", Gauge)?;
+```
+
+A document then writes `{"type": "gauge", "params": {"value": "{hp}"}}`; strings in `params` take bindings. With an `action` the widget is focusable like a button.
+
+### Check a screen in a test
+
+Every shown screen's layout is published as text on `game-ui/frame`, one line per visible node with its type, text, rectangle, state, and action, so tests and agents read a screen headless:
+
+```rust
+let dump = ui.layout_dump(800, 600);
+assert!(dump.contains(r#"button "Resume" [action=resume] focused"#));
+```
+
+`Ui::from_json` builds one screen with no engine for such a test, and `ui.diagnostics()` lists unknown bindings, classes, fonts, and images.
+
+## Reference
+
+### Document
+
+| Field           | Meaning                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `root`          | the node tree, laid out against the whole canvas; without it the document is a shared theme |
+| `theme`         | colours, default text, and default styles per node type                                     |
+| `styles`        | named styles a node applies with `class`                                                    |
+| `extends`       | the name of a theme document to inherit                                                     |
+| `back`          | the action Back sends                                                                       |
+| `layer`         | the gfx layer it draws on, default `200`                                                    |
+| `enter`, `exit` | `{duration, offset, alpha}` transitions                                                     |
+
+`bones_game_engine_ui::schema_json()` returns the JSON Schema for documents, for an editor or validator.
+
+### Nodes
+
+| Type     | Fields                           | What it is                                                                                           |
+| -------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `column` | `children`                       | children top to bottom                                                                               |
+| `row`    | `children`                       | children left to right                                                                               |
+| `stack`  | `children`                       | children on top of each other, each filling it: backgrounds and overlays                             |
+| `label`  | `text`                           | text, with bindings                                                                                  |
+| `button` | `text`, `action`, `disabled`     | focusable; sends `action` when activated                                                             |
+| `bar`    | `value`, `max`, `fill`           | a progress or health bar                                                                             |
+| `slider` | `value`, `max`, `fill`, `action` | a focusable bar; left and right move it by a tenth, a click sets it; sends `action:value`            |
+| `input`  | `value`, `text`, `max`, `action` | a line the player types into; `text` shows while empty; `max` characters (`32`); sends `action:text` |
+| `scroll` | `children`                       | children in a viewport that scrolls with the wheel and follows focus; give it a height               |
+| `image`  | `image`, `src`                   | an image the owner sent with `game-ui/image`, optionally a source rectangle `[x, y, w, h]`           |
+| `spacer` | —                                | empty space; `grow: 1` pushes siblings apart                                                         |
+| `list`   | `items`, `template`, `direction` | repeats `template` for every record of a list value                                                  |
+
+### Common fields
+
+Layout follows CSS flexbox. Sizes are canvas pixels, a percentage string (`"50%"`), or `"auto"`. Colours are `"#rrggbb"`, `"#rrggbbaa"`, or a theme colour's name.
+
+| Field                                                                   | Values                                                                    | Default     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
+| `id`                                                                    | names the node in the layout dump                                         | —           |
+| `class`                                                                 | a style from `styles`, applied before the node's own fields               | —           |
+| `visible`                                                               | `true`, `false`, or a binding holding a bool                              | `true`      |
+| `width`, `height`, `min_width`, `min_height`, `max_width`, `max_height` | size                                                                      | `auto`      |
+| `padding`, `margin`                                                     | `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`            | `0`         |
+| `gap`                                                                   | pixels between children                                                   | `0`         |
+| `grow`, `shrink`                                                        | flex factors                                                              | `0`, `1`    |
+| `align_items`, `align_self`                                             | `start`, `center`, `end`, `stretch`                                       | `stretch`   |
+| `justify`                                                               | `start`, `center`, `end`, `space_between`, `space_around`, `space_evenly` | `start`     |
+| `position`                                                              | `relative`, or `absolute` placed by `left`, `top`, `right`, `bottom`      | `relative`  |
+| `background`, `border_color`, `border_width`                            | colour, colour, pixels                                                    | none        |
+| `color`, `size`, `font`, `text_align`                                   | text colour, size, a loaded font, `left` `center` `right`                 | the theme's |
+| `focused`, `pressed`, `disabled_style`                                  | `background`, `border_color`, `border_width`, `color` for that state      | —           |
+
+### Bindings
+
+| Where                         | Syntax                                               | Example                            |
+| ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
+| text                          | `{name}` inside the string; `{{` and `}}` for braces | `"LIVES {player.lives}"`           |
+| numbers (`value`, `max`)      | a number, or a binding name                          | `"value": "player.xp", "max": 100` |
+| bools (`visible`, `disabled`) | `true`, `false`, or a binding name                   | `"visible": "menu.can_resume"`     |
+| actions                       | `{name}` inside the string                           | `"action": "resolution:{index}"`   |
+| translated strings            | `{@key}` inside text or an action                    | `"{@start}"`                       |
+| inside a `list` template      | `{item.field}` and `{index}`                         | `"text": "{item.label}"`           |
+
+A value can be set before its screen is shown. One never set shows as empty text, `0`, or `false`.
+
+### Input
+
+| Device   | Moves focus       | Confirms     | Back     |
+| -------- | ----------------- | ------------ | -------- |
+| keyboard | arrows, WASD      | Enter, Space | Escape   |
+| gamepad  | D-pad, left stick | South (A)    | East (B) |
+| mouse    | hovering a button | click        | —        |
+
+The first button is focused when a screen appears, and focus survives `game-ui/set`. While an `input` is focused, letters, digits, and Space type into it and Backspace erases. The wheel scrolls the `scroll` under the pointer.
+
+### Topics
+
+| Topic              | From   | What it does                                                            |
+| ------------------ | ------ | ----------------------------------------------------------------------- |
+| `game-ui/show`     | owner  | shows a screen under a name, or replaces its document; values stay      |
+| `game-ui/hide`     | owner  | removes one of the sender's screens                                     |
+| `game-ui/set`      | owner  | sets a bound value: bool, number, text, or a list as a JSON array       |
+| `game-ui/image`    | owner  | gives the sender's screens a PNG by name                                |
+| `game-ui/strings`  | owner  | the sender's strings in one language, as a JSON object                  |
+| `game-ui/language` | any    | switches the language every screen shows                                |
+| `game-ui/action`   | module | a button was activated, or Back pressed; names the owner and the screen |
+| `game-ui/frame`    | module | every shown screen's layout dump, bottom first, whenever it changes     |
+
+Field layouts are in the [wire format](../../../wit/wire-format.md#game-ui).
+
+## Limits
+
+- Text is rasterised at the canvas's scale; an `input` has no visible cursor; scrolling is vertical only.
+- No per-node animation, rich text, or layout language.
+- The module has no topic for fonts: add one with `Ui::load_font` in native code.
+
+## Go deeper
+
+- Decisions: [ADR-056](../../developer-guide/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
+- [The crate](../../../crates/bones-kernel/bones-module-game-engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
