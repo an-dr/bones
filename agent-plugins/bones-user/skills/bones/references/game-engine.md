@@ -73,6 +73,8 @@ Move with A and D, run with Shift, jump with Space, dash with J. Here is everyth
 
 **1. The key table** names actions and says what drives them. `move` is a two-way action; the others are buttons:
 
+<!-- generated: snippet examples/guide/app/src/lib.rs#bindings -->
+
 ```rust
 const BINDINGS: &str = r#"{
     "move": {
@@ -84,6 +86,8 @@ const BINDINGS: &str = r#"{
     "dash": ["J", "pad:East"]
 }"#;
 ```
+
+<!-- /generated -->
 
 **2. The area** declares gravity, a player prefab built from behaviour components, and the level geometry (trimmed from [`hills/area.json`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json)):
 
@@ -108,13 +112,20 @@ const BINDINGS: &str = r#"{
 
 **3. The composition** adds the parts and starts the area:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#platformer -->
+
 ```rust
 let areas = Areas::new("examples/platformer/areas").start("hills");
 let engine = GameEngine::new()
     .actions(InputActions::new(BINDINGS)?)
     .areas(areas);
-Kernel::new().window("Platformer", 1280, 720).game_engine(engine).run()?;
+Kernel::new()
+    .window("Platformer", 1280, 720)
+    .game_engine(engine)
+    .run()?;
 ```
+
+<!-- /generated -->
 
 What happens each frame: `actions` publishes `move` and `jump` from the keys; the hero's `run` and `jump` behaviours hear them and propose velocities; the `character` behaviour moves the hero through the ground and hills under gravity; game-core draws everything and the camera follows the hero.
 
@@ -126,15 +137,19 @@ Change `"gravity": 900` to `0` and the same hero walks in four directions seen f
 
 `GameEngine::new()` is game-core alone. Each builder call adds a part, and the kernel registers them in the order they depend on each other:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#parts -->
+
 ```rust
-GameEngine::new()
+let engine = GameEngine::new()
     .states(States::new().controller("session")) // menu, play, pause
-    .actions(InputActions::new(BINDINGS)?)       // named input actions
-    .effects()                                   // fades and particles
-    .areas(Areas::new("areas"))                  // areas, and gameplay with them
-    .ui()                                        // menus and HUDs
-    .inspector(Inspector::new())                 // look inside, in development
+    .actions(InputActions::new(BINDINGS)?) // named input actions
+    .effects() // fades and particles
+    .areas(Areas::new("areas")) // areas, and gameplay with them
+    .ui() // menus and HUDs
+    .inspector(Inspector::new()); // look inside, in development
 ```
+
+<!-- /generated -->
 
 `.gameplay()` adds behaviours without areas, for a game that spawns its own entities.
 
@@ -148,12 +163,18 @@ When a rule belongs to an entity rather than to the game — how a slime moves, 
 
 Name a component and use it; no registration is needed. To have the engine check the value when an area loads and give native code a typed copy, register a Rust type for the name:
 
+<!-- generated: snippet examples/guide/app/src/game_engine.rs#component -->
+
 ```rust
 #[derive(serde::Deserialize)]
-struct Stamina { max: f32 }
+struct Stamina {
+    max: f32,
+}
 
-GameEngine::new().register_component::<Stamina>("stamina")?;
+let engine = GameEngine::new().register_component::<Stamina>("stamina")?;
 ```
+
+<!-- /generated -->
 
 A value that does not deserialize fails the area check with the component's name.
 
@@ -305,12 +326,19 @@ A placement merges over its prefab the same way, so one entity can differ from t
 
 Subscribe to the area API's outbound topics. A coin counter:
 
+<!-- generated: snippet examples/guide/app/src/area.rs#reward -->
+
 ```rust
 if envelope.topic == Reward::TOPIC {
-    let reward = Reward::decode(&envelope.payload)?;
-    if reward.kind == "coins" { self.coins += reward.amount; }
+    if let Ok(reward) = Reward::decode(&envelope.payload) {
+        if reward.kind == "coins" {
+            self.coins += reward.amount;
+        }
+    }
 }
 ```
+
+<!-- /generated -->
 
 The module publishes `area/entered` and `area/exited` for triggers, `area/picked` for pickups, `area/defeated` for named entities with behaviours, and `area/interacted` when the player interacts with an `interact` prefab.
 
@@ -326,10 +354,19 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 "hero": {"sprite": "hero", "save": ["health", "inventory"], "components": {"health": {"max": 5}}}
 ```
 
+<!-- generated: snippet examples/guide/guest/src/area.rs#slots -->
+
 ```rust
-bus::publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
+use bones_messages::area::{LoadSlot, SaveSlot};
+
+bus::publish(&SaveSlot {
+    slot: 1,
+    data: r#"{"coins": 12}"#,
+});
 bus::publish(&LoadSlot { slot: 1 });
 ```
+
+<!-- /generated -->
 
 `area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a two-slot menu in about a hundred lines.
 
@@ -494,16 +531,43 @@ Camera shake is not here: game-core owns the camera, so it is game-core's `Shake
 
 Open an area out of black, and throw sparks where an enemy fell:
 
+<!-- generated: snippet examples/guide/guest/src/effects.rs#built-in -->
+
 ```rust
 use bones_messages::effects::{Fade, Particles};
 
 // Black at once, then fade it out over half a second.
-bus::publish(&Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.0 });
-bus::publish(&Fade { r: 0, g: 0, b: 0, a: 0, duration: 0.5 });
+bus::publish(&Fade {
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 255,
+    duration: 0.0,
+});
+bus::publish(&Fade {
+    r: 0,
+    g: 0,
+    b: 0,
+    a: 0,
+    duration: 0.5,
+});
 
 // Fourteen green sparks flying out from (300, 200).
-bus::publish(&Particles { x: 300.0, y: 200.0, count: 14, speed: 90.0, life: 0.45, size: 4.0, r: 150, g: 230, b: 140, a: 255 });
+bus::publish(&Particles {
+    x: 300.0,
+    y: 200.0,
+    count: 14,
+    speed: 90.0,
+    life: 0.45,
+    size: 4.0,
+    r: 150,
+    g: 230,
+    b: 140,
+    a: 255,
+});
 ```
+
+<!-- /generated -->
 
 A fade goes from wherever the current fade is to opacity `a`, so fading in after fading out needs no bookkeeping.
 
@@ -513,16 +577,23 @@ A fade goes from wherever the current fade is to opacity `a`, so fading in after
 
 An effect implements `Effect`: `start` reads its parameters, `tick` advances it and says whether it is still running, and `draw` adds draw commands. This flash, from a real game, whitens the screen and fades:
 
+<!-- generated: snippet examples/guide/app/src/effects.rs#flash -->
+
 ```rust
 use bones_kernel::effects::{DrawList, Effect};
 use bones_kernel::messages::gfx::DrawRect;
 
 #[derive(Default)]
-pub struct Flash { remaining: f32, duration: f32 }
+pub struct Flash {
+    remaining: f32,
+    duration: f32,
+}
 
 impl Effect for Flash {
     fn start(&mut self, params: &serde_json::Value) -> Result<(), String> {
-        self.duration = params["duration"].as_f64().ok_or("flash requires a duration")? as f32;
+        self.duration = params["duration"]
+            .as_f64()
+            .ok_or("flash requires a duration")? as f32;
         self.remaining = self.duration;
         Ok(())
     }
@@ -535,22 +606,46 @@ impl Effect for Flash {
     fn draw(&self, out: &mut DrawList) {
         let alpha = (100.0 * self.remaining / self.duration) as u8;
         out.rectangles.push(DrawRect {
-            x: 0, y: 0, w: 1 << 16, h: 1 << 16, filled: true,
-            color: (255, 255, 255, alpha), layer: 200, screen_space: true,
+            x: 0,
+            y: 0,
+            w: 1 << 16,
+            h: 1 << 16,
+            filled: true,
+            color: (255, 255, 255, alpha),
+            layer: 200,
+            screen_space: true,
         });
     }
 }
 ```
 
+<!-- /generated -->
+
 Register it, then start it from anywhere, including a state machine's `{"effect": {...}}` action:
 
-```rust
-GameEngine::new().effects().effect("flash", || Box::new(Flash::default()))?
-```
+<!-- generated: snippet examples/guide/app/src/effects.rs#register -->
 
 ```rust
-bus::publish(&Play { name: "flash", id: 1, params: r#"{"duration": 0.2}"# });
+let engine = GameEngine::new()
+    .effects()
+    .effect("flash", || Box::new(Flash::default()))?;
 ```
+
+<!-- /generated -->
+
+<!-- generated: snippet examples/guide/guest/src/effects.rs#play -->
+
+```rust
+use bones_messages::effects::Play;
+
+bus::publish(&Play {
+    name: "flash",
+    id: 1,
+    params: r#"{"duration": 0.2}"#,
+});
+```
+
+<!-- /generated -->
 
 Playing an id that is already running replaces it; `effects/stop` ends one early.
 
@@ -635,21 +730,35 @@ examples/extensions/game-core-demo/dist/extension-host
 
 Press H to outline every collider. The heart of it is one spawn and a velocity every frame, in Rust from an extension:
 
+<!-- generated: snippet examples/guide/guest/src/game_core.rs#spawn -->
+
 ```rust
 use bones_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
 use bones_messages::guest::bus;
 
 // A 32 x 32 red box that physics pushes around.
 bus::publish(&EntityOpMessage(EntityOp::Spawn {
-    entity_id: 1, x: 100.0, y: 100.0,
-    sprite: None, square_color: (220, 60, 60, 255), shape: Shape::Rect,
-    collider_half_w: 16.0, collider_half_h: 16.0,
-    body_kind: BodyKind::Dynamic, worlds: PhysicsWorlds::RAPIER2D,
+    entity_id: 1,
+    x: 100.0,
+    y: 100.0,
+    sprite: None,
+    square_color: (220, 60, 60, 255),
+    shape: Shape::Rect,
+    collider_half_w: 16.0,
+    collider_half_h: 16.0,
+    body_kind: BodyKind::Dynamic,
+    worlds: PhysicsWorlds::RAPIER2D,
 }));
 
 // Each tick: move it right at 80 pixels per second.
-bus::publish(&EntityOpMessage(EntityOp::SetVelocity { entity_id: 1, vx: 80.0, vy: 0.0 }));
+bus::publish(&EntityOpMessage(EntityOp::SetVelocity {
+    entity_id: 1,
+    vx: 80.0,
+    vy: 0.0,
+}));
 ```
+
+<!-- /generated -->
 
 ## How to
 
@@ -657,11 +766,17 @@ bus::publish(&EntityOpMessage(EntityOp::SetVelocity { entity_id: 1, vx: 80.0, vy
 
 Components are JSON values by name. Set one with an operation, and remove it the same way:
 
+<!-- generated: snippet examples/guide/guest/src/game_core.rs#component -->
+
 ```rust
 bus::publish(&EntityOpMessage(EntityOp::SetComponent {
-    entity_id: 7, name: "stamina".into(), json: r#"{"max": 100}"#.into(),
+    entity_id: 7,
+    name: "stamina".into(),
+    json: r#"{"max": 100}"#.into(),
 }));
 ```
+
+<!-- /generated -->
 
 Ask game-core with a direct send of JSON to the endpoint `game-core`:
 
@@ -833,19 +948,35 @@ The code does three things: it shows the document, it sets each slider's value w
 
 ### Show a screen and handle its buttons
 
+<!-- generated: snippet examples/guide/guest/src/game_ui.rs#show -->
+
 ```rust
 use bones_messages::game_ui::{Action, Set, Show, Value};
 
 bus::subscribe::<Action>();
-bus::publish(&Show { screen: "pause", document: PAUSE });
-bus::publish(&Set { screen: "pause", name: "lives", value: Value::Number(3.0) });
+bus::publish(&Show {
+    screen: "pause",
+    document: PAUSE,
+});
+bus::publish(&Set {
+    screen: "pause",
+    name: "lives",
+    value: Value::Number(3.0),
+});
 
 // in on_message, for game-ui/action:
-let action = Action::decode(payload)?;
-if action.owner == MY_NAME && action.screen == "pause" {
-    match action.action { "resume" => {}, "quit" => {}, _ => {} }
+if let Ok(action) = Action::decode(payload) {
+    if action.owner == MY_NAME && action.screen == "pause" {
+        match action.action {
+            "resume" => {}
+            "quit" => {}
+            _ => {}
+        }
+    }
 }
 ```
+
+<!-- /generated -->
 
 where `PAUSE` is:
 
@@ -870,9 +1001,17 @@ where `PAUSE` is:
 
 Set a list value as a JSON array of records, and repeat a template for each:
 
+<!-- generated: snippet examples/guide/guest/src/game_ui.rs#list -->
+
 ```rust
-bus::publish(&Set { screen: "quests", name: "quests", value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#) });
+bus::publish(&Set {
+    screen: "quests",
+    name: "quests",
+    value: Value::List(r#"[{"title": "Find the key"}, {"title": "Open the gate"}]"#),
+});
 ```
+
+<!-- /generated -->
 
 ```json
 {"type": "list", "items": "quests", "template": {"type": "button", "text": "{item.title}", "action": "open:{index}"}}
@@ -904,22 +1043,39 @@ Send each language's strings with `game-ui/strings`, such as `en` and `{"start":
 
 A minimap or a radial gauge is a `Widget`: it measures itself and draws with fills, text, and images inside its own box.
 
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#gauge -->
+
 ```rust
 use bones_kernel::game_ui::{Canvas, Rect, Widget};
 
 struct Gauge;
 
 impl Widget for Gauge {
-    fn measure(&self, _params: &serde_json::Value) -> (f32, f32) { (100.0, 12.0) }
+    fn measure(&self, _params: &serde_json::Value) -> (f32, f32) {
+        (100.0, 12.0)
+    }
 
     fn draw(&self, params: &serde_json::Value, canvas: &mut Canvas<'_, '_>) {
-        let full = params["value"].as_str().and_then(|v| v.parse().ok()).unwrap_or(0);
+        let full = params["value"]
+            .as_str()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0);
         canvas.fill(Rect::new(0, 0, full, canvas.height()), "accent");
     }
 }
-
-GameEngine::new().ui().widget("gauge", Gauge)?;
 ```
+
+<!-- /generated -->
+
+Register it by name:
+
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#register -->
+
+```rust
+let engine = GameEngine::new().ui().widget("gauge", Gauge)?;
+```
+
+<!-- /generated -->
 
 A document then writes `{"type": "gauge", "params": {"value": "{hp}"}}`; strings in `params` take bindings. With an `action` the widget is focusable like a button.
 
@@ -927,10 +1083,20 @@ A document then writes `{"type": "gauge", "params": {"value": "{hp}"}}`; strings
 
 Every shown screen's layout is published as text on `game-ui/frame`, one line per visible node with its type, text, rectangle, state, and action, so tests and agents read a screen headless:
 
+<!-- generated: snippet examples/guide/app/src/game_ui.rs#test -->
+
 ```rust
-let dump = ui.layout_dump(800, 600);
-assert!(dump.contains(r#"button "Resume" [action=resume] focused"#));
+use bones_kernel::game_ui::Ui;
+
+#[test]
+fn the_pause_menu_focuses_resume() {
+    let mut ui = Ui::from_json(PAUSE).unwrap();
+    let dump = ui.layout_dump(800, 600);
+    assert!(dump.contains(r#"button "Resume" [action=resume] focused"#));
+}
 ```
+
+<!-- /generated -->
 
 `Ui::from_json` builds one screen with no engine for such a test, and `ui.diagnostics()` lists unknown bindings, classes, fonts, and images.
 
@@ -1179,11 +1345,19 @@ An entity with `"controls": 2` hears local player 2's actions instead of the sha
 
 A behaviour is a Rust type that implements `Behaviour`. This one, from a real game, dashes toward the target now and then:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#dash -->
+
 ```rust
 use bones_kernel::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
-pub struct Dash { speed: f32, cooldown: f32, wait: f32, remaining: f32, direction: (f32, f32) }
+pub struct Dash {
+    speed: f32,
+    cooldown: f32,
+    wait: f32,
+    remaining: f32,
+    direction: (f32, f32),
+}
 
 impl Behaviour for Dash {
     // The component's value; an error fails the area check.
@@ -1213,14 +1387,25 @@ impl Behaviour for Dash {
             });
         }
     }
+
+    // What the inspector shows for this entity.
+    fn inspect(&self) -> serde_json::Value {
+        serde_json::json!({"cooldown": self.wait, "dashing": self.remaining > 0.0})
+    }
 }
 ```
 
+<!-- /generated -->
+
 Register it on the engine, then use it in data as `"dash": {"speed": 300}`:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#register -->
+
 ```rust
-GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?
+let engine = GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?;
 ```
+
+<!-- /generated -->
 
 Registering a built-in name replaces the built-in. Beyond `tick`, a behaviour may implement `attach`, `on_event` for named events, `on_hit`, `phase`, `priority`, `moves` (stop the entity whenever nothing is proposed), and `inspect`, which is what the [inspector](inspector.md) shows of it: return its state, such as a cooldown, and debugging becomes looking.
 
@@ -1387,6 +1572,8 @@ The built-in [movement behaviours](gameplay.md#move-a-character) read actions di
 
 The platformer's table is the whole input layer of a game:
 
+<!-- generated: snippet examples/guide/app/src/lib.rs#bindings -->
+
 ```rust
 const BINDINGS: &str = r#"{
     "move": {
@@ -1397,9 +1584,19 @@ const BINDINGS: &str = r#"{
     "jump": ["Space", "pad:South"],
     "dash": ["J", "pad:East"]
 }"#;
+```
 
+<!-- /generated -->
+
+One call hands it to the engine:
+
+<!-- generated: snippet examples/guide/app/src/input.rs#actions -->
+
+```rust
 let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
 ```
+
+<!-- /generated -->
 
 Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
 
@@ -1413,14 +1610,21 @@ cargo run -p bones-kernel --example platformer --features area,game-input,devtoo
 
 Subscribe to `actions/pressed`, `actions/released`, and `actions/axis` from the sender `actions`:
 
+<!-- generated: snippet examples/guide/app/src/input.rs#pressed -->
+
 ```rust
-match envelope.topic.as_str() {
-    Pressed::TOPIC => {
-        if Pressed::decode(&envelope.payload)?.action == "menu" { self.open_menu(); }
+fn handle(&mut self, envelope: &Envelope) {
+    use bones_kernel::messages::actions::Pressed;
+
+    if envelope.topic == Pressed::TOPIC
+        && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
+    {
+        self.open_menu();
     }
-    _ => {}
 }
 ```
+
+<!-- /generated -->
 
 An action is pressed once while any of its bindings is held; holding it does not repeat.
 
@@ -1442,11 +1646,15 @@ A settings screen sends `actions/capture` for the action the player chose and sh
 
 The shared table hears every device. A **local player** has a map of its own, fed by one device, and its actions arrive prefixed, as `p2:jump`:
 
+<!-- generated: snippet examples/guide/app/src/input.rs#players -->
+
 ```rust
-InputActions::new(BINDINGS)?
+let actions = InputActions::new(BINDINGS)?
     .player(1, r#"{"device": "pad:1"}"#)?
-    .player(2, r#"{"device": "pad:2"}"#)?
+    .player(2, r#"{"device": "pad:2"}"#)?;
 ```
+
+<!-- /generated -->
 
 `pad:<n>` is the nth gamepad in the order they connected, so you never handle platform gamepad ids. A player without `bindings` of its own uses the shared table. In the game engine, an entity with the component `"controls": 2` is driven by player 2. Run `cargo run -p bones-kernel --example platformer --features area,game-input,devtools -- duo` with two gamepads to see it.
 
@@ -1519,9 +1727,16 @@ You reach it two ways: an **overlay** you toggle in the game, and **direct sends
 
 Add it with game-ui, which draws its panel:
 
+<!-- generated: snippet examples/guide/app/src/inspector.rs#compose -->
+
 ```rust
-let engine = GameEngine::new().areas(areas).ui().inspector(Inspector::new());
+let engine = GameEngine::new()
+    .areas(areas)
+    .ui()
+    .inspector(Inspector::new());
 ```
+
+<!-- /generated -->
 
 Run the game, press F4, and move the cursor over an entity: a box marks it and a panel lists what it carries and what drives it. Press F4 again to hide it.
 
@@ -1531,11 +1746,16 @@ Run the game, press F4, and move the cursor over an entity: a box marks it and a
 
 Return it from `inspect`:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#inspect -->
+
 ```rust
+// What the inspector shows for this entity.
 fn inspect(&self) -> serde_json::Value {
     serde_json::json!({"cooldown": self.wait, "dashing": self.remaining > 0.0})
 }
 ```
+
+<!-- /generated -->
 
 ### Ask from a test or a tool
 
@@ -1620,24 +1840,42 @@ States are names, not code. Changing the stack is a message, and each change is 
 
 Drive a whole game's flow with four messages from the controller:
 
+<!-- generated: snippet examples/guide/guest/src/states.rs#flow -->
+
 ```rust
 use bones_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
-bus::publish(&Reset { pauses: PAUSE_WORLD, name: "title" });   // the world waits behind the title
-bus::publish(&Reset { pauses: 0, name: "play" });              // playing
-bus::publish(&Push { pauses: PAUSE_WORLD | PAUSE_EFFECTS | PAUSE_SOUND, name: "pause" });
-bus::publish(&Pop { name: "pause" });                          // back to playing
+bus::publish(&Reset {
+    pauses: PAUSE_WORLD,
+    name: "title",
+}); // the world waits behind the title
+bus::publish(&Reset {
+    pauses: 0,
+    name: "play",
+}); // playing
+bus::publish(&Push {
+    pauses: PAUSE_WORLD | PAUSE_EFFECTS | PAUSE_SOUND,
+    name: "pause",
+});
+bus::publish(&Pop { name: "pause" }); // back to playing
 ```
+
+<!-- /generated -->
 
 After each one the module publishes `states/changed` with the stack, bottom to top, and what it pauses. Hear it and show the top state's screen with [game-ui](game-ui.md):
 
+<!-- generated: snippet examples/guide/app/src/states.rs#changed -->
+
 ```rust
 if envelope.topic == Changed::TOPIC {
-    let changed = Changed::decode(&envelope.payload)?;
-    let top = changed.stack.lines().last().unwrap_or("");
-    // show the pause menu when top == "pause", hide it otherwise
+    if let Ok(changed) = Changed::decode(&envelope.payload) {
+        let top = changed.stack.lines().last().unwrap_or("");
+        // show the pause menu when top == "pause", hide it otherwise
+    }
 }
 ```
+
+<!-- /generated -->
 
 ## How to
 

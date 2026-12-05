@@ -12,24 +12,44 @@ Two options change what closing does: `close_to_tray` hides the window instead o
 
 ## Try it
 
+<!-- generated: snippet examples/guide/app/src/tray.rs#compose -->
+
 ```rust
 use bones_kernel::tray::Tray;
 
 Kernel::new()
     .window("App", 900, 600)
-    .module(Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App").close_to_tray(true))
+    .module(
+        Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App")
+            .close_to_tray(true),
+    )
     .run()?;
 ```
 
+<!-- /generated -->
+
 Then publish a menu and handle the choice:
 
-```rust
-use bones_messages::tray::{Item, ItemKind, Menu, Selected};
+<!-- generated: snippet examples/guide/guest/src/tray.rs#menu -->
 
-let entry = |id, label| Item { id, label, kind: ItemKind::Action, checked: false, enabled: true };
-bus::publish(&Menu { tooltip: "App", items: vec![entry("show", "Show"), entry("quit", "Quit")] });
+```rust
+use bones_messages::tray::{Item, ItemKind, Menu};
+
+let entry = |id, label| Item {
+    id,
+    label,
+    kind: ItemKind::Action,
+    checked: false,
+    enabled: true,
+};
+bus::publish(&Menu {
+    tooltip: "App",
+    items: vec![entry("show", "Show"), entry("quit", "Quit")],
+});
 // on tray/selected: "show" raises the window, "quit" exits
 ```
+
+<!-- /generated -->
 
 ## How to
 

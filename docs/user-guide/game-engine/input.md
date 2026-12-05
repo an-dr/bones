@@ -26,6 +26,8 @@ The built-in [movement behaviours](gameplay.md#move-a-character) read actions di
 
 The platformer's table is the whole input layer of a game:
 
+<!-- generated: snippet examples/guide/app/src/lib.rs#bindings -->
+
 ```rust
 const BINDINGS: &str = r#"{
     "move": {
@@ -36,9 +38,19 @@ const BINDINGS: &str = r#"{
     "jump": ["Space", "pad:South"],
     "dash": ["J", "pad:East"]
 }"#;
+```
 
+<!-- /generated -->
+
+One call hands it to the engine:
+
+<!-- generated: snippet examples/guide/app/src/input.rs#actions -->
+
+```rust
 let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
 ```
+
+<!-- /generated -->
 
 Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
 
@@ -52,14 +64,21 @@ cargo run -p bones-kernel --example platformer --features area,game-input,devtoo
 
 Subscribe to `actions/pressed`, `actions/released`, and `actions/axis` from the sender `actions`:
 
+<!-- generated: snippet examples/guide/app/src/input.rs#pressed -->
+
 ```rust
-match envelope.topic.as_str() {
-    Pressed::TOPIC => {
-        if Pressed::decode(&envelope.payload)?.action == "menu" { self.open_menu(); }
+fn handle(&mut self, envelope: &Envelope) {
+    use bones_kernel::messages::actions::Pressed;
+
+    if envelope.topic == Pressed::TOPIC
+        && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
+    {
+        self.open_menu();
     }
-    _ => {}
 }
 ```
+
+<!-- /generated -->
 
 An action is pressed once while any of its bindings is held; holding it does not repeat.
 
@@ -81,11 +100,15 @@ A settings screen sends `actions/capture` for the action the player chose and sh
 
 The shared table hears every device. A **local player** has a map of its own, fed by one device, and its actions arrive prefixed, as `p2:jump`:
 
+<!-- generated: snippet examples/guide/app/src/input.rs#players -->
+
 ```rust
-InputActions::new(BINDINGS)?
+let actions = InputActions::new(BINDINGS)?
     .player(1, r#"{"device": "pad:1"}"#)?
-    .player(2, r#"{"device": "pad:2"}"#)?
+    .player(2, r#"{"device": "pad:2"}"#)?;
 ```
+
+<!-- /generated -->
 
 `pad:<n>` is the nth gamepad in the order they connected, so you never handle platform gamepad ids. A player without `bindings` of its own uses the shared table. In the game engine, an entity with the component `"controls": 2` is driven by player 2. Run `cargo run -p bones-kernel --example platformer --features area,game-input,devtools -- duo` with two gamepads to see it.
 

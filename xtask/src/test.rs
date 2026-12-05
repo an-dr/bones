@@ -28,7 +28,7 @@ const STANDALONE_CRATES: [&str; 2] = [
 /// must exist before cargo test runs -- a missing one fails the test rather
 /// than skipping it. Each builds to its own
 /// `target/wasm32-wasip2/release/<name>.wasm`.
-const FIXTURES: [&str; 9] = [
+const FIXTURES: [&str; 11] = [
     "examples/extensions/hello-demo",
     "examples/extensions/keyecho-demo",
     "examples/extensions/sprite-demo",
@@ -41,6 +41,10 @@ const FIXTURES: [&str; 9] = [
     // the output identical whether or not those tests run.
     "examples/extensions/dashboard-demo",
     "examples/extensions/metrics-demo",
+    // The user guide's guest code blocks: built so that one which stops
+    // compiling fails here, and the extension also backs the guide-app test.
+    "examples/guide/extension",
+    "examples/guide/guest",
 ];
 
 pub fn run() -> Result {

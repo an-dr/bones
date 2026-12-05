@@ -34,12 +34,19 @@ cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
 
 Move a slider, close the window, run it again: the volume is where you left it. Loading and playing an effect from code is two messages:
 
-```rust
-use bones_kernel::messages::audio::{LoadSound, PlaySound};
+<!-- generated: snippet examples/guide/guest/src/audio.rs#play -->
 
-bus::publish(&LoadSound { id: 1, bytes: include_bytes!("hit.wav") });
+```rust
+use bones_messages::audio::{LoadSound, PlaySound};
+
+bus::publish(&LoadSound {
+    id: 1,
+    bytes: include_bytes!("hit.wav"),
+});
 bus::publish(&PlaySound { id: 1, volume: 0.8 });
 ```
+
+<!-- /generated -->
 
 ## How to
 
@@ -116,13 +123,17 @@ Building a kernel is two decisions, and they are independent:
 
 The builder calls read like a description of the program:
 
+<!-- generated: snippet examples/guide/app/src/composing.rs#chain -->
+
 ```rust
 Kernel::new()
-    .window("Notes", 900, 600)   // a window and the renderer that draws into it
-    .ui()                        // desktop widgets
+    .window("Notes", 900, 600) // a window and the renderer that draws into it
+    .ui() // desktop widgets
     .module(Tray::new(logger, icon, "Notes")) // any module, built in or yours
-    .run()?;                     // the frame loop, until the window closes
+    .run()?; // the frame loop, until the window closes
 ```
+
+<!-- /generated -->
 
 Order matters in one way: modules draw in the order they are registered and are offered input in reverse, so the last one composed draws on top and sees input first.
 
@@ -130,11 +141,18 @@ Order matters in one way: modules draw in the order they are registered and are 
 
 `bones-develop new` writes a working composition in `app/src/app.rs`. To start from nothing, a window with desktop widgets is three calls:
 
+<!-- generated: snippet examples/guide/app/src/composing.rs#hello -->
+
 ```rust
 fn main() -> bones_kernel::Result<()> {
-    bones_kernel::Kernel::new().window("Hello", 800, 600).ui().run()
+    bones_kernel::Kernel::new()
+        .window("Hello", 800, 600)
+        .ui()
+        .run()
 }
 ```
+
+<!-- /generated -->
 
 Then add your own module (below) and publish a widget tree from it ([widget UI](ui.md)).
 
@@ -143,6 +161,8 @@ Then add your own module (below) and publish a widget tree from it ([widget UI](
 ### Write your own module
 
 A module is a type that implements `Module` (its name and setup) and `Handler` (what it does with each message). This one opens a menu when the `menu` action is pressed, trimmed from the [slots example](../../../crates/bones-kernel/examples/slots.rs):
+
+<!-- generated: snippet examples/guide/app/src/composing.rs#module -->
 
 ```rust
 use bones_kernel::bus::{Bus, Envelope, Handler, Module, ModuleContext};
@@ -153,18 +173,27 @@ use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 const NAME: &str = "menu";
 
 #[derive(Default)]
-struct Menu { bus: Option<Bus> }
+struct Menu {
+    bus: Option<Bus>,
+}
 
 impl Menu {
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope { topic: M::TOPIC.into(), sender: NAME.into(), correlation: None, payload: message.encode() });
+            bus.publish(Envelope {
+                topic: M::TOPIC.into(),
+                sender: NAME.into(),
+                correlation: None,
+                payload: message.encode(),
+            });
         }
     }
 }
 
 impl Module for Menu {
-    fn name(&self) -> &str { NAME }
+    fn name(&self) -> &str {
+        NAME
+    }
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         self.bus = ctx.get_service::<Bus>().cloned(); // to publish later
@@ -178,11 +207,16 @@ impl Handler for Menu {
         if envelope.topic == Pressed::TOPIC
             && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
         {
-            self.publish(&Show { screen: NAME, document: MENU });
+            self.publish(&Show {
+                screen: NAME,
+                document: MENU,
+            });
         }
     }
 }
 ```
+
+<!-- /generated -->
 
 Register it with `.module(Menu::default())`. Its name is its bus endpoint: other parts can send to it, and an area or a state stack can name it as their controller.
 
@@ -272,6 +306,8 @@ Input comes the other way. The platform turns each operating-system event into a
 
 A rectangle that follows the arrow keys, in a WASM extension:
 
+<!-- generated: snippet examples/guide/extension/src/lib.rs#rectangle -->
+
 ```rust
 use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 
@@ -292,17 +328,44 @@ impl Guest for Extension {
 
     fn on_message(topic: String, _sender: String, payload: Vec<u8>) -> Option<Vec<u8>> {
         if let Ok(Inbound::KeyDown(key)) = Inbound::decode(&topic, &payload) {
-            let step = match key.key { "Left" => -10, "Right" => 10, _ => 0 };
+            let step = match key.key {
+                "Left" => -10,
+                "Right" => 10,
+                _ => 0,
+            };
             X.fetch_add(step, Relaxed);
         }
         None
     }
 
     fn on_tick(_dt: f32) {
-        bus::publish(&Clear { r: 20, g: 20, b: 30, a: 255 });
+        bus::publish(&Clear {
+            r: 20,
+            g: 20,
+            b: 30,
+            a: 255,
+        });
         let x = X.load(Relaxed);
-        bus::publish(&DrawRect { x, y: 200, w: 40, h: 40, filled: true, color: (240, 200, 80, 255), layer: 0, screen_space: false });
-        bus::publish(&DrawText { text: "arrows move", x: 10, y: 10, size: 16, color: (255, 255, 255, 255), layer: 1, screen_space: true, align: TextAlign::Left });
+        bus::publish(&DrawRect {
+            x,
+            y: 200,
+            w: 40,
+            h: 40,
+            filled: true,
+            color: (240, 200, 80, 255),
+            layer: 0,
+            screen_space: false,
+        });
+        bus::publish(&DrawText {
+            text: "arrows move",
+            x: 10,
+            y: 10,
+            size: 16,
+            color: (255, 255, 255, 255),
+            layer: 1,
+            screen_space: true,
+            align: TextAlign::Left,
+        });
     }
 
     fn shutdown() {}
@@ -311,7 +374,9 @@ impl Guest for Extension {
 bones_messages::guest::export!(Extension);
 ```
 
-The [sprite-demo](../../../examples/extensions/sprite-demo/README.md) adds a sprite, rotation, tint, and layers; the [keyecho-demo](../../../examples/extensions/keyecho-demo/README.md) logs every kind of input event.
+<!-- /generated -->
+
+[Testing an extension](../tools/testing.md#try-it) checks this one without a window. The [sprite-demo](../../../examples/extensions/sprite-demo/README.md) adds a sprite, rotation, tint, and layers; the [keyecho-demo](../../../examples/extensions/keyecho-demo/README.md) logs every kind of input event.
 
 ## How to
 
@@ -454,21 +519,33 @@ It builds the application at 1.0.0 and 1.1.0, installs 1.0.0, and publishes 1.1.
 
 The application fixes who it is and where its releases come from when it builds the kernel:
 
+<!-- generated: snippet examples/guide/app/src/install.rs#compose -->
+
 ```rust
 use bones_kernel::install::{AppIdentity, InstallConfig, ReleaseSource};
 
 const IDENTITY: AppIdentity = AppIdentity {
-    install_dir_name: ".myapp",          // under the user's home
+    install_dir_name: ".myapp",           // under the user's home
     install_env_var: "MYAPP_INSTALL_DIR", // overrides that location
     launcher_stem: "myapp",               // what users run
     app_stem: "myapp-app",                // inside each version folder
 };
 
-let source = ReleaseSource::GitHub { owner: "me".into(), repo: "myapp".into(), app: "myapp".into() };
+let source = ReleaseSource::GitHub {
+    owner: "me".into(),
+    repo: "myapp".into(),
+    app: "myapp".into(),
+};
 Kernel::new()
-    .install(InstallConfig::new(IDENTITY, source, env!("CARGO_PKG_VERSION")))
+    .install(InstallConfig::new(
+        IDENTITY,
+        source,
+        env!("CARGO_PKG_VERSION"),
+    ))
     .run()?;
 ```
+
+<!-- /generated -->
 
 ### Write the launcher
 
@@ -478,14 +555,24 @@ The launcher is a few lines around `bones_execs::launcher::run`, which picks the
 
 Publish `install/request` with an action and your own id; the answer comes back on `install/result` with the same id, once the work off the frame thread finishes:
 
-```rust
-use bones_kernel::messages::install::{Action, Request};
+<!-- generated: snippet examples/guide/guest/src/install.rs#request -->
 
-bus::publish(&Request { request_id: 1, action: Action::Check });
+```rust
+use bones_messages::install::{Action, Request};
+
+bus::publish(&Request {
+    request_id: 1,
+    action: Action::Check,
+});
 // install/result, id 1: Outcome::Available { version } → ask the player, then
-bus::publish(&Request { request_id: 2, action: Action::Stage });
+bus::publish(&Request {
+    request_id: 2,
+    action: Action::Stage,
+});
 // install/result, id 2: Outcome::Staged { version } → "restart to update"
 ```
+
+<!-- /generated -->
 
 A guest chooses only the action. The release URL, the identity, and the registration are fixed by the application, so an extension cannot make it install an arbitrary binary.
 
@@ -577,18 +664,27 @@ Granting these capabilities is the application's decision: the module is off unl
 
 Ask for a file from a Rust extension, then pick its reply out of the broadcast:
 
+<!-- generated: snippet examples/guide/guest/src/os.rs#ask -->
+
 ```rust
 use bones_messages::os::{Action, Reply, Request};
 
 bus::subscribe::<Reply>();
-bus::publish(&Request { request_id: 7, action: Action::PickFile, value: "Open a level" });
+bus::publish(&Request {
+    request_id: 7,
+    action: Action::PickFile,
+    value: "Open a level",
+});
 
 // in on_message, for os/reply:
-let reply = Reply::decode(&payload)?;
-if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
-    let path = reply.value; // the chosen file
+if let Ok(reply) = Reply::decode(payload) {
+    if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
+        let path = reply.value; // the chosen file
+    }
 }
 ```
+
+<!-- /generated -->
 
 A cancelled dialog answers with `accepted: false` and no error.
 
@@ -666,16 +762,26 @@ The claim uses no bus and no window, which is what lets it run before `Kernel::n
 
 ## Try it
 
-```rust
-use std::time::Duration;
-use bones_kernel::instance::{claim, Claim, Handoff};
+<!-- generated: snippet examples/guide/app/src/single_instance.rs#claim -->
 
-let handoff = Handoff { args: std::env::args().skip(1).collect(), cwd: std::env::current_dir()? };
+```rust
+use bones_kernel::instance::{claim, Claim, Handoff};
+use std::time::Duration;
+
+let handoff = Handoff {
+    args: std::env::args().skip(1).collect(),
+    cwd: std::env::current_dir()?,
+};
 match claim("myapp", handoff, Duration::from_secs(2))? {
     Claim::HandedOff => return Ok(()),
-    Claim::Primary(primary) => Kernel::new().window("myapp", 800, 600).single_instance(primary).run()?,
+    Claim::Primary(primary) => Kernel::new()
+        .window("myapp", 800, 600)
+        .single_instance(primary)
+        .run()?,
 }
 ```
+
+<!-- /generated -->
 
 Run it twice: the second run exits at once, and the first one comes to the front and publishes `instance/launched` with the second run's arguments.
 
@@ -743,24 +849,44 @@ Two options change what closing does: `close_to_tray` hides the window instead o
 
 ## Try it
 
+<!-- generated: snippet examples/guide/app/src/tray.rs#compose -->
+
 ```rust
 use bones_kernel::tray::Tray;
 
 Kernel::new()
     .window("App", 900, 600)
-    .module(Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App").close_to_tray(true))
+    .module(
+        Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App")
+            .close_to_tray(true),
+    )
     .run()?;
 ```
 
+<!-- /generated -->
+
 Then publish a menu and handle the choice:
 
-```rust
-use bones_messages::tray::{Item, ItemKind, Menu, Selected};
+<!-- generated: snippet examples/guide/guest/src/tray.rs#menu -->
 
-let entry = |id, label| Item { id, label, kind: ItemKind::Action, checked: false, enabled: true };
-bus::publish(&Menu { tooltip: "App", items: vec![entry("show", "Show"), entry("quit", "Quit")] });
+```rust
+use bones_messages::tray::{Item, ItemKind, Menu};
+
+let entry = |id, label| Item {
+    id,
+    label,
+    kind: ItemKind::Action,
+    checked: false,
+    enabled: true,
+};
+bus::publish(&Menu {
+    tooltip: "App",
+    items: vec![entry("show", "Show"), entry("quit", "Quit")],
+});
 // on tray/selected: "show" raises the window, "quit" exits
 ```
+
+<!-- /generated -->
 
 ## How to
 
@@ -837,14 +963,16 @@ The same tree works from two places: a native module hands it over in Rust throu
 
 The notes demo is a text field, an Add button, and the notes so far. From a WASM extension:
 
+<!-- generated: snippet examples/guide/guest/src/ui.rs#notes -->
+
 ```rust
 use bones_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_messages::ui::{Layout, Node, Root, Spec};
+use bones_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
 
-fn on_tick(_dt: f32) {
+fn on_tick(state: &State) {
     let mut widgets = vec![
         TextEdit::new(state.input.clone()).node(INPUT_ID),
         Button::new("Add").node(ADD_ID),
@@ -852,17 +980,28 @@ fn on_tick(_dt: f32) {
     for note in &state.notes {
         widgets.push(Label { text: note.clone() }.node(0));
     }
-    bus::publish(&Spec { root: Root::Window { title: "notes".into() }, body: Node::container(Layout::Vertical, widgets) });
+    bus::publish(&Spec {
+        root: Root::Window {
+            title: "notes".into(),
+        },
+        body: Node::container(Layout::Vertical, widgets),
+    });
 }
 
-fn on_message(topic: String, _sender: String, payload: Vec<u8>) {
-    match Inbound::decode(&topic, &payload) {
-        Ok(Inbound::Changed(changed)) if changed.id == INPUT_ID => state.input = changed.text.to_string(),
-        Ok(Inbound::Clicked(clicked)) if clicked.id == ADD_ID => state.notes.push(std::mem::take(&mut state.input)),
+fn on_message(state: &mut State, topic: &str, payload: &[u8]) {
+    match Inbound::decode(topic, payload) {
+        Ok(Inbound::Changed(changed)) if changed.id == INPUT_ID => {
+            state.input = changed.text.to_string()
+        }
+        Ok(Inbound::Clicked(clicked)) if clicked.id == ADD_ID => {
+            state.notes.push(std::mem::take(&mut state.input))
+        }
         _ => {}
     }
 }
 ```
+
+<!-- /generated -->
 
 Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../extensions/egui-app.md) follows one click through the engine.
 
@@ -872,25 +1011,43 @@ Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../ext
 
 Implement `UiView` — events in, a tree out — and register it as a module with `ViewModule`:
 
+<!-- generated: snippet examples/guide/app/src/ui.rs#view -->
+
 ```rust
-use bones_kernel::messages::ui::{kinds::Label, Root, Spec};
+use bones_kernel::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
 use bones_kernel::ui::{Event, Frame, UiView, ViewModule};
 
 #[derive(Default)]
-struct Counter { clicks: u32 }
+struct Counter {
+    clicks: u32,
+}
 
 impl UiView for Counter {
     fn on_event(&mut self, event: Event) {
-        if let Event::Clicked { .. } = event { self.clicks += 1; }
+        if let Event::Clicked { .. } = event {
+            self.clicks += 1;
+        }
     }
 
     fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
-        Spec { root: Root::Screen, body: Label { text: self.clicks.to_string() }.node(0) }
+        Spec {
+            root: Root::Screen,
+            body: Label {
+                text: self.clicks.to_string(),
+            }
+            .node(0),
+        }
     }
 }
 
-Kernel::new().window("Counter", 640, 480).ui().module(ViewModule::new("app", Counter::default())).run()?;
+Kernel::new()
+    .window("Counter", 640, 480)
+    .ui()
+    .module(ViewModule::new("app", Counter::default()))
+    .run()?;
 ```
+
+<!-- /generated -->
 
 Through `frame`, a view can also show dialogs, upload images, and set the interface zoom and the light or dark theme.
 
@@ -1009,13 +1166,20 @@ examples/extensions/dashboard-demo/dist/extension-host
 
 A dashboard page shows numbers another extension publishes, and asks for history when you click. The extension opens its page in `init`:
 
+<!-- generated: snippet examples/guide/guest/src/web.rs#open -->
+
 ```rust
 use bones_messages::guest::bindings::bones::extension::host_api::subscribe;
 use bones_messages::web::{Command, OpenPanel, PanelSource};
 
 subscribe("web/*"); // every web/* event, a prefix pattern
-bus::web(&Command::Open(OpenPanel { panel: "main", source: PanelSource::Html(PAGE) }))?;
+bus::web(&Command::Open(OpenPanel {
+    panel: "main",
+    source: PanelSource::Html(PAGE),
+}))?;
 ```
+
+<!-- /generated -->
 
 and the page talks back with `window.ipc.postMessage` and listens for `bones-message` events:
 
@@ -1098,12 +1262,16 @@ Hotkeys, overlays, and menus belong to the guest that asked for them, and are re
 
 Compose it before the guest host, so guests can query it during their own `init`:
 
+<!-- generated: snippet examples/guide/app/src/window_manager.rs#compose -->
+
 ```rust
 use bones_kernel::window_manager::{native_backend, WindowManager};
 
-let kernel = bones_kernel::Kernel::new()
-    .module(WindowManager::new(logger.clone(), native_backend()));
+let kernel =
+    bones_kernel::Kernel::new().module(WindowManager::new(logger.clone(), native_backend()));
 ```
+
+<!-- /generated -->
 
 Then, from a Lua guest, ask what is open:
 

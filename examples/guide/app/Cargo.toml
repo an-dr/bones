@@ -1,0 +1,31 @@
+[package]
+name = "guide-app"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# The native code blocks of the user guide. Each page's examples sit in a
+# module of their own between `// guide: <region>` markers, and
+# `cargo xtask guide` copies them into the page; building this crate in the
+# workspace is what keeps them compiling.
+[dependencies]
+bones-kernel = { path = "../../../crates/bones-kernel", features = [
+    "tray",
+    "window-manager",
+    "instance",
+    "install",
+    "lua",
+    "wasm",
+    "area",
+    "game-ui",
+    "game-input",
+    "game-effects",
+    "game-states",
+    "game-inspector",
+] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+bones-test = { path = "../../../crates/bones-test" }

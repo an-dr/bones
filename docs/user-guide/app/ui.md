@@ -24,14 +24,16 @@ The same tree works from two places: a native module hands it over in Rust throu
 
 The notes demo is a text field, an Add button, and the notes so far. From a WASM extension:
 
+<!-- generated: snippet examples/guide/guest/src/ui.rs#notes -->
+
 ```rust
 use bones_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_messages::ui::{Layout, Node, Root, Spec};
+use bones_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
 
-fn on_tick(_dt: f32) {
+fn on_tick(state: &State) {
     let mut widgets = vec![
         TextEdit::new(state.input.clone()).node(INPUT_ID),
         Button::new("Add").node(ADD_ID),
@@ -39,17 +41,28 @@ fn on_tick(_dt: f32) {
     for note in &state.notes {
         widgets.push(Label { text: note.clone() }.node(0));
     }
-    bus::publish(&Spec { root: Root::Window { title: "notes".into() }, body: Node::container(Layout::Vertical, widgets) });
+    bus::publish(&Spec {
+        root: Root::Window {
+            title: "notes".into(),
+        },
+        body: Node::container(Layout::Vertical, widgets),
+    });
 }
 
-fn on_message(topic: String, _sender: String, payload: Vec<u8>) {
-    match Inbound::decode(&topic, &payload) {
-        Ok(Inbound::Changed(changed)) if changed.id == INPUT_ID => state.input = changed.text.to_string(),
-        Ok(Inbound::Clicked(clicked)) if clicked.id == ADD_ID => state.notes.push(std::mem::take(&mut state.input)),
+fn on_message(state: &mut State, topic: &str, payload: &[u8]) {
+    match Inbound::decode(topic, payload) {
+        Ok(Inbound::Changed(changed)) if changed.id == INPUT_ID => {
+            state.input = changed.text.to_string()
+        }
+        Ok(Inbound::Clicked(clicked)) if clicked.id == ADD_ID => {
+            state.notes.push(std::mem::take(&mut state.input))
+        }
         _ => {}
     }
 }
 ```
+
+<!-- /generated -->
 
 Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../extensions/egui-app.md) follows one click through the engine.
 
@@ -59,25 +72,43 @@ Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../ext
 
 Implement `UiView` — events in, a tree out — and register it as a module with `ViewModule`:
 
+<!-- generated: snippet examples/guide/app/src/ui.rs#view -->
+
 ```rust
-use bones_kernel::messages::ui::{kinds::Label, Root, Spec};
+use bones_kernel::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
 use bones_kernel::ui::{Event, Frame, UiView, ViewModule};
 
 #[derive(Default)]
-struct Counter { clicks: u32 }
+struct Counter {
+    clicks: u32,
+}
 
 impl UiView for Counter {
     fn on_event(&mut self, event: Event) {
-        if let Event::Clicked { .. } = event { self.clicks += 1; }
+        if let Event::Clicked { .. } = event {
+            self.clicks += 1;
+        }
     }
 
     fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
-        Spec { root: Root::Screen, body: Label { text: self.clicks.to_string() }.node(0) }
+        Spec {
+            root: Root::Screen,
+            body: Label {
+                text: self.clicks.to_string(),
+            }
+            .node(0),
+        }
     }
 }
 
-Kernel::new().window("Counter", 640, 480).ui().module(ViewModule::new("app", Counter::default())).run()?;
+Kernel::new()
+    .window("Counter", 640, 480)
+    .ui()
+    .module(ViewModule::new("app", Counter::default()))
+    .run()?;
 ```
+
+<!-- /generated -->
 
 Through `frame`, a view can also show dialogs, upload images, and set the interface zoom and the light or dark theme.
 

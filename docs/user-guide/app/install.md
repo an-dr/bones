@@ -35,21 +35,33 @@ It builds the application at 1.0.0 and 1.1.0, installs 1.0.0, and publishes 1.1.
 
 The application fixes who it is and where its releases come from when it builds the kernel:
 
+<!-- generated: snippet examples/guide/app/src/install.rs#compose -->
+
 ```rust
 use bones_kernel::install::{AppIdentity, InstallConfig, ReleaseSource};
 
 const IDENTITY: AppIdentity = AppIdentity {
-    install_dir_name: ".myapp",          // under the user's home
+    install_dir_name: ".myapp",           // under the user's home
     install_env_var: "MYAPP_INSTALL_DIR", // overrides that location
     launcher_stem: "myapp",               // what users run
     app_stem: "myapp-app",                // inside each version folder
 };
 
-let source = ReleaseSource::GitHub { owner: "me".into(), repo: "myapp".into(), app: "myapp".into() };
+let source = ReleaseSource::GitHub {
+    owner: "me".into(),
+    repo: "myapp".into(),
+    app: "myapp".into(),
+};
 Kernel::new()
-    .install(InstallConfig::new(IDENTITY, source, env!("CARGO_PKG_VERSION")))
+    .install(InstallConfig::new(
+        IDENTITY,
+        source,
+        env!("CARGO_PKG_VERSION"),
+    ))
     .run()?;
 ```
+
+<!-- /generated -->
 
 ### Write the launcher
 
@@ -59,14 +71,24 @@ The launcher is a few lines around `bones_execs::launcher::run`, which picks the
 
 Publish `install/request` with an action and your own id; the answer comes back on `install/result` with the same id, once the work off the frame thread finishes:
 
-```rust
-use bones_kernel::messages::install::{Action, Request};
+<!-- generated: snippet examples/guide/guest/src/install.rs#request -->
 
-bus::publish(&Request { request_id: 1, action: Action::Check });
+```rust
+use bones_messages::install::{Action, Request};
+
+bus::publish(&Request {
+    request_id: 1,
+    action: Action::Check,
+});
 // install/result, id 1: Outcome::Available { version } → ask the player, then
-bus::publish(&Request { request_id: 2, action: Action::Stage });
+bus::publish(&Request {
+    request_id: 2,
+    action: Action::Stage,
+});
 // install/result, id 2: Outcome::Staged { version } → "restart to update"
 ```
+
+<!-- /generated -->
 
 A guest chooses only the action. The release URL, the identity, and the registration are fixed by the application, so an extension cannot make it install an arbitrary binary.
 

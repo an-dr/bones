@@ -133,11 +133,19 @@ An entity with `"controls": 2` hears local player 2's actions instead of the sha
 
 A behaviour is a Rust type that implements `Behaviour`. This one, from a real game, dashes toward the target now and then:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#dash -->
+
 ```rust
 use bones_kernel::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
-pub struct Dash { speed: f32, cooldown: f32, wait: f32, remaining: f32, direction: (f32, f32) }
+pub struct Dash {
+    speed: f32,
+    cooldown: f32,
+    wait: f32,
+    remaining: f32,
+    direction: (f32, f32),
+}
 
 impl Behaviour for Dash {
     // The component's value; an error fails the area check.
@@ -167,14 +175,25 @@ impl Behaviour for Dash {
             });
         }
     }
+
+    // What the inspector shows for this entity.
+    fn inspect(&self) -> serde_json::Value {
+        serde_json::json!({"cooldown": self.wait, "dashing": self.remaining > 0.0})
+    }
 }
 ```
 
+<!-- /generated -->
+
 Register it on the engine, then use it in data as `"dash": {"speed": 300}`:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#register -->
+
 ```rust
-GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?
+let engine = GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?;
 ```
+
+<!-- /generated -->
 
 Registering a built-in name replaces the built-in. Beyond `tick`, a behaviour may implement `attach`, `on_event` for named events, `on_hit`, `phase`, `priority`, `moves` (stop the entity whenever nothing is proposed), and `inspect`, which is what the [inspector](inspector.md) shows of it: return its state, such as a cooldown, and debugging becomes looking.
 

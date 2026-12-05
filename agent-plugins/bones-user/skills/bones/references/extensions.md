@@ -123,6 +123,8 @@ end
 function shutdown() end
 ```
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#host -->
+
 ```rust
 use bones_kernel::lua::LuaHost;
 
@@ -130,18 +132,24 @@ let lua = LuaHost::new(logger.clone()).guests_dir("guests");
 Kernel::new().module(lua).run()?;
 ```
 
+<!-- /generated -->
+
 ## How to
 
 ### Reload after an edit
 
 The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or your own file watcher:
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#reload -->
+
 ```rust
 let lua = LuaHost::new(logger.clone()).guests_dir("guests");
-let control = lua.control();   // cheap to clone; drives the same host
-// later, on F5:
+let control = lua.control(); // cheap to clone; drives the same host
+                             // later, on F5:
 control.reload_all();
 ```
+
+<!-- /generated -->
 
 A guest whose replacement fails to load keeps running as it was. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
 
@@ -195,13 +203,17 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 
 ### Keep a guest away from the desktop
 
+<!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
+
 ```rust
 use bones_kernel::lua::Permissions;
 
-LuaHost::new(logger.clone())
+let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
     .permissions("greeter", Permissions::deny(["os/*"]));
 ```
+
+<!-- /generated -->
 
 To let the user decide what a guest may do, pair it with `bones_kernel::consent`, which turns the user's answers into that deny-list.
 
@@ -266,6 +278,8 @@ bones-develop dev
 
 Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
 
+<!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
+
 ```rust
 use bones_messages::guest::{bus, Guest};
 use bones_messages::tick::Tick;
@@ -273,14 +287,25 @@ use bones_messages::tick::Tick;
 struct Extension;
 
 impl Guest for Extension {
-    fn init() { bus::subscribe::<Tick>(); }
+    fn init() {
+        bus::subscribe::<Tick>(); // on_tick runs only when subscribed
+    }
+
+    fn on_tick(_dt: f32) {
+        // runs every frame
+    }
+
+    fn on_message(_topic: String, _sender: String, _payload: Vec<u8>) -> Option<Vec<u8>> {
+        None
+    }
+
     fn shutdown() {}
-    fn on_tick(dt: f32) { /* runs every frame */ }
-    fn on_message(_topic: String, _sender: String, _payload: Vec<u8>) -> Option<Vec<u8>> { None }
 }
 
 bones_messages::guest::export!(Extension);
 ```
+
+<!-- /generated -->
 
 ## How to
 
@@ -305,6 +330,8 @@ Return `Some(reply)` from `on_message`: a direct `send` from another extension o
 
 ### Host extensions in your application
 
+<!-- generated: snippet examples/guide/app/src/wasm.rs#host -->
+
 ```rust
 Kernel::new()
     .window("App", 800, 600)
@@ -313,15 +340,23 @@ Kernel::new()
     .run()?;
 ```
 
+<!-- /generated -->
+
 The folder is scanned recursively; each `.wasm` is one extension named by its file stem. Without `startup_extension`, every extension found starts. `required_extension` fails the build when an extension is missing or does not start, for an application that is nothing without it.
 
 ### Keep a plugin away from the desktop
 
+<!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
+
 ```rust
 use bones_kernel::wasm::Permissions;
 
-.extension_permissions("plugin", Permissions::deny(["os/*", "install/*"]))
+let kernel = Kernel::new()
+    .extensions_dir("extensions")
+    .extension_permissions("plugin", Permissions::deny(["os/*", "install/*"]));
 ```
+
+<!-- /generated -->
 
 ### Raise a budget
 

@@ -14,9 +14,16 @@ You reach it two ways: an **overlay** you toggle in the game, and **direct sends
 
 Add it with game-ui, which draws its panel:
 
+<!-- generated: snippet examples/guide/app/src/inspector.rs#compose -->
+
 ```rust
-let engine = GameEngine::new().areas(areas).ui().inspector(Inspector::new());
+let engine = GameEngine::new()
+    .areas(areas)
+    .ui()
+    .inspector(Inspector::new());
 ```
+
+<!-- /generated -->
 
 Run the game, press F4, and move the cursor over an entity: a box marks it and a panel lists what it carries and what drives it. Press F4 again to hide it.
 
@@ -26,11 +33,16 @@ Run the game, press F4, and move the cursor over an entity: a box marks it and a
 
 Return it from `inspect`:
 
+<!-- generated: snippet examples/guide/app/src/gameplay.rs#inspect -->
+
 ```rust
+// What the inspector shows for this entity.
 fn inspect(&self) -> serde_json::Value {
     serde_json::json!({"cooldown": self.wait, "dashing": self.remaining > 0.0})
 }
 ```
+
+<!-- /generated -->
 
 ### Ask from a test or a tool
 

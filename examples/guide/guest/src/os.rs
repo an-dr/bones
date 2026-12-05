@@ -1,0 +1,26 @@
+//! docs/user-guide/app/os.md
+
+use bones_messages::guest::bus;
+use bones_messages::DecodeMessage;
+
+const MY_NAME: &str = "editor";
+
+fn ask(payload: &[u8]) {
+    // guide: ask
+    use bones_messages::os::{Action, Reply, Request};
+
+    bus::subscribe::<Reply>();
+    bus::publish(&Request {
+        request_id: 7,
+        action: Action::PickFile,
+        value: "Open a level",
+    });
+
+    // in on_message, for os/reply:
+    if let Ok(reply) = Reply::decode(payload) {
+        if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
+            let path = reply.value; // the chosen file
+        }
+    }
+    // guide: end
+}

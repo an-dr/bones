@@ -29,13 +29,20 @@ examples/extensions/dashboard-demo/dist/extension-host
 
 A dashboard page shows numbers another extension publishes, and asks for history when you click. The extension opens its page in `init`:
 
+<!-- generated: snippet examples/guide/guest/src/web.rs#open -->
+
 ```rust
 use bones_messages::guest::bindings::bones::extension::host_api::subscribe;
 use bones_messages::web::{Command, OpenPanel, PanelSource};
 
 subscribe("web/*"); // every web/* event, a prefix pattern
-bus::web(&Command::Open(OpenPanel { panel: "main", source: PanelSource::Html(PAGE) }))?;
+bus::web(&Command::Open(OpenPanel {
+    panel: "main",
+    source: PanelSource::Html(PAGE),
+}))?;
 ```
+
+<!-- /generated -->
 
 and the page talks back with `window.ipc.postMessage` and listens for `bones-message` events:
 

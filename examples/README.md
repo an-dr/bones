@@ -7,6 +7,8 @@ Two groups show guest behavior and native application composition:
 - [extensions/](extensions/) — WASM components loaded by a repository example host.
 - [embedding/](embedding/) — applications that link `bones-kernel` and choose their own modules.
 
+The user guide's own code blocks are compiled in [guide/](guide/README.md).
+
 Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete extension, and the place to start if you are writing your own.
 
 ## Extensions
