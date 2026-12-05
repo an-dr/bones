@@ -24,6 +24,7 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 
 - `cargo xtask doctor` names a missing prerequisite and how to install it. SDL builds from source, so cmake and a C compiler are needed.
 - For code or build changes, run focused tests while working, then `cargo xtask test` once at the end: formatting, clippy with warnings denied, both feature sets, the kernel without `wasm`, the standalone crates, and the rustdoc build ([docs/developer-guide/contributing/testing.md](../../../../docs/developer-guide/contributing/testing.md)).
+- For a change a user of bones can see — a builder call, a component, a field, a default, a topic, a behaviour — update its user guide page before you report it done, then run `cargo xtask plugin-docs`. A change is not done while its page describes the old behaviour ([Document a change](#document-a-change)).
 - For a change anyone can see, look before you report: drive each state it touches with input, capture it (`bones-develop screenshot`, the MCP `screenshot` tool, or `bones-test`'s rendered `App`), and open the image. A passing test does not replace looking. If a state cannot be driven or captured, that gap is part of the change to fix ([references/invariants.md](references/invariants.md)).
 - For documentation-only changes, run the relevant Markdown and link checks; skip the workspace unit tests. Agent instructions are not documentation: a change to `agent-plugins/` also runs `cargo xtask plugins` and, when it changes the rules or MCP configuration a new project receives, the `bones-develop` tests.
 - Generated files are checked for staleness by tests. After changing a source, run its generator and commit both: `wire-format`, `vectors`, `ts-codec`, and `plugin-docs`, which copies the user guide into the `bones-user` plugin. `cargo xtask plugins` checks the agent plugins.
@@ -33,7 +34,9 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 The documentation has two audiences, and a page has one ([docs/developer-guide/documentation.md](../../../../docs/developer-guide/documentation.md)): the user guide for people building on bones, the developer guide for people changing it. Read that page before writing documentation.
 
 - A change a user can see updates its user guide page in the same change. The page's reference tables are the only place a module's fields, defaults, and topics appear; the crate README keeps what working on the crate needs and links to the page.
-- A new module, tool, or extension host gets a user guide page in the shape that page describes — the idea, try it, how to, reference, limits, go deeper — a row in `docs/user-guide/index.md`, and a place in a topic of `xtask/src/plugin_docs.rs`; the tests fail until it has one.
+- A new module, tool, or extension host gets a user guide page in the shape that page describes — the idea, try it, how to, reference, limits, go deeper — a row in `docs/user-guide/index.md`, and a place in a topic of `xtask/src/plugin_docs.rs`.
+- The workspace tests fail when a core topic, endpoint, or `bones-kernel` feature is named on no guide page, and when the plugin's copy of the guide is stale. CI warns when commits change user-facing code but no guide page (`cargo xtask check-docs <range>`); answer the warning with the page, or with the reason no page changes.
+- In your summary of the change, name the guide pages you changed, or say why none needed to.
 - Take every code block from an example or a test that runs, and check every name in it against the code.
 - How the engine works, and why, goes in the developer guide: architecture, a design document, or an ADR.
 - An image sits beside its page in a folder named after it; only the root README's images are in `docs/README/`.
