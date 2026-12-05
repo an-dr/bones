@@ -1,0 +1,88 @@
+# Audio
+
+Sound effects and music by message. You load a sound once under an id and play it by that id; music loops on its own track; a mixer of buses with saved volumes, sounds placed in the world, and music that ducks under dialogue come for free.
+
+**Kernel feature:** `audio` (default) · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-kernel/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
+
+## The idea
+
+Like drawing, sound is something you *ask for*: your code never opens a device or decodes a file. Two kinds of sound behave differently because they are used differently:
+
+- **Effects** — loaded once, played many times, each play fire-and-forget: a footstep, a hit.
+- **Music** — one track at a time, looping; starting another replaces it.
+
+Every sound plays on a **bus**: `sfx`, `music`, or `voice`, all under `master`. A player turns buses down separately, and the module remembers their volumes itself, so every application has persistent volume settings without writing that code.
+
+Every volume is **linear amplitude**: `0.0` silent, `1.0` full. Not decibels.
+
+Failures are quiet. An unknown id or a file that will not decode plays nothing and stops nothing: a game without sound is diminished, a game that stops is broken.
+
+## Try it
+
+The settings example is three sliders bound to the master, music, and sfx buses:
+
+```sh
+cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
+```
+
+Move a slider, close the window, run it again: the volume is where you left it. Loading and playing an effect from code is two messages:
+
+```rust
+use bones_kernel::messages::audio::{LoadSound, PlaySound};
+
+bus.publish(&LoadSound { id: 1, bytes: include_bytes!("hit.wav") });
+bus.publish(&PlaySound { id: 1, volume: 0.8 });
+```
+
+## How to
+
+### Play music
+
+`PlayMusic { id, volume }` loops a loaded sound on the music bus; `StopMusic` ends it and `SetMusicVolume` changes it. An area's `music` field does this for you while the area is loaded ([area](../game-engine/area.md)).
+
+### Build a volume screen
+
+Set a bus with `audio/set-bus { volume, muted, bus }`. The module announces each bus as `audio/bus` at start and after every change, so a settings screen shows whatever is current by listening. That is the whole [settings example](../../../crates/bones-kernel/examples/settings.rs).
+
+### Place a sound in the world
+
+`audio/play-at { id, volume, x, y, range }` plays a sound from a world position: quieter with distance from the listener, silent at `range`, and panned to its side. `audio/set-listener` says where the world is heard from; the game engine moves it with the camera, and an area's `hearing` sets how far its sounds carry.
+
+### Duck the music under dialogue
+
+Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: the music drops while any voice plays. `audio/duck` lowers it for as long as you ask, for anything else.
+
+### Pause sound with the game
+
+`audio/pause` holds effects and voices where they are; music plays on. The [state stack](../game-engine/states.md) sends it when a state pauses sound.
+
+## Reference
+
+| Topic                    | Does                                                            |
+| ------------------------ | --------------------------------------------------------------- |
+| `audio/load-sound`       | decodes a WAV, MP3, OGG, or FLAC file and caches it under an id |
+| `audio/play-sound`       | plays a loaded sound once on the sfx bus                        |
+| `audio/play-on`          | plays a loaded sound once on a named bus                        |
+| `audio/play-at`          | plays a loaded sound from a place in the world                  |
+| `audio/set-listener`     | where the world is heard from                                   |
+| `audio/play-music`       | loops a loaded sound as the music                               |
+| `audio/set-music-volume` | changes the music's volume                                      |
+| `audio/stop-music`       | stops the music                                                 |
+| `audio/set-bus`          | sets a bus's volume and mute; saved for the next start          |
+| `audio/bus`              | out: a bus as it is, at start and after a change                |
+| `audio/duck`             | lowers the music for a while                                    |
+| `audio/pause`            | holds or resumes effects and voices                             |
+
+Field layouts are in the [wire format](../../../wit/wire-format.md).
+
+## Limits
+
+- One music track at a time.
+- A placed sound is attenuated and panned once, when it starts; a sound already playing does not follow its source.
+- Audio is compiled in by default but only plays when the composition registers it, since not every machine has an audio device.
+
+## Go deeper
+
+- [Design: audio](../../developer-guide/design/audio.md) — the effect and music split, buses, amplitude, quiet failure.
+- Decision: [ADR-018](../../developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
+- [The crate](../../../crates/bones-kernel/bones-module-audio/README.md) — working on audio.

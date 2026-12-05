@@ -1,0 +1,72 @@
+# Tray icon
+
+An icon in the notification area or menu bar with a menu, and the option to keep running there when the window closes. For applications that live in the background: sync tools, launchers, monitors.
+
+**Kernel feature:** `tray` · **Builder:** `.module(Tray::new(logger, icon_png, tooltip))`, after `.window(...)`
+
+## The idea
+
+The tray module owns one icon. Its menu is set over the bus by whoever owns the application's behaviour — native code or an extension — and the module reports which entry the user picked. Each new menu replaces the whole menu, so the owner never patches entries; it just describes the menu again.
+
+Two options change what closing does: `close_to_tray` hides the window instead of quitting, and `start_hidden` opens it hidden, as for an application started with the session. Both apply only when the icon actually exists, so on a desktop without a tray the window behaves normally and is never lost.
+
+## Try it
+
+```rust
+use bones_kernel::tray::Tray;
+
+Kernel::new()
+    .window("App", 900, 600)
+    .module(Tray::new(logger.clone(), include_bytes!("icon.png").to_vec(), "App").close_to_tray(true))
+    .run()?;
+```
+
+Then publish a menu and handle the choice:
+
+```rust
+use bones_messages::tray::{Item, ItemKind, Menu, Selected};
+
+let entry = |id, label| Item { id, label, kind: ItemKind::Action, checked: false, enabled: true };
+bus.publish(&Menu { tooltip: "App", items: vec![entry("show", "Show"), entry("quit", "Quit")] });
+// on tray/selected: "show" raises the window, "quit" exits
+```
+
+## How to
+
+### Show the window again, or quit, from the menu
+
+Wire your "Show" entry to the `window-control` service, which raises the window, and "Quit" to the `exit-request` service. SDL's tray reports no click on the icon itself, so the menu is the only way in: always offer "Show".
+
+### Show a checkbox entry
+
+Give the item the check kind and `checked`. Clicking it does not flip it by itself: on `tray/selected`, update your state and send a new menu.
+
+## Reference
+
+| Option                 | Does                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `.close_to_tray(true)` | closing the window hides it instead of quitting; a quit the session asks for still quits |
+| `.start_hidden(true)`  | the window opens hidden                                                                  |
+
+| Topic           | Direction | Payload                                                                                                                         |
+| --------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `tray/menu`     | in        | `Menu { tooltip, items }`; each `Item` has an `id`, a `label`, a `kind` (action, check, or separator), `checked`, and `enabled` |
+| `tray/selected` | out       | `Selected { id }`: the entry the user picked                                                                                    |
+
+The icon is a PNG of any size; the platform scales it.
+
+| Platform | Where the icon appears                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Windows  | the notification area                                                                                                  |
+| macOS    | the menu bar                                                                                                           |
+| Linux    | the StatusNotifierItem tray through AppIndicator: KDE Plasma and COSMIC show it; GNOME needs an AppIndicator extension |
+
+## Limits
+
+- Where the desktop has no tray, the module logs one warning and does nothing.
+- No click events on the icon itself.
+
+## Go deeper
+
+- Decision: [ADR-052](../../developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
+- [The crate](../../../crates/bones-kernel/bones-module-tray/README.md) — working on the tray module.

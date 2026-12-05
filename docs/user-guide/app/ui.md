@@ -1,0 +1,154 @@
+# Widget UI
+
+Desktop interfaces from widgets bones ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; bones draws it and tells you what the user did.
+
+**Kernel feature:** `presentation` (default) · **Builder:** `.window(...).ui()` · **Example:** [notes-demo](../../../examples/extensions/notes-demo/README.md), [walkthrough](../extensions/egui-app.md)
+
+## The idea
+
+The widget UI is **immediate-mode**: there is no tree of widget objects to keep in sync. Each frame, you build a description of the whole interface from your current state — a **widget tree** — and hand it over. Change your state, and the next frame's tree shows it.
+
+```mermaid
+flowchart LR
+    state["your state"] -- "build a tree, every frame" --> ui["ui module"]
+    ui -- "events: clicked 2, changed 1" --> state
+```
+
+Interactive widgets carry an **id** you choose. Events come back naming that id: `clicked 2`, `changed 1 "milk"`. The module remembers scroll positions, focus, and animations per id, so your state holds only what is yours.
+
+A tree has a **root**: a `Window`, a panel floating in the window, or the `Screen`, the whole window with top, side, bottom, and central panels. Each owner may have Windows; one owner at a time holds the Screen.
+
+The same tree works from two places: a native module hands it over in Rust through the `ui` service, and an extension publishes it on `ui/spec`.
+
+## Try it
+
+The notes demo is a text field, an Add button, and the notes so far. From a WASM extension:
+
+```rust
+use bones_messages::ui::kinds::{Button, Label, TextEdit};
+use bones_messages::ui::{Layout, Node, Root, Spec};
+
+const INPUT_ID: u32 = 1;
+const ADD_ID: u32 = 2;
+
+fn on_tick(_dt: f32) {
+    let mut widgets = vec![
+        TextEdit::new(state.input.clone()).node(INPUT_ID),
+        Button::new("Add").node(ADD_ID),
+    ];
+    for note in &state.notes {
+        widgets.push(Label { text: note.clone() }.node(0));
+    }
+    bus::publish(&Spec { root: Root::Window { title: "notes".into() }, body: Node::container(Layout::Vertical, widgets) });
+}
+
+fn on_message(topic: String, _sender: String, payload: Vec<u8>) {
+    match Inbound::decode(&topic, &payload) {
+        Ok(Inbound::Changed(changed)) if changed.id == INPUT_ID => state.input = changed.text.to_string(),
+        Ok(Inbound::Clicked(clicked)) if clicked.id == ADD_ID => state.notes.push(std::mem::take(&mut state.input)),
+        _ => {}
+    }
+}
+```
+
+Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../extensions/egui-app.md) follows one click through the engine.
+
+## How to
+
+### Build the interface in native code
+
+Implement `UiView` — events in, a tree out — and register it as a module with `ViewModule`:
+
+```rust
+use bones_kernel::messages::ui::{kinds::Label, Root, Spec};
+use bones_kernel::ui::{Event, Frame, UiView, ViewModule};
+
+#[derive(Default)]
+struct Counter { clicks: u32 }
+
+impl UiView for Counter {
+    fn on_event(&mut self, event: Event) {
+        if let Event::Clicked { .. } = event { self.clicks += 1; }
+    }
+
+    fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
+        Spec { root: Root::Screen, body: Label { text: self.clicks.to_string() }.node(0) }
+    }
+}
+
+Kernel::new().window("Counter", 640, 480).ui().module(ViewModule::new("app", Counter::default())).run()?;
+```
+
+Through `frame`, a view can also show dialogs, upload images, and set the interface zoom and the light or dark theme.
+
+### Show a long list without loading it all
+
+A `Scroll` container with an id reports `ui/reached-end` when the user nears its end: load the next page then. A `Gallery` of `Tile` containers draws only what is on screen, and each tile reports `ui/appeared` once, the moment to load its image.
+
+### Show pages behind tabs
+
+A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
+
+### Use an icon
+
+Icons are [Lucide](https://lucide.dev/), by name: the `Icon` and `IconButton` kinds take the name, and constants such as `ui::icons::TRASH_2` go straight into any text.
+
+### Show an image
+
+Upload it once with `ui/image` (or through `frame` in native code) and refer to it by handle in `Image` widgets; a tree never carries pixels. `ui/image-free` forgets it.
+
+### Draw your own title bar
+
+Put the `TitleBar` widget first in the Screen's top panel. The system frame goes away; dragging the bar moves the window, edges resize it, snapping works, and its buttons minimise, maximise, and close.
+
+### Add a widget bones does not ship
+
+Implement `Kind`, drawing with the re-exported `egui`, and register it when composing: `.ui_kind(MyKind)`. Place it in a tree like any other kind.
+
+### Opt out of the desktop look
+
+By default the UI follows the desktop: system font, light or dark mode, accent colour, spacing, and corners, updated when the system changes them. `.ui_native_look(false)` uses egui's own look.
+
+## Reference
+
+### Events
+
+| Topic            | Means                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| `ui/clicked`     | a button or clickable widget was clicked                               |
+| `ui/changed`     | a text field's text changed                                            |
+| `ui/submitted`   | Enter was pressed in a text field                                      |
+| `ui/selected`    | a `Select` option was chosen, or a `Tabs` page                         |
+| `ui/toggled`     | a checkbox was clicked                                                 |
+| `ui/value`       | a slider was dragged                                                   |
+| `ui/dropped`     | a `Draggable` container was dropped on a `DropTarget`                  |
+| `ui/key`         | Escape or an arrow key while nothing has focus, to the Screen's owner  |
+| `ui/appeared`    | a `Tile` is on screen for the first time                               |
+| `ui/reached-end` | a `Scroll` with an id neared its end, once each time its content grows |
+
+Each names the widget id. An extension receives only its own widgets' events.
+
+### Widget kinds
+
+Widgets are in `bones_messages::ui::kinds`, each placed with `.node(id)`:
+
+| Group   | Kinds                                                                               |
+| ------- | ----------------------------------------------------------------------------------- |
+| Text    | `Label`, `Strong`, `Weak`, `Heading`, `Hyperlink`                                   |
+| Actions | `Button`, `IconButton`, `Selectable`                                                |
+| Input   | `TextEdit`, `Select`, `Checkbox`, `Slider`, `ColorPicker`                           |
+| Display | `Icon`, `Image`, `Progress`, `Spinner`, `Toast`, `EmptyState`, `Separator`, `Space` |
+| Window  | `TitleBar`                                                                          |
+
+Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vertical`, `Horizontal`, `Centred`, `Grid`, `Wrap`, `RightToLeft`, `Scroll`, `Frame`, `Panel`, `Tabs`, `Gallery`, `Tile`, `Labelled`, `Tooltip`, `ContextMenu`, `Submenu`, `Draggable`, `DropTarget`, `Fade`, or `Stage`. Each one's fields, and the `ui/spec` encoding, are in the [wire format](../../../wit/wire-format.md#uispec).
+
+## Limits
+
+- bones draws its own widgets that resemble the platform's; they are not the platform's real controls.
+- Game menus and HUDs in the game's art belong in [game-ui](../game-engine/game-ui.md).
+
+## Go deeper
+
+- [Design: presentation](../../developer-guide/design/presentation.md) — immediate mode, input claiming, the desktop look.
+- Decisions: [ADR-005](../../developer-guide/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
+- [The crate](../../../crates/bones-kernel/bones-module-ui/README.md) — working on the widget layer.

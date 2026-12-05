@@ -2,6 +2,8 @@
 
 Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018](../../../docs/developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md)).
 
+**Using it:** [Audio](../../../docs/user-guide/app/audio.md) in the user guide.
+
 - Behaviour — the effect/music split, the volume convention, and why failures are silent: [docs/developer-guide/design/audio.md](../../../docs/developer-guide/design/audio.md).
 - Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
 
