@@ -13,7 +13,7 @@ use crate::process::{cargo, repo_root, run_step};
 use crate::Result;
 
 // Private to this file: one row of the example table below, never named
-// outside it (docs/code-style.md's exception).
+// outside it (docs/developer-guide/code-style.md's exception).
 /// An extension example run by the stock `bones` engine.
 struct ExtensionExample {
     /// Its directory under examples/extensions/.

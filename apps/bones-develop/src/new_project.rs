@@ -177,7 +177,7 @@ pub fn project_mcp(plugin_mcp: &str, cli: &str) -> String {
     text
 }
 // Private to this file: the parsed command line, never named outside it
-// (docs/code-style.md's exception).
+// (docs/developer-guide/code-style.md's exception).
 /// What `bones-develop new` was asked for.
 struct Request {
     name: String,

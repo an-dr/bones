@@ -1,6 +1,6 @@
 # bones-game-engine-area
 
-Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API ([ADR-058](../../../../docs/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
+Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API ([ADR-058](../../../../docs/developer-guide/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
 
 ## Quick start
 

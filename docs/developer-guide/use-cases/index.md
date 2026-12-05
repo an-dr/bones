@@ -8,7 +8,7 @@ Use cases sit above [architecture](../architecture/index.md) and [design](../ind
 
 Each use case has a stable ID, `UC-<AREA>-<NN>`, kept when the use case is reworded and never reused after it is removed.
 
-- **Actor** — who acts: a product developer (writes extensions), an application developer (links the engine into their own program; an *embedder* in the [glossary](../glossary.md)), an AI agent, CI, or a bones maintainer.
+- **Actor** — who acts: a product developer (writes extensions), an application developer (links the engine into their own program; an *embedder* in the [glossary](../../user-guide/glossary.md)), an AI agent, CI, or a bones maintainer.
 - **Goal** — what they want, in their words.
 - **Flow** — the steps, as the commands or actions they take.
 - **Success** — what they observe when it worked.

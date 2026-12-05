@@ -1,6 +1,6 @@
 # bones-module-game-engine
 
-The game engine as one composition: the 2D simulation, the state stack, input actions, effects, game screens, gameplay behaviours, and areas, registered together in the order they depend on each other ([ADR-059](../../../docs/adr/ADR-059-the-game-engine-is-one-composed-module.md)).
+The game engine as one composition: the 2D simulation, the state stack, input actions, effects, game screens, gameplay behaviours, and areas, registered together in the order they depend on each other ([ADR-059](../../../docs/developer-guide/adr/ADR-059-the-game-engine-is-one-composed-module.md)).
 
 ## Quick start
 

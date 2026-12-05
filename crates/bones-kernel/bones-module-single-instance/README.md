@@ -1,6 +1,6 @@
 # single-instance
 
-One instance per user for a desktop application. A second launch hands its arguments and working directory to the process already running and exits, instead of opening a second window ([ADR-035](../../../docs/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
+One instance per user for a desktop application. A second launch hands its arguments and working directory to the process already running and exits, instead of opening a second window ([ADR-035](../../../docs/developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
 
 The crate has two halves that run at different moments:
 

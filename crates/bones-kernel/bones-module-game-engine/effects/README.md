@@ -1,6 +1,6 @@
 # bones-game-engine-effects
 
-Screen fades and particle bursts, drawn above the scene and below game screens ([ADR-060](../../../../docs/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)). Camera shake is game-core's `EntityOp::ShakeCamera`, because game-core owns the camera.
+Screen fades and particle bursts, drawn above the scene and below game screens ([ADR-060](../../../../docs/developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)). Camera shake is game-core's `EntityOp::ShakeCamera`, because game-core owns the camera.
 
 Native games register named effect factories and start instances with `effects/play`, supplying an id and JSON parameters. `effects/stop` stops an instance by id, and `effects/pause` holds them all where they are. Each active effect updates and contributes draw commands until it finishes. A script implements an effect with [`bones.effect`](../../bones-module-lua/README.md#behaviours-and-effects).
 

@@ -112,7 +112,7 @@ bones is consumed two ways, and they version independently because their audienc
 
 The split exists because a `.wasm` file outlives the engine build that loaded it and need not be written in Rust. One number cannot promise both audiences: a renderer fix must not invalidate every extension, and a contract break must stay visible even when no Rust API moved.
 
-The ABI is enforced structurally, not by semver range — a guest built against a different version of the contract is refused at instantiation, and so is one whose shape differs without a version change. What that costs and how to avoid paying it is in [wit/README.md](../../wit/README.md); the payload encoding, specified for every language rather than only Rust, is in [wit/wire-format.md](../../wit/wire-format.md).
+The ABI is enforced structurally, not by semver range — a guest built against a different version of the contract is refused at instantiation, and so is one whose shape differs without a version change. What that costs and how to avoid paying it is in [wit/README.md](../../../wit/README.md); the payload encoding, specified for every language rather than only Rust, is in [wit/wire-format.md](../../../wit/wire-format.md).
 
 ## Built for AI-assisted development
 

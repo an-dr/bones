@@ -2,13 +2,13 @@
 
 The two version lines are released independently ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)), so the first step decides which of them this release is. A release publishes source, not binaries ([ADR-046](../adr/ADR-046-releases-publish-source-not-binary-archives.md)).
 
-1. **Decide which line moves.** The engine line is `[workspace.package]`'s `version` in the root `Cargo.toml`. The ABI line is `bones:extension@` in [wit/extension.wit](../../wit/extension.wit), plus the explicit version in `bones-messages`. They move independently — never bump one to match the other.
+1. **Decide which line moves.** The engine line is `[workspace.package]`'s `version` in the root `Cargo.toml`. The ABI line is `bones:extension@` in [wit/extension.wit](../../../wit/extension.wit), plus the explicit version in `bones-messages`. They move independently — never bump one to match the other.
 2. **If the ABI moved, regenerate the conformance vectors** — `cargo xtask vectors` — and read the diff. It is the list of things you just broke.
 3. **Run `cargo xtask test`.** All gates, both feature sets, green. CI runs it too, on every platform, but a red CI on a release commit is a release you have to redo.
-4. **Update [CHANGELOG.md](../../CHANGELOG.md)** and commit.
+4. **Update [CHANGELOG.md](../../../CHANGELOG.md)** and commit.
 5. **Tag and push the tag** — `v<version>` for the engine line, `abi-v<version>` for the ABI line.
 
-A pushed `v*` tag is the whole manual release step: [CI](../../.github/workflows/ci.yml) tests the tagged commit and builds the developer tools and a sample application pair on Windows and Linux x64 and ARM64. It publishes a GitHub Release whose notes are the tag's `## engine <version>` section of `CHANGELOG.md`. It uploads no binaries; GitHub attaches the source archives. An `abi-v*` tag publishes nothing.
+A pushed `v*` tag is the whole manual release step: [CI](../../../.github/workflows/ci.yml) tests the tagged commit and builds the developer tools and a sample application pair on Windows and Linux x64 and ARM64. It publishes a GitHub Release whose notes are the tag's `## engine <version>` section of `CHANGELOG.md`. It uploads no binaries; GitHub attaches the source archives. An `abi-v*` tag publishes nothing.
 
 An application pins the engine tag in its native dependencies and the ABI tag in optional guest dependencies. `cargo xtask dist` at a tag bundles the developer tool, WIT contract, and product agent guidance for the machine it runs on. Each product builds its own executable pair.
 
@@ -20,4 +20,4 @@ An application pins the engine tag in its native dependencies and the ABI tag in
 
 ## Before you move the ABI line
 
-An ABI bump breaks every extension built against the previous version — including bumps that change nothing else, because the check is structural rather than semver-ranged. [wit/README.md](../../wit/README.md) has what that costs and how to avoid paying it; the usual answer is to add a topic and a typed message instead, which needs no ABI change at all.
+An ABI bump breaks every extension built against the previous version — including bumps that change nothing else, because the check is structural rather than semver-ranged. [wit/README.md](../../../wit/README.md) has what that costs and how to avoid paying it; the usual answer is to add a topic and a typed message instead, which needs no ABI change at all.

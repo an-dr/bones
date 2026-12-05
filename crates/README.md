@@ -58,7 +58,7 @@ A product's launcher selects and starts an installed version through `bones_exec
 
 ## Developer tools
 
-[bones-develop](../apps/bones-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-messages`, `bones-build`, and `bones-execs`, never on the kernel. Using it is in the [manual](../docs/manual/bones-develop.md).
+[bones-develop](../apps/bones-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-messages`, `bones-build`, and `bones-execs`, never on the kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
 
 ## Building an extension
 
@@ -80,4 +80,4 @@ A product's launcher selects and starts an installed version through `bones_exec
 - A native module never depends on another module's crate; it goes through a service in the registry `bones-kernel-infra`'s bus owns (ADR-031). `bones-kernel` is the sole exception, and only because composing them is its job.
 - Nothing depends on `bones`, and nothing outside `bones-kernel/` depends on `bones-kernel-infra` or a `bones-module-*` crate except `bones-kernel` itself.
 
-The dependency graph, and what counts as a violation, is in [docs/architecture/structure.md](../docs/architecture/structure.md). File-layout conventions — one type per file, tests out of line, what a crate README should say — are in [docs/code-style.md](../docs/code-style.md).
+The dependency graph, and what counts as a violation, is in [docs/developer-guide/architecture/structure.md](../docs/developer-guide/architecture/structure.md). File-layout conventions — one type per file, tests out of line, what a crate README should say — are in [docs/developer-guide/code-style.md](../docs/developer-guide/code-style.md).

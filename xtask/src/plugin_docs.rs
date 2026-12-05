@@ -17,10 +17,10 @@ pub const OUTPUT: &str = "agent-plugins/bones-user/skills/bones/references/docs.
 /// The documents, in reading order: the tools, then the contract they rest
 /// on. The rules and the skill are in the plugin already.
 const SOURCES: [&str; 7] = [
-    "docs/manual/bones-develop.md",
+    "docs/user-guide/tools/bones-develop.md",
     "crates/bones-test/README.md",
     "crates/bones-messages/README.md",
-    "docs/design/extensions.md",
+    "docs/developer-guide/design/extensions.md",
     "crates/bones-kernel/bones-module-devtools/README.md",
     "wit/README.md",
     "wit/wire-format.md",

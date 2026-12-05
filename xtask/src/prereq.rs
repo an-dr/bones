@@ -67,7 +67,7 @@ pub const LINUX_PACKAGES: [&str; 26] = [
 ];
 
 // Private to this file: the report a failed Check renders, never named
-// outside it, so it shares Check's file (docs/code-style.md's exception).
+// outside it, so it shares Check's file (docs/developer-guide/code-style.md's exception).
 /// What a failed check tells the developer.
 struct Missing {
     what: String,

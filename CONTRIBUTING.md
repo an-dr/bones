@@ -1,28 +1,28 @@
 # Contributing
 
-Thanks for looking. Open an issue before starting anything large — [docs/roadmap.md](docs/roadmap.md) is short on purpose, and some things are deliberately deferred rather than missing.
+Thanks for looking. Open an issue before starting anything large — [docs/developer-guide/roadmap.md](docs/developer-guide/roadmap.md) is short on purpose, and some things are deliberately deferred rather than missing.
 
 ## Getting set up
 
-- [docs/contributing/building.md](docs/contributing/building.md) — toolchain, prerequisites, and the `cargo xtask` commands.
-- [docs/contributing/testing.md](docs/contributing/testing.md) — what `cargo xtask test` gates, and the SDL main-thread trap that will bite you if you skip it.
-- [docs/contributing/releasing.md](docs/contributing/releasing.md) — cutting a release on either version line.
+- [docs/developer-guide/contributing/building.md](docs/developer-guide/contributing/building.md) — toolchain, prerequisites, and the `cargo xtask` commands.
+- [docs/developer-guide/contributing/testing.md](docs/developer-guide/contributing/testing.md) — what `cargo xtask test` gates, and the SDL main-thread trap that will bite you if you skip it.
+- [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) — cutting a release on either version line.
 
 `cargo xtask test` must be green before you open a pull request. [CI](.github/workflows/ci.yml) runs it again on Windows and Linux, x64 and ARM64, together with `cargo xtask check-commits`, which rejects any commit that credits an AI tool as an author: the person committing is the author. Both use the Rust version in [rust-toolchain.toml](rust-toolchain.toml): rustup installs it in a local checkout, and CI reads it, so a local run sees the same lints as CI. Updating Rust means changing that file.
 
 ## Understanding the project
 
-- [docs/architecture/](docs/architecture/index.md) — what the parts are and why the boundaries fall where they do. Start here.
-- [docs/design/](docs/design/) — the behaviour of one subsystem in detail.
-- [docs/adr/index.md](docs/adr/index.md) — the decisions, with their status.
+- [docs/developer-guide/architecture/](docs/developer-guide/architecture/index.md) — what the parts are and why the boundaries fall where they do. Start here.
+- [docs/developer-guide/design/](docs/developer-guide/design/) — the behaviour of one subsystem in detail.
+- [docs/developer-guide/adr/index.md](docs/developer-guide/adr/index.md) — the decisions, with their status.
 
 ## The rules that govern a change
 
 Each of these is stated in one place, and that place is authoritative — what follows is only a pointer to it.
 
-- **Code conventions** — [docs/code-style.md](docs/code-style.md). One type per file, tests out of line, a README per crate, doc comments as bullets rather than prose. They apply to new code and to code you substantially touch, and are not a mandate to churn files you are only passing through.
-- **Documentation** — [docs/architecture/index.md](docs/architecture/index.md) states the two rules: documentation is the authority, and architecture holds concepts while design holds implementation. [docs/index.md](docs/index.md) maps what lives where.
-- **Decisions** — [docs/adr/index.md](docs/adr/index.md). Immutable once recorded, superseded rather than edited, and only for lasting architectural choices.
+- **Code conventions** — [docs/developer-guide/code-style.md](docs/developer-guide/code-style.md). One type per file, tests out of line, a README per crate, doc comments as bullets rather than prose. They apply to new code and to code you substantially touch, and are not a mandate to churn files you are only passing through.
+- **Documentation** — [docs/developer-guide/index.md](docs/developer-guide/index.md) states the two rules: documentation is the authority, and each layer keeps its altitude. [documentation.md](docs/developer-guide/documentation.md) says where each fact goes, how a user guide page is built, and where images live.
+- **Decisions** — [docs/developer-guide/adr/index.md](docs/developer-guide/adr/index.md). Immutable once recorded, superseded rather than edited, and only for lasting architectural choices.
 
 ## Commits
 

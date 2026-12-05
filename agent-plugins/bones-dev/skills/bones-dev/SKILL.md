@@ -5,7 +5,7 @@ description: Change the bones engine itself — its crates, the wire format, the
 
 # bones-dev
 
-bones is a native core with a message bus and optional sandboxed WebAssembly extensions. This skill is for working on the engine. The repository's `AGENTS.md` lists commit scopes, and [docs/index.md](../../../../docs/index.md) maps the documentation. The documentation is the authority: a design changes in `docs/` before its code does.
+bones is a native core with a message bus and optional sandboxed WebAssembly extensions. This skill is for working on the engine. The repository's `AGENTS.md` lists commit scopes, and [docs/developer-guide/index.md](../../../../docs/developer-guide/index.md) maps the documentation. The documentation is the authority: a design changes in `docs/` before its code does.
 
 ## Find your way
 
@@ -23,7 +23,7 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 ## Check a change
 
 - `cargo xtask doctor` names a missing prerequisite and how to install it. SDL builds from source, so cmake and a C compiler are needed.
-- For code or build changes, run focused tests while working, then `cargo xtask test` once at the end: formatting, clippy with warnings denied, both feature sets, the kernel without `wasm`, the standalone crates, and the rustdoc build ([docs/contributing/testing.md](../../../../docs/contributing/testing.md)).
+- For code or build changes, run focused tests while working, then `cargo xtask test` once at the end: formatting, clippy with warnings denied, both feature sets, the kernel without `wasm`, the standalone crates, and the rustdoc build ([docs/developer-guide/contributing/testing.md](../../../../docs/developer-guide/contributing/testing.md)).
 - For a change anyone can see, look before you report: drive each state it touches with input, capture it (`bones-develop screenshot`, the MCP `screenshot` tool, or `bones-test`'s rendered `App`), and open the image. A passing test does not replace looking. If a state cannot be driven or captured, that gap is part of the change to fix ([references/invariants.md](references/invariants.md)).
 - For documentation-only changes, run the relevant Markdown and link checks; skip the workspace unit tests. Agent instructions are not documentation: a change to `agent-plugins/` also runs `cargo xtask plugins` and, when it changes the rules or MCP configuration a new project receives, the `bones-develop` tests.
 - Generated files are checked for staleness by tests. After changing a source, run its generator and commit both: `wire-format`, `vectors`, `ts-codec`, and `plugin-docs`. `cargo xtask plugins` checks the agent plugins.
@@ -38,12 +38,12 @@ bones is built for AI-assisted product development (ADR-044). Read [references/i
 
 ## Code conventions
 
-- Follow [docs/code-style.md](../../../../docs/code-style.md) for one type per file, tests in their own files, and a README in every crate. Apply its file-layout rules to new code and code being substantially touched; leave untouched files alone.
+- Follow [docs/developer-guide/code-style.md](../../../../docs/developer-guide/code-style.md) for one type per file, tests in their own files, and a README in every crate. Apply its file-layout rules to new code and code being substantially touched; leave untouched files alone.
 - Write doc comments as short bullets or a couple of tight sentences. Separate what a piece does from why when both need explaining.
 
 ## Traps
 
-- **SDL's main thread.** SDL owns the thread that first initialised it. A repository test that opens a window uses `sdl_test!`, never a bare `#[test]` ([testing.md](../../../../docs/contributing/testing.md)). `bones-test`'s rendered Apps take turns under one lock and quit SDL between them instead, because product tests cannot use the macro.
-- **Version lines.** The engine line and the ABI line move independently ([docs/contributing/releasing.md](../../../../docs/contributing/releasing.md)). A changed byte in an existing message breaks every extension; prefer a new topic.
+- **SDL's main thread.** SDL owns the thread that first initialised it. A repository test that opens a window uses `sdl_test!`, never a bare `#[test]` ([testing.md](../../../../docs/developer-guide/contributing/testing.md)). `bones-test`'s rendered Apps take turns under one lock and quit SDL between them instead, because product tests cannot use the macro.
+- **Version lines.** The engine line and the ABI line move independently ([docs/developer-guide/contributing/releasing.md](../../../../docs/developer-guide/contributing/releasing.md)). A changed byte in an existing message breaks every extension; prefer a new topic.
 - **ADRs.** An integrated ADR is immutable and is superseded by a new one. An ADR written on the current branch is a draft, and is edited in place.
 - **Formatting.** Format per package. `cargo fmt --all` would also rewrite the vendored `pubsub-bus` submodule.
