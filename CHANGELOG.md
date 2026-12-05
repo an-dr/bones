@@ -41,6 +41,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Changed
 
 - **Documentation by audience.** [docs/](docs/index.md) is split into a [user guide](docs/user-guide/index.md), for people building on bones, with one page per module, tool, and extension host that teaches it with an example, recipes, and its full reference, and a [developer guide](docs/developer-guide/index.md) for people changing bones. Crate READMEs keep what working on the crate needs, and an image sits beside the page that shows it.
+- **The `bones-user` plugin carries the user guide by topic.** Its one `docs.md` reference is replaced by `start`, `app`, `game-engine`, `extensions`, `testing`, and `wire-format` references that `cargo xtask plugin-docs` generates from the guide, and the skill routes a task to the one it needs. The `bones-dev` skill says how to document a change, and `AGENTS.md` names which skill serves which audience.
 
 - **Breaking:** **game crates moved.** `bones-module-game-core` is now `bones-game-engine-core`, under `crates/bones-kernel/bones-module-game-engine/core`. Code that uses `bones_kernel::game_core` needs no change; code that depends on the crate by name renames it.
 

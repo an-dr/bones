@@ -1,9 +1,12 @@
 //! `cargo xtask plugin-docs`: regenerates the `bones-user` agent plugin's
-//! documentation reference, the product-facing documents in one file, so a
-//! client that loads the plugin carries them whole.
+//! references from the user guide, so a client that loads the plugin carries
+//! the guide without the repository.
 //!
-//! The workspace tests regenerate it in memory and fail when the committed
-//! file differs, so it cannot fall behind the documents it is made of.
+//! - The guide is split into topic files, one per part of the guide, so an
+//!   agent reads the topic its task needs rather than the whole guide.
+//! - The workspace tests regenerate every file in memory and fail when a
+//!   committed one differs, when a guide page belongs to no topic, or when a
+//!   file the generator no longer writes is left behind.
 
 use std::path::Path;
 
@@ -11,19 +14,67 @@ use crate::files::write_file;
 use crate::process::repo_root;
 use crate::Result;
 
-/// Where the reference lives, relative to the repository root.
-pub const OUTPUT: &str = "agent-plugins/bones-user/skills/bones/references/docs.md";
+/// Where the references live, relative to the repository root.
+pub const DIR: &str = "agent-plugins/bones-user/skills/bones/references";
 
-/// The documents, in reading order: the tools, then the contract they rest
-/// on. The rules and the skill are in the plugin already.
-const SOURCES: [&str; 7] = [
-    "docs/user-guide/tools/bones-develop.md",
-    "crates/bones-test/README.md",
-    "crates/bones-messages/README.md",
-    "docs/developer-guide/design/extensions.md",
-    "crates/bones-kernel/bones-module-devtools/README.md",
-    "wit/README.md",
-    "wit/wire-format.md",
+/// The reference files in `DIR` that this generator does not write.
+pub const HAND_WRITTEN: [&str; 1] = ["rules.md"];
+
+/// One generated reference file and the documents it is made of.
+pub struct Topic {
+    pub file: &'static str,
+    pub title: &'static str,
+    /// Files, or folders ending in `/` whose Markdown pages are taken with
+    /// `index.md` first and the rest by name.
+    pub sources: &'static [&'static str],
+}
+
+/// The topics, each with its documents in reading order.
+pub const TOPICS: [Topic; 6] = [
+    Topic {
+        file: "start.md",
+        title: "concepts, words, and the bones-develop tool",
+        sources: &[
+            "docs/user-guide/index.md",
+            "docs/user-guide/concepts.md",
+            "docs/user-guide/glossary.md",
+            "docs/user-guide/tools/bones-develop.md",
+            "docs/user-guide/tools/migrate-to-app-executables.md",
+        ],
+    },
+    Topic {
+        file: "app.md",
+        title: "composing an application and its desktop modules",
+        sources: &["docs/user-guide/app/"],
+    },
+    Topic {
+        file: "game-engine.md",
+        title: "the game engine and its parts",
+        sources: &["docs/user-guide/game-engine/"],
+    },
+    Topic {
+        file: "extensions.md",
+        title: "WASM extensions, Lua guests, and the message library",
+        sources: &[
+            "docs/user-guide/extensions/",
+            "crates/bones-messages/README.md",
+            "wit/README.md",
+        ],
+    },
+    Topic {
+        file: "testing.md",
+        title: "testing extensions and driving a running application",
+        sources: &[
+            "docs/user-guide/tools/testing.md",
+            "crates/bones-test/README.md",
+            "docs/user-guide/tools/devtools.md",
+        ],
+    },
+    Topic {
+        file: "wire-format.md",
+        title: "every core topic's fields and encoding",
+        sources: &["wit/wire-format.md"],
+    },
 ];
 
 pub fn run(args: &[String]) -> Result {
@@ -31,27 +82,73 @@ pub fn run(args: &[String]) -> Result {
         return Err("usage: cargo xtask plugin-docs".to_string());
     }
     let root = repo_root();
-    write_file(&root.join(OUTPUT), &generate(&root)?)?;
-    println!("Written {OUTPUT}.");
+    for topic in &TOPICS {
+        let path = root.join(DIR).join(topic.file);
+        write_file(&path, &generate(&root, topic)?)?;
+        println!("Written {DIR}/{}.", topic.file);
+    }
+    for name in markdown_in(&root.join(DIR))? {
+        if !is_known(&name) {
+            std::fs::remove_file(root.join(DIR).join(&name))
+                .map_err(|error| format!("removing {DIR}/{name}: {error}"))?;
+            println!("Removed {DIR}/{name}, which no topic writes.");
+        }
+    }
     Ok(())
 }
 
-/// Each source under a `# <path>` heading, with line endings normalised.
-pub fn generate(root: &Path) -> Result<String> {
-    let mut text = String::from(
-        "# bones: the product-facing documentation in one file\n\n\
-         Generated from the files named below by `cargo xtask plugin-docs`. Do not edit by hand. \
-         Relative links in them point into the bones repository.\n",
+/// Whether `name` in `DIR` is hand-written or written by a topic.
+pub fn is_known(name: &str) -> bool {
+    HAND_WRITTEN.contains(&name) || TOPICS.iter().any(|topic| topic.file == name)
+}
+
+/// The topic's documents, each under a `# <path>` heading, with line endings
+/// normalised.
+pub fn generate(root: &Path, topic: &Topic) -> Result<String> {
+    let mut text = format!(
+        "# bones user guide: {}\n\n\
+         Generated by `cargo xtask plugin-docs` from the files named in the headings below. \
+         Do not edit by hand. Relative links in them point into the bones repository.\n",
+        topic.title
     );
-    for source in SOURCES {
-        let path = root.join(source);
-        let content = std::fs::read_to_string(&path)
-            .map_err(|error| format!("reading {}: {error}", path.display()))?;
+    for source in expand(root, topic.sources)? {
+        let content = std::fs::read_to_string(root.join(&source))
+            .map_err(|error| format!("reading {source}: {error}"))?;
         text.push_str(&format!("\n\n# {source}\n\n"));
         text.push_str(content.replace("\r\n", "\n").trim_end());
         text.push('\n');
     }
     Ok(text)
+}
+
+/// The topic's sources as file paths relative to `root`, folders expanded.
+pub fn expand(root: &Path, sources: &[&str]) -> Result<Vec<String>> {
+    let mut files = Vec::new();
+    for source in sources {
+        if !source.ends_with('/') {
+            files.push(source.to_string());
+            continue;
+        }
+        let mut pages = markdown_in(&root.join(source))?;
+        pages.sort_by_key(|name| (name != "index.md", name.clone()));
+        files.extend(pages.into_iter().map(|name| format!("{source}{name}")));
+    }
+    Ok(files)
+}
+
+/// The names of the Markdown files directly in `dir`.
+fn markdown_in(dir: &Path) -> Result<Vec<String>> {
+    let entries =
+        std::fs::read_dir(dir).map_err(|error| format!("reading {}: {error}", dir.display()))?;
+    let mut names = Vec::new();
+    for entry in entries {
+        let entry = entry.map_err(|error| format!("reading {}: {error}", dir.display()))?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if entry.path().is_file() && name.ends_with(".md") {
+            names.push(name);
+        }
+    }
+    Ok(names)
 }
 
 #[cfg(test)]

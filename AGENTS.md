@@ -1,6 +1,11 @@
 # Agent context
 
-Follow the globally installed base agent policy when available. For work on this engine, load the [bones-dev skill](agent-plugins/bones-dev/skills/bones-dev/SKILL.md). For a product built on bones, use the [bones-user skill](agent-plugins/bones-user/skills/bones/SKILL.md).
+Follow the globally installed base agent policy when available. Two audiences, two skills:
+
+- **Changing bones itself** — its crates, the wire format, the tools, its documentation: load the [bones-dev skill](agent-plugins/bones-dev/skills/bones-dev/SKILL.md). It works from the [developer guide](docs/developer-guide/index.md).
+- **Building a product on bones**: use the [bones-user skill](agent-plugins/bones-user/skills/bones/SKILL.md). It carries the [user guide](docs/user-guide/index.md) as its references.
+
+Documentation follows the same split ([documentation](docs/developer-guide/documentation.md)): a change users can see updates its user guide page in the same change.
 
 Visual verification is a cornerstone of how bones is used: every visual feature must be capturable and drivable into each of its states during development, and a visual change is checked by looking at a capture of the running engine, not only by tests. The [invariants](agent-plugins/bones-dev/skills/bones-dev/references/invariants.md) hold the rule.
 
