@@ -208,17 +208,34 @@ fn the_pause_menu_focuses_resume() {
 
 ### Document
 
-| Field           | Meaning                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| `root`          | the node tree, laid out against the whole canvas; without it the document is a shared theme |
-| `theme`         | colours, default text, and default styles per node type                                     |
-| `styles`        | named styles a node applies with `class`                                                    |
-| `extends`       | the name of a theme document to inherit                                                     |
-| `back`          | the action Back sends                                                                       |
-| `layer`         | the gfx layer it draws on, default `200`                                                    |
-| `enter`, `exit` | `{duration, offset, alpha}` transitions                                                     |
+<!-- generated: schema schemas/game-ui.schema.json -->
 
-`bones_game_engine_ui::schema_json()` returns the JSON Schema for documents, for an editor or validator.
+| Field     | Type                              | Meaning                                                                                                                    |
+| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `back`    | string                            | The action Back (Escape, gamepad B) sends from anywhere on the screen.                                                     |
+| `enter`   | Transition                        | How the screen arrives when shown.                                                                                         |
+| `exit`    | Transition                        | How the screen leaves when hidden.                                                                                         |
+| `extends` | string                            | The name of a theme-only document the same owner showed, whose theme and styles this document inherits where it sets none. |
+| `layer`   | integer, default `200`            | The `gfx` layer everything is drawn on; nodes paint in tree order within it.                                               |
+| `root`    | Node, default `{"type":"column"}` | The node laid out against the whole canvas; empty when unset, as in a theme-only document.                                 |
+| `styles`  | name → Style                      | Reusable styles, applied to a node by its `class`.                                                                         |
+| `theme`   | Theme, default `{"colors":{}}`    | Named colours, default text settings, and default styles per node type.                                                    |
+
+<!-- /generated -->
+
+[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_game_engine_ui::schema_json()` returns the same.
+
+#### Transition
+
+<!-- generated: schema schemas/game-ui.schema.json#Transition -->
+
+| Field      | Type                               | Meaning                                  |
+| ---------- | ---------------------------------- | ---------------------------------------- |
+| `alpha`    | number, default `0`                | Opacity at the far end, `0` to `1`.      |
+| `duration` | number, required                   | Seconds it takes.                        |
+| `offset`   | [number, number], default `[0, 0]` | Offset at the far end, in canvas pixels. |
+
+<!-- /generated -->
 
 ### Nodes
 

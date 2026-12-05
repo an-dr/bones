@@ -23,6 +23,7 @@ mod plugin_docs;
 mod plugins;
 mod prereq;
 mod process;
+mod schemas;
 mod test;
 mod ts_codec;
 mod vectors;
@@ -50,6 +51,7 @@ commands:
   linux-packages  print the Debian/Ubuntu packages a Linux build needs
   plugin-docs     regenerate the bones-user plugin's documentation reference
   plugins         check agent-plugins/ against Agent Plugins 1.0.0
+  schemas         regenerate schemas/ from the types that read each data format
   test            build fixtures, run every gate and the whole test matrix
   ts-codec        regenerate the TypeScript guest's messages.ts from wit/wire-format.json
   vectors         regenerate wit/vectors/vectors.txt from the bones-messages codec
@@ -72,6 +74,7 @@ fn main() -> ExitCode {
         Some("lucide") => lucide::run(&args[1..]),
         Some("plugin-docs") => plugin_docs::run(&args[1..]),
         Some("plugins") => plugins::run(&args[1..]),
+        Some("schemas") => schemas::run(&args[1..]),
         Some("test") => test::run(),
         Some("ts-codec") => ts_codec::run(&args[1..]),
         Some("vectors") => vectors::run(&args[1..]),
