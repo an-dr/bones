@@ -8,7 +8,7 @@ Thanks for looking. Open an issue before starting anything large — [docs/devel
 - [docs/developer-guide/contributing/testing.md](docs/developer-guide/contributing/testing.md) — what `cargo xtask test` gates, and the SDL main-thread trap that will bite you if you skip it.
 - [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) — cutting a release on either version line.
 
-`cargo xtask test` must be green before you open a pull request. [CI](.github/workflows/ci.yml) runs it again on Windows and Linux, x64 and ARM64, together with `cargo xtask check-commits`, which rejects any commit that credits an AI tool as an author: the person committing is the author. Both use the Rust version in [rust-toolchain.toml](rust-toolchain.toml): rustup installs it in a local checkout, and CI reads it, so a local run sees the same lints as CI. Updating Rust means changing that file.
+`cargo xtask test` must be green before you open a pull request. [CI](.github/workflows/ci.yml) runs it again on Windows and Linux, x64 and ARM64, together with `cargo xtask check-commits`, which rejects any commit that credits an AI tool as an author: the person committing is the author, and `cargo xtask check-docs`, which warns when a change to what users see leaves the [user guide](docs/user-guide/index.md) alone. Both use the Rust version in [rust-toolchain.toml](rust-toolchain.toml): rustup installs it in a local checkout, and CI reads it, so a local run sees the same lints as CI. Updating Rust means changing that file.
 
 ## Understanding the project
 

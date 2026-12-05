@@ -54,3 +54,25 @@ pub fn write_file(path: &Path, contents: &str) -> Result {
 pub fn exe_name(stem: &str) -> String {
     format!("{stem}{}", std::env::consts::EXE_SUFFIX)
 }
+
+/// Every Markdown file under `dir`, recursively, as a path relative to
+/// `root` with `/` separators.
+#[cfg(test)]
+pub fn markdown_under(root: &Path, dir: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut pending = vec![dir.to_string()];
+    while let Some(current) = pending.pop() {
+        let entries = fs::read_dir(root.join(&current))
+            .unwrap_or_else(|err| panic!("could not read {current}: {err}"));
+        for entry in entries.flatten() {
+            let path = format!("{current}/{}", entry.file_name().to_string_lossy());
+            if entry.path().is_dir() {
+                pending.push(path);
+            } else if path.ends_with(".md") {
+                found.push(path);
+            }
+        }
+    }
+    found.sort();
+    found
+}
