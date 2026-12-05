@@ -103,6 +103,17 @@ Start the previous version with `myapp --previous`, and let its application remo
 
 `LastApplied` tells the first run after an update, to show what changed.
 
+<!-- generated: topics install/ -->
+
+| Topic             | Fields                                                                                                | What it does                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `install/request` | `request_id`, `action`                                                                                | Asks the install module to act on the application it runs in; answered on `install/result` with the same id. |
+| `install/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the install module: how one request ended, with its id.                                         |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 The same operations are methods on `InstallModule` for trusted startup code: `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
 
 ## Limits

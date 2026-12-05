@@ -60,15 +60,18 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 
 ## Reference
 
-| Topic            | Direction | What it does                                                   |
-| ---------------- | --------- | -------------------------------------------------------------- |
-| `states/push`    | in        | puts a state on top; the one already there stays               |
-| `states/pop`     | in        | removes the top state if it has this name, or any when empty   |
-| `states/replace` | in        | swaps the top state                                            |
-| `states/reset`   | in        | leaves every state and enters one                              |
-| `states/exited`  | out       | a state left the stack                                         |
-| `states/entered` | out       | a state joined the stack                                       |
-| `states/changed` | out       | the stack bottom to top, one name per line, and what it pauses |
+<!-- generated: topics states/ -->
+
+| Topic                                           | Fields            | What it does                                                                                                |
+| ----------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `states/push`, `states/replace`, `states/reset` | `pauses`, `name`  | Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one. |
+| `states/pop`                                    | `name`            | Removes the top state if it has this name; an empty name removes any.                                       |
+| `states/entered`, `states/exited`               | `name`            | A state joined or left the stack.                                                                           |
+| `states/changed`                                | `paused`, `stack` | The state stack after a change.                                                                             |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 | Bit             | Pauses                                                         |
 | --------------- | -------------------------------------------------------------- |
@@ -76,7 +79,6 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 | `PAUSE_EFFECTS` | effects and particles hold still (`effects/pause`)             |
 | `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`) |
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#statespush-statesreplace-statesreset).
 
 ## Limits
 

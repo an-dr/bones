@@ -427,34 +427,40 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 ### Topics
 
-The area API, versioned by `api`:
+The topics marked "Area API" are what a script or any other owner may use, versioned by `api`; the rest — loading, unloading, flags, and save slots — belong to the application, limited to the controller.
 
-| Topic             | Direction | Meaning                                           |
-| ----------------- | --------- | ------------------------------------------------- |
-| `area/spawn`      | in        | spawn a prefab under a new name                   |
-| `area/despawn`    | in        | remove a named entity                             |
-| `area/reward`     | in, out   | grant the player a reward, for the game to apply  |
-| `area/transition` | in        | ask the game to move the player to another area   |
-| `area/interact`   | in        | the player's code asks what it faces              |
-| `area/interacted` | out       | the player interacted with a named entity         |
-| `area/defeated`   | out       | a named entity with behaviours was defeated       |
-| `area/entered`    | out       | the followed entity entered a named trigger       |
-| `area/exited`     | out       | the followed entity left a named trigger          |
-| `area/picked`     | out       | the followed entity took a named pickup           |
-| `area/set-flag`   | in        | set or clear one of the loaded area's saved flags |
-| `area/flags`      | out       | the loaded area's saved flags, as a JSON object   |
+<!-- generated: topics area/ -->
 
-The application's own, limited to the controller:
+| Topic              | Fields                              | What it does                                                                                                            |
+| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `area/clear-flags` | none                                | Forgets every area's saved flags.                                                                                       |
+| `area/save-slot`   | `slot`, `data`                      | Saves the game into a numbered slot.                                                                                    |
+| `area/load-slot`   | `slot`                              | Brings a saved slot back.                                                                                               |
+| `area/clear-slot`  | `slot`                              | Empties a slot.                                                                                                         |
+| `area/slot-loaded` | `slot`, `x`, `y`, `area`, `data`    | A slot was brought back.                                                                                                |
+| `area/slots`       | `list`                              | The filled slots, at start and after each change.                                                                       |
+| `area/load`        | `area`                              | Loads an area by its folder name, unloading the current one first.                                                      |
+| `area/unload`      | none                                | Unloads the current area.                                                                                               |
+| `area/loaded`      | `api`, `spawn_x`, `spawn_y`, `area` | An area finished loading.                                                                                               |
+| `area/unloaded`    | `area`                              | The current area was unloaded.                                                                                          |
+| `area/spawn`       | `x`, `y`, `name`, `prefab`          | Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.                          |
+| `area/despawn`     | `name`                              | Area API: removes a named entity of the area.                                                                           |
+| `area/reward`      | `amount`, `kind`                    | Area API: grants the player a reward.                                                                                   |
+| `area/transition`  | `area`                              | Area API: asks the game to move the player to another area.                                                             |
+| `area/interact`    | `x`, `y`, `reach`                   | Asks which interactable entity the player faces; the module answers with `area/interacted`.                             |
+| `area/interacted`  | `name`                              | Area API: the player interacted with a named entity that declares `interact`.                                           |
+| `area/defeated`    | `name`, `prefab`                    | Area API: a named entity with behaviours was defeated.                                                                  |
+| `area/entered`     | `name`                              | Area API: the player entered a named trigger region.                                                                    |
+| `area/exited`      | `name`                              | Area API: the player left a named trigger region.                                                                       |
+| `area/picked`      | `name`, `prefab`                    | Area API: the player picked up a named pickup; its reward follows as `area/reward`.                                     |
+| `area/set-flag`    | `key`, `value`                      | Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session. |
+| `area/flags`       | `area`, `flags`                     | Area API: the current area's saved flags, published when its script starts and after each change.                       |
 
-| Topic                                       | Meaning                                        |
-| ------------------------------------------- | ---------------------------------------------- |
-| `area/load`, `area/unload`                  | load an area by folder name, or unload it      |
-| `area/loaded`, `area/unloaded`              | it happened; `loaded` carries the spawn point  |
-| `area/save-slot`, `load-slot`, `clear-slot` | save, restore, or empty a numbered slot        |
-| `area/slot-loaded`, `area/slots`            | a slot was restored; the filled slots, as JSON |
-| `area/clear-flags`                          | forget every area's flags                      |
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
 
-A direct send to `area` answers the areas as a JSON list of `{name, title, description}`. Field layouts are in the [wire format](../../../wit/wire-format.md#area).
+<!-- /generated -->
+
+A direct send to `area` answers the areas as a JSON list of `{name, title, description}`.
 
 ## Limits
 
@@ -558,20 +564,25 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 
 ## Reference
 
-| Topic                   | Meaning                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `effects/fade`          | fade a full-screen colour to opacity `a` over `duration` seconds, from the current opacity                               |
-| `effects/particles`     | a burst of `count` square particles in world space around `(x, y)`, flying out at `speed` and fading over `life` seconds |
-| `effects/play`          | start, or replace, the effect `name` as instance `id` with JSON `params`                                                 |
-| `effects/stop`          | stop instance `id`                                                                                                       |
-| `effects/pause`         | freeze every effect where it is, or let them go on                                                                       |
-| `effects/script-effect` | the sender implements the effect of this name and is called for each instance                                            |
+<!-- generated: topics effects/ -->
+
+| Topic                   | Fields                                                         | What it does                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `effects/pause`         | `paused`                                                       | Freezes effects and particles, or holds sound effects and voices; music plays on.                                                |
+| `effects/fade`          | `r`, `g`, `b`, `a`, `duration`                                 | Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out. |
+| `effects/particles`     | `x`, `y`, `count`, `speed`, `life`, `size`, `r`, `g`, `b`, `a` | A burst of square particles in world space, flying outward and fading over `life` seconds.                                       |
+| `effects/play`          | `name`, `id`, `params`                                         | Starts or replaces an effect instance.                                                                                           |
+| `effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
+| `effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 - Fades are drawn in screen space and particles in world space, both on gfx layer 200.
 - At most 512 particles live at once; a burst beyond that keeps the newest.
 - An `Effect` may draw rectangles and sprites, and advances in the presentation phase unless its `phase` says otherwise.
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#effects).
 
 ## Limits
 
@@ -734,14 +745,20 @@ All on `game-core/entity-op`, as `EntityOpMessage(EntityOp::...)`:
 
 ### Topics
 
-| Topic                        | Direction | Meaning                                                    |
-| ---------------------------- | --------- | ---------------------------------------------------------- |
-| `game-core/entity-op`        | in        | one entity operation                                       |
-| `game-core/load-tilemap`     | in        | load a Tiled map                                           |
-| `game-core/entity-transform` | out       | every entity's settled position, each frame, ordered by id |
-| `game-core/collision`        | out       | two spawned colliders started touching, once per contact   |
+<!-- generated: topics game-core/ game-core -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic                        | Fields                                                                                                                                                                                                                                                                                                                                                        | What it does                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `game-core/entity-op`        | then one of: spawn, set-velocity, despawn, set-color, set-debug-hitboxes, set-paused, set-camera-follow, set-sprite, set-camera-smoothing, reset, set-sprite-tint, set-sprite-source, shake-camera, set-component, remove-component, clear-tilemap, remove-collider, set-position, set-camera-zoom, set-camera-bounds, set-camera-look-ahead, set-camera-view | One tagged union, the whole payload (ADR-023 — the operation set grows additively, so a decoder must expect tags it does not know). |
+| `game-core/entity-transform` | `entity_id`, `x`, `y`                                                                                                                                                                                                                                                                                                                                         | Authoritative position, published by game-core each frame (ADR-026).                                                                |
+| `game-core/collision`        | `entity_id_a`, `entity_id_b`                                                                                                                                                                                                                                                                                                                                  | Published by game-core when two spawned colliders start touching; never for the tilemap, never for separating.                      |
+| `game-core/load-tilemap`     | `tmx_bytes`, `images`                                                                                                                                                                                                                                                                                                                                         | Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.                                      |
+| `game-core`                  | `query`                                                                                                                                                                                                                                                                                                                                                       | Queries named entity components and world geometry.                                                                                 |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ### Physics worlds
 
@@ -995,18 +1012,23 @@ The first button is focused when a screen appears, and focus survives `game-ui/s
 
 ### Topics
 
-| Topic              | From   | What it does                                                            |
-| ------------------ | ------ | ----------------------------------------------------------------------- |
-| `game-ui/show`     | owner  | shows a screen under a name, or replaces its document; values stay      |
-| `game-ui/hide`     | owner  | removes one of the sender's screens                                     |
-| `game-ui/set`      | owner  | sets a bound value: bool, number, text, or a list as a JSON array       |
-| `game-ui/image`    | owner  | gives the sender's screens a PNG by name                                |
-| `game-ui/strings`  | owner  | the sender's strings in one language, as a JSON object                  |
-| `game-ui/language` | any    | switches the language every screen shows                                |
-| `game-ui/action`   | module | a button was activated, or Back pressed; names the owner and the screen |
-| `game-ui/frame`    | module | every shown screen's layout dump, bottom first, whenever it changes     |
+<!-- generated: topics game-ui/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#game-ui).
+| Topic              | Fields                                                  | What it does                                                                                                                                      |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game-ui/show`     | `screen`, `document`                                    | Shows a screen, or replaces the document of a screen the sender already shows. The sender owns the screen.                                        |
+| `game-ui/hide`     | `screen`                                                | Removes one of the sender's screens; hiding a screen that is not shown does nothing.                                                              |
+| `game-ui/strings`  | `language`, `table`                                     | Gives the sender's screens their strings in one language; documents insert one with `{@key}`.                                                     |
+| `game-ui/language` | `code`                                                  | Switches the language every screen shows its strings in.                                                                                          |
+| `game-ui/image`    | `name`, `png_bytes`                                     | Gives the sender's screens an image by name, drawn by `image` nodes that name it; sending a name again replaces it.                               |
+| `game-ui/set`      | `screen`, `name`, then one of: bool, number, text, list | Sets a value one of the sender's screens binds by name. It may arrive before the screen is shown.                                                 |
+| `game-ui/action`   | `owner`, `screen`, `action`                             | A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed. |
+| `game-ui/frame`    | `text`                                                  | What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.                                          |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 
@@ -1294,28 +1316,34 @@ The older way to give an entity behaviours, still accepted by `gameplay/actor` a
 
 ### Topics
 
-| Topic                       | Direction | Meaning                                                    |
-| --------------------------- | --------- | ---------------------------------------------------------- |
-| `gameplay/actor`            | in        | declare or replace an entity's behaviours, actor format    |
-| `gameplay/remove`           | in        | drop an actor; the entity stays                            |
-| `gameplay/target`           | in        | add an entity actors pursue and hurt                       |
-| `gameplay/untarget`         | in        | remove a target                                            |
-| `gameplay/obstacles`        | in        | boxes actors path around (the area module sends its walls) |
-| `gameplay/attack`           | in        | a swing; strikes the nearest living actor in its lane      |
-| `gameplay/gravity`          | in        | the gravity characters fall under                          |
-| `gameplay/tween`            | in        | attach tweens to an entity                                 |
-| `gameplay/timer`            | in        | attach timers to an entity                                 |
-| `gameplay/pause`            | in        | freeze or resume every actor                               |
-| `gameplay/script-behaviour` | in        | the sender implements the behaviours of a component name   |
-| `gameplay/hit`              | out       | the actor a swing struck                                   |
-| `gameplay/damage`           | out       | an actor's attack landed on the target                     |
-| `gameplay/state`            | out       | an entity's mode changed                                   |
-| `gameplay/defeated`         | out       | an actor lost its last health, with its rewards            |
-| `gameplay/projectile`       | out       | a ranged actor fired                                       |
-| `gameplay/projectile-end`   | out       | a shot hit, struck an obstacle, or ran out of time         |
-| `game/event`                | out       | a named event a behaviour emitted                          |
+<!-- generated: topics gameplay/ game/ -->
 
-A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, health, and behaviours. Field layouts are in the [wire format](../../../wit/wire-format.md#gameplay).
+| Topic                       | Fields                                                             | What it does                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `game/event`                | `name`, `entity`, `data`                                           | A named game event with optional entity and JSON data.                                                                      |
+| `gameplay/actor`            | `entity_id`, `config`                                              | Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.        |
+| `gameplay/remove`           | `entity_id`                                                        | Removes an actor's behaviours; the entity stays in game-core.                                                               |
+| `gameplay/target`           | `entity_id`                                                        | Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.                       |
+| `gameplay/pause`            | `paused`                                                           | Freezes or resumes every actor.                                                                                             |
+| `gameplay/script-behaviour` | `phase`, `priority`, `moves`, `name`                               | The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one. |
+| `gameplay/tween`            | `entity_id`, `spec`                                                | Attaches tweens to an entity, replacing those this topic set before.                                                        |
+| `gameplay/timer`            | `entity_id`, `spec`                                                | Attaches timers to an entity, replacing those this topic set before.                                                        |
+| `gameplay/gravity`          | `y`                                                                | The world's gravity for characters, down the screen; zero is a world seen from above.                                       |
+| `gameplay/attack`           | `sequence`, `x`, `y`, `direction`, `reach`, `half_width`, `damage` | One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.   |
+| `gameplay/hit`              | `sequence`, `entity_id`, `x`, `y`                                  | The actor a swing struck, where it stood.                                                                                   |
+| `gameplay/damage`           | `target`, `amount`, `source_x`, `source_y`                         | An actor's attack landed on the target.                                                                                     |
+| `gameplay/state`            | `entity_id`, `state`                                               | What an actor does now, published when it changes, so its owner can animate it.                                             |
+| `gameplay/defeated`         | `entity_id`, `x`, `y`, `rewards`                                   | An actor lost its last health.                                                                                              |
+| `gameplay/untarget`         | `entity_id`                                                        | Removes an entity from the targets actors pursue and hurt.                                                                  |
+| `gameplay/obstacles`        | `rects`                                                            | The static obstacles actors walk around, replacing earlier ones.                                                            |
+| `gameplay/projectile`       | `id`, `owner`, `x`, `y`, `vx`, `vy`, `kind`                        | An actor fired a projectile; the module moves it and resolves what it hits.                                                 |
+| `gameplay/projectile-end`   | `id`, `x`, `y`                                                     | A projectile stopped: it hit a target or an obstacle, or ran out of range.                                                  |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
+A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, health, and behaviours.
 
 ## Limits
 
@@ -1445,17 +1473,22 @@ A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}
 
 ### Topics
 
-| Topic              | Direction | Meaning                                                         |
-| ------------------ | --------- | --------------------------------------------------------------- |
-| `actions/bind`     | in        | replace the shared table; actions no longer held are released   |
-| `actions/player`   | in        | add, change, or remove a local player                           |
-| `actions/capture`  | in        | the next input that goes down becomes the action's only binding |
-| `actions/bound`    | out       | a capture bound an action, with the binding as text, for saving |
-| `actions/pressed`  | out       | an action started: its first binding went down                  |
-| `actions/released` | out       | an action stopped: its last held binding went up                |
-| `actions/axis`     | out       | a two-way action's vector changed                               |
+<!-- generated: topics actions/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#actions).
+| Topic              | Fields              | What it does                                                                                                                                          |
+| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions/bind`     | `bindings`          | Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`. |
+| `actions/capture`  | `action`            | Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.                             |
+| `actions/bound`    | `action`, `binding` | A capture finished: the action and the binding it now has.                                                                                            |
+| `actions/pressed`  | `action`            | An action started: one of its bindings went down while none was held.                                                                                 |
+| `actions/released` | `action`            | An action stopped: its last held binding went up.                                                                                                     |
+| `actions/axis`     | `x`, `y`, `action`  | A two-way action moved: a vector no longer than 1.                                                                                                    |
+| `actions/player`   | `player`, `config`  | Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.                                               |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 
@@ -1537,6 +1570,16 @@ The last line is the raw event trace: every message on the bus, whoever sent it.
 
 In a split screen the cursor reads through the main view.
 
+<!-- generated: topics inspector/ -->
+
+| Topic               | Fields | What it does                                                                   |
+| ------------------- | ------ | ------------------------------------------------------------------------------ |
+| `inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 ## Limits
 
 - The overlay needs the `ui` part.
@@ -1612,15 +1655,18 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 
 ## Reference
 
-| Topic            | Direction | What it does                                                   |
-| ---------------- | --------- | -------------------------------------------------------------- |
-| `states/push`    | in        | puts a state on top; the one already there stays               |
-| `states/pop`     | in        | removes the top state if it has this name, or any when empty   |
-| `states/replace` | in        | swaps the top state                                            |
-| `states/reset`   | in        | leaves every state and enters one                              |
-| `states/exited`  | out       | a state left the stack                                         |
-| `states/entered` | out       | a state joined the stack                                       |
-| `states/changed` | out       | the stack bottom to top, one name per line, and what it pauses |
+<!-- generated: topics states/ -->
+
+| Topic                                           | Fields            | What it does                                                                                                |
+| ----------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `states/push`, `states/replace`, `states/reset` | `pauses`, `name`  | Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one. |
+| `states/pop`                                    | `name`            | Removes the top state if it has this name; an empty name removes any.                                       |
+| `states/entered`, `states/exited`               | `name`            | A state joined or left the stack.                                                                           |
+| `states/changed`                                | `paused`, `stack` | The state stack after a change.                                                                             |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 | Bit             | Pauses                                                         |
 | --------------- | -------------------------------------------------------------- |
@@ -1628,7 +1674,6 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 | `PAUSE_EFFECTS` | effects and particles hold still (`effects/pause`)             |
 | `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`) |
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#statespush-statesreplace-statesreset).
 
 ## Limits
 

@@ -86,20 +86,25 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 
 ## Reference
 
-| Topic                   | Meaning                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `effects/fade`          | fade a full-screen colour to opacity `a` over `duration` seconds, from the current opacity                               |
-| `effects/particles`     | a burst of `count` square particles in world space around `(x, y)`, flying out at `speed` and fading over `life` seconds |
-| `effects/play`          | start, or replace, the effect `name` as instance `id` with JSON `params`                                                 |
-| `effects/stop`          | stop instance `id`                                                                                                       |
-| `effects/pause`         | freeze every effect where it is, or let them go on                                                                       |
-| `effects/script-effect` | the sender implements the effect of this name and is called for each instance                                            |
+<!-- generated: topics effects/ -->
+
+| Topic                   | Fields                                                         | What it does                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `effects/pause`         | `paused`                                                       | Freezes effects and particles, or holds sound effects and voices; music plays on.                                                |
+| `effects/fade`          | `r`, `g`, `b`, `a`, `duration`                                 | Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out. |
+| `effects/particles`     | `x`, `y`, `count`, `speed`, `life`, `size`, `r`, `g`, `b`, `a` | A burst of square particles in world space, flying outward and fading over `life` seconds.                                       |
+| `effects/play`          | `name`, `id`, `params`                                         | Starts or replaces an effect instance.                                                                                           |
+| `effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
+| `effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 - Fades are drawn in screen space and particles in world space, both on gfx layer 200.
 - At most 512 particles live at once; a burst beyond that keeps the newest.
 - An `Effect` may draw rectangles and sprites, and advances in the presentation phase unless its `phase` says otherwise.
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#effects).
 
 ## Limits
 

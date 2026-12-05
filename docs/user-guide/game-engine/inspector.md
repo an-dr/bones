@@ -65,6 +65,16 @@ The last line is the raw event trace: every message on the bus, whoever sent it.
 
 In a split screen the cursor reads through the main view.
 
+<!-- generated: topics inspector/ -->
+
+| Topic               | Fields | What it does                                                                   |
+| ------------------- | ------ | ------------------------------------------------------------------------------ |
+| `inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 ## Limits
 
 - The overlay needs the `ui` part.

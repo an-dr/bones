@@ -146,14 +146,20 @@ All on `game-core/entity-op`, as `EntityOpMessage(EntityOp::...)`:
 
 ### Topics
 
-| Topic                        | Direction | Meaning                                                    |
-| ---------------------------- | --------- | ---------------------------------------------------------- |
-| `game-core/entity-op`        | in        | one entity operation                                       |
-| `game-core/load-tilemap`     | in        | load a Tiled map                                           |
-| `game-core/entity-transform` | out       | every entity's settled position, each frame, ordered by id |
-| `game-core/collision`        | out       | two spawned colliders started touching, once per contact   |
+<!-- generated: topics game-core/ game-core -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic                        | Fields                                                                                                                                                                                                                                                                                                                                                        | What it does                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `game-core/entity-op`        | then one of: spawn, set-velocity, despawn, set-color, set-debug-hitboxes, set-paused, set-camera-follow, set-sprite, set-camera-smoothing, reset, set-sprite-tint, set-sprite-source, shake-camera, set-component, remove-component, clear-tilemap, remove-collider, set-position, set-camera-zoom, set-camera-bounds, set-camera-look-ahead, set-camera-view | One tagged union, the whole payload (ADR-023 — the operation set grows additively, so a decoder must expect tags it does not know). |
+| `game-core/entity-transform` | `entity_id`, `x`, `y`                                                                                                                                                                                                                                                                                                                                         | Authoritative position, published by game-core each frame (ADR-026).                                                                |
+| `game-core/collision`        | `entity_id_a`, `entity_id_b`                                                                                                                                                                                                                                                                                                                                  | Published by game-core when two spawned colliders start touching; never for the tilemap, never for separating.                      |
+| `game-core/load-tilemap`     | `tmx_bytes`, `images`                                                                                                                                                                                                                                                                                                                                         | Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.                                      |
+| `game-core`                  | `query`                                                                                                                                                                                                                                                                                                                                                       | Queries named entity components and world geometry.                                                                                 |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ### Physics worlds
 
