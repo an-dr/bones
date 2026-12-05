@@ -64,4 +64,7 @@ Capture images from the running engine (`bones-develop screenshot`, or `bones-te
 
 - Every relative link resolves, and every image sits beside the page that shows it.
 - Markdown follows one paragraph per line, sentence-case headings, and fenced code with a language.
+- A change users can see updates its user guide page in the same change.
+- The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-kernel` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
+- CI warns when commits change user-facing code — the kernel and its modules, the message types, the test harness, `bones-develop`, the wire format — but no user guide page (`cargo xtask check-docs <range>`). It is a warning because a refactor changes code without changing what users do.
 - `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide, one reference per topic. The workspace tests fail while a copy is stale or a guide page belongs to no topic in `xtask/src/plugin_docs.rs`.
