@@ -2,40 +2,24 @@
 
 The game engine as one composition: the 2D simulation, the state stack, input actions, effects, game screens, gameplay behaviours, and areas, registered together in the order they depend on each other ([ADR-059](../../../docs/developer-guide/adr/ADR-059-the-game-engine-is-one-composed-module.md)).
 
-## Quick start
+**Using it:** [The game engine](../../../docs/user-guide/game-engine/index.md) in the user guide: how the parts fit, a first game, and a page per part.
 
-```rust
-use bones_kernel::area::Areas;
-use bones_kernel::game_engine::GameEngine;
-use bones_kernel::input_actions::InputActions;
+## Working on it
 
-Kernel::new()
-    .window("My game", 800, 600)
-    .game_engine(
-        GameEngine::new()
-            .areas(Areas::new("areas").assets("assets").controller("session"))
-            .actions(InputActions::new(r#"{"attack": ["Space", "pad:West"]}"#)?)
-            .effects()
-            .ui(),
-    )
-    .run()?;
-```
+`GameEngine` is a builder that collects the parts; the kernel registers them as modules in this order: `game-core`, `states`, `actions`, `effects`, `gameplay`, `area`, `inspector`, `game-ui`. Each part keeps its own bus endpoint, so an application may still register one alone with `.module(...)`.
 
-`GameEngine::new()` is the simulation alone; each method adds a part, and `.areas(...)` adds gameplay too. The kernel registers the parts as modules in this order: `game-core`, `states`, `actions`, `effects`, `gameplay`, `area`, `inspector`, `game-ui`.
+| Subcrate                           | Part                                                      | Kernel feature         | User guide                                                     |
+| ---------------------------------- | --------------------------------------------------------- | ---------------------- | -------------------------------------------------------------- |
+| [core](core/README.md)             | entities, physics, collision, tilemaps, camera            | `game-core`            | [Game core](../../../docs/user-guide/game-engine/game-core.md) |
+| [components](components/README.md) | named component storage and its query service (a library) | —                      | [Game core](../../../docs/user-guide/game-engine/game-core.md) |
+| [states](states/README.md)         | the state stack and what each state pauses                | `game-states`          | [States](../../../docs/user-guide/game-engine/states.md)       |
+| [input](input/README.md)           | bindings to named actions, rebinding, local players       | `game-input`           | [Input](../../../docs/user-guide/game-engine/input.md)         |
+| [effects](effects/README.md)       | fades, particles, named effects                           | `game-effects`         | [Effects](../../../docs/user-guide/game-engine/effects.md)     |
+| [gameplay](gameplay/README.md)     | behaviours, actors, state machines, tweens, characters    | `gameplay`             | [Gameplay](../../../docs/user-guide/game-engine/gameplay.md)   |
+| [area](area/README.md)             | areas as data, prefabs, flags, save slots, scripts        | `area`, `area-scripts` | [Areas](../../../docs/user-guide/game-engine/area.md)          |
+| [inspector](inspector/README.md)   | entity inspection and its overlay                         | `game-inspector`       | [Inspector](../../../docs/user-guide/game-engine/inspector.md) |
+| [ui](ui/README.md)                 | game screens as data                                      | `game-ui`              | [Game UI](../../../docs/user-guide/game-engine/game-ui.md)     |
 
-## Parts
+The shared component contract is a library rather than a module: game-core owns its service, and area loading and native extensions use that service without depending on the game-core module. The extension contracts a game implements — `Behaviour`, `Effect`, `Widget`, and registered component types — are [ADR-061](../../../docs/developer-guide/adr/ADR-061-game-engine-extension-contracts.md).
 
-| Subcrate                         | Part                                                                                                     | Kernel feature         |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------- |
-| [core](core/README.md)           | ECS, collision, tilemaps, sprite animation (ADR-019)                                                     | `game-core`            |
-| [states](states/README.md)       | The game's state stack: menu, play, pause, and what each pauses                                          | `game-states`          |
-| [inspector](inspector/README.md) | Entities, behaviours, and events of a running game, and an overlay                                       | `game-inspector`       |
-| [input](input/README.md)         | Keys, buttons, and sticks bound to named actions, rebindable (ADR-060)                                   | `game-input`           |
-| [effects](effects/README.md)     | Screen fades and particle bursts (ADR-060)                                                               | `game-effects`         |
-| [ui](ui/README.md)               | Game screens as data: menus, HUDs, dialogs, images (ADR-056, ADR-060)                                    | `game-ui`              |
-| [gameplay](gameplay/README.md)   | Health, rewards, chase, melee, ranged, patrol, flee, pathfinding by configuration (ADR-057, ADR-060)     | `gameplay`             |
-| [area](area/README.md)           | Areas as data: sounds, triggers, pickups, spawners, saved flags, optional Lua scripts (ADR-058, ADR-060) | `area`, `area-scripts` |
-
-Each part keeps its own bus endpoint, and an application may register one alone with `.module(...)`.
-
-The shared component contract is a library rather than a module. Game-core owns its service; area loading and native extensions use that service without depending on the game-core module.
+Run `cargo test -p bones-module-game-engine` for the composition, and `cargo test -p <subcrate package>` for one part.
