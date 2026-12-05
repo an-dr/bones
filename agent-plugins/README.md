@@ -4,8 +4,8 @@ Everything bones offers an AI agent, as [Agent Plugins](https://agent-plugins.or
 
 | Plugin | For | Holds |
 | --- | --- | --- |
-| [bones-user](bones-user/plugin.json) | an agent building a product on bones | the `bones` skill, the product rules as its reference, and the `bones` MCP server (`bones-develop mcp`) |
-| [bones-dev](bones-dev/plugin.json) | an agent working on the engine itself | the `bones-dev` skill: the wire format, the gates, and the invariants a change is judged against |
+| [bones-user](bones-user/plugin.json) | an agent building a product on bones | the `bones` skill, the product rules and the [user guide](../docs/user-guide/index.md) split by topic as its references, and the `bones` MCP server (`bones-develop mcp`) |
+| [bones-dev](bones-dev/plugin.json) | an agent working on the engine itself | the `bones-dev` skill: the wire format, the gates, the invariants a change is judged against, and how to document a change; it reads the [developer guide](../docs/developer-guide/index.md) in place |
 
 ## Use
 
@@ -20,3 +20,4 @@ The packages hold only the portable core: skills and MCP servers. A client-speci
 - `cargo xtask plugins` checks every `plugin.json` and `mcp.json` against the 1.0.0 rules, and every skill's frontmatter; the workspace tests run the same check.
 - A plugin's `version` follows the engine line, since `bones-user` describes the engine and the tools of that release.
 - A rule an agent building a product would get wrong goes into `bones-user/skills/bones/references/rules.md` (ADR-044).
+- The other `bones-user` references are generated from the user guide by `cargo xtask plugin-docs`; edit the guide, never them. A new guide page joins a topic in `xtask/src/plugin_docs.rs`.

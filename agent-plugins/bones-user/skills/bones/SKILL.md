@@ -1,11 +1,26 @@
 ---
 name: bones
-description: Build, run, test, and debug an application on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-kernel, or the user mentions bones or bones-develop.
+description: Build, run, test, and debug an application or a game on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-kernel, or the user mentions bones, bones-develop, or the bones game engine.
 ---
 
 # bones
 
-A bones product owns its executable and launcher. It may host a WebAssembly or Lua guest; a guest publishes and receives typed messages on a bus while the application composes native modules. Read [references/rules.md](references/rules.md) first; its rules apply here. [references/docs.md](references/docs.md) holds the tools' and the contract's full documentation in one file. A project `bones-develop new` wrote carries the same rules as its `AGENTS.md`.
+A bones product owns its executable and launcher. It composes native modules, such as the game engine, audio, or web panels, and may host a WebAssembly or Lua guest; every part exchanges typed messages on a bus. Read [references/rules.md](references/rules.md) first; its rules apply here. A project `bones-develop new` wrote carries the same rules as its `AGENTS.md`.
+
+## Look it up
+
+The references hold the bones user guide, split by topic. Read the one your task needs before writing code, and take names, fields, and defaults from it rather than from memory.
+
+| Task | Reference |
+| --- | --- |
+| The model: application, kernel, modules, bus, frame; the words; `bones-develop` | [references/start.md](references/start.md) |
+| Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md) |
+| A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector | [references/game-engine.md](references/game-engine.md) |
+| A WASM extension or a Lua guest, permissions, the `bones-messages` library | [references/extensions.md](references/extensions.md) |
+| Headless checks with `bones-test`, and the devtools routes | [references/testing.md](references/testing.md) |
+| Every core topic's fields and encoding | [references/wire-format.md](references/wire-format.md) |
+
+Each page in them has the same shape: the idea, a runnable example, task recipes, then the reference tables. Relative links in them point into the bones repository.
 
 ## Start or find the project
 
@@ -24,6 +39,17 @@ For native behavior, edit `app/src/app.rs` and add a focused check in the app pa
    - `app.published::<T>()` and `app.frame_text()` show what it did;
    - `app.logs()` holds the engine's diagnostics.
 4. Run `cargo test`. Fix every failure and every warning the logs show before going on.
+
+## Make a game
+
+Compose `.game_engine(GameEngine::new()...)` in `app/src/app.rs`, adding only the parts the game needs, and describe the game as data before writing code ([references/game-engine.md](references/game-engine.md)):
+
+- Levels are areas: a folder with `area.json` and a Tiled map. Repeated things are prefabs; doors, pickups, and spawners are placements.
+- Entities get behaviour from components: `"chase": {...}` on an actor or prefab switches the built-in behaviour on. Prefer a built-in behaviour, a state machine, or a tween over new code.
+- Code that plays the game hears input actions (`actions/pressed`), never keys.
+- Menus and HUDs are game-ui documents whose owner sets values and receives actions; the state stack decides what is paused.
+- When the built-ins do not cover it, implement the engine's contracts — `Behaviour`, `Effect`, `Widget`, or a registered component type — natively, or `bones.behaviour` and `bones.effect` in a Lua guest.
+- The inspector answers what an entity carries and what drives it; with devtools, `pause`, `step`, and `send` to `inspector` make it repeatable.
 
 ## Build an interface
 
@@ -47,7 +73,7 @@ With the MCP server (`.mcp.json` registers it):
 4. `frame` returns the draw commands as text, `screenshot` returns the picture, `messages` the decoded traffic, and `logs` the warnings.
 5. `stop` closes the engine.
 
-Without MCP, `bones-develop dev` runs the same engine with the devtools channel on port 8642. Its routes are in the `bones-module-devtools` README.
+Without MCP, `bones-develop dev` runs the same engine with the devtools channel on port 8642. Its routes are in [references/testing.md](references/testing.md).
 
 ## Look at it
 

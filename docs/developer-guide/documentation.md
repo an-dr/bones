@@ -11,7 +11,7 @@ How bones documents itself: who each part is for, where a fact goes, how a user 
 
 A page has one audience. When both need a fact, it lives with the audience that acts on it and the other links to it: the user guide says how a game screen's `slider` behaves, and the game-ui design document links there instead of repeating it.
 
-The AI instructions follow the same split: the `bones-user` plugin carries the user guide, and the `bones-dev` plugin points at this guide ([agent-plugins/](../../agent-plugins/README.md)). They are product behaviour, not documentation, and change in `feat(ai):` or `fix(ai):` commits.
+The AI instructions follow the same split: the `bones-user` plugin carries the user guide as references split by topic, and the `bones-dev` plugin points at this guide and says how to document a change ([agent-plugins/](../../agent-plugins/README.md)). They are product behaviour, not documentation, and change in `feat(ai):` or `fix(ai):` commits.
 
 ## Where a fact goes
 
@@ -64,4 +64,4 @@ Capture images from the running engine (`bones-develop screenshot`, or `bones-te
 
 - Every relative link resolves, and every image sits beside the page that shows it.
 - Markdown follows one paragraph per line, sentence-case headings, and fenced code with a language.
-- `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide; the workspace tests fail while it is stale.
+- `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide, one reference per topic. The workspace tests fail while a copy is stale or a guide page belongs to no topic in `xtask/src/plugin_docs.rs`.
