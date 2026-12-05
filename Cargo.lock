@@ -478,6 +478,7 @@ dependencies = [
  "bones-messages",
  "bones-module-lua",
  "png 0.18.1",
+ "schemars",
  "serde",
  "serde_json",
  "tempfile",

@@ -29,3 +29,21 @@ fn missing_parents_and_cycles_are_rejected() {
     let cycle = r#"{"api":1,"title":"test","spawn":[0,0],"prefabs":{"a":{"extends":"b"},"b":{"extends":"a"}}}"#;
     assert!(AreaFile::parse(cycle).unwrap_err().contains("cycle"));
 }
+
+/// `cargo xtask schemas` runs this with `BONES_WRITE_SCHEMAS` set to rewrite
+/// the committed file; otherwise it fails while the file is stale.
+#[test]
+fn the_committed_schema_is_current() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../schemas/area.schema.json");
+    let schema = crate::schema_json();
+    if std::env::var_os("BONES_WRITE_SCHEMAS").is_some() {
+        std::fs::write(&path, &schema).unwrap();
+        return;
+    }
+    let committed = std::fs::read_to_string(&path).unwrap_or_default();
+    assert!(
+        committed.replace("\r\n", "\n") == schema,
+        "schemas/area.schema.json is stale: run cargo xtask schemas"
+    );
+}
