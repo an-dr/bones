@@ -1,0 +1,1185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document",
+  "description": "A whole screen: theme, reusable styles, and the node tree.",
+  "type": "object",
+  "properties": {
+    "back": {
+      "description": "The action Back (Escape, gamepad B) sends from anywhere on the screen.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "enter": {
+      "description": "How the screen arrives when shown.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Transition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exit": {
+      "description": "How the screen leaves when hidden.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Transition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extends": {
+      "description": "The name of a theme-only document the same owner showed, whose\ntheme and styles this document inherits where it sets none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "layer": {
+      "description": "The `gfx` layer everything is drawn on; nodes paint in tree order within it.",
+      "type": "integer",
+      "format": "uint8",
+      "default": 200,
+      "maximum": 255,
+      "minimum": 0
+    },
+    "root": {
+      "description": "The node laid out against the whole canvas; empty when unset, as in a theme-only document.",
+      "$ref": "#/$defs/Node",
+      "default": {
+        "type": "column"
+      }
+    },
+    "styles": {
+      "description": "Reusable styles, applied to a node by its `class`.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Style"
+      },
+      "default": {}
+    },
+    "theme": {
+      "description": "Named colours, default text settings, and default styles per node type.",
+      "$ref": "#/$defs/Theme",
+      "default": {
+        "colors": {}
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Align": {
+      "description": "Cross-axis alignment.",
+      "oneOf": [
+        {
+          "description": "Start edge.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Centre.",
+          "type": "string",
+          "const": "center"
+        },
+        {
+          "description": "End edge.",
+          "type": "string",
+          "const": "end"
+        },
+        {
+          "description": "Fill the cross axis.",
+          "type": "string",
+          "const": "stretch"
+        }
+      ]
+    },
+    "BoolOrBinding": {
+      "description": "A bool, or the name of a value holding one.",
+      "anyOf": [
+        {
+          "description": "A fixed bool.",
+          "type": "boolean"
+        },
+        {
+          "description": "A binding name.",
+          "type": "string"
+        }
+      ]
+    },
+    "Direction": {
+      "description": "Direction of a `list`.",
+      "oneOf": [
+        {
+          "description": "Top to bottom.",
+          "type": "string",
+          "const": "column"
+        },
+        {
+          "description": "Left to right.",
+          "type": "string",
+          "const": "row"
+        }
+      ]
+    },
+    "Edges": {
+      "description": "Edge sizes: one value, `[vertical, horizontal]`, or `[top, right, bottom, left]`.",
+      "anyOf": [
+        {
+          "description": "The same on every side.",
+          "type": "number",
+          "format": "float"
+        },
+        {
+          "description": "Two or four values.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "float"
+          }
+        }
+      ]
+    },
+    "Justify": {
+      "description": "Main-axis distribution.",
+      "oneOf": [
+        {
+          "description": "Packed at the start.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Packed in the centre.",
+          "type": "string",
+          "const": "center"
+        },
+        {
+          "description": "Packed at the end.",
+          "type": "string",
+          "const": "end"
+        },
+        {
+          "description": "First and last at the edges, equal space between.",
+          "type": "string",
+          "const": "space_between"
+        },
+        {
+          "description": "Equal space around each child.",
+          "type": "string",
+          "const": "space_around"
+        },
+        {
+          "description": "Equal space between and at the edges.",
+          "type": "string",
+          "const": "space_evenly"
+        }
+      ]
+    },
+    "Kind": {
+      "description": "What a node is.",
+      "oneOf": [
+        {
+          "description": "Children top to bottom.",
+          "type": "string",
+          "const": "column"
+        },
+        {
+          "description": "Children left to right.",
+          "type": "string",
+          "const": "row"
+        },
+        {
+          "description": "Children on top of each other, each filling the stack.",
+          "type": "string",
+          "const": "stack"
+        },
+        {
+          "description": "Text.",
+          "type": "string",
+          "const": "label"
+        },
+        {
+          "description": "Focusable text that sends its action when activated.",
+          "type": "string",
+          "const": "button"
+        },
+        {
+          "description": "A progress or health bar.",
+          "type": "string",
+          "const": "bar"
+        },
+        {
+          "description": "A focusable bar whose value left and right, or a click, change.",
+          "type": "string",
+          "const": "slider"
+        },
+        {
+          "description": "A registered image.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Empty space.",
+          "type": "string",
+          "const": "spacer"
+        },
+        {
+          "description": "Repeats `template` for every record of a list value.",
+          "type": "string",
+          "const": "list"
+        },
+        {
+          "description": "A focusable line the player types into.",
+          "type": "string",
+          "const": "input"
+        },
+        {
+          "description": "Children top to bottom in a viewport that scrolls.",
+          "type": "string",
+          "const": "scroll"
+        },
+        {
+          "description": "A node type the game registered; naming it as the `type` does this.",
+          "type": "string",
+          "const": "widget"
+        }
+      ]
+    },
+    "Length": {
+      "description": "A size: pixels, a percentage string such as `\"50%\"`, or `\"auto\"`.",
+      "anyOf": [
+        {
+          "description": "Pixels in the logical canvas.",
+          "type": "number",
+          "format": "float"
+        },
+        {
+          "description": "`\"50%\"` or `\"auto\"`.",
+          "type": "string"
+        }
+      ]
+    },
+    "Node": {
+      "description": "One node of the tree. Fields that do not apply to the node's `type` are ignored.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "Action a `button` sends; `{name}` inserts a value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "align_items": {
+          "description": "Cross-axis alignment of the children.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "align_self": {
+          "description": "Cross-axis alignment of this node within its parent.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "description": "Fill colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_color": {
+          "description": "Border colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_width": {
+          "description": "Border width in pixels.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "bottom": {
+          "description": "Offset from the parent's bottom edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "children": {
+          "description": "Child nodes of `column`, `row`, and `stack`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "class": {
+          "description": "Name of an entry in the document's `styles`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "color": {
+          "description": "Text colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "description": "Direction a `list` repeats in.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disabled": {
+          "description": "Whether a `button` is disabled: `true`, `false`, or a binding name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoolOrBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disabled_style": {
+          "description": "Appearance while disabled.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fill": {
+          "description": "Colour of a `bar`'s filled part.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focused": {
+          "description": "Appearance while focused.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "font": {
+          "description": "Name of a loaded font.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gap": {
+          "description": "Pixels between children.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "grow": {
+          "description": "Flex grow factor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "height": {
+          "description": "Height: pixels, `\"50%\"`, or `\"auto\"`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Names the node in `layout_dump` and for `Ui::focus`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image": {
+          "description": "Name of a registered image, for an `image`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "description": "Binding name of the list value a `list` repeats over.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "justify": {
+          "description": "Main-axis distribution of the children.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Justify"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "left": {
+          "description": "Offset from the parent's left edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "description": "Space outside the border, in the same forms as `padding`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max": {
+          "description": "Full value of a `bar` or `slider` (1 when unset): a number or a binding name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberOrBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_height": {
+          "description": "Maximum height.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_width": {
+          "description": "Maximum width.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_height": {
+          "description": "Minimum height.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_width": {
+          "description": "Minimum width.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "description": "Space inside the border: `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "params": {
+          "description": "What a widget is given; `{name}` in its strings inserts a value."
+        },
+        "position": {
+          "description": "`relative` (in the flow) or `absolute` (placed by `left`/`top`/`right`/`bottom`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pressed": {
+          "description": "Appearance while pressed by the pointer.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "description": "Offset from the parent's right edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "description": "Flex shrink factor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "size": {
+          "description": "Text size in pixels.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "src": {
+          "description": "Source rectangle `[x, y, w, h]` within the image.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 4,
+          "minItems": 4
+        },
+        "template": {
+          "description": "The node a `list` repeats; `{item.field}` and `{index}` refer to the current record.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Node"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Text of a `label` or `button`; `{name}` inserts a value.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text_align": {
+          "description": "Horizontal text alignment.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "description": "Offset from the parent's top edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "What the node is.",
+          "$ref": "#/$defs/Kind"
+        },
+        "value": {
+          "description": "Current value of a `bar` or `slider`: a number or a binding name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NumberOrBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visible": {
+          "description": "`true`, `false`, or a binding name holding a bool.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoolOrBinding"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "widget": {
+          "description": "The registered widget a `widget` node is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "description": "Width: pixels, `\"50%\"`, or `\"auto\"`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "NumberOrBinding": {
+      "description": "A number, or the name of a value holding one.",
+      "anyOf": [
+        {
+          "description": "A fixed number.",
+          "type": "number",
+          "format": "double"
+        },
+        {
+          "description": "A binding name.",
+          "type": "string"
+        }
+      ]
+    },
+    "Position": {
+      "description": "How a node takes part in layout.",
+      "oneOf": [
+        {
+          "description": "In the flow.",
+          "type": "string",
+          "const": "relative"
+        },
+        {
+          "description": "Out of the flow, placed by `left`/`top`/`right`/`bottom`.",
+          "type": "string",
+          "const": "absolute"
+        }
+      ]
+    },
+    "StateStyle": {
+      "description": "The appearance fields a state replaces.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "Fill colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_color": {
+          "description": "Border colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_width": {
+          "description": "Border width in pixels.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "color": {
+          "description": "Text colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Style": {
+      "description": "Layout and appearance fields, shared by nodes, `styles`, and theme defaults.",
+      "type": "object",
+      "properties": {
+        "align_items": {
+          "description": "Cross-axis alignment of the children.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "align_self": {
+          "description": "Cross-axis alignment of this node within its parent.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "background": {
+          "description": "Fill colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_color": {
+          "description": "Border colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "border_width": {
+          "description": "Border width in pixels.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "bottom": {
+          "description": "Offset from the parent's bottom edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "color": {
+          "description": "Text colour.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "disabled_style": {
+          "description": "Appearance while disabled.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focused": {
+          "description": "Appearance while focused.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "font": {
+          "description": "Name of a loaded font.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gap": {
+          "description": "Pixels between children.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "grow": {
+          "description": "Flex grow factor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "height": {
+          "description": "Height: pixels, `\"50%\"`, or `\"auto\"`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "justify": {
+          "description": "Main-axis distribution of the children.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Justify"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "left": {
+          "description": "Offset from the parent's left edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "description": "Space outside the border, in the same forms as `padding`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_height": {
+          "description": "Maximum height.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_width": {
+          "description": "Maximum width.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_height": {
+          "description": "Minimum height.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_width": {
+          "description": "Minimum width.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "description": "Space inside the border: `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "position": {
+          "description": "`relative` (in the flow) or `absolute` (placed by `left`/`top`/`right`/`bottom`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Position"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pressed": {
+          "description": "Appearance while pressed by the pointer.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StateStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "description": "Offset from the parent's right edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shrink": {
+          "description": "Flex shrink factor.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "size": {
+          "description": "Text size in pixels.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "text_align": {
+          "description": "Horizontal text alignment.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "description": "Offset from the parent's top edge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "description": "Width: pixels, `\"50%\"`, or `\"auto\"`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TextAlign": {
+      "description": "Horizontal text alignment.",
+      "oneOf": [
+        {
+          "description": "Left edge.",
+          "type": "string",
+          "const": "left"
+        },
+        {
+          "description": "Centre.",
+          "type": "string",
+          "const": "center"
+        },
+        {
+          "description": "Right edge.",
+          "type": "string",
+          "const": "right"
+        }
+      ]
+    },
+    "Theme": {
+      "description": "Document-wide defaults.",
+      "type": "object",
+      "properties": {
+        "bar": {
+          "description": "Default style of every `bar`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "button": {
+          "description": "Default style of every `button`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "colors": {
+          "description": "Colour names usable wherever a colour is expected. `text` is the default text colour.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "label": {
+          "description": "Default style of every `label`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text_size": {
+          "description": "Default text size in pixels (18 when unset).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Transition": {
+      "description": "A screen's far end: where it starts from when shown, or goes to when\nhidden. A transition with only a duration is a fade.",
+      "type": "object",
+      "properties": {
+        "alpha": {
+          "description": "Opacity at the far end, `0` to `1`.",
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "duration": {
+          "description": "Seconds it takes.",
+          "type": "number",
+          "format": "float"
+        },
+        "offset": {
+          "description": "Offset at the far end, in canvas pixels.",
+          "type": "array",
+          "default": [
+            0.0,
+            0.0
+          ],
+          "items": {
+            "type": "number",
+            "format": "float"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "duration"
+      ]
+    }
+  }
+}
