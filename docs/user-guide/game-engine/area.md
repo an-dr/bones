@@ -130,8 +130,8 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 ```
 
 ```rust
-bus.publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
-bus.publish(&LoadSlot { slot: 1 });
+bus::publish(&SaveSlot { slot: 1, data: r#"{"coins": 12}"# });
+bus::publish(&LoadSlot { slot: 1 });
 ```
 
 `area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a two-slot menu in about a hundred lines.

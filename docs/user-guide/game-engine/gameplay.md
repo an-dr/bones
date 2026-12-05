@@ -78,7 +78,7 @@ The coin above the ledge fades in over half a second, then floats up and down. T
 }
 ```
 
-Then tell gameplay who it chases: `bus.publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
+Then tell gameplay who it chases: `bus::publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
 
 The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living actor in its lane; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
 
