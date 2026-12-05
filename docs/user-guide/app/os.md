@@ -71,13 +71,18 @@ A cancelled dialog answers with `accepted: false` and no error.
 | `OpenDirectory`  | the folder             | —                    |
 | `FetchUrl`       | the HTTPS URL          | the encoded body     |
 
-| Topic        | Direction | Meaning                                                                      |
-| ------------ | --------- | ---------------------------------------------------------------------------- |
-| `os/request` | in        | `{request_id, action, value}`                                                |
-| `os/reply`   | out       | `{requester, request_id, accepted, value, error}`                            |
-| `os/result`  | out       | the same answer without the requester, kept for older callers; do not use it |
+<!-- generated: topics os/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic        | Fields                                                  | What it does                                                                            |
+| ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `os/request` | `request_id`, `action`, `value`                         | Asks the os module for a desktop capability; answered on `os/reply` with the same id.   |
+| `os/result`  | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.               |
+| `os/reply`   | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to an `os/request`, naming who asked and its id. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 

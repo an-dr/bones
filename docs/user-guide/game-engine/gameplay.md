@@ -270,28 +270,34 @@ The older way to give an entity behaviours, still accepted by `gameplay/actor` a
 
 ### Topics
 
-| Topic                       | Direction | Meaning                                                    |
-| --------------------------- | --------- | ---------------------------------------------------------- |
-| `gameplay/actor`            | in        | declare or replace an entity's behaviours, actor format    |
-| `gameplay/remove`           | in        | drop an actor; the entity stays                            |
-| `gameplay/target`           | in        | add an entity actors pursue and hurt                       |
-| `gameplay/untarget`         | in        | remove a target                                            |
-| `gameplay/obstacles`        | in        | boxes actors path around (the area module sends its walls) |
-| `gameplay/attack`           | in        | a swing; strikes the nearest living actor in its lane      |
-| `gameplay/gravity`          | in        | the gravity characters fall under                          |
-| `gameplay/tween`            | in        | attach tweens to an entity                                 |
-| `gameplay/timer`            | in        | attach timers to an entity                                 |
-| `gameplay/pause`            | in        | freeze or resume every actor                               |
-| `gameplay/script-behaviour` | in        | the sender implements the behaviours of a component name   |
-| `gameplay/hit`              | out       | the actor a swing struck                                   |
-| `gameplay/damage`           | out       | an actor's attack landed on the target                     |
-| `gameplay/state`            | out       | an entity's mode changed                                   |
-| `gameplay/defeated`         | out       | an actor lost its last health, with its rewards            |
-| `gameplay/projectile`       | out       | a ranged actor fired                                       |
-| `gameplay/projectile-end`   | out       | a shot hit, struck an obstacle, or ran out of time         |
-| `game/event`                | out       | a named event a behaviour emitted                          |
+<!-- generated: topics gameplay/ game/ -->
 
-A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, health, and behaviours. Field layouts are in the [wire format](../../../wit/wire-format.md#gameplay).
+| Topic                       | Fields                                                             | What it does                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `game/event`                | `name`, `entity`, `data`                                           | A named game event with optional entity and JSON data.                                                                      |
+| `gameplay/actor`            | `entity_id`, `config`                                              | Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.        |
+| `gameplay/remove`           | `entity_id`                                                        | Removes an actor's behaviours; the entity stays in game-core.                                                               |
+| `gameplay/target`           | `entity_id`                                                        | Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.                       |
+| `gameplay/pause`            | `paused`                                                           | Freezes or resumes every actor.                                                                                             |
+| `gameplay/script-behaviour` | `phase`, `priority`, `moves`, `name`                               | The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one. |
+| `gameplay/tween`            | `entity_id`, `spec`                                                | Attaches tweens to an entity, replacing those this topic set before.                                                        |
+| `gameplay/timer`            | `entity_id`, `spec`                                                | Attaches timers to an entity, replacing those this topic set before.                                                        |
+| `gameplay/gravity`          | `y`                                                                | The world's gravity for characters, down the screen; zero is a world seen from above.                                       |
+| `gameplay/attack`           | `sequence`, `x`, `y`, `direction`, `reach`, `half_width`, `damage` | One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.   |
+| `gameplay/hit`              | `sequence`, `entity_id`, `x`, `y`                                  | The actor a swing struck, where it stood.                                                                                   |
+| `gameplay/damage`           | `target`, `amount`, `source_x`, `source_y`                         | An actor's attack landed on the target.                                                                                     |
+| `gameplay/state`            | `entity_id`, `state`                                               | What an actor does now, published when it changes, so its owner can animate it.                                             |
+| `gameplay/defeated`         | `entity_id`, `x`, `y`, `rewards`                                   | An actor lost its last health.                                                                                              |
+| `gameplay/untarget`         | `entity_id`                                                        | Removes an entity from the targets actors pursue and hurt.                                                                  |
+| `gameplay/obstacles`        | `rects`                                                            | The static obstacles actors walk around, replacing earlier ones.                                                            |
+| `gameplay/projectile`       | `id`, `owner`, `x`, `y`, `vx`, `vy`, `kind`                        | An actor fired a projectile; the module moves it and resolves what it hits.                                                 |
+| `gameplay/projectile-end`   | `id`, `x`, `y`                                                     | A projectile stopped: it hit a target or an obstacle, or ran out of range.                                                  |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
+A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, health, and behaviours.
 
 ## Limits
 

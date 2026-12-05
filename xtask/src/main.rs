@@ -15,6 +15,7 @@ mod docs_check;
 mod docs_coverage;
 mod example;
 mod files;
+mod guide;
 mod lucide;
 mod metadata;
 mod native;
@@ -44,6 +45,7 @@ commands:
   dist            bundle bones-develop, the guest ABI, and product guidance
                   (--no-archive: dist/ only)
   example         build one example into its own dist/ (no name: list them)
+  guide           regenerate the user guide's generated blocks from their sources
   lucide          bring a Lucide release in from an unpacked lucide-static package
   linux-packages  print the Debian/Ubuntu packages a Linux build needs
   plugin-docs     regenerate the bones-user plugin's documentation reference
@@ -62,6 +64,7 @@ fn main() -> ExitCode {
         Some("doctor") => prereq::run_doctor(),
         Some("dist") => dist::run(&args[1..]),
         Some("example") => example::run(&args[1..]),
+        Some("guide") => guide::run(&args[1..]),
         Some("linux-packages") => {
             println!("{}", prereq::LINUX_PACKAGES.join(" "));
             Ok(())

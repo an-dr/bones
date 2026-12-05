@@ -113,18 +113,27 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 
 ### Events
 
-| Topic            | Means                                                                  |
-| ---------------- | ---------------------------------------------------------------------- |
-| `ui/clicked`     | a button or clickable widget was clicked                               |
-| `ui/changed`     | a text field's text changed                                            |
-| `ui/submitted`   | Enter was pressed in a text field                                      |
-| `ui/selected`    | a `Select` option was chosen, or a `Tabs` page                         |
-| `ui/toggled`     | a checkbox was clicked                                                 |
-| `ui/value`       | a slider was dragged                                                   |
-| `ui/dropped`     | a `Draggable` container was dropped on a `DropTarget`                  |
-| `ui/key`         | Escape or an arrow key while nothing has focus, to the Screen's owner  |
-| `ui/appeared`    | a `Tile` is on screen for the first time                               |
-| `ui/reached-end` | a `Scroll` with an id neared its end, once each time its content grows |
+<!-- generated: topics ui/ -->
+
+| Topic            | Fields                              | What it does                                                                                                                                                                            |
+| ---------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui/spec`        | `root`, `body`                      | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-048). Not publishing it this frame draws nothing of the owner's. |
+| `ui/clicked`     | `id`                                | Published back to the owner when one of its `Button` widgets is clicked.                                                                                                                |
+| `ui/changed`     | `id`, `text`                        | Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.                                                                                         |
+| `ui/selected`    | `id`, `index`                       | A `select` widget's option was chosen.                                                                                                                                                  |
+| `ui/toggled`     | `id`, `on`                          | A `checkbox` widget was clicked.                                                                                                                                                        |
+| `ui/value`       | `id`, `value`                       | A `slider` widget was dragged.                                                                                                                                                          |
+| `ui/image`       | `handle`, `width`, `height`, `rgba` | Uploads an image the sender's `image` widgets show by handle, so a tree never carries pixels. Handles are per sender; a second upload under a handle replaces the first.                |
+| `ui/image-free`  | `handle`                            | Forgets an image the sender uploaded; widgets still naming it draw an empty box.                                                                                                        |
+| `ui/dropped`     | `id`, `payload`                     | A `draggable` container was dropped on a `drop-target` container.                                                                                                                       |
+| `ui/submitted`   | `id`                                | Enter was pressed in a `text-edit` widget.                                                                                                                                              |
+| `ui/key`         | `key`                               | A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.                                                                           |
+| `ui/appeared`    | `id`                                | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                              |
+| `ui/reached-end` | `id`                                | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                    |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
 
 Each names the widget id. An extension receives only its own widgets' events.
 

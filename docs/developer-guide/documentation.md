@@ -27,7 +27,27 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 | Why a lasting architectural choice was made                                       | an [ADR](adr/index.md)                                                                            |
 | Why one piece of code is written the way it is                                    | a doc comment beside it                                                                           |
 
-A module reached through `bones-kernel`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page holds its fields, defaults, and topics, and the crate README links to it.
+A module reached through `bones-kernel`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page shows its fields, defaults, and topics, and the crate README links to it.
+
+## Written by hand or generated
+
+A page shows two kinds of fact, and they are maintained differently:
+
+- **What only a person can say** — the idea, why it works that way, when to reach for it, how parts combine, what it does not do — is written by hand on the page.
+- **What the code or the specification already states** — topics and their fields, a format's fields, types, and defaults — is generated onto the page from that source, never copied by hand. A copy drifts the first time its source changes; a generated block cannot.
+
+A generated block is an HTML comment naming what to generate, then the content, then a closing comment:
+
+```markdown
+<!-- generated: topics audio/ -->
+
+| Topic | Fields | What it does |
+…
+
+<!-- /generated -->
+```
+
+`cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — for `topics <prefix>…`, the entry's `description` in `wit/wire-format.json` — and regenerate.
 
 ## A user guide page
 
@@ -37,7 +57,7 @@ One page per module, tool, or extension host, in the section that matches what t
 2. **The idea** — the mental model: the few concepts the rest of the page relies on, with a diagram when the parts move. No API yet.
 3. **Try it** — the smallest complete thing that works, built step by step from a runnable example, ending with what the reader sees.
 4. **How to** — task recipes, each heading a task (`Pause the game`, `Save the player's health`). Short, and each one works on its own.
-5. **Reference** — tables of fields, defaults, and topics. Complete, and the only place they appear.
+5. **Reference** — tables of fields, defaults, and topics, generated from their source where one exists. Complete, and the only place on the page they appear.
 6. **Limits** — what it does not do, so nobody searches for it.
 7. **Go deeper** — the design document, the ADRs, and the crate README.
 
@@ -67,4 +87,5 @@ Capture images from the running engine (`bones-develop screenshot`, or `bones-te
 - A change users can see updates its user guide page in the same change.
 - The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-kernel` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
 - CI warns when commits change user-facing code — the kernel and its modules, the message types, the test harness, `bones-develop`, the wire format — but no user guide page (`cargo xtask check-docs <range>`). It is a warning because a refactor changes code without changing what users do.
+- `cargo xtask guide` refills the generated blocks; the workspace tests fail while one is stale.
 - `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide, one reference per topic. The workspace tests fail while a copy is stale or a guide page belongs to no topic in `xtask/src/plugin_docs.rs`.

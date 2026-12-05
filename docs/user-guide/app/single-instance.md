@@ -50,6 +50,16 @@ The first argument of `claim` identifies the *application*, not one run of it: e
 
 Dropping the `Primary` releases the claim. A handoff frame is capped at 1 MiB.
 
+<!-- generated: topics instance/ -->
+
+| Topic               | Fields        | What it does                                                                                           |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| `instance/launched` | `cwd`, `args` | Published by the running instance when a later launch handed over its arguments and working directory. |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 | Platform     | Endpoint                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------ |
 | Windows      | a named pipe per user and application, refusing remote clients                             |

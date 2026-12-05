@@ -230,34 +230,40 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 ### Topics
 
-The area API, versioned by `api`:
+The topics marked "Area API" are what a script or any other owner may use, versioned by `api`; the rest — loading, unloading, flags, and save slots — belong to the application, limited to the controller.
 
-| Topic             | Direction | Meaning                                           |
-| ----------------- | --------- | ------------------------------------------------- |
-| `area/spawn`      | in        | spawn a prefab under a new name                   |
-| `area/despawn`    | in        | remove a named entity                             |
-| `area/reward`     | in, out   | grant the player a reward, for the game to apply  |
-| `area/transition` | in        | ask the game to move the player to another area   |
-| `area/interact`   | in        | the player's code asks what it faces              |
-| `area/interacted` | out       | the player interacted with a named entity         |
-| `area/defeated`   | out       | a named entity with behaviours was defeated       |
-| `area/entered`    | out       | the followed entity entered a named trigger       |
-| `area/exited`     | out       | the followed entity left a named trigger          |
-| `area/picked`     | out       | the followed entity took a named pickup           |
-| `area/set-flag`   | in        | set or clear one of the loaded area's saved flags |
-| `area/flags`      | out       | the loaded area's saved flags, as a JSON object   |
+<!-- generated: topics area/ -->
 
-The application's own, limited to the controller:
+| Topic              | Fields                              | What it does                                                                                                            |
+| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `area/clear-flags` | none                                | Forgets every area's saved flags.                                                                                       |
+| `area/save-slot`   | `slot`, `data`                      | Saves the game into a numbered slot.                                                                                    |
+| `area/load-slot`   | `slot`                              | Brings a saved slot back.                                                                                               |
+| `area/clear-slot`  | `slot`                              | Empties a slot.                                                                                                         |
+| `area/slot-loaded` | `slot`, `x`, `y`, `area`, `data`    | A slot was brought back.                                                                                                |
+| `area/slots`       | `list`                              | The filled slots, at start and after each change.                                                                       |
+| `area/load`        | `area`                              | Loads an area by its folder name, unloading the current one first.                                                      |
+| `area/unload`      | none                                | Unloads the current area.                                                                                               |
+| `area/loaded`      | `api`, `spawn_x`, `spawn_y`, `area` | An area finished loading.                                                                                               |
+| `area/unloaded`    | `area`                              | The current area was unloaded.                                                                                          |
+| `area/spawn`       | `x`, `y`, `name`, `prefab`          | Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.                          |
+| `area/despawn`     | `name`                              | Area API: removes a named entity of the area.                                                                           |
+| `area/reward`      | `amount`, `kind`                    | Area API: grants the player a reward.                                                                                   |
+| `area/transition`  | `area`                              | Area API: asks the game to move the player to another area.                                                             |
+| `area/interact`    | `x`, `y`, `reach`                   | Asks which interactable entity the player faces; the module answers with `area/interacted`.                             |
+| `area/interacted`  | `name`                              | Area API: the player interacted with a named entity that declares `interact`.                                           |
+| `area/defeated`    | `name`, `prefab`                    | Area API: a named entity with behaviours was defeated.                                                                  |
+| `area/entered`     | `name`                              | Area API: the player entered a named trigger region.                                                                    |
+| `area/exited`      | `name`                              | Area API: the player left a named trigger region.                                                                       |
+| `area/picked`      | `name`, `prefab`                    | Area API: the player picked up a named pickup; its reward follows as `area/reward`.                                     |
+| `area/set-flag`    | `key`, `value`                      | Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session. |
+| `area/flags`       | `area`, `flags`                     | Area API: the current area's saved flags, published when its script starts and after each change.                       |
 
-| Topic                                       | Meaning                                        |
-| ------------------------------------------- | ---------------------------------------------- |
-| `area/load`, `area/unload`                  | load an area by folder name, or unload it      |
-| `area/loaded`, `area/unloaded`              | it happened; `loaded` carries the spawn point  |
-| `area/save-slot`, `load-slot`, `clear-slot` | save, restore, or empty a numbered slot        |
-| `area/slot-loaded`, `area/slots`            | a slot was restored; the filled slots, as JSON |
-| `area/clear-flags`                          | forget every area's flags                      |
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
 
-A direct send to `area` answers the areas as a JSON list of `{name, title, description}`. Field layouts are in the [wire format](../../../wit/wire-format.md#area).
+<!-- /generated -->
+
+A direct send to `area` answers the areas as a JSON list of `{name, title, description}`.
 
 ## Limits
 

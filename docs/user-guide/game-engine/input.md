@@ -112,17 +112,22 @@ A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}
 
 ### Topics
 
-| Topic              | Direction | Meaning                                                         |
-| ------------------ | --------- | --------------------------------------------------------------- |
-| `actions/bind`     | in        | replace the shared table; actions no longer held are released   |
-| `actions/player`   | in        | add, change, or remove a local player                           |
-| `actions/capture`  | in        | the next input that goes down becomes the action's only binding |
-| `actions/bound`    | out       | a capture bound an action, with the binding as text, for saving |
-| `actions/pressed`  | out       | an action started: its first binding went down                  |
-| `actions/released` | out       | an action stopped: its last held binding went up                |
-| `actions/axis`     | out       | a two-way action's vector changed                               |
+<!-- generated: topics actions/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md#actions).
+| Topic              | Fields              | What it does                                                                                                                                          |
+| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions/bind`     | `bindings`          | Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`. |
+| `actions/capture`  | `action`            | Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.                             |
+| `actions/bound`    | `action`, `binding` | A capture finished: the action and the binding it now has.                                                                                            |
+| `actions/pressed`  | `action`            | An action started: one of its bindings went down while none was held.                                                                                 |
+| `actions/released` | `action`            | An action stopped: its last held binding went up.                                                                                                     |
+| `actions/axis`     | `x`, `y`, `action`  | A two-way action moved: a vector no longer than 1.                                                                                                    |
+| `actions/player`   | `player`, `config`  | Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.                                               |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 

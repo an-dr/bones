@@ -58,22 +58,26 @@ Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: t
 
 ## Reference
 
-| Topic                    | Does                                                            |
-| ------------------------ | --------------------------------------------------------------- |
-| `audio/load-sound`       | decodes a WAV, MP3, OGG, or FLAC file and caches it under an id |
-| `audio/play-sound`       | plays a loaded sound once on the sfx bus                        |
-| `audio/play-on`          | plays a loaded sound once on a named bus                        |
-| `audio/play-at`          | plays a loaded sound from a place in the world                  |
-| `audio/set-listener`     | where the world is heard from                                   |
-| `audio/play-music`       | loops a loaded sound as the music                               |
-| `audio/set-music-volume` | changes the music's volume                                      |
-| `audio/stop-music`       | stops the music                                                 |
-| `audio/set-bus`          | sets a bus's volume and mute; saved for the next start          |
-| `audio/bus`              | out: a bus as it is, at start and after a change                |
-| `audio/duck`             | lowers the music for a while                                    |
-| `audio/pause`            | holds or resumes effects and voices                             |
+<!-- generated: topics audio/ -->
 
-Field layouts are in the [wire format](../../../wit/wire-format.md).
+| Topic                                  | Fields                            | What it does                                                                                      |
+| -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `audio/pause`                          | `paused`                          | Freezes effects and particles, or holds sound effects and voices; music plays on.                 |
+| `audio/play-on`                        | `id`, `volume`, `bus`             | Plays a loaded sound once on a mixer bus.                                                         |
+| `audio/play-at`                        | `id`, `volume`, `x`, `y`, `range` | Plays a loaded sound from a place in the world, quieter with distance and panned.                 |
+| `audio/set-listener`                   | `x`, `y`                          | Where the world is heard from.                                                                    |
+| `audio/set-bus`                        | `volume`, `muted`, `bus`          | Sets a mixer bus, remembered for the next start.                                                  |
+| `audio/bus`                            | `volume`, `muted`, `bus`          | A mixer bus as it is: at start and after a change.                                                |
+| `audio/duck`                           | `level`, `seconds`                | Lowers the music for a while.                                                                     |
+| `audio/load-sound`                     | `id`, `bytes`                     | Decodes a WAV, MP3, OGG, or FLAC file and keeps it under an id.                                   |
+| `audio/play-sound`, `audio/play-music` | `id`, `volume`                    | Plays a loaded sound once on the sfx bus (`play-sound`), or loops it as the music (`play-music`). |
+| `audio/set-music-volume`               | `volume`                          | Changes the music's volume.                                                                       |
+| `audio/stop-music`                     | none                              | Stops the music.                                                                                  |
+
+Byte layouts are in the [wire format](../../../wit/wire-format.md).
+
+<!-- /generated -->
+
 
 ## Limits
 
