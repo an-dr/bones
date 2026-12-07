@@ -28,6 +28,7 @@ struct Entry {
 pub struct ComponentStore {
     parsers: HashMap<String, Parser>,
     validators: HashMap<String, Vec<Validator>>,
+    schemas: HashMap<String, Validator>,
     entities: HashMap<u32, HashMap<String, Entry>>,
 }
 
@@ -37,12 +38,24 @@ impl ComponentStore {
         if let Some(parse) = self.parsers.get(name) {
             parse(value)?;
         }
+        if let Some(check) = self.schemas.get(name) {
+            check(value)?;
+        }
         if let Some(validators) = self.validators.get(name) {
             for validate in validators {
                 validate(value)?;
             }
         }
         Ok(())
+    }
+
+    /// Sets the check of what a component name means to whoever implements
+    /// it, replacing an earlier one: the name has one implementation.
+    pub fn set_schema<F>(&mut self, name: &str, check: F)
+    where
+        F: Fn(&Value) -> Result<(), String> + Send + Sync + 'static,
+    {
+        self.schemas.insert(name.to_owned(), Box::new(check));
     }
 
     /// Registers additional validation for a named component.
@@ -96,6 +109,9 @@ impl ComponentStore {
 
     /// Replaces a component, leaving the old value intact if validation fails.
     pub fn set(&mut self, entity: u32, name: &str, json: Value) -> Result<(), String> {
+        if let Some(check) = self.schemas.get(name) {
+            check(&json)?;
+        }
         if let Some(validators) = self.validators.get(name) {
             for validate in validators {
                 validate(&json)?;
