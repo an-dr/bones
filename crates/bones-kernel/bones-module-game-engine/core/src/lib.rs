@@ -1,9 +1,12 @@
 mod camera;
+mod collision_filter;
 mod game_core;
 mod graphics;
 mod physics;
 mod tiles;
 
+pub use bones_game_engine_components::{ComponentService, ComponentStore};
+pub use collision_filter::CollisionFilter;
 pub use game_core::GameCore;
 pub use graphics::{SpriteAnimation, SpriteTint, SquareColor, Transform};
 pub use physics::{

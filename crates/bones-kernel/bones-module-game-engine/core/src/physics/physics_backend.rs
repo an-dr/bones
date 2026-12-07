@@ -54,6 +54,9 @@ pub trait PhysicsBackend {
     /// `body` names no body in this world.
     fn set_velocity(&mut self, body: BodyHandle, velocity: Vec2);
 
+    /// Changes a collider's membership and collision mask.
+    fn set_collision_filter(&mut self, collider: ColliderHandle, layer: u32, mask: u32);
+
     /// A body's current linear velocity, or `None` if `body` names no body
     /// in this world.
     fn velocity(&self, body: BodyHandle) -> Option<Vec2>;

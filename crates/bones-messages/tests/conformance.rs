@@ -720,6 +720,13 @@ fn vectors() -> Vec<Vector> {
             }),
             "tag=12;amplitude=4;duration=0.25",
         ),
+        vector(&EntityOpMessage(EntityOp::SetComponent { entity_id: 1, name: "score".into(), json: r#"{"value":3}"#.into() }), r#"tag=13;entity_id=1;name=score;json={"value":3}"#),
+        vector(&EntityOpMessage(EntityOp::RemoveComponent { entity_id: 1, name: "score".into() }), "tag=14;entity_id=1;name=score"),
+        vector(&EntityOpMessage(EntityOp::ClearTilemap), "tag=15"),
+        vector(
+            &EntityOpMessage(EntityOp::RemoveCollider { entity_id: 7 }),
+            "tag=16;entity_id=7",
+        ),
         vector(&bones_messages::game::Event { name: "door.opened", entity: 1, data: "{}" }, "name=door.opened;entity=1;data={}"),
         vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
         vector(&bones_messages::actions::Capture { action: "attack" }, "action=attack"),

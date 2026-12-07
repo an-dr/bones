@@ -1133,7 +1133,11 @@
                 { "tag": 9, "name": "reset" },
                 { "tag": 10, "name": "set-sprite-tint", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "r", "type": "u8" }, { "name": "g", "type": "u8" }, { "name": "b", "type": "u8" }, { "name": "a", "type": "u8" }] },
                 { "tag": 11, "name": "set-sprite-source", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "source_x", "type": "u32" }, { "name": "source_y", "type": "u32" }, { "name": "pivot_x", "type": "f32" }, { "name": "pivot_y", "type": "f32" }] },
-                { "tag": 12, "name": "shake-camera", "fields": [{ "name": "amplitude", "type": "f32" }, { "name": "duration", "type": "f32" }] }
+                { "tag": 12, "name": "shake-camera", "fields": [{ "name": "amplitude", "type": "f32" }, { "name": "duration", "type": "f32" }] },
+                { "tag": 13, "name": "set-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str" }, { "name": "json", "type": "str-rest" }] },
+                { "tag": 14, "name": "remove-component", "fields": [{ "name": "entity_id", "type": "u32" }, { "name": "name", "type": "str-rest" }] },
+                { "tag": 15, "name": "clear-tilemap" },
+                { "tag": 16, "name": "remove-collider", "fields": [{ "name": "entity_id", "type": "u32" }] }
               ]
             }
           },
@@ -2305,8 +2309,9 @@
     },
     {
       "name": "Direct-send endpoints",
-      "description": "A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply. Three endpoints are core-owned.",
+      "description": "A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.",
       "entries": [
+        { "endpoints": ["game-core"], "description": "Queries named entity components.", "payload": { "fields": [{ "name": "query", "type": "str-rest", "meaning": "JSON query object" }] }, "notes": "An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Invalid requests return an object containing an error string." },
         {
           "endpoints": ["persistence"],
           "topics": ["persistence/save"],
