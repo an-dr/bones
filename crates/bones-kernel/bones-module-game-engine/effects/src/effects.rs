@@ -60,6 +60,13 @@ pub struct EffectsState {
 }
 
 impl EffectsState {
+    pub(crate) fn particles_alive(&self) -> bool {
+        !self.particles.is_empty()
+    }
+
+    pub(crate) fn fade_active(&self) -> bool {
+        self.fade.elapsed < self.fade.duration || self.fade.to > 0.0
+    }
     /// Starts a fade from the current opacity.
     pub fn fade(&mut self, fade: &Fade) {
         let duration = if fade.duration.is_finite() {

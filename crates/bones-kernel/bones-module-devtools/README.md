@@ -40,7 +40,7 @@ curl -s -X POST --data-binary '{"command":"refresh"}' 'localhost:8642/page-messa
 curl -s 'localhost:8642/messages?topic=git/&limit=20'
 ```
 
-The recording keeps the last 500 envelopes. The frame tick is kept once a second as a heartbeat rather than sixty times, so a stall shows as a gap without evicting everything else. A request is capped at 256 KiB.
+The recording keeps the last 500 envelopes. The frame tick is kept once a second as a heartbeat rather than sixty times, so a stall shows as a gap without evicting everything else. The frame phases (`core/phase`) are never recorded. A request is capped at 256 KiB.
 
 ## What a screenshot shows
 

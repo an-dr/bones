@@ -9,6 +9,12 @@ export interface CoreTick {
   dt: number;
 }
 
+/** `core/phase` */
+export interface CorePhase {
+  phase: number;
+  dt: number;
+}
+
 /** `core/lifecycle` */
 export interface CoreLifecycle {
   event: number;
@@ -350,6 +356,13 @@ export interface GameUiFrame {
   text: string;
 }
 
+/** `game/event` */
+export interface GameEvent {
+  name: string;
+  entity: number;
+  data: string;
+}
+
 /** `gameplay/actor` */
 export interface GameplayActor {
   entity_id: number;
@@ -579,6 +592,18 @@ export interface EffectsParticles {
   g: number;
   b: number;
   a: number;
+}
+
+/** `effects/play` */
+export interface EffectsPlay {
+  name: string;
+  id: number;
+  params: string;
+}
+
+/** `effects/stop` */
+export interface EffectsStop {
+  id: number;
 }
 
 /** `audio/load-sound` */
@@ -845,6 +870,7 @@ export interface PersistenceSave {
 /** Every topic with a plain field list, by name. */
 export interface Messages {
   "core/tick": CoreTick;
+  "core/phase": CorePhase;
   "core/lifecycle": CoreLifecycle;
   "core/extensions/load": CoreExtensionsLoad;
   "core/extensions/unload": CoreExtensionsUnload;
@@ -893,6 +919,7 @@ export interface Messages {
   "game-ui/image": GameUiImage;
   "game-ui/action": GameUiAction;
   "game-ui/frame": GameUiFrame;
+  "game/event": GameEvent;
   "gameplay/actor": GameplayActor;
   "gameplay/remove": GameplayRemove;
   "gameplay/target": GameplayTarget;
@@ -929,6 +956,8 @@ export interface Messages {
   "actions/released": ActionsReleased;
   "effects/fade": EffectsFade;
   "effects/particles": EffectsParticles;
+  "effects/play": EffectsPlay;
+  "effects/stop": EffectsStop;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -972,6 +1001,7 @@ export interface Messages {
 /** Each topic's fields, in payload order. */
 export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, FieldType]> } = {
   "core/tick": [["dt", "f32"]],
+  "core/phase": [["phase", "u8"], ["dt", "f32"]],
   "core/lifecycle": [["event", "u8"], ["extension", "str-rest"]],
   "core/extensions/load": [["extension", "str-rest"]],
   "core/extensions/unload": [["extension", "str-rest"]],
@@ -1020,6 +1050,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "game-ui/image": [["name", "str"], ["png_bytes", "rest"]],
   "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
   "game-ui/frame": [["text", "str-rest"]],
+  "game/event": [["name", "str"], ["entity", "u32"], ["data", "str-rest"]],
   "gameplay/actor": [["entity_id", "u32"], ["config", "str-rest"]],
   "gameplay/remove": [["entity_id", "u32"]],
   "gameplay/target": [["entity_id", "u32"]],
@@ -1056,6 +1087,8 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "actions/released": [["action", "str-rest"]],
   "effects/fade": [["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["duration", "f32"]],
   "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
+  "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
+  "effects/stop": [["id", "u32"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

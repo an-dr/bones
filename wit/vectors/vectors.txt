@@ -14,6 +14,8 @@
 
 core/tick 0000003f dt=0.5
 
+core/phase 010000003f phase=1;dt=0.5
+
 core/lifecycle 0068656c6c6f event=0;extension=hello
 
 core/lifecycle 0468656c6c6f event=4;extension=hello
@@ -204,6 +206,8 @@ game-core/entity-op 0b0100000000000000600000000000404200009c42 tag=11;entity_id=
 
 game-core/entity-op 0c000080400000803e tag=12;amplitude=4;duration=0.25
 
+game/event 0b00646f6f722e6f70656e6564010000007b7d name=door.opened;entity=1;data={}
+
 actions/bind 7b2261747461636b223a5b225370616365225d7d bindings={"attack":["Space"]}
 
 actions/capture 61747461636b action=attack
@@ -217,6 +221,10 @@ actions/released 6d6f76655f6c656674 action=move_left
 effects/fade 000000ff0000803e r=0;g=0;b=0;a=255;duration=0.25
 
 effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255
+
+effects/play 0500666c617368050000007b7d name=flash;id=5;params={}
+
+effects/stop 05000000 id=5
 
 gameplay/untarget 01000000 entity_id=1
 

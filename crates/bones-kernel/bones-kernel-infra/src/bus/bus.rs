@@ -1,4 +1,5 @@
 use pubsub_bus::Subscriber;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
 use crate::bus::adapter::{topic_matches, Adapter, Patterns};
@@ -16,6 +17,7 @@ pub struct Bus {
     inner: pubsub_bus::EventBus<Envelope, ()>,
     budgets: BudgetRegistrations,
     patterns: PatternRegistrations,
+    pending: Arc<AtomicUsize>,
 }
 
 impl Bus {
@@ -24,6 +26,7 @@ impl Bus {
             inner: pubsub_bus::EventBus::new(),
             budgets: Arc::new(Mutex::new(Vec::new())),
             patterns: Arc::new(Mutex::new(Vec::new())),
+            pending: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -104,11 +107,29 @@ impl Bus {
     /// for `dispatch()` (ADR-015).
     pub fn publish(&self, envelope: Envelope) {
         self.inner.enqueue(envelope, None, 0);
+        self.pending.fetch_add(1, Ordering::Release);
     }
 
     /// Delivers everything enqueued since the last call, in order (ADR-009).
     pub fn dispatch(&self) {
+        self.pending.swap(0, Ordering::AcqRel);
         self.inner.dispatch();
+    }
+
+    /// Delivers deferred reactions until the queue settles, with a bound on
+    /// feedback loops. Concurrent publications may be delivered next time.
+    pub fn dispatch_until_idle(&self) -> Result<(), &'static str> {
+        for _ in 0..256 {
+            if self.pending.load(Ordering::Acquire) == 0 {
+                return Ok(());
+            }
+            self.dispatch();
+        }
+        if self.pending.load(Ordering::Acquire) == 0 {
+            Ok(())
+        } else {
+            Err("bus did not settle after 256 dispatches")
+        }
     }
 
     /// Restores every currently registered endpoint's per-frame allowances.

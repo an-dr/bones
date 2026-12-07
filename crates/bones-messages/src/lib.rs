@@ -15,6 +15,7 @@ pub mod codec;
 pub mod effects;
 pub mod extension_control;
 pub mod files;
+pub mod game;
 pub mod game_core;
 pub mod game_ui;
 pub mod gameplay;
