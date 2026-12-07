@@ -116,6 +116,26 @@ pub fn next_waypoint(
         .or_else(|| path.first().copied())
 }
 
+/// The velocity that walks from `at` toward `goal` at `speed`, around obstacles.
+pub fn steer(
+    obstacles: &[Obstacle],
+    at: (f32, f32),
+    goal: (f32, f32),
+    speed: f32,
+    margin: f32,
+) -> (f32, f32) {
+    let Some(point) = next_waypoint(obstacles, at, goal, margin) else {
+        return (0.0, 0.0);
+    };
+    let (dx, dy) = (point.0 - at.0, point.1 - at.1);
+    let length = (dx * dx + dy * dy).sqrt();
+    if length <= f32::EPSILON {
+        (0.0, 0.0)
+    } else {
+        (dx / length * speed, dy / length * speed)
+    }
+}
+
 /// Grid A* with eight neighbours; diagonal steps may not cut a corner.
 fn find_path(
     obstacles: &[Obstacle],
