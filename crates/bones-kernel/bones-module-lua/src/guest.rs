@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use bones_kernel_infra::bus::{Bus, Endpoint, EndpointBudget, Envelope, Registry, SendError};
 use bones_kernel_infra::logging::Logger;
+use bones_messages::{DecodeMessage, Message};
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, SerializeOptions, Value, VmState};
 
 use crate::control::LuaControl;
@@ -174,6 +175,29 @@ impl Guest {
         if let Some(dt) = bones_kernel_infra::runner::read_tick_dt(envelope) {
             return self.call("on_tick", dt);
         }
+        if envelope.topic == bones_messages::game::Event::TOPIC {
+            if let Ok(event) = bones_messages::game::Event::decode(&envelope.payload) {
+                if let Ok(data) = serde_json::from_str::<serde_json::Value>(event.data) {
+                    self.within(self.call_budget, || {
+                        let bones: mlua::Table = self.lua.globals().get("bones")?;
+                        let listeners: mlua::Table = bones.get("_event_listeners")?;
+                        for entry in listeners.sequence_values::<mlua::Table>() {
+                            let entry = entry?;
+                            let pattern: String = entry.get(1)?;
+                            if event.matches(&pattern) {
+                                let callback: Function = entry.get(2)?;
+                                let fields = self.lua.create_table()?;
+                                fields.set("name", event.name)?;
+                                fields.set("entity", event.entity)?;
+                                fields.set("data", self.lua.to_value(&data)?)?;
+                                callback.call::<()>(fields)?;
+                            }
+                        }
+                        Ok(())
+                    })?;
+                }
+            }
+        }
         let payload = self
             .lua
             .create_string(&envelope.payload)
@@ -307,6 +331,28 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
+    bones.set("_event_listeners", lua.create_table()?)?;
+    let (a, r) = (api.clone(), refuse.clone());
+    bones.set(
+        "on_event",
+        lua.create_function(move |lua, (pattern, callback): (String, Function)| {
+            if !a.permissions.allows_subscription("game/event") {
+                r("game/event");
+                return Ok(());
+            }
+            let bones: mlua::Table = lua.globals().get("bones")?;
+            let listeners: mlua::Table = bones.get("_event_listeners")?;
+            if listeners.raw_len() == 0 {
+                a.endpoint.subscribe("game/event");
+            }
+            let entry = lua.create_table()?;
+            entry.set(1, pattern)?;
+            entry.set(2, callback)?;
+            listeners.raw_set(listeners.raw_len() + 1, entry)?;
+            Ok(())
+        })?,
+    )?;
+
     let (a, r) = (api.clone(), refuse.clone());
     bones.set(
         "publish",
@@ -324,6 +370,30 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
                 });
             }
             Ok(())
+        })?,
+    )?;
+
+    let (a, r) = (api.clone(), refuse.clone());
+    bones.set(
+        "query",
+        lua.create_function(move |lua, request: Value| {
+            if !a.permissions.allows("game-core") {
+                r("game-core");
+                return Err(mlua::Error::runtime("game-core query is denied"));
+            }
+            let payload = payload_bytes(lua, request)?;
+            let reply = a
+                .registry
+                .call(&a.name, "game-core", &payload)
+                .map_err(|error| {
+                    mlua::Error::runtime(format!("game-core query failed: {error:?}"))
+                })?;
+            let result: serde_json::Value =
+                serde_json::from_slice(&reply).map_err(mlua::Error::external)?;
+            if let Some(error) = result.get("error").and_then(|v| v.as_str()) {
+                return Err(mlua::Error::runtime(error));
+            }
+            lua.to_value(&result)
         })?,
     )?;
 

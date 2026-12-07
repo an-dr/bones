@@ -55,6 +55,7 @@ pub struct Areas {
     /// The loaded area's flags go out on the next tick, once its script
     /// has started and subscribed.
     flags_pending: bool,
+    flags_ready: bool,
 }
 
 /// Live reload: how often to look, and what the area folder looked like.
@@ -65,6 +66,14 @@ struct Watch {
 }
 
 impl Areas {
+    /// Uses a component registry when checking and loading areas.
+    pub fn components(
+        mut self,
+        components: bones_game_engine_components::ComponentService,
+    ) -> Self {
+        self.loader.set_components(components);
+        self
+    }
     /// Areas are the folders of `areas` that hold an `area.json`.
     pub fn new(areas: impl Into<PathBuf>) -> Self {
         Self {
@@ -84,6 +93,7 @@ impl Areas {
             registry: None,
             flags_restored: false,
             flags_pending: false,
+            flags_ready: false,
         }
     }
 
@@ -213,6 +223,7 @@ impl Areas {
                     }
                 }
                 self.flags_pending = true;
+                self.flags_ready = false;
             }
             Err(err) => eprintln!("area: {err}"),
         }
@@ -242,6 +253,11 @@ impl Module for Areas {
     }
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        if let Some(components) =
+            ctx.get_service::<bones_game_engine_components::ComponentService>()
+        {
+            self.loader.set_components(components.clone());
+        }
         self.bus = Some(
             ctx.get_service::<Bus>()
                 .cloned()
@@ -275,6 +291,10 @@ impl Module for Areas {
         self.unload();
     }
 
+    fn before_tick(&mut self) {
+        self.flags_ready |= std::mem::take(&mut self.flags_pending);
+    }
+
     /// Answers a direct `send` with the area list as JSON: an array of
     /// `{name, title, description, order}`, in order.
     fn respond(&mut self, _sender: &str, _payload: &[u8]) -> Option<Vec<u8>> {
@@ -287,7 +307,7 @@ impl Handler for Areas {
     fn handle(&mut self, envelope: &Envelope) {
         if let Some(dt) = read_tick_dt(envelope) {
             let mut outs = self.loader.tick(dt);
-            if std::mem::take(&mut self.flags_pending) {
+            if std::mem::take(&mut self.flags_ready) {
                 outs.extend(self.loader.flags_out());
             }
             self.publish(outs);

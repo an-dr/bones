@@ -97,6 +97,82 @@ impl World {
 }
 
 #[test]
+fn named_event_listener_matches_prefix_and_receives_json_data() {
+    use bones_messages::{EncodeMessage, Message};
+    let mut world = world(
+        &[(
+            "listener",
+            r#"
+        function init()
+            bones.on_event("door.*", function(event)
+                bones.publish("test/matched", event.name .. ":" .. event.entity .. ":" .. event.data.value)
+            end)
+        end
+    "#,
+        )],
+        |host| host,
+    );
+    let event = bones_messages::game::Event {
+        name: "door.opened",
+        entity: 7,
+        data: r#"{"value":3}"#,
+    };
+    world.bus.publish(Envelope {
+        topic: bones_messages::game::Event::TOPIC.into(),
+        sender: "test".into(),
+        correlation: None,
+        payload: event.encode(),
+    });
+    world.frame();
+    let heard = world.heard.lock().unwrap();
+    assert!(heard
+        .iter()
+        .any(|(topic, _, payload)| topic == "test/matched" && payload == b"door.opened:7:3"));
+}
+
+#[test]
+fn query_uses_the_game_core_endpoint_and_decodes_its_reply() {
+    struct Query;
+    impl bones_kernel_infra::bus::Respond for Query {
+        fn respond(&self, _: &str, payload: &[u8]) -> Option<Vec<u8>> {
+            let request: serde_json::Value = serde_json::from_slice(payload).unwrap();
+            assert_eq!(request["entity"], 7);
+            Some(br#"{"score":{"value":3}}"#.to_vec())
+        }
+    }
+    let mut world = world(
+        &[(
+            "reader",
+            r#"
+        function init() bones.subscribe("test/read") end
+        function on_message(topic)
+            if topic == "test/read" then
+                local result = bones.query({entity = 7})
+                bones.publish("test/result", tostring(result.score.value))
+            end
+        end
+    "#,
+        )],
+        |host| host,
+    );
+    world.registry.insert("game-core", Arc::new(Query));
+    world.bus.publish(Envelope {
+        topic: "test/read".into(),
+        sender: "test".into(),
+        correlation: None,
+        payload: Vec::new(),
+    });
+    world.frame();
+    world.frame();
+    assert!(world
+        .heard
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|(topic, _, payload)| topic == "test/result" && payload == b"3"));
+}
+
+#[test]
 fn init_publishes_and_config_is_read() {
     let mut world = world(&[], |host| host);
     write(world.dir(), "a", "config.lua", "return { gap = 8 }");

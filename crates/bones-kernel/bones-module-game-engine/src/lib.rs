@@ -81,6 +81,20 @@ impl GameEngine {
         self
     }
 
+    /// Registers the native representation of a named JSON component.
+    pub fn register_component<T: serde::de::DeserializeOwned + Send + Sync + 'static>(
+        mut self,
+        name: &str,
+    ) -> Result<Self, String> {
+        self.core.components_mut().register::<T>(name)?;
+        Ok(self)
+    }
+
+    /// Shared component service, also usable for offline area checks.
+    pub fn component_service(&self) -> core::ComponentService {
+        self.core.component_service()
+    }
+
     /// Adds input actions, configured by the caller.
     #[cfg(feature = "input")]
     pub fn actions(mut self, actions: input::InputActions) -> Self {
@@ -120,7 +134,7 @@ impl GameEngine {
     /// behaviours it declares actors to.
     #[cfg(feature = "area")]
     pub fn areas(mut self, areas: area::Areas) -> Self {
-        self.areas = Some(areas);
+        self.areas = Some(areas.components(self.core.component_service()));
         self.gameplay()
     }
 
@@ -136,6 +150,8 @@ impl GameEngine {
     /// screens last, so they
     /// draw above the scene and are offered input first.
     pub fn into_modules(self) -> Vec<Box<dyn Module>> {
+        // Only mutated when a feature adds parts.
+        #[allow(unused_mut)]
         let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
         #[cfg(feature = "input")]
         if let Some(actions) = self.actions {

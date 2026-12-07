@@ -194,6 +194,12 @@ impl Body {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Prefab {
+    /// Attached child prefabs, spawned recursively.
+    #[serde(default)]
+    pub children: Vec<ChildPrefab>,
+    /// Named JSON components attached when the prefab spawns.
+    #[serde(default)]
+    pub components: BTreeMap<String, serde_json::Value>,
     /// The sprite it shows; none is an invisible entity.
     #[serde(default)]
     pub sprite: Option<String>,
@@ -226,6 +232,16 @@ pub struct Prefab {
     /// Spawns another prefab over time.
     #[serde(default)]
     pub spawner: Option<Spawner>,
+}
+
+/// A prefab spawned at an offset from its parent.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChildPrefab {
+    /// Name of the child prefab.
+    pub prefab: String,
+    /// World-space offset from its parent.
+    pub offset: [f32; 2],
 }
 
 /// What touching a pickup grants.
@@ -267,6 +283,9 @@ pub struct Spawner {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Placement {
+    /// Named values merged over prefab components.
+    #[serde(default)]
+    pub components: BTreeMap<String, serde_json::Value>,
     pub prefab: String,
     /// Where its centre stands.
     pub at: [f32; 2],
@@ -283,13 +302,46 @@ pub struct Placement {
 
 impl AreaFile {
     pub fn parse(json: &str) -> Result<Self, String> {
-        let area: Self = serde_json::from_str(json).map_err(|err| err.to_string())?;
+        let mut document: serde_json::Value =
+            serde_json::from_str(json).map_err(|err| err.to_string())?;
+        resolve_prefabs(&mut document)?;
+        let area: Self = serde_json::from_value(document).map_err(|err| err.to_string())?;
         area.validate()?;
         Ok(area)
     }
 
     /// Checks every name the file uses refers to something it defines.
     fn validate(&self) -> Result<(), String> {
+        fn visit(
+            name: &str,
+            prefabs: &BTreeMap<String, Prefab>,
+            visiting: &mut Vec<String>,
+            done: &mut std::collections::BTreeSet<String>,
+        ) -> Result<(), String> {
+            if done.contains(name) {
+                return Ok(());
+            }
+            if visiting.iter().any(|entry| entry == name) {
+                return Err(format!("prefab child cycle involving `{name}`"));
+            }
+            let prefab = prefabs
+                .get(name)
+                .ok_or_else(|| format!("unknown child prefab `{name}`"))?;
+            visiting.push(name.to_owned());
+            for child in &prefab.children {
+                if !child.offset.iter().all(|value| value.is_finite()) {
+                    return Err(format!("prefab `{name}` child offset must be finite"));
+                }
+                visit(&child.prefab, prefabs, visiting, done)?;
+            }
+            visiting.pop();
+            done.insert(name.to_owned());
+            Ok(())
+        }
+        let mut done = std::collections::BTreeSet::new();
+        for name in self.prefabs.keys() {
+            visit(name, &self.prefabs, &mut Vec::new(), &mut done)?;
+        }
         for (name, prefab) in &self.prefabs {
             for sprite in prefab.sprite.iter().chain(prefab.states.values()) {
                 if !self.sprites.contains_key(sprite) {
@@ -356,6 +408,55 @@ impl AreaFile {
     }
 }
 
+fn resolve_prefabs(document: &mut serde_json::Value) -> Result<(), String> {
+    let Some(prefabs) = document.get_mut("prefabs") else {
+        return Ok(());
+    };
+    let Some(definitions) = prefabs.as_object() else {
+        return Err("prefabs must be an object".into());
+    };
+    let definitions = definitions.clone();
+    fn resolve(
+        name: &str,
+        definitions: &serde_json::Map<String, serde_json::Value>,
+        visiting: &mut Vec<String>,
+        done: &mut BTreeMap<String, serde_json::Value>,
+    ) -> Result<serde_json::Value, String> {
+        if let Some(value) = done.get(name) {
+            return Ok(value.clone());
+        }
+        if visiting.iter().any(|entry| entry == name) {
+            return Err(format!("prefab inheritance cycle involving `{name}`"));
+        }
+        let mut value = definitions
+            .get(name)
+            .cloned()
+            .ok_or_else(|| format!("unknown prefab `{name}`"))?;
+        let object = value
+            .as_object_mut()
+            .ok_or_else(|| format!("prefab `{name}` must be an object"))?;
+        let parent = object.remove("extends");
+        visiting.push(name.to_owned());
+        if let Some(parent) = parent {
+            let parent = parent
+                .as_str()
+                .ok_or_else(|| format!("prefab `{name}`: extends must be a name"))?;
+            let mut base = resolve(parent, definitions, visiting, done)?;
+            merge(&mut base, &value);
+            value = base;
+        }
+        visiting.pop();
+        done.insert(name.to_owned(), value.clone());
+        Ok(value)
+    }
+    let mut resolved = BTreeMap::new();
+    for name in definitions.keys() {
+        resolve(name, &definitions, &mut Vec::new(), &mut resolved)?;
+    }
+    *prefabs = serde_json::to_value(resolved).map_err(|err| err.to_string())?;
+    Ok(())
+}
+
 /// Merges `over` into `base`: objects merge key by key, anything else replaces.
 pub fn merge(base: &mut serde_json::Value, over: &serde_json::Value) {
     match (base, over) {
@@ -370,3 +471,6 @@ pub fn merge(base: &mut serde_json::Value, over: &serde_json::Value) {
         (base, over) => *base = over.clone(),
     }
 }
+
+#[cfg(test)]
+mod tests;

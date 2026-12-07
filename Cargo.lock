@@ -473,6 +473,7 @@ dependencies = [
 name = "bones-game-engine-area"
 version = "6.0.0"
 dependencies = [
+ "bones-game-engine-components",
  "bones-kernel-infra",
  "bones-messages",
  "bones-module-lua",
@@ -647,6 +648,7 @@ dependencies = [
  "bones-game-engine-input",
  "bones-game-engine-ui",
  "bones-kernel-infra",
+ "serde",
 ]
 
 [[package]]
