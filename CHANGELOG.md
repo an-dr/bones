@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **State machines as data.** The built-in `state_machine` behaviour runs an entity's states, actions, movement, strikes, and transitions from its component, and `sense` announces its target coming near.
 - **The game engine is extended by registration.** Components are named JSON on game-core entities, optionally typed natively; behaviours and effects register under a name, natively with `GameEngine::behaviour` and `GameEngine::effect` or from Lua with `bones.behaviour` and `bones.effect`; `game/event` carries a game's own events; the runner publishes ordered frame phases; and `game-core` answers physics queries (ADR-061). The built-in actor behaviours are written on the same contract and may be replaced.
 - **One Rust version.** `rust-toolchain.toml` pins Rust 1.100.1 for local builds and CI; CI reads the version from it, and its actions are pinned to commits.
 

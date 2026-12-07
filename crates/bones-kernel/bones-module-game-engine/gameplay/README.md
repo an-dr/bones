@@ -70,6 +70,39 @@ A script implements one with [`bones.behaviour`](../../bones-module-lua/README.m
 
 **Arbitration.** The velocity proposal with the highest priority wins each tick; a tie goes to the behaviour that ran first, and `Behaviour::priority` sets the run order. The built-in movement proposes at negative priorities (`flee` -10, `chase` -20, `patrol` -30), so a game's proposal at `0` or above overrides it. `hurt`, `attack`, and `death` hold the entity: proposals are ignored while one lasts. An entity with a behaviour that `moves` is stopped whenever nothing is proposed.
 
+## State machines
+
+`state_machine` writes an enemy, a door, or a boss as data. This one notices its target, warns, charges, and rests:
+
+```json
+"components": {
+  "sense": {"near": 150},
+  "state_machine": {
+    "initial": "watch",
+    "states": {
+      "watch":  {"animation": "idle", "move": "stop", "on": {"event:target.near": "windup"}},
+      "windup": {"animation": "windup", "move": "stop", "enter": [{"tint": [255, 90, 90, 255]}], "exit": [{"tint": [255, 255, 255, 255]}], "after": [0.5, "charge"]},
+      "charge": {"animation": "walk", "move": {"charge": 200}, "strike": {"range": 30, "damage": 1}, "after": [0.4, "rest"]},
+      "rest":   {"animation": "idle", "move": "stop", "after": [1.0, "watch"]}
+    }
+  }
+}
+```
+
+| State field     | Meaning                                                                                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation`     | the sprite state to show                                                                                                                                                                                          |
+| `enter`, `exit` | actions: `{"animate": state}`, `{"sound": id or name}`, `{"effect": {name, id, params}}`, `{"emit": name}`, `{"enable": behaviour}`, `{"disable": behaviour}`, `{"tint": [r, g, b, a]}`, `{"set": {name, value}}` |
+| `move`          | `"stop"`, `{"toward": speed}`, `{"away": speed}`, or `{"charge": speed}`, which keeps its first heading                                                                                                           |
+| `strike`        | `{range, damage}`: hurts a target within range, once per visit                                                                                                                                                    |
+| `on`            | `"event:<name>"` to a state, for events about this entity or about none                                                                                                                                           |
+| `after`         | `[seconds, state]`                                                                                                                                                                                                |
+| `when`          | `[{near, far, component, field, equals, at_least, at_most, to}]`: taken while all it names holds; the component `health` is the health left                                                                       |
+
+A machine's movement proposes at priority `5`: above the built-in movement, below a game's `10`. It waits while the entity is held in `hurt`, `attack`, or `death`, though events still move it. A state's sound name plays the area's sound of that name.
+
+`sense` (`{near, far}`) announces `target.near` and `target.far` about its entity.
+
 ## Topics
 
 | Topic                       | Direction | Meaning                                                               |
