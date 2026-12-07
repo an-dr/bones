@@ -6,8 +6,11 @@
 //! - [`EffectsState`] is the same logic with no engine attached: requests
 //!   and ticks in, rectangles to draw out.
 
+mod builtin;
+mod effect;
 mod effects;
 mod module;
 
+pub use effect::{DrawList, Effect, EffectFactory};
 pub use effects::{EffectsState, Rect};
 pub use module::Effects;

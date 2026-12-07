@@ -91,8 +91,22 @@ impl GameEngine {
     /// Adds screen fades and particles.
     #[cfg(feature = "effects")]
     pub fn effects(mut self) -> Self {
-        self.effects = Some(effects::Effects::new());
+        if self.effects.is_none() {
+            self.effects = Some(effects::Effects::new());
+        }
         self
+    }
+
+    /// Registers a native named effect.
+    #[cfg(feature = "effects")]
+    pub fn effect<F>(mut self, name: &str, factory: F) -> Result<Self, String>
+    where
+        F: Fn() -> Box<dyn effects::Effect> + Send + Sync + 'static,
+    {
+        self.effects
+            .get_or_insert_with(effects::Effects::new)
+            .effect(name, Box::new(factory))?;
+        Ok(self)
     }
 
     /// Adds gameplay behaviours.

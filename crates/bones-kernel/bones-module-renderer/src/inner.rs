@@ -223,6 +223,7 @@ impl Inner {
             )
         };
         let world_scale = zoom * game_scale;
+        self.canvas.set_blend_mode(sdl3::render::BlendMode::Blend);
         for draw in &ordered {
             match draw {
                 RetainedDraw::Sprite(draw) => {
