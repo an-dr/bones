@@ -614,6 +614,11 @@ export interface EffectsStop {
   id: number;
 }
 
+/** `effects/script-effect` */
+export interface EffectsScriptEffect {
+  name: string;
+}
+
 /** `audio/load-sound` */
 export interface AudioLoadSound {
   id: number;
@@ -967,6 +972,7 @@ export interface Messages {
   "effects/particles": EffectsParticles;
   "effects/play": EffectsPlay;
   "effects/stop": EffectsStop;
+  "effects/script-effect": EffectsScriptEffect;
   "audio/load-sound": AudioLoadSound;
   "audio/play-sound": AudioPlaySound;
   "audio/play-music": AudioPlayMusic;
@@ -1099,6 +1105,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
   "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
   "effects/stop": [["id", "u32"]],
+  "effects/script-effect": [["name", "str-rest"]],
   "audio/load-sound": [["id", "u32"], ["bytes", "rest"]],
   "audio/play-sound": [["id", "u32"], ["volume", "f32"]],
   "audio/play-music": [["id", "u32"], ["volume", "f32"]],

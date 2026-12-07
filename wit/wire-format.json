@@ -1083,7 +1083,8 @@
           ] }
         },
         { "topics": ["effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
-        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } }
+        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } },
+        { "topics": ["effects/script-effect"], "description": "The sender implements the effect of this name; effects calls it directly to start and advance each instance.", "payload": { "fields": [{ "name": "name", "type": "str-rest" }] } }
       ]
     },
     {
