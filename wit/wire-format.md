@@ -1124,6 +1124,14 @@ Stops an effect instance by id.
 | --- | --- |
 | `id` | `u32` |
 
+### `effects/script-effect`
+
+The sender implements the effect of this name; effects calls it directly to start and advance each instance.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
 ## `audio/*`
 
 ### `audio/load-sound`
