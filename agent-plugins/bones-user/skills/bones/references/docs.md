@@ -1264,6 +1264,17 @@ Freezes or resumes every actor.
 | --- | --- |
 | `paused` | `bool` |
 
+### `gameplay/script-behaviour`
+
+The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `phase` | `u8` | the frame phase it ticks in, as core/phase numbers them |
+| `priority` | `i32` | tick order within the phase: higher runs first |
+| `moves` | `bool` | its entities walk: stopped when nothing proposes |
+| `name` | `str-rest` | the component name |
+
 ### `gameplay/attack`
 
 One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.
