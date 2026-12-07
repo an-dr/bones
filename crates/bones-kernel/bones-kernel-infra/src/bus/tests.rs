@@ -22,6 +22,37 @@ fn recording_handler() -> (impl Handler, Arc<Mutex<Vec<Envelope>>>) {
 }
 
 #[test]
+fn drain_delivers_deferred_reactions_and_bounds_feedback() {
+    let bus = Bus::new();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let sink = seen.clone();
+    let next = bus.clone();
+    let listener = bus.register("chain", move |event: &Envelope| {
+        sink.lock().unwrap().push(event.topic.clone());
+        if event.topic == "first" {
+            next.publish(envelope("second", "chain"));
+        }
+        if event.topic == "second" {
+            next.publish(envelope("third", "chain"));
+        }
+    });
+    listener.subscribe("first");
+    listener.subscribe("second");
+    listener.subscribe("third");
+    bus.publish(envelope("first", "test"));
+    assert!(bus.dispatch_until_idle().is_ok());
+    assert_eq!(*seen.lock().unwrap(), ["first", "second", "third"]);
+
+    let feedback = bus.clone();
+    let loop_endpoint = bus.register("loop", move |_: &Envelope| {
+        feedback.publish(envelope("loop", "loop"))
+    });
+    loop_endpoint.subscribe("loop");
+    bus.publish(envelope("loop", "test"));
+    assert!(bus.dispatch_until_idle().is_err());
+}
+
+#[test]
 fn a_clone_publishes_into_the_same_bus() {
     let bus = Bus::new();
     let (handler, received) = recording_handler();

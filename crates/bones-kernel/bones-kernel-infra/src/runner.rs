@@ -1,6 +1,6 @@
 use crate::bus::{Bus, Envelope};
 use crate::logging::Logger;
-use bones_messages::tick::Tick;
+use bones_messages::tick::{Phase, PhaseKind, Tick};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 /// Reads `dt` back out of a `core/tick` envelope, `None` if the topic
@@ -34,6 +34,9 @@ impl Runner {
     pub fn step(&self, dt: f32) {
         self.begin_frame();
         self.logger.debug("runner", &format!("tick dt={dt}"));
+        for phase in [PhaseKind::Input, PhaseKind::PrePhysics, PhaseKind::Physics] {
+            self.phase(phase, dt);
+        }
         let tick = Tick { dt };
         self.bus.publish(Envelope {
             topic: Tick::TOPIC.to_string(),
@@ -41,7 +44,25 @@ impl Runner {
             correlation: None,
             payload: tick.encode(),
         });
-        self.bus.dispatch();
+        self.drain();
+        self.phase(PhaseKind::PostPhysics, dt);
+        self.phase(PhaseKind::Presentation, dt);
+    }
+
+    fn phase(&self, phase: PhaseKind, dt: f32) {
+        self.bus.publish(Envelope {
+            topic: Phase::TOPIC.to_string(),
+            sender: "runner".to_string(),
+            correlation: None,
+            payload: Phase { phase, dt }.encode(),
+        });
+        self.drain();
+    }
+
+    fn drain(&self) {
+        if let Err(error) = self.bus.dispatch_until_idle() {
+            self.logger.warn("runner", error);
+        }
     }
 
     /// Starts a frame without publishing a tick, for nonstandard drivers

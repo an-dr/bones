@@ -8,7 +8,7 @@ use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Ser
 use bones_messages::web::PageMessage;
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::devtools::{HISTORY, TICK_TOPIC};
+use crate::devtools::{HISTORY, PHASE_TOPIC, TICK_TOPIC};
 use crate::recorded::Recorded;
 use crate::recording::preview;
 use crate::request::Request;
@@ -171,6 +171,22 @@ fn the_frame_tick_is_recorded_only_as_a_heartbeat() {
     }
 
     assert_eq!(module.messages.lock().unwrap().len(), 1);
+}
+
+/// Phases repeat every frame, so recording them would evict everything else.
+#[test]
+fn frame_phases_are_not_recorded() {
+    let mut module = Devtools::from_env("BONES_DEVTOOLS_TEST_UNSET");
+    let phase = Envelope {
+        topic: PHASE_TOPIC.to_string(),
+        sender: "runner".to_string(),
+        correlation: None,
+        payload: vec![0; 5],
+    };
+
+    module.handle(&phase);
+
+    assert!(module.messages.lock().unwrap().is_empty());
 }
 
 #[test]
