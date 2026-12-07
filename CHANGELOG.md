@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **The game engine is extended by registration.** Components are named JSON on game-core entities, optionally typed natively; behaviours and effects register under a name, natively with `GameEngine::behaviour` and `GameEngine::effect` or from Lua with `bones.behaviour` and `bones.effect`; `game/event` carries a game's own events; the runner publishes ordered frame phases; and `game-core` answers physics queries (ADR-061). The built-in actor behaviours are written on the same contract and may be replaced.
 - **One Rust version.** `rust-toolchain.toml` pins Rust 1.100.1 for local builds and CI; CI reads the version from it, and its actions are pinned to commits.
 
 - **Game screens.** The opt-in `game-ui` feature adds `bones_kernel::game_ui::GameUi`, a module that shows menus, HUDs, and dialogs described as JSON documents: flexbox layout, bindings, a screen stack with input routing, keyboard, mouse, and gamepad focus, shared themes, and drawing above the gfx scene (ADR-056).

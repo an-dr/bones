@@ -12,6 +12,8 @@ Game entities carry named JSON components. Native code may register a type for a
 
 Behaviors and effects are registered implementations identified by names in data. Generic named events carry game vocabulary while existing typed engine topics remain available. Ordered tick phases state when behavior observes and affects physics.
 
+A script implements a behaviour or an effect by announcing its name on the bus; the module that runs it then calls the script's endpoint directly for each instance and applies the reply. The script host needs no knowledge of the engine's crates, a script's permissions cover the announcement, and a script that fails is quarantined like any other guest.
+
 ## Rationale
 
 Named data lets content and extensions grow without changing the engine's wire union for every game concept. A shared service makes native queries inexpensive while retaining JSON at the guest boundary. A 500-actor microbenchmark found repeated deserialization substantially more expensive than reading cached typed values, though it does not measure a complete engine frame.

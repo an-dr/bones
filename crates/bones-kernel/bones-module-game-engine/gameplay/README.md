@@ -66,25 +66,28 @@ GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?
 
 An instance runs in the frame phase it declares, receives named events, and acts through its `BehaviourCtx`: it proposes velocities, reads and writes components, queries the world, emits events, damages, shoots, animates, and enables or disables the entity's other behaviours. Parameters it rejects fail the area check.
 
+A script implements one with [`bones.behaviour`](../../bones-module-lua/README.md#behaviours-and-effects): it announces the name with `gameplay/script-behaviour`, and the module calls it directly for every entity carrying that component, including entities spawned before it loaded. Its parameters are checked when it attaches, not by the area check, which runs without guests.
+
 **Arbitration.** The velocity proposal with the highest priority wins each tick; a tie goes to the behaviour that ran first, and `Behaviour::priority` sets the run order. The built-in movement proposes at negative priorities (`flee` -10, `chase` -20, `patrol` -30), so a game's proposal at `0` or above overrides it. `hurt`, `attack`, and `death` hold the entity: proposals are ignored while one lasts. An entity with a behaviour that `moves` is stopped whenever nothing is proposed.
 
 ## Topics
 
-| Topic                     | Direction | Meaning                                                               |
-| ------------------------- | --------- | --------------------------------------------------------------------- |
-| `gameplay/actor`          | in        | declare or replace an entity's behaviours                             |
-| `gameplay/remove`         | in        | drop an actor; the entity stays                                       |
-| `gameplay/target`         | in        | add an entity actors pursue and hurt                                  |
-| `gameplay/untarget`       | in        | remove a target                                                       |
-| `gameplay/obstacles`      | in        | the boxes actors path around and projectiles stop at                  |
-| `gameplay/pause`          | in        | freeze or resume every actor                                          |
-| `gameplay/attack`         | in        | a swing; strikes at most the nearest living actor in its lane         |
-| `gameplay/hit`            | out       | the actor a swing struck                                              |
-| `gameplay/damage`         | out       | an actor's attack landed on the target                                |
-| `gameplay/state`          | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes |
-| `gameplay/defeated`       | out       | an actor lost its last health, with its rewards                       |
-| `gameplay/projectile`     | out       | a ranged actor fired; the module moves the shot                       |
-| `gameplay/projectile-end` | out       | a shot hit, struck an obstacle, or ran out of time                    |
+| Topic                       | Direction | Meaning                                                               |
+| --------------------------- | --------- | --------------------------------------------------------------------- |
+| `gameplay/script-behaviour` | in        | the sender implements the behaviours of a component name              |
+| `gameplay/actor`            | in        | declare or replace an entity's behaviours                             |
+| `gameplay/remove`           | in        | drop an actor; the entity stays                                       |
+| `gameplay/target`           | in        | add an entity actors pursue and hurt                                  |
+| `gameplay/untarget`         | in        | remove a target                                                       |
+| `gameplay/obstacles`        | in        | the boxes actors path around and projectiles stop at                  |
+| `gameplay/pause`            | in        | freeze or resume every actor                                          |
+| `gameplay/attack`           | in        | a swing; strikes at most the nearest living actor in its lane         |
+| `gameplay/hit`              | out       | the actor a swing struck                                              |
+| `gameplay/damage`           | out       | an actor's attack landed on the target                                |
+| `gameplay/state`            | out       | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`, when it changes |
+| `gameplay/defeated`         | out       | an actor lost its last health, with its rewards                       |
+| `gameplay/projectile`       | out       | a ranged actor fired; the module moves the shot                       |
+| `gameplay/projectile-end`   | out       | a shot hit, struck an obstacle, or ran out of time                    |
 
 Field layouts are in [wire-format.md](../../../../wit/wire-format.md#gameplay).
 
