@@ -258,6 +258,14 @@ impl Actors {
         }
     }
 
+    /// Detaches a component behaviour from every entity that has it.
+    pub fn detach_all(&mut self, name: &str) {
+        let ids: Vec<u32> = self.hosts.keys().copied().collect();
+        for id in ids {
+            self.detach(id, name);
+        }
+    }
+
     /// Drops a declared actor: its configured behaviours and its health.
     pub fn remove(&mut self, entity_id: u32) {
         if let Some(host) = self.hosts.get_mut(&entity_id) {

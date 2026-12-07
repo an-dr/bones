@@ -89,6 +89,10 @@ impl Guest {
             _ => Ok(VmState::Continue),
         });
         install_api(&lua, api.clone()).map_err(|err| err.to_string())?;
+        lua.load(include_str!("extensions.lua"))
+            .set_name("@bones/extensions")
+            .exec()
+            .map_err(|err| err.to_string())?;
 
         let guest = Self {
             lua,
@@ -209,11 +213,29 @@ impl Guest {
     }
 
     pub fn respond(&self, sender: &str, payload: &[u8]) -> Result<Option<Vec<u8>>, String> {
+        if let Some(request) = extension_request(sender, payload) {
+            return self.extension(&request);
+        }
         let payload = self
             .lua
             .create_string(payload)
             .map_err(|err| err.to_string())?;
         self.call("on_message", ("", sender, payload))
+    }
+
+    /// Runs a behaviour the script registered.
+    fn extension(&self, request: &serde_json::Value) -> Result<Option<Vec<u8>>, String> {
+        let options = SerializeOptions::new()
+            .serialize_none_to_null(false)
+            .serialize_unit_to_null(false);
+        let reply: Value = self.within(self.call_budget, || {
+            let bones: mlua::Table = self.lua.globals().get("bones")?;
+            let handler: Function = bones.get("_extension")?;
+            handler.call(self.lua.to_value_with(request, options)?)
+        })?;
+        payload_bytes(&self.lua, reply)
+            .map(Some)
+            .map_err(|err| err.to_string())
     }
 
     fn within<T>(
@@ -230,6 +252,17 @@ impl Guest {
         *self.deadline.lock().unwrap() = previous;
         result.map_err(|err| describe(&err))
     }
+}
+
+/// A direct call asking for a registered behaviour. Only the module that
+/// runs them is answered this way; the registry stamps the sender, so a
+/// guest cannot pose as it.
+fn extension_request(sender: &str, payload: &[u8]) -> Option<serde_json::Value> {
+    if sender != "gameplay" {
+        return None;
+    }
+    let request: serde_json::Value = serde_json::from_slice(payload).ok()?;
+    request.get("extension").is_some().then_some(request)
 }
 
 /// The message without mlua's wrapping, keeping the `file:line:` prefix.
