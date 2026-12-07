@@ -1636,6 +1636,10 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 10 | set-sprite-tint | `entity_id`: `u32`; `r`, `g`, `b`, `a`: `u8` |
 | 11 | set-sprite-source | `entity_id`, `source_x`, `source_y`: `u32`; `pivot_x`, `pivot_y`: `f32` |
 | 12 | shake-camera | `amplitude`, `duration`: `f32` |
+| 13 | set-component | `entity_id`: `u32`; `name`: `str`; `json`: `str-rest` |
+| 14 | remove-component | `entity_id`: `u32`; `name`: `str-rest` |
+| 15 | clear-tilemap | none |
+| 16 | remove-collider | `entity_id`: `u32` |
 
 #### spawn
 
@@ -2147,7 +2151,17 @@ Request and result for the application's installation on this machine: placing i
 
 ## Direct-send endpoints
 
-A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply. Three endpoints are core-owned.
+A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.
+
+### `game-core`
+
+Queries named entity components.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `query` | `str-rest` | JSON query object |
+
+An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Invalid requests return an object containing an error string.
 
 ### `persistence`, `persistence/save`
 
