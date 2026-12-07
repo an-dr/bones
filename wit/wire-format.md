@@ -83,6 +83,15 @@ Published by the engine each frame to `core/tick` subscribers (ADR-004).
 | --- | --- | --- |
 | `dt` | `f32` | seconds since the previous tick |
 
+### `core/phase`
+
+Ordered game frame phase; tick runs during physics.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `phase` | `u8` | `0` input, `1` pre-physics, `2` physics, `3` post-physics, `4` presentation |
+| `dt` | `f32` | |
+
 ### `core/lifecycle`
 
 Published by the engine when an extension's state changes.
@@ -732,6 +741,18 @@ What is on screen, published whenever it changes: every shown screen's layout du
 | --- | --- | --- |
 | `text` | `str-rest` | one line per visible node |
 
+## `game/*`
+
+### `game/event`
+
+A named game event with optional entity and JSON data.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `str` | |
+| `entity` | `u32` | zero when no entity is associated |
+| `data` | `str-rest` | JSON event data |
+
 ## `gameplay/*`
 
 ### `gameplay/actor`
@@ -1073,6 +1094,24 @@ A burst of square particles in world space, flying outward and fading over `life
 | `g` | `u8` | |
 | `b` | `u8` | |
 | `a` | `u8` | starting opacity |
+
+### `effects/play`
+
+Starts or replaces an effect instance.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `name` | `str` | |
+| `id` | `u32` | |
+| `params` | `str-rest` | JSON parameters |
+
+### `effects/stop`
+
+Stops an effect instance by id.
+
+| Field | Type |
+| --- | --- |
+| `id` | `u32` |
 
 ## `audio/*`
 

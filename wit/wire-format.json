@@ -50,6 +50,7 @@
             ]
           }
         },
+        { "topics": ["core/phase"], "description": "Ordered game frame phase; tick runs during physics.", "payload": { "fields": [{ "name": "phase", "type": "u8", "values": [{ "value": 0, "name": "input" }, { "value": 1, "name": "pre-physics" }, { "value": 2, "name": "physics" }, { "value": 3, "name": "post-physics" }, { "value": 4, "name": "presentation" }] }, { "name": "dt", "type": "f32" }] } },
         {
           "topics": ["core/lifecycle"],
           "description": "Published by the engine when an extension's state changes.",
@@ -753,6 +754,12 @@
       ]
     },
     {
+      "name": "game/*",
+      "entries": [
+        { "topics": ["game/event"], "description": "A named game event with optional entity and JSON data.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "entity", "type": "u32", "meaning": "zero when no entity is associated" }, { "name": "data", "type": "str-rest", "meaning": "JSON event data" }] } }
+      ]
+    },
+    {
       "name": "gameplay/*",
       "entries": [
         {
@@ -1064,7 +1071,9 @@
             {"name": "b", "type": "u8"},
             {"name": "a", "type": "u8", "meaning": "starting opacity"}
           ] }
-        }
+        },
+        { "topics": ["effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
+        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } }
       ]
     },
     {
