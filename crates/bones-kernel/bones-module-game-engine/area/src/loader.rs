@@ -1001,6 +1001,16 @@ impl Loader {
         }
     }
 
+    /// Plays the current area's sound of this name, if it has one.
+    pub fn named_sound(&self, name: &str) -> Vec<Out> {
+        self.current
+            .as_ref()
+            .and_then(|current| current.sounds.get(name))
+            .map(|&id| out(&PlaySound { id, volume: 1.0 }))
+            .into_iter()
+            .collect()
+    }
+
     /// Shows the sprite the prefab gives a gameplay state. At `death` the
     /// entity loses its collider; at `gone` it is removed.
     pub fn state(&mut self, entity_id: u32, state: &str) -> Vec<Out> {
