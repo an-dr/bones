@@ -11,11 +11,13 @@
 //! The README describes the actor format and the behaviours.
 
 mod actors;
+mod behaviour;
 mod config;
 mod module;
 mod navigation;
 
 pub use actors::{select_target, Actors, Event, Swing, Target};
+pub use behaviour::{Behaviour, BehaviourCtx, BehaviourFactory, VelocityProposal};
 pub use config::{ActorConfig, Chase, Flee, Melee, Patrol, Ranged};
 pub use module::Gameplay;
 pub use navigation::{next_waypoint, Obstacle};

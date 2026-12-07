@@ -126,8 +126,27 @@ impl GameEngine {
     /// Adds gameplay behaviours.
     #[cfg(feature = "gameplay")]
     pub fn gameplay(mut self) -> Self {
-        self.gameplay = Some(gameplay::Gameplay::new());
+        if self.gameplay.is_none() {
+            self.gameplay = Some(gameplay::Gameplay::new());
+        }
         self
+    }
+
+    /// Registers a native behavior for a component name.
+    #[cfg(feature = "gameplay")]
+    pub fn behaviour<F>(mut self, name: &str, factory: F) -> Result<Self, String>
+    where
+        F: Fn() -> Box<dyn gameplay::Behaviour> + Send + Sync + 'static,
+    {
+        let factory = std::sync::Arc::new(factory);
+        let validator = factory.clone();
+        self.core
+            .components_mut()
+            .register_validator(name, move |params| validator().configure(params))?;
+        self.gameplay
+            .get_or_insert_with(gameplay::Gameplay::new)
+            .behaviour(name, Box::new(move || factory()))?;
+        Ok(self)
     }
 
     /// Adds the area loader, configured by the caller, and the gameplay

@@ -75,6 +75,13 @@ pub fn clear_line(obstacles: &[Obstacle], from: (f32, f32), to: (f32, f32), marg
     !obstacles.iter().any(|o| o.crosses(from, to, margin))
 }
 
+/// A ranged actor's own fixed collider must not block its shot.
+pub fn clear_shot(obstacles: &[Obstacle], from: (f32, f32), to: (f32, f32)) -> bool {
+    !obstacles
+        .iter()
+        .any(|obstacle| !obstacle.contains(from, 0.0) && obstacle.crosses(from, to, 0.0))
+}
+
 /// Whether any obstacle holds the point.
 pub fn blocked(obstacles: &[Obstacle], at: (f32, f32), margin: f32) -> bool {
     obstacles.iter().any(|o| o.contains(at, margin))

@@ -250,6 +250,31 @@ fn a_ranged_actor_shoots_and_the_shot_hits() {
 }
 
 #[test]
+fn ranged_actor_waits_for_a_clear_line_of_sight() {
+    let mut actors = Actors::new();
+    actors.declare(
+        SLIME,
+        ActorConfig::parse(r#"{"ranged":{"range":200,"speed":100}}"#).unwrap(),
+    );
+    actors.set_target(PLAYER);
+    actors.update_position(PLAYER, 100.0, 0.0);
+    actors.update_position(SLIME, 0.0, 0.0);
+    actors.set_obstacles(vec![crate::Obstacle {
+        centre: (50.0, 0.0),
+        half: (5.0, 20.0),
+    }]);
+    assert!(!actors
+        .tick(0.1)
+        .iter()
+        .any(|event| matches!(event, Event::Projectile { .. })));
+    actors.set_obstacles(Vec::new());
+    assert!(actors
+        .tick(0.1)
+        .iter()
+        .any(|event| matches!(event, Event::Projectile { .. })));
+}
+
+#[test]
 fn a_hurt_actor_flees() {
     let mut actors = Actors::new();
     actors.declare(
