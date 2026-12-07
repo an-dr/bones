@@ -520,6 +520,7 @@ dependencies = [
 name = "bones-game-engine-gameplay"
 version = "6.0.0"
 dependencies = [
+ "bones-game-engine-components",
  "bones-kernel-infra",
  "bones-messages",
  "serde",

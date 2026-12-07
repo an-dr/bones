@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dependencies]
 bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false }
+bones-game-engine-components = { path = "../components" }
 bones-messages = { path = "../../../bones-messages" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

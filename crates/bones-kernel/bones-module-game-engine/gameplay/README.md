@@ -2,6 +2,10 @@
 
 Behaviours most action games share — health, rewards, chasing, and a wind-up melee attack — attached to game-core entities by configuration instead of code ([ADR-057](../../../../docs/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md)).
 
+Native games can register named behaviors on the game engine. A component with a registered behavior name configures one instance for that entity. Behaviors run in their declared frame phase, receive named events, and may propose movement with a priority; higher-priority proposals win.
+
+Actor navigation includes the map's collision rectangles as well as fixed placed bodies. Ranged actors fire only when the line to their target is clear of those obstacles.
+
 ## Quick start
 
 Add it to the [game engine](../README.md) (kernel feature `gameplay`):
