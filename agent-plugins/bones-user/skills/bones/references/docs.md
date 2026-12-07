@@ -2155,13 +2155,13 @@ A direct `send` (ADR-010) names an endpoint rather than a topic, and completes w
 
 ### `game-core`
 
-Queries named entity components.
+Queries named entity components and world geometry.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `query` | `str-rest` | JSON query object |
 
-An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Invalid requests return an object containing an error string.
+An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string.
 
 ### `persistence`, `persistence/save`
 
