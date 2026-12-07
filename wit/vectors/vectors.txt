@@ -234,6 +234,8 @@ effects/play 0500666c617368050000007b7d name=flash;id=5;params={}
 
 effects/stop 05000000 id=5
 
+gameplay/script-behaviour 01fbffffff01636972636c65 phase=1;priority=-5;moves=1;name=circle
+
 gameplay/untarget 01000000 entity_id=1
 
 gameplay/obstacles 5b5b31302c31302c342c345d5d rects=[[10,10,4,4]]
