@@ -24,6 +24,8 @@ function shutdown() end
 | `bones.` | Does |
 | --- | --- |
 | `subscribe(pattern)` | Subscribes to a topic or `prefix/*` |
+| `on_event(pattern, callback)` | Subscribes to `game/event` and calls the callback for an exact name or a dot-delimited prefix ending in `.*`; the callback receives `{name, entity, data}` with decoded JSON data |
+| `query(request)` | Sends a component or world query to `game-core` and decodes its JSON reply; subject to the guest's `game-core` permission |
 | `publish(topic, payload)` | Publishes a string, or a table encoded as JSON |
 | `send(endpoint, payload)` | Calls an endpoint directly; returns the reply, or `nil` and an error |
 | `log(level, text)`, `info`, `warn`, `error`, `debug` | Writes to the guest's log |
