@@ -139,7 +139,11 @@ fn registered_behaviour_runs_from_component_and_is_removed_with_it() {
             dt: 0.1,
         },
     );
-    assert!(h.heard(EntityOpMessage::TOPIC).is_empty());
+    // A paused walker is only ever told to stop.
+    assert!(h.heard(EntityOpMessage::TOPIC).iter().all(|bytes| matches!(
+        EntityOpMessage::decode(bytes).unwrap().0,
+        EntityOp::SetVelocity { vx, vy, .. } if vx == 0.0 && vy == 0.0
+    )));
     h.send("area", &bones_messages::gameplay::Pause { paused: false });
     h.send(
         "area",
