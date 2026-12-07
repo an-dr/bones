@@ -2,14 +2,15 @@
 
 use std::collections::BTreeMap;
 
-use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
-use bones_messages::effects::{Fade, Particles, Play, Stop};
+use bones_messages::effects::{Fade, Particles, Play, ScriptEffect as ScriptRegistration, Stop};
 use bones_messages::gfx::ClearDrawBatch;
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::builtin::{FadeEffect, ParticleEffect};
+use crate::script::ScriptEffect;
 use crate::{DrawList, Effect, EffectFactory};
 
 /// The bus endpoint and the sender of everything the module publishes.
@@ -23,6 +24,11 @@ pub struct Effects {
     factories: BTreeMap<String, EffectFactory>,
     active: BTreeMap<u32, Box<dyn Effect>>,
     phased: bool,
+    /// Reaches the owners of script effects.
+    registry: Option<Registry>,
+    /// Effects other endpoints implement, by name.
+    scripts: BTreeMap<String, String>,
+    instances: u32,
 }
 
 impl Default for Effects {
@@ -41,6 +47,9 @@ impl Default for Effects {
             factories,
             active: BTreeMap::new(),
             phased: false,
+            registry: None,
+            scripts: BTreeMap::new(),
+            instances: 0,
         }
     }
 }
@@ -62,6 +71,50 @@ impl Effects {
         }
         self.factories.insert(name, factory);
         Ok(())
+    }
+
+    /// A new instance of the effect a name stands for.
+    fn instance(&mut self, name: &str) -> Option<Box<dyn Effect>> {
+        if let Some(factory) = self.factories.get(name) {
+            return Some(factory());
+        }
+        let owner = self.scripts.get(name)?;
+        self.instances = self.instances.wrapping_add(1);
+        Some(Box::new(ScriptEffect::new(
+            name,
+            owner,
+            self.instances,
+            self.registry.clone()?,
+        )))
+    }
+
+    fn play(&mut self, play: &Play<'_>, sender: &str) {
+        let Some(mut effect) = self.instance(play.name) else {
+            eprintln!("effects: unknown effect `{}` from {sender}", play.name);
+            return;
+        };
+        let started = serde_json::from_str(play.params)
+            .map_err(|error| error.to_string())
+            .and_then(|params| effect.start(&params));
+        match started {
+            Ok(()) => {
+                self.active.insert(play.id, effect);
+            }
+            Err(error) => eprintln!(
+                "effects: cannot start `{}` from {sender}: {error}",
+                play.name
+            ),
+        }
+    }
+
+    fn register_script(&mut self, owner: &str, name: &str) {
+        if self.factories.contains_key(name) {
+            eprintln!(
+                "effects: `{name}` from {owner}: the engine or the game implements that name"
+            );
+            return;
+        }
+        self.scripts.insert(name.into(), owner.into());
     }
 
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
@@ -110,7 +163,9 @@ impl Module for Effects {
                 .cloned()
                 .ok_or("no Bus service available")?,
         );
+        self.registry = ctx.get_service::<Registry>().cloned();
         for topic in [
+            ScriptRegistration::TOPIC,
             Fade::TOPIC,
             Particles::TOPIC,
             Play::TOPIC,
@@ -153,30 +208,12 @@ impl Handler for Effects {
         match envelope.topic.as_str() {
             Play::TOPIC => {
                 if let Ok(play) = Play::decode(payload) {
-                    match self.factories.get(play.name) {
-                        Some(factory) => {
-                            let result = serde_json::from_str(play.params)
-                                .map_err(|error| error.to_string())
-                                .and_then(|params| {
-                                    let mut effect = factory();
-                                    effect.start(&params)?;
-                                    Ok(effect)
-                                });
-                            match result {
-                                Ok(effect) => {
-                                    self.active.insert(play.id, effect);
-                                }
-                                Err(error) => eprintln!(
-                                    "effects: cannot start `{}` from {}: {error}",
-                                    play.name, envelope.sender
-                                ),
-                            }
-                        }
-                        None => eprintln!(
-                            "effects: unknown effect `{}` from {}",
-                            play.name, envelope.sender
-                        ),
-                    }
+                    self.play(&play, &envelope.sender);
+                }
+            }
+            ScriptRegistration::TOPIC => {
+                if let Ok(effect) = ScriptRegistration::decode(payload) {
+                    self.register_script(&envelope.sender, effect.name);
                 }
             }
             Stop::TOPIC => {

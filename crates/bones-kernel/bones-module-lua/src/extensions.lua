@@ -1,7 +1,7 @@
--- Behaviours a script implements. The gameplay module calls
--- `bones._extension` directly; each reply lists what to do.
-local behaviours = {}
-local memories = {}
+-- Behaviours and effects a script implements. The gameplay and effects
+-- modules call `bones._extension` directly; each reply lists what to do.
+local behaviours, effects = {}, {}
+local memories, instances = {}, {}
 
 local phases = { input = 0, pre_physics = 1, physics = 2, post_physics = 3, presentation = 4 }
 
@@ -13,6 +13,11 @@ function bones.behaviour(name, spec)
 		moves = spec.moves == true,
 		name = name,
 	}))
+end
+
+function bones.effect(name, spec)
+	effects[name] = spec
+	bones.publish("effects/script-effect", bones.messages.encode("effects/script-effect", { name = name }))
 end
 
 -- What a behaviour sees of its entity, and the requests it collects.
@@ -104,9 +109,36 @@ local function behaviour(request)
 	return reply
 end
 
+local function effect(request)
+	local spec = effects[request.name]
+	if request.method == "stop" or not spec then
+		instances[request.instance] = nil
+		return { alive = false }
+	end
+	if request.method == "start" then
+		local memory = {}
+		local problem = spec.start and spec.start(request.params, memory)
+		if problem then
+			return { error = tostring(problem) }
+		end
+		instances[request.instance] = memory
+		return {}
+	end
+	local memory = instances[request.instance]
+	if not memory or (spec.tick and spec.tick(memory, request.dt) == false) then
+		instances[request.instance] = nil
+		return { alive = false }
+	end
+	local draw = spec.draw and spec.draw(memory)
+	if draw and #draw == 0 then
+		draw = nil
+	end
+	return { alive = true, draw = draw }
+end
+
 function bones._extension(request)
 	if request.extension == "behaviour" then
 		return behaviour(request)
 	end
-	return { error = "unknown extension" }
+	return effect(request)
 end
