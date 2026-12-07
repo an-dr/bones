@@ -276,6 +276,7 @@ impl Module for Areas {
             SetFlag::TOPIC,
             Projectile::TOPIC,
             ProjectileEnd::TOPIC,
+            bones_messages::game::Event::TOPIC,
             "core/tick",
         ] {
             ctx.subscribe(topic);
@@ -392,6 +393,17 @@ impl Handler for Areas {
                         shot.kind,
                     );
                     self.publish(outs);
+                }
+            }
+            bones_messages::game::Event::TOPIC => {
+                if let Ok(event) = bones_messages::game::Event::decode(payload) {
+                    let sound = (event.name == "sound.play")
+                        .then(|| serde_json::from_str::<serde_json::Value>(event.data).ok())
+                        .flatten();
+                    if let Some(name) = sound.as_ref().and_then(|data| data["sound"].as_str()) {
+                        let outs = self.loader.named_sound(name);
+                        self.publish(outs);
+                    }
                 }
             }
             ProjectileEnd::TOPIC if sender == "gameplay" => {
