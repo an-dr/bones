@@ -384,6 +384,14 @@ export interface GameplayPause {
   paused: boolean;
 }
 
+/** `gameplay/script-behaviour` */
+export interface GameplayScriptBehaviour {
+  phase: number;
+  priority: number;
+  moves: boolean;
+  name: string;
+}
+
 /** `gameplay/attack` */
 export interface GameplayAttack {
   sequence: number;
@@ -924,6 +932,7 @@ export interface Messages {
   "gameplay/remove": GameplayRemove;
   "gameplay/target": GameplayTarget;
   "gameplay/pause": GameplayPause;
+  "gameplay/script-behaviour": GameplayScriptBehaviour;
   "gameplay/attack": GameplayAttack;
   "gameplay/hit": GameplayHit;
   "gameplay/damage": GameplayDamage;
@@ -1055,6 +1064,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/remove": [["entity_id", "u32"]],
   "gameplay/target": [["entity_id", "u32"]],
   "gameplay/pause": [["paused", "bool"]],
+  "gameplay/script-behaviour": [["phase", "u8"], ["priority", "i32"], ["moves", "bool"], ["name", "str-rest"]],
   "gameplay/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
   "gameplay/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
   "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],

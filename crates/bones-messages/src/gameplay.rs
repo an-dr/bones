@@ -417,5 +417,22 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// The sender implements behaviours for components of this name: gameplay
+    /// calls it directly for every entity that carries one. Normally sent by
+    /// a script through `bones.behaviour`.
+    ScriptBehaviour<'a>, "gameplay/script-behaviour",
+    {
+        /// The frame phase it ticks in, as `core/phase` numbers them.
+        phase: u8,
+        /// Tick order within the phase: higher runs first.
+        priority: i32,
+        /// Whether its entities walk: stopped when nothing proposes.
+        moves: bool,
+        /// The component name.
+        name: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests;
