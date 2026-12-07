@@ -30,6 +30,14 @@ Tilemaps load on their own topic, not as an entity operation — a one-shot asse
 
 ## Physics is plural
 
+Each collider has a 32-bit membership layer and collision mask. A pair interacts only when each collider's membership intersects the other's mask. A named `collision` component sets `{ "layer": 1, "mask": 4294967295 }`; both fields default to those values. Updating or removing the component changes the filter for existing bodies in every physics world.
+
+Native modules can query a shared snapshot of entity positions, velocities, and collider geometry. Raycasts and rectangle or circle overlaps filter colliders by membership mask and include map collision rectangles, which have no game entity id. Radius queries report entity centers. The snapshot is refreshed as entities and collision data change and after each physics step.
+
+Loading a valid map replaces the previous map's collision bodies, tiles, and bounds. `ClearTilemap` removes them without disturbing spawned entities; area unload sends it for an area that owned a map.
+
+A `parent` component attaches an entity to an existing entity by id and offset. Parent links cannot form cycles. Children follow the parent's position and velocity in hierarchy order; removing a parent detaches its direct children without removing them. The owner may choose collision masks that prevent a child from colliding with its parent.
+
 Entities may be simulated by more than one physics backend at once, and a spawn chooses which ([ADR-021](../adr/ADR-021-physics-backend-abstraction-split-rapier2d-out-of-game-core-add-a-retro-backend.md), superseded on crate structure by [ADR-022](../adr/ADR-022-physics-stays-inside-game-core-internal-physics-tiles-graphics-grouping-no-separate-crates.md) but not on this behaviour). Two are shipped: a full rigid-body simulation, and a retro backend that resolves overlap by moving positions directly, the way pre-physics-engine games did.
 
 The worlds never interact. Two entities in different worlds cannot collide, and no collision is reported between them — this is the property that makes a second world useful rather than confusing.
