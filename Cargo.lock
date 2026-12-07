@@ -483,14 +483,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-game-engine-components"
+version = "6.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bones-game-engine-core"
 version = "6.0.0"
 dependencies = [
+ "bones-game-engine-components",
  "bones-kernel-infra",
  "bones-messages",
  "glam",
  "hecs",
  "rapier2d",
+ "serde",
+ "serde_json",
  "tiled",
 ]
 

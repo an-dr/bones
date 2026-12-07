@@ -40,7 +40,7 @@ fn spawn_square() -> EntityOp {
 #[test]
 fn spawn_with_sprite_round_trips() {
     let op = spawn_with_sprite();
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -50,7 +50,7 @@ fn spawn_with_sprite_round_trips() {
 #[test]
 fn spawn_square_with_no_sprite_round_trips() {
     let op = spawn_square();
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -71,7 +71,7 @@ fn spawn_with_frictionless_body_kind_round_trips() {
         body_kind: BodyKind::Frictionless,
         worlds: PhysicsWorlds::default(),
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -92,7 +92,7 @@ fn spawn_registered_in_both_physics_worlds_round_trips() {
         body_kind: BodyKind::Dynamic,
         worlds: PhysicsWorlds::BOTH,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -113,7 +113,7 @@ fn spawn_registered_in_retro_only_round_trips() {
         body_kind: BodyKind::Dynamic,
         worlds: PhysicsWorlds::RETRO,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -134,7 +134,7 @@ fn spawn_with_triangle_shape_round_trips() {
         body_kind: BodyKind::Kinematic,
         worlds: PhysicsWorlds::default(),
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -148,7 +148,7 @@ fn set_velocity_round_trips() {
         vx: -3.5,
         vy: 2.0,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -158,7 +158,7 @@ fn set_velocity_round_trips() {
 #[test]
 fn despawn_round_trips() {
     let op = EntityOp::Despawn { entity_id: 7 };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -171,7 +171,7 @@ fn set_color_round_trips() {
         entity_id: 4,
         color: (255, 0, 128, 255),
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -184,7 +184,7 @@ fn set_sprite_tint_round_trips() {
         entity_id: 4,
         tint: (255, 48, 58, 192),
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -194,7 +194,7 @@ fn set_sprite_tint_round_trips() {
 #[test]
 fn set_debug_hitboxes_enabled_round_trips() {
     let op = EntityOp::SetDebugHitboxes { enabled: true };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -204,7 +204,7 @@ fn set_debug_hitboxes_enabled_round_trips() {
 #[test]
 fn set_debug_hitboxes_disabled_round_trips() {
     let op = EntityOp::SetDebugHitboxes { enabled: false };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -214,7 +214,7 @@ fn set_debug_hitboxes_disabled_round_trips() {
 #[test]
 fn set_paused_enabled_round_trips() {
     let op = EntityOp::SetPaused { paused: true };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -224,7 +224,7 @@ fn set_paused_enabled_round_trips() {
 #[test]
 fn set_paused_disabled_round_trips() {
     let op = EntityOp::SetPaused { paused: false };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -245,7 +245,7 @@ fn spawn_with_fixed_body_kind_round_trips() {
         body_kind: BodyKind::Fixed,
         worlds: PhysicsWorlds::RETRO,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -269,7 +269,7 @@ fn set_camera_follow_round_trips() {
         viewport_h: 600.0,
         zoom: 1.5,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -323,7 +323,7 @@ fn set_sprite_round_trips() {
             flip_v: false,
         },
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))
@@ -335,7 +335,7 @@ fn set_camera_smoothing_round_trips() {
     let op = EntityOp::SetCameraSmoothing {
         responsiveness: 5.0,
     };
-    let message = EntityOpMessage(op);
+    let message = EntityOpMessage(op.clone());
     assert_eq!(
         EntityOpMessage::decode(&message.encode()),
         Ok(EntityOpMessage(op))

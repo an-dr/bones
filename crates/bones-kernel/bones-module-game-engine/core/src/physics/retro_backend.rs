@@ -9,6 +9,8 @@ struct Body {
     velocity: Vec2,
     half_extents: Vec2,
     kind: BodyKind,
+    layer: u32,
+    mask: u32,
 }
 
 impl Body {
@@ -61,6 +63,9 @@ impl RetroBackend {
             for &id_b in &ids[i + 1..] {
                 let a = &self.bodies[&id_a];
                 let b = &self.bodies[&id_b];
+                if a.layer & b.mask == 0 || b.layer & a.mask == 0 {
+                    continue;
+                }
                 let Some(overlap) = Self::overlap(a, b) else {
                     continue;
                 };
@@ -123,6 +128,8 @@ impl PhysicsBackend for RetroBackend {
                 velocity: Vec2::ZERO,
                 half_extents,
                 kind,
+                layer: 1,
+                mask: u32::MAX,
             },
         );
         (BodyHandle(id), ColliderHandle(id))
@@ -140,6 +147,15 @@ impl PhysicsBackend for RetroBackend {
     fn set_velocity(&mut self, body: BodyHandle, velocity: Vec2) {
         if let Some(body) = self.bodies.get_mut(&body.0) {
             body.velocity = velocity;
+        }
+    }
+
+    fn set_collision_filter(&mut self, collider: ColliderHandle, layer: u32, mask: u32) {
+        if let Some(body) = self.bodies.get_mut(&collider.0) {
+            body.layer = layer;
+            body.mask = mask;
+            self.touching
+                .retain(|&(a, b)| a != collider.0 && b != collider.0);
         }
     }
 

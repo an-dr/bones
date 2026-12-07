@@ -4,7 +4,7 @@ use super::EntityOp;
 
 /// Wire envelope for one `EntityOp` (ADR-019, open/closed: the tagged
 /// `EntityOp` enum is what extends, not this topic).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct EntityOpMessage(pub EntityOp);
 
 impl Message for EntityOpMessage {

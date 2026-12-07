@@ -2,6 +2,29 @@ use std::collections::HashMap;
 
 use super::*;
 
+#[test]
+fn collision_filters_skip_and_then_restore_contacts_in_both_worlds() {
+    fn check(mut backend: impl PhysicsBackend) {
+        let (_, obstacle) = backend.spawn_body(Vec2::ZERO, Vec2::ONE, BodyKind::Fixed);
+        let (body, collider) =
+            backend.spawn_body(Vec2::new(0.5, 0.0), Vec2::ONE, BodyKind::Dynamic);
+        backend.set_collision_filter(obstacle, 2, u32::MAX);
+        backend.set_collision_filter(collider, 1, !2);
+        for _ in 0..10 {
+            backend.step(1.0 / 60.0);
+        }
+        assert!((backend.body_translation(body).unwrap().x - 0.5).abs() < 0.01);
+        assert!(!backend.has_real_contact(obstacle, collider));
+        backend.set_collision_filter(collider, 1, u32::MAX);
+        for _ in 0..60 {
+            backend.step(1.0 / 60.0);
+        }
+        assert!(backend.body_translation(body).unwrap().x > 0.6);
+    }
+    check(crate::physics::RetroBackend::new());
+    check(crate::physics::Rapier2dBackend::new());
+}
+
 /// A minimal in-memory `PhysicsBackend` used only to prove the trait's
 /// shape is implementable and object-safe (`game-core` needs to hold
 /// several different backends behind `Box<dyn PhysicsBackend>`) — not a
@@ -15,6 +38,7 @@ struct FakeBackend {
 }
 
 impl PhysicsBackend for FakeBackend {
+    fn set_collision_filter(&mut self, _collider: ColliderHandle, _layer: u32, _mask: u32) {}
     fn spawn_shaped_body(
         &mut self,
         position: Vec2,

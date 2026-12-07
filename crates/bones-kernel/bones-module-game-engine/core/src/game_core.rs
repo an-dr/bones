@@ -7,6 +7,7 @@
 //! module — no rendering authority of its own.
 
 use std::collections::HashMap;
+use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_messages::game_core::{
@@ -19,12 +20,14 @@ use bones_messages::{DecodeMessage, EncodeMessage, Message};
 use glam::Vec2;
 
 use crate::camera::Camera;
+use crate::collision_filter::CollisionFilter;
 use crate::graphics::{SpriteAnimation, SpriteTint, SquareColor, Transform};
 use crate::physics::{
     self, BodyHandle, Collider, ColliderHandle, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
     RetroBackend, Shape, WorldBody,
 };
 use crate::tiles::{load_collision_rects, load_tile_draws, map_pixel_size, TileDraw};
+use bones_game_engine_components::{ComponentService, ComponentStore};
 
 /// The `gfx/*` layer game-core draws its entities on.
 const ENTITY_LAYER: u8 = 1;
@@ -59,6 +62,8 @@ const DEBUG_HITBOX_COLOR: (u8, u8, u8, u8) = (255, 255, 0, 255);
 
 pub struct GameCore {
     world: hecs::World,
+    components: ComponentService,
+    tile_entities: Vec<hecs::Entity>,
     rapier2d: Rapier2dBackend,
     retro: RetroBackend,
     bus: Option<Bus>,
@@ -98,8 +103,14 @@ pub struct GameCore {
 
 impl GameCore {
     pub fn new() -> Self {
+        let mut components = ComponentStore::default();
+        components
+            .register::<CollisionFilter>("collision")
+            .expect("collision is registered once");
         Self {
             world: hecs::World::new(),
+            components: Arc::new(RwLock::new(components)),
+            tile_entities: Vec::new(),
             rapier2d: Rapier2dBackend::new(),
             retro: RetroBackend::new(),
             bus: None,
@@ -111,6 +122,25 @@ impl GameCore {
             camera: Camera::new(),
             paused: false,
         }
+    }
+
+    /// Queries named components attached to the current session.
+    pub fn components(&self) -> RwLockReadGuard<'_, ComponentStore> {
+        self.components
+            .read()
+            .expect("component store lock poisoned")
+    }
+
+    /// Returns the shared service used by other native modules.
+    pub fn component_service(&self) -> ComponentService {
+        self.components.clone()
+    }
+
+    /// Registers or updates named components.
+    pub fn components_mut(&mut self) -> RwLockWriteGuard<'_, ComponentStore> {
+        self.components
+            .write()
+            .expect("component store lock poisoned")
     }
 
     fn backend_mut(&mut self, world: PhysicsWorldKind) -> &mut dyn PhysicsBackend {
@@ -197,14 +227,49 @@ impl GameCore {
                 self.camera.set_responsiveness(responsiveness)
             }
             EntityOp::Reset => self.reset_session(),
+            EntityOp::ClearTilemap => self.clear_tilemap(),
+            EntityOp::RemoveCollider { entity_id } => self.remove_collider(entity_id),
+            EntityOp::SetComponent {
+                entity_id,
+                name,
+                json,
+            } => {
+                if !self.entities.contains_key(&entity_id) {
+                    eprintln!("game-core: cannot set component `{name}`: entity {entity_id} does not exist");
+                } else {
+                    let result = serde_json::from_str::<serde_json::Value>(&json)
+                        .map_err(|error| error.to_string())
+                        .and_then(|value| self.components_mut().set(entity_id, &name, value));
+                    if let Err(error) = result {
+                        eprintln!("game-core: cannot set component `{name}` on entity {entity_id}: {error}");
+                    } else if name == "collision" {
+                        let filter = self
+                            .components()
+                            .get_typed::<CollisionFilter>(entity_id, &name)
+                            .copied();
+                        if let Some(filter) = filter {
+                            self.set_collision_filter(entity_id, filter);
+                        }
+                    }
+                }
+            }
+            EntityOp::RemoveComponent { entity_id, name } => {
+                self.components_mut().remove(entity_id, &name);
+                if name == "collision" {
+                    self.set_collision_filter(entity_id, CollisionFilter::default());
+                }
+            }
         }
     }
 
     /// Restores session state without disconnecting the module from its bus.
     fn reset_session(&mut self) {
         let bus = self.bus.take();
+        self.components_mut().clear();
+        let components = self.components.clone();
         *self = Self::new();
         self.bus = bus;
+        self.components = components;
     }
 
     /// A no-op if `entity_id` names no entity, or one with no
@@ -367,9 +432,43 @@ impl GameCore {
         }
     }
 
+    fn set_collision_filter(&mut self, entity_id: u32, filter: CollisionFilter) {
+        let Some(&entity) = self.entities.get(&entity_id) else {
+            return;
+        };
+        let Ok(collider) = self.world.get::<&Collider>(entity) else {
+            return;
+        };
+        let bodies = collider.bodies.clone();
+        drop(collider);
+        for body in bodies {
+            self.backend_mut(body.world).set_collision_filter(
+                body.collider,
+                filter.layer,
+                filter.mask,
+            );
+        }
+    }
+
+    /// Takes an entity out of both physics worlds, keeping everything else.
+    fn remove_collider(&mut self, entity_id: u32) {
+        let Some(&entity) = self.entities.get(&entity_id) else {
+            return;
+        };
+        let Ok(collider) = self.world.remove_one::<Collider>(entity) else {
+            return;
+        };
+        for body in collider.bodies {
+            self.entity_ids_by_collider
+                .remove(&(body.world, body.collider));
+            self.backend_mut(body.world).remove_body(body.body);
+        }
+    }
+
     /// A no-op if `entity_id` names no entity — despawning twice, or an id
     /// never spawned, is not an error.
     fn despawn(&mut self, entity_id: u32) {
+        self.components_mut().remove_entity(entity_id);
         let Some(entity) = self.entities.remove(&entity_id) else {
             return;
         };
@@ -406,13 +505,14 @@ impl GameCore {
         let Ok(rects) = load_collision_rects(load.tmx_bytes) else {
             return;
         };
+        self.clear_tilemap();
         for rect in rects {
             let (body, collider) = self.rapier2d.spawn_body(
                 Vec2::new(rect.x, rect.y),
                 Vec2::new(rect.half_w, rect.half_h),
                 physics::BodyKind::Fixed,
             );
-            self.world.spawn((
+            let entity = self.world.spawn((
                 Transform {
                     x: rect.x,
                     y: rect.y,
@@ -429,6 +529,7 @@ impl GameCore {
                     shape: Shape::Rect,
                 },
             ));
+            self.tile_entities.push(entity);
         }
 
         for image in &load.tileset_images {
@@ -447,6 +548,22 @@ impl GameCore {
             self.tile_draws = draws;
         }
         self.level_size_px = map_pixel_size(load.tmx_bytes);
+    }
+
+    fn clear_tilemap(&mut self) {
+        for entity in std::mem::take(&mut self.tile_entities) {
+            let bodies = self
+                .world
+                .get::<&Collider>(entity)
+                .map(|collider| collider.bodies.clone())
+                .unwrap_or_default();
+            for body in bodies {
+                self.backend_mut(body.world).remove_body(body.body);
+            }
+            let _ = self.world.despawn(entity);
+        }
+        self.tile_draws.clear();
+        self.level_size_px = None;
     }
 
     /// Runs one simulation step, then publishes the resulting frame. While
@@ -841,10 +958,39 @@ impl Module for GameCore {
         "game-core"
     }
 
+    fn respond(&mut self, _sender: &str, payload: &[u8]) -> Option<Vec<u8>> {
+        let query = serde_json::from_slice::<serde_json::Value>(payload);
+        let result = match query {
+            Ok(value) if value.as_object().is_some_and(|object| object.len() == 1) => {
+                if let Some(id) = value
+                    .get("entity")
+                    .and_then(|v| v.as_u64())
+                    .and_then(|id| u32::try_from(id).ok())
+                {
+                    let store = self.components();
+                    let entries: serde_json::Map<String, serde_json::Value> = store
+                        .components(id)
+                        .map(|(name, value)| (name.to_owned(), value.clone()))
+                        .collect();
+                    serde_json::Value::Object(entries)
+                } else if let Some(name) = value.get("component").and_then(|v| v.as_str()) {
+                    let mut ids: Vec<_> = self.components().entities_with(name).collect();
+                    ids.sort_unstable();
+                    serde_json::json!(ids)
+                } else {
+                    serde_json::json!({"error": "unknown query"})
+                }
+            }
+            _ => serde_json::json!({"error": "expected a query object with one field"}),
+        };
+        Some(serde_json::to_vec(&result).expect("JSON values serialize"))
+    }
+
     /// Errors if no `Bus` service is available — a caller/embedder mistake
     /// (this module can't do anything useful without one), the same stance
     /// `renderer` takes for a missing `window-surface`.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        ctx.provide_service(self.components.clone())?;
         ctx.subscribe("game-core/*");
         ctx.subscribe(Tick::TOPIC);
         // Cloned, not consumed: the bus is shared, and the extension host

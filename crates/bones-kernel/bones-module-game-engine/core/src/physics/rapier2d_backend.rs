@@ -170,7 +170,9 @@ impl PhysicsBackend for Rapier2dBackend {
             ),
         };
         let collider = self.colliders.insert_with_parent(
-            collider_builder.active_events(ActiveEvents::COLLISION_EVENTS),
+            collider_builder
+                .active_events(ActiveEvents::COLLISION_EVENTS)
+                .collision_groups(InteractionGroups::new(Group::GROUP_1, Group::ALL)),
             body,
             &mut self.bodies,
         );
@@ -216,6 +218,17 @@ impl PhysicsBackend for Rapier2dBackend {
         };
         if let Some(body) = self.bodies.get_mut(handle) {
             body.set_linvel(vector![velocity.x, velocity.y], true);
+        }
+    }
+
+    fn set_collision_filter(&mut self, collider: ColliderHandle, layer: u32, mask: u32) {
+        if let Some(&handle) = self.collider_handles.get(&collider.0) {
+            if let Some(collider) = self.colliders.get_mut(handle) {
+                collider.set_collision_groups(InteractionGroups::new(
+                    Group::from_bits_truncate(layer),
+                    Group::from_bits_truncate(mask),
+                ));
+            }
         }
     }
 

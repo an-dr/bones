@@ -9,6 +9,165 @@ use bones_messages::game_core::{
 use bones_messages::gfx;
 use bones_messages::EncodeMessage;
 
+#[test]
+fn named_components_follow_entity_lifetime_and_reset_keeps_registration() {
+    let mut game_core = GameCore::new();
+    game_core.components_mut().register::<u32>("score").unwrap();
+    game_core
+        .components_mut()
+        .set(1, "score", serde_json::json!(3))
+        .unwrap();
+    game_core.despawn(1);
+    assert!(game_core.components().get(1, "score").is_none());
+    game_core
+        .components_mut()
+        .set(2, "score", serde_json::json!(4))
+        .unwrap();
+    game_core.reset_session();
+    assert!(game_core.components().get(2, "score").is_none());
+    assert!(game_core
+        .components_mut()
+        .set(2, "score", serde_json::json!("bad"))
+        .is_err());
+}
+
+#[test]
+fn named_components_arrive_through_entity_operations() {
+    let mut core = GameCore::new();
+    core.handle(&entity_op_envelope(spawn_with_id(3, 0.0, 0.0)));
+    core.handle(&entity_op_envelope(EntityOp::SetComponent {
+        entity_id: 3,
+        name: "score".into(),
+        json: "{\"value\":3}".into(),
+    }));
+    assert_eq!(
+        core.components().get(3, "score"),
+        Some(&serde_json::json!({"value": 3}))
+    );
+    core.handle(&entity_op_envelope(EntityOp::RemoveComponent {
+        entity_id: 3,
+        name: "score".into(),
+    }));
+    assert!(core.components().get(3, "score").is_none());
+}
+
+#[test]
+fn direct_component_queries_return_json_and_report_bad_requests() {
+    let mut core = GameCore::new();
+    core.handle(&entity_op_envelope(spawn_with_id(3, 0.0, 0.0)));
+    core.handle(&entity_op_envelope(EntityOp::SetComponent {
+        entity_id: 3,
+        name: "score".into(),
+        json: "{\"value\":3}".into(),
+    }));
+    let response = |core: &mut GameCore, request: &[u8]| -> serde_json::Value {
+        serde_json::from_slice(&core.respond("guest", request).unwrap()).unwrap()
+    };
+    assert_eq!(
+        response(&mut core, br#"{"entity":3}"#),
+        serde_json::json!({"score": {"value": 3}})
+    );
+    assert_eq!(
+        response(&mut core, br#"{"component":"score"}"#),
+        serde_json::json!([3])
+    );
+    assert!(response(&mut core, b"bad").get("error").is_some());
+}
+
+#[test]
+fn collision_component_updates_and_restores_live_body_filters() {
+    let mut core = GameCore::new();
+    let mut obstacle = spawn_with_collider_and_id(1, 0.0, 0.0, 1.0, 1.0);
+    if let EntityOp::Spawn { body_kind, .. } = &mut obstacle {
+        *body_kind = BodyKind::Fixed;
+    }
+    core.handle(&entity_op_envelope(obstacle));
+    core.handle(&entity_op_envelope(spawn_with_collider_and_id(
+        2, 0.5, 0.0, 1.0, 1.0,
+    )));
+    for (entity_id, json) in [
+        (1, r#"{"layer":2}"#),
+        (2, r#"{"layer":1,"mask":4294967293}"#),
+    ] {
+        core.handle(&entity_op_envelope(EntityOp::SetComponent {
+            entity_id,
+            name: "collision".into(),
+            json: json.into(),
+        }));
+    }
+    for _ in 0..10 {
+        core.tick(1.0 / 60.0);
+    }
+    let entity = core.entities[&2];
+    let body = core.world.get::<&Collider>(entity).unwrap().primary().body;
+    assert!((core.rapier2d.body_translation(body).unwrap().x - 0.5).abs() < 0.01);
+    core.handle(&entity_op_envelope(EntityOp::RemoveComponent {
+        entity_id: 2,
+        name: "collision".into(),
+    }));
+    for _ in 0..60 {
+        core.tick(1.0 / 60.0);
+    }
+    assert!(core.rapier2d.body_translation(body).unwrap().x > 0.6);
+}
+
+#[test]
+fn pre_physics_commands_move_entities_before_post_physics() {
+    use bones_kernel_infra::logging::Logger;
+    use bones_kernel_infra::runner::Runner;
+    use bones_messages::tick::{Phase, PhaseKind};
+
+    struct Probe {
+        bus: Bus,
+        latest_x: f32,
+        after: Arc<Mutex<Option<f32>>>,
+    }
+    impl Handler for Probe {
+        fn handle(&mut self, envelope: &Envelope) {
+            if envelope.topic == Phase::TOPIC {
+                match Phase::decode(&envelope.payload).unwrap().phase {
+                    PhaseKind::PrePhysics => {
+                        self.bus.publish(entity_op_envelope(EntityOp::SetVelocity {
+                            entity_id: 7,
+                            vx: 10.0,
+                            vy: 0.0,
+                        }))
+                    }
+                    PhaseKind::PostPhysics => *self.after.lock().unwrap() = Some(self.latest_x),
+                    _ => {}
+                }
+            } else if envelope.topic == EntityTransform::TOPIC {
+                self.latest_x = EntityTransform::decode(&envelope.payload).unwrap().x;
+            }
+        }
+    }
+
+    let bus = Bus::new();
+    let mut registry = ServiceRegistry::new();
+    registry.provide(bus.clone()).unwrap();
+    let mut core = GameCore::new();
+    core.init(&mut ModuleContext::new(&mut registry)).unwrap();
+    let core_endpoint = bus.register("game-core", core);
+    core_endpoint.subscribe(EntityOpMessage::TOPIC);
+    core_endpoint.subscribe(Tick::TOPIC);
+    let after = Arc::new(Mutex::new(None));
+    let probe = bus.register(
+        "probe",
+        Probe {
+            bus: bus.clone(),
+            latest_x: 0.0,
+            after: after.clone(),
+        },
+    );
+    probe.subscribe(Phase::TOPIC);
+    probe.subscribe(EntityTransform::TOPIC);
+    bus.publish(entity_op_envelope(spawn_with_collider_and_id(
+        7, 0.0, 0.0, 1.0, 1.0,
+    )));
+    Runner::new(bus, Logger::default()).step(0.1);
+    assert!(after.lock().unwrap().unwrap() > 0.0);
+}
+
 /// Records every envelope delivered to it — the minimal way to observe
 /// what a module publishes without a real renderer subscribed.
 #[derive(Clone, Default)]
@@ -632,6 +791,24 @@ fn load_tilemap_inserts_a_fixed_collider_per_collision_rect() {
     game_core.handle(&envelope(LoadTilemap::TOPIC, load.encode()));
 
     assert_eq!(game_core.rapier2d.body_count(), 1);
+}
+
+#[test]
+fn replacing_and_clearing_a_map_removes_its_geometry_without_removing_entities() {
+    let mut core = GameCore::new();
+    let load = LoadTilemap {
+        tmx_bytes: FIXTURE_TMX,
+        tileset_images: Vec::new(),
+    };
+    core.handle(&envelope(LoadTilemap::TOPIC, load.encode()));
+    core.handle(&envelope(LoadTilemap::TOPIC, load.encode()));
+    assert_eq!(core.rapier2d.body_count(), 1);
+    core.handle(&entity_op_envelope(spawn_with_collider_and_id(
+        3, 100.0, 100.0, 1.0, 1.0,
+    )));
+    core.handle(&entity_op_envelope(EntityOp::ClearTilemap));
+    assert_eq!(core.rapier2d.body_count(), 1);
+    assert!(core.entities.contains_key(&3));
 }
 
 #[test]
