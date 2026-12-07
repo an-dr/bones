@@ -1,0 +1,41 @@
+//! The built-in behaviours: what the actor format configures, written on the
+//! same [`crate::Behaviour`] contract a game's own behaviours use.
+
+mod chase;
+mod flee;
+mod health;
+mod melee;
+mod patrol;
+mod ranged;
+
+pub(crate) use chase::ChaseBehaviour;
+pub(crate) use flee::FleeBehaviour;
+pub(crate) use health::HealthBehaviour;
+pub(crate) use melee::MeleeBehaviour;
+pub(crate) use patrol::PatrolBehaviour;
+pub(crate) use ranged::RangedBehaviour;
+
+use serde_json::Value;
+
+use crate::behaviour::BehaviourFactory;
+use crate::config::ActorConfig;
+
+/// Parses one field of the actor format given as a component of its own,
+/// with the actor format's checks.
+fn field(name: &str, params: &Value) -> Result<ActorConfig, String> {
+    let mut actor = serde_json::Map::new();
+    actor.insert(name.into(), params.clone());
+    ActorConfig::parse(&Value::Object(actor).to_string())
+}
+
+/// Every built-in behaviour, by component name.
+pub(crate) fn factories() -> Vec<(&'static str, BehaviourFactory)> {
+    vec![
+        ("chase", Box::new(|| Box::<ChaseBehaviour>::default())),
+        ("flee", Box::new(|| Box::<FleeBehaviour>::default())),
+        ("health", Box::new(|| Box::<HealthBehaviour>::default())),
+        ("melee", Box::new(|| Box::<MeleeBehaviour>::default())),
+        ("patrol", Box::new(|| Box::<PatrolBehaviour>::default())),
+        ("ranged", Box::new(|| Box::<RangedBehaviour>::default())),
+    ]
+}
