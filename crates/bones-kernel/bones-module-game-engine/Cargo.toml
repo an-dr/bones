@@ -19,6 +19,7 @@ area-lua = ["area", "bones-game-engine-area/lua"]
 
 [dependencies]
 bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
+serde = "1.0"
 bones-game-engine-core = { path = "./core" }
 bones-game-engine-ui = { path = "./ui", optional = true }
 bones-game-engine-input = { path = "./input", optional = true }

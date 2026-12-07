@@ -13,6 +13,7 @@ lua = ["dep:bones-module-lua"]
 
 [dependencies]
 bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false }
+bones-game-engine-components = { path = "../components" }
 bones-messages = { path = "../../../bones-messages" }
 bones-module-lua = { path = "../../bones-module-lua", optional = true }
 png = "0.18"

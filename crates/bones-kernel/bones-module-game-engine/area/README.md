@@ -28,6 +28,12 @@ Load an area by its folder name with `area/load`; the module answers `area/loade
 
 An area is a folder holding `area.json`:
 
+Prefab and placement `components` objects attach named JSON values to spawned entities. A placement merges object values recursively over its prefab; non-object values replace the prefab value.
+
+A prefab can name `extends` to inherit another prefab. Its fields and nested component values merge over the base; arrays and non-object values replace the base. Missing bases and inheritance cycles are load errors.
+
+Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each entry spawns an attached entity with that offset, including its own children. Child-prefab cycles and unknown names are load errors; removing a placed parent also removes its descendants.
+
 ```json
 {
   "api": 1,
@@ -64,7 +70,7 @@ An area is a folder holding `area.json`:
 
 **Saved flags.** Each area keeps flags that outlive the area and the session. A script sets one with `area/set-flag` (an empty value clears it). Taken `once` pickups and spent `once` triggers set their own. The module saves every area's flags through the persistence module and sends the loaded area's flags as `area/flags` on the tick after a load, once the area's script has subscribed, and after each change.
 
-Paths are relative to the area folder, or `assets:<path>` in the shared assets. Absolute paths and `..` are refused. A death drops an entity's collider; `gone` removes it.
+Paths are relative to the area folder, or `assets:<path>` in the shared assets. Absolute paths and `..` are refused. A death drops an entity's collider and keeps its components; `gone` removes it and its attached children.
 
 The whole area is read before it replaces the current one, so a broken file leaves the running area in place and logs the error. Files are read on every load, so an edit takes effect the next time the area is entered.
 
