@@ -22,12 +22,17 @@ use glam::Vec2;
 use crate::camera::Camera;
 use crate::collision_filter::CollisionFilter;
 use crate::graphics::{SpriteAnimation, SpriteTint, SquareColor, Transform};
+use crate::parent_link::ParentLink;
 use crate::physics::{
     self, BodyHandle, Collider, ColliderHandle, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
     RetroBackend, Shape, WorldBody,
 };
-use crate::tiles::{load_collision_rects, load_tile_draws, map_pixel_size, TileDraw};
-use bones_game_engine_components::{ComponentService, ComponentStore};
+use crate::tiles::{
+    load_collision_rects, load_tile_draws, map_pixel_size, CollisionRect, TileDraw,
+};
+use bones_game_engine_components::{
+    ColliderSnapshot, ComponentService, ComponentStore, QueryService, QueryShape, WorldQuery,
+};
 
 /// The `gfx/*` layer game-core draws its entities on.
 const ENTITY_LAYER: u8 = 1;
@@ -63,7 +68,10 @@ const DEBUG_HITBOX_COLOR: (u8, u8, u8, u8) = (255, 255, 0, 255);
 pub struct GameCore {
     world: hecs::World,
     components: ComponentService,
+    queries: QueryService,
+    tile_colliders: Vec<CollisionRect>,
     tile_entities: Vec<hecs::Entity>,
+    parents: HashMap<u32, ParentLink>,
     rapier2d: Rapier2dBackend,
     retro: RetroBackend,
     bus: Option<Bus>,
@@ -107,10 +115,16 @@ impl GameCore {
         components
             .register::<CollisionFilter>("collision")
             .expect("collision is registered once");
+        components
+            .register::<ParentLink>("parent")
+            .expect("parent is registered once");
         Self {
             world: hecs::World::new(),
             components: Arc::new(RwLock::new(components)),
+            queries: Arc::new(RwLock::new(WorldQuery::default())),
+            tile_colliders: Vec::new(),
             tile_entities: Vec::new(),
+            parents: HashMap::new(),
             rapier2d: Rapier2dBackend::new(),
             retro: RetroBackend::new(),
             bus: None,
@@ -134,6 +148,11 @@ impl GameCore {
     /// Returns the shared service used by other native modules.
     pub fn component_service(&self) -> ComponentService {
         self.components.clone()
+    }
+
+    /// Returns the shared read-only world query snapshot.
+    pub fn query_service(&self) -> QueryService {
+        self.queries.clone()
     }
 
     /// Registers or updates named components.
@@ -239,7 +258,14 @@ impl GameCore {
                 } else {
                     let result = serde_json::from_str::<serde_json::Value>(&json)
                         .map_err(|error| error.to_string())
-                        .and_then(|value| self.components_mut().set(entity_id, &name, value));
+                        .and_then(|value| {
+                            if name == "parent" {
+                                let link: ParentLink = serde_json::from_value(value.clone())
+                                    .map_err(|error| error.to_string())?;
+                                self.validate_parent(entity_id, link)?;
+                            }
+                            self.components_mut().set(entity_id, &name, value)
+                        });
                     if let Err(error) = result {
                         eprintln!("game-core: cannot set component `{name}` on entity {entity_id}: {error}");
                     } else if name == "collision" {
@@ -250,6 +276,15 @@ impl GameCore {
                         if let Some(filter) = filter {
                             self.set_collision_filter(entity_id, filter);
                         }
+                    } else if name == "parent" {
+                        let parent = self
+                            .components()
+                            .get_typed::<ParentLink>(entity_id, &name)
+                            .copied();
+                        if let Some(parent) = parent {
+                            self.parents.insert(entity_id, parent);
+                            self.sync_children();
+                        }
                     }
                 }
             }
@@ -257,6 +292,9 @@ impl GameCore {
                 self.components_mut().remove(entity_id, &name);
                 if name == "collision" {
                     self.set_collision_filter(entity_id, CollisionFilter::default());
+                }
+                if name == "parent" {
+                    self.parents.remove(&entity_id);
                 }
             }
         }
@@ -267,9 +305,12 @@ impl GameCore {
         let bus = self.bus.take();
         self.components_mut().clear();
         let components = self.components.clone();
+        let queries = self.queries.clone();
         *self = Self::new();
         self.bus = bus;
         self.components = components;
+        self.queries = queries;
+        self.refresh_queries();
     }
 
     /// A no-op if `entity_id` names no entity, or one with no
@@ -465,9 +506,105 @@ impl GameCore {
         }
     }
 
+    fn validate_parent(&self, child: u32, link: ParentLink) -> Result<(), String> {
+        if !self.entities.contains_key(&link.entity) {
+            return Err(format!("parent {} does not exist", link.entity));
+        }
+        if !link.offset.iter().all(|value| value.is_finite()) {
+            return Err("parent offset must be finite".into());
+        }
+        let mut current = link.entity;
+        loop {
+            if current == child {
+                return Err("parent link would form a cycle".into());
+            }
+            match self.parents.get(&current) {
+                Some(parent) => current = parent.entity,
+                None => break,
+            }
+        }
+        Ok(())
+    }
+
+    fn sync_children(&mut self) {
+        if self.parents.is_empty() {
+            return;
+        }
+        let mut states: HashMap<u32, (Vec2, Vec2)> = HashMap::new();
+        for (&id, &entity) in &self.entities {
+            let Ok(transform) = self.world.get::<&Transform>(entity) else {
+                continue;
+            };
+            let velocity = self
+                .world
+                .get::<&Collider>(entity)
+                .ok()
+                .and_then(|collider| {
+                    let primary = collider.primary();
+                    self.backend(primary.world).velocity(primary.body)
+                })
+                .unwrap_or(Vec2::ZERO);
+            states.insert(id, (Vec2::new(transform.x, transform.y), velocity));
+        }
+        fn resolve(
+            id: u32,
+            states: &HashMap<u32, (Vec2, Vec2)>,
+            parents: &HashMap<u32, ParentLink>,
+            done: &mut HashMap<u32, (Vec2, Vec2)>,
+        ) -> Option<(Vec2, Vec2)> {
+            if let Some(state) = done.get(&id) {
+                return Some(*state);
+            }
+            let state = if let Some(link) = parents.get(&id) {
+                let (at, velocity) = resolve(link.entity, states, parents, done)?;
+                (at + Vec2::new(link.offset[0], link.offset[1]), velocity)
+            } else {
+                *states.get(&id)?
+            };
+            done.insert(id, state);
+            Some(state)
+        }
+        let mut resolved = HashMap::new();
+        let updates: Vec<_> = self
+            .parents
+            .keys()
+            .filter_map(|&id| {
+                resolve(id, &states, &self.parents, &mut resolved).map(|state| (id, state))
+            })
+            .collect();
+        for (id, (position, velocity)) in updates {
+            let Some(&entity) = self.entities.get(&id) else {
+                continue;
+            };
+            if let Ok(mut transform) = self.world.get::<&mut Transform>(entity) {
+                transform.x = position.x;
+                transform.y = position.y;
+            }
+            let bodies = self
+                .world
+                .get::<&Collider>(entity)
+                .map(|collider| collider.bodies.clone())
+                .unwrap_or_default();
+            for body in bodies {
+                self.backend_mut(body.world)
+                    .set_body_state(body.body, position, velocity);
+            }
+        }
+    }
+
     /// A no-op if `entity_id` names no entity — despawning twice, or an id
     /// never spawned, is not an error.
     fn despawn(&mut self, entity_id: u32) {
+        self.parents.remove(&entity_id);
+        let detached: Vec<_> = self
+            .parents
+            .iter()
+            .filter_map(|(&child, parent)| (parent.entity == entity_id).then_some(child))
+            .collect();
+        for child in detached {
+            self.parents.remove(&child);
+            self.components_mut().remove(child, "parent");
+        }
         self.components_mut().remove_entity(entity_id);
         let Some(entity) = self.entities.remove(&entity_id) else {
             return;
@@ -506,6 +643,7 @@ impl GameCore {
             return;
         };
         self.clear_tilemap();
+        self.tile_colliders.extend(rects.iter().copied());
         for rect in rects {
             let (body, collider) = self.rapier2d.spawn_body(
                 Vec2::new(rect.x, rect.y),
@@ -548,6 +686,7 @@ impl GameCore {
             self.tile_draws = draws;
         }
         self.level_size_px = map_pixel_size(load.tmx_bytes);
+        self.refresh_queries();
     }
 
     fn clear_tilemap(&mut self) {
@@ -562,6 +701,7 @@ impl GameCore {
             }
             let _ = self.world.despawn(entity);
         }
+        self.tile_colliders.clear();
         self.tile_draws.clear();
         self.level_size_px = None;
     }
@@ -579,6 +719,7 @@ impl GameCore {
             self.publish_gfx();
             return;
         }
+        self.sync_children();
         self.rapier2d.step(dt);
         self.retro.step(dt);
         self.clamp_velocities_against_contacts();
@@ -632,10 +773,66 @@ impl GameCore {
             }
         }
 
+        self.sync_children();
+
         self.advance_camera(dt);
+        self.refresh_queries();
         self.publish_entity_transforms();
         self.publish_collisions();
         self.publish_gfx();
+    }
+
+    fn refresh_queries(&self) {
+        let components = self.components();
+        let mut centers = Vec::new();
+        let mut bodies = Vec::new();
+        for (&id, &entity) in &self.entities {
+            let Ok(transform) = self.world.get::<&Transform>(entity) else {
+                continue;
+            };
+            let position = (transform.x, transform.y);
+            centers.push((id, position));
+            if let Ok(collider) = self.world.get::<&Collider>(entity) {
+                let primary = collider.primary();
+                let velocity = self
+                    .backend(primary.world)
+                    .velocity(primary.body)
+                    .unwrap_or(Vec2::ZERO);
+                let layer = components
+                    .get_typed::<CollisionFilter>(id, "collision")
+                    .map_or(1, |filter| filter.layer);
+                let shape =
+                    if primary.world == PhysicsWorldKind::Retro || collider.shape == Shape::Rect {
+                        QueryShape::Rect
+                    } else {
+                        QueryShape::Triangle
+                    };
+                bodies.push(ColliderSnapshot {
+                    entity: Some(id),
+                    position,
+                    half: (collider.half_w, collider.half_h),
+                    velocity: (velocity.x, velocity.y),
+                    shape,
+                    layer,
+                });
+            }
+        }
+        for rect in &self.tile_colliders {
+            bodies.push(ColliderSnapshot {
+                entity: None,
+                position: (rect.x, rect.y),
+                half: (rect.half_w, rect.half_h),
+                velocity: (0.0, 0.0),
+                shape: QueryShape::Rect,
+                layer: 1,
+            });
+        }
+        bodies.sort_by_key(|body| body.entity);
+        centers.sort_by_key(|(id, _)| *id);
+        self.queries
+            .write()
+            .expect("query lock poisoned")
+            .replace(bodies, centers);
     }
 
     /// Publishes one deterministic snapshot for every entity created through
@@ -931,6 +1128,67 @@ impl Default for GameCore {
     }
 }
 
+fn query_pair(value: &serde_json::Value, field: &str) -> Result<(f32, f32), String> {
+    let values = value
+        .get(field)
+        .and_then(|v| v.as_array())
+        .filter(|v| v.len() == 2)
+        .ok_or_else(|| format!("{field} must have two numbers"))?;
+    let read = |v: &serde_json::Value| {
+        v.as_f64()
+            .map(|n| n as f32)
+            .filter(|n| n.is_finite())
+            .ok_or_else(|| format!("{field} must have two finite numbers"))
+    };
+    Ok((read(&values[0])?, read(&values[1])?))
+}
+
+fn query_radius(value: &serde_json::Value) -> Result<f32, String> {
+    value
+        .get("radius")
+        .and_then(|v| v.as_f64())
+        .map(|n| n as f32)
+        .filter(|n| n.is_finite() && *n >= 0.0)
+        .ok_or_else(|| "radius must be a nonnegative finite number".into())
+}
+
+fn world_query(
+    world: &WorldQuery,
+    name: &str,
+    params: &serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let mask = match params.get("mask") {
+        None => u32::MAX,
+        Some(value) => value
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or("mask must be a u32")?,
+    };
+    Ok(match name {
+        "raycast" => serde_json::json!(world.raycast(
+            query_pair(params, "from")?,
+            query_pair(params, "to")?,
+            mask
+        )),
+        "overlap_rect" => {
+            let half = query_pair(params, "half")?;
+            if half.0 < 0.0 || half.1 < 0.0 {
+                return Err("half extents must be nonnegative".into());
+            }
+            serde_json::json!(world.overlap_rect(query_pair(params, "center")?, half, mask))
+        }
+        "overlap_circle" => serde_json::json!(world.overlap_circle(
+            query_pair(params, "center")?,
+            query_radius(params)?,
+            mask
+        )),
+        "entities_in_radius" => serde_json::json!(
+            world.entities_in_radius(query_pair(params, "center")?, query_radius(params)?)
+        ),
+        _ => return Err("unknown query".into()),
+    })
+}
+
 impl Handler for GameCore {
     fn handle(&mut self, envelope: &Envelope) {
         if envelope.topic == Tick::TOPIC {
@@ -941,7 +1199,27 @@ impl Handler for GameCore {
         }
         if envelope.topic == EntityOpMessage::TOPIC {
             if let Ok(EntityOpMessage(op)) = EntityOpMessage::decode(&envelope.payload) {
+                let refresh = matches!(
+                    &op,
+                    EntityOp::Spawn { .. }
+                        | EntityOp::Despawn { .. }
+                        | EntityOp::Reset
+                        | EntityOp::ClearTilemap
+                        | EntityOp::RemoveCollider { .. }
+                ) || matches!(&op, EntityOp::SetComponent { name, .. } | EntityOp::RemoveComponent { name, .. } if name == "collision" || name == "parent");
+                let velocity = match &op {
+                    EntityOp::SetVelocity { entity_id, vx, vy } => Some((*entity_id, (*vx, *vy))),
+                    _ => None,
+                };
                 self.apply_entity_op(op);
+                if refresh {
+                    self.refresh_queries();
+                } else if let Some((entity, velocity)) = velocity {
+                    self.queries
+                        .write()
+                        .expect("query lock poisoned")
+                        .set_velocity(entity, velocity);
+                }
             }
             return;
         }
@@ -978,7 +1256,10 @@ impl Module for GameCore {
                     ids.sort_unstable();
                     serde_json::json!(ids)
                 } else {
-                    serde_json::json!({"error": "unknown query"})
+                    let (name, params) = value.as_object().unwrap().iter().next().unwrap();
+                    let world = self.queries.read().expect("query lock poisoned");
+                    world_query(&world, name, params)
+                        .unwrap_or_else(|error| serde_json::json!({"error": error}))
                 }
             }
             _ => serde_json::json!({"error": "expected a query object with one field"}),
@@ -991,6 +1272,7 @@ impl Module for GameCore {
     /// `renderer` takes for a missing `window-surface`.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         ctx.provide_service(self.components.clone())?;
+        ctx.provide_service(self.queries.clone())?;
         ctx.subscribe("game-core/*");
         ctx.subscribe(Tick::TOPIC);
         // Cloned, not consumed: the bus is shared, and the extension host

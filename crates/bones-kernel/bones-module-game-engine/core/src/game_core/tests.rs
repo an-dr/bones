@@ -75,6 +75,40 @@ fn direct_component_queries_return_json_and_report_bad_requests() {
 }
 
 #[test]
+fn world_queries_follow_spawn_movement_filter_and_reset() {
+    let mut core = GameCore::new();
+    let service = core.query_service();
+    core.handle(&entity_op_envelope(spawn_with_collider_and_id(
+        3, 10.0, 0.0, 1.0, 1.0,
+    )));
+    let query = br#"{"raycast":{"from":[0,0],"to":[20,0],"mask":1}}"#;
+    let result: serde_json::Value =
+        serde_json::from_slice(&core.respond("guest", query).unwrap()).unwrap();
+    assert_eq!(result["entity"], 3);
+    core.handle(&entity_op_envelope(EntityOp::SetComponent {
+        entity_id: 3,
+        name: "collision".into(),
+        json: r#"{"layer":2}"#.into(),
+    }));
+    let result: serde_json::Value =
+        serde_json::from_slice(&core.respond("guest", query).unwrap()).unwrap();
+    assert!(result.is_null());
+    core.handle(&entity_op_envelope(EntityOp::SetVelocity {
+        entity_id: 3,
+        vx: 10.0,
+        vy: 0.0,
+    }));
+    assert_eq!(service.read().unwrap().velocity(3), Some((10.0, 0.0)));
+    core.tick(0.1);
+    assert_eq!(
+        service.read().unwrap().entities_in_radius((11.0, 0.0), 0.5),
+        vec![3]
+    );
+    core.handle(&entity_op_envelope(EntityOp::Reset));
+    assert!(service.read().unwrap().colliders().is_empty());
+}
+
+#[test]
 fn collision_component_updates_and_restores_live_body_filters() {
     let mut core = GameCore::new();
     let mut obstacle = spawn_with_collider_and_id(1, 0.0, 0.0, 1.0, 1.0);
@@ -803,12 +837,20 @@ fn replacing_and_clearing_a_map_removes_its_geometry_without_removing_entities()
     core.handle(&envelope(LoadTilemap::TOPIC, load.encode()));
     core.handle(&envelope(LoadTilemap::TOPIC, load.encode()));
     assert_eq!(core.rapier2d.body_count(), 1);
+    assert_eq!(core.query_service().read().unwrap().colliders().len(), 1);
     core.handle(&entity_op_envelope(spawn_with_collider_and_id(
         3, 100.0, 100.0, 1.0, 1.0,
     )));
     core.handle(&entity_op_envelope(EntityOp::ClearTilemap));
     assert_eq!(core.rapier2d.body_count(), 1);
     assert!(core.entities.contains_key(&3));
+    assert!(core
+        .query_service()
+        .read()
+        .unwrap()
+        .colliders()
+        .iter()
+        .all(|body| body.entity.is_some()));
 }
 
 #[test]

@@ -7,6 +7,9 @@ use std::sync::{Arc, RwLock};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+mod query;
+pub use query::{ColliderSnapshot, QueryHit, QueryService, QueryShape, WorldQuery};
+
 type Typed = Box<dyn Any + Send + Sync>;
 type Parser = Box<dyn Fn(&Value) -> Result<Typed, String> + Send + Sync>;
 type Validator = Box<dyn Fn(&Value) -> Result<(), String> + Send + Sync>;
