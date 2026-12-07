@@ -1,15 +1,15 @@
 //! The `gameplay` native module: runs [`Actors`] on the bus.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use bones_game_engine_components::{ComponentService, QueryService};
-use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
 use bones_messages::gameplay::{
     Actor, Attack, Damage, Defeated, Hit, Obstacles, Pause, Projectile, ProjectileEnd, Remove,
-    State, Target, Untarget,
+    ScriptBehaviour as ScriptRegistration, State, Target, Untarget,
 };
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
@@ -20,6 +20,7 @@ use crate::behaviour::{Behaviour, BehaviourFactory};
 use crate::builtin;
 use crate::config::ActorConfig;
 use crate::navigation::Obstacle;
+use crate::script::{ScriptBehaviour, ScriptSpec};
 
 /// The bus endpoint and the sender of everything the module publishes.
 const NAME: &str = "gameplay";
@@ -40,7 +41,13 @@ type SharedFactory = Arc<dyn Fn() -> Box<dyn Behaviour> + Send + Sync>;
 pub struct Gameplay {
     actors: Actors,
     bus: Option<Bus>,
+    components: Option<ComponentService>,
     queries: Option<QueryService>,
+    /// Reaches the owners of script behaviours.
+    registry: Option<Registry>,
+    scripts: BTreeMap<String, ScriptSpec>,
+    /// Script behaviours whose owner stopped answering for them.
+    gone: Arc<Mutex<BTreeSet<String>>>,
     factories: BTreeMap<String, SharedFactory>,
     /// Names still bound to the built-in behaviour, which a game may replace.
     builtins: BTreeSet<String>,
@@ -60,7 +67,11 @@ impl Default for Gameplay {
         Self {
             actors: Actors::new(),
             bus: None,
+            components: None,
             queries: None,
+            registry: None,
+            scripts: BTreeMap::new(),
+            gone: Arc::default(),
             factories,
             builtins,
             area_obstacles: Vec::new(),
@@ -130,27 +141,89 @@ impl Gameplay {
         }
         let events = self.actors.tick_phase(phase, dt);
         self.publish_events(events);
+        self.forget_gone_scripts();
+    }
+
+    /// A new instance of the behaviour a component name stands for.
+    fn instance(&self, name: &str) -> Option<Box<dyn Behaviour>> {
+        if let Some(factory) = self.factories.get(name) {
+            return Some(factory());
+        }
+        let spec = self.scripts.get(name)?.clone();
+        Some(Box::new(ScriptBehaviour::new(
+            name,
+            spec,
+            self.registry.clone()?,
+            self.gone.clone(),
+        )))
     }
 
     fn attach(&mut self, entity: u32, name: &str, json: &str, sender: &str) {
-        let Some(factory) = self.factories.get(name) else {
+        let Some(mut behaviour) = self.instance(name) else {
             return;
         };
         let configured = serde_json::from_str(json)
             .map_err(|error| error.to_string())
-            .and_then(|params| {
-                let mut behaviour = factory();
-                behaviour.configure(&params)?;
-                Ok(behaviour)
-            });
+            .and_then(|params| behaviour.configure(&params));
         match configured {
-            Ok(behaviour) => {
+            Ok(()) => {
                 let events = self.actors.attach(entity, name, behaviour);
                 self.publish_events(events);
             }
             Err(error) => {
                 eprintln!("gameplay: behaviour `{name}` on entity {entity} from {sender}: {error}")
             }
+        }
+    }
+
+    /// Takes on a behaviour another endpoint implements, for the entities
+    /// that already carry its component as well as later ones.
+    fn register_script(&mut self, owner: &str, registration: &ScriptRegistration<'_>) {
+        let name = registration.name;
+        let spec = if self.factories.contains_key(name) {
+            Err("the engine or the game implements that name".to_string())
+        } else if self.registry.is_none() {
+            Err("this application has no direct-call registry".to_string())
+        } else {
+            ScriptSpec::from_registration(owner, registration)
+        };
+        match spec {
+            Ok(spec) => {
+                self.scripts.insert(name.into(), spec);
+                if let Ok(mut gone) = self.gone.lock() {
+                    gone.remove(name);
+                }
+            }
+            Err(error) => {
+                eprintln!("gameplay: behaviour `{name}` from {owner}: {error}");
+                return;
+            }
+        }
+        let present: Vec<(u32, String)> = self
+            .components
+            .as_ref()
+            .and_then(|store| store.read().ok())
+            .map(|store| {
+                store
+                    .entities_with(name)
+                    .filter_map(|id| store.get(id, name).map(|json| (id, json.to_string())))
+                    .collect()
+            })
+            .unwrap_or_default();
+        for (entity, json) in present {
+            self.attach(entity, name, &json, owner);
+        }
+    }
+
+    /// Drops script behaviours nobody implements any more.
+    fn forget_gone_scripts(&mut self) {
+        let gone = match self.gone.lock() {
+            Ok(mut gone) => std::mem::take(&mut *gone),
+            Err(_) => return,
+        };
+        for name in gone {
+            self.scripts.remove(&name);
+            self.actors.detach_all(&name);
         }
     }
 
@@ -293,10 +366,10 @@ impl Module for Gameplay {
                 .ok_or("no Bus service available")?,
         );
         self.queries = ctx.get_service::<QueryService>().cloned();
-        self.actors.set_services(
-            ctx.get_service::<ComponentService>().cloned(),
-            self.queries.clone(),
-        );
+        self.components = ctx.get_service::<ComponentService>().cloned();
+        self.registry = ctx.get_service::<Registry>().cloned();
+        self.actors
+            .set_services(self.components.clone(), self.queries.clone());
         for topic in [
             Actor::TOPIC,
             Remove::TOPIC,
@@ -305,6 +378,7 @@ impl Module for Gameplay {
             Obstacles::TOPIC,
             Pause::TOPIC,
             Attack::TOPIC,
+            ScriptRegistration::TOPIC,
             EntityTransform::TOPIC,
             EntityOpMessage::TOPIC,
             bones_messages::game::Event::TOPIC,
@@ -347,6 +421,11 @@ impl Handler for Gameplay {
                 if let Ok(event) = bones_messages::game::Event::decode(payload) {
                     let events = self.actors.event(&event);
                     self.publish_events(events);
+                }
+            }
+            ScriptRegistration::TOPIC => {
+                if let Ok(registration) = ScriptRegistration::decode(payload) {
+                    self.register_script(&envelope.sender, &registration);
                 }
             }
             Actor::TOPIC => {
