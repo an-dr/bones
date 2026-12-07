@@ -15,6 +15,7 @@ mod behaviour;
 mod config;
 mod module;
 mod navigation;
+mod swing;
 
 pub use actors::{select_target, Actors, Event, Swing, Target};
 pub use behaviour::{Behaviour, BehaviourCtx, BehaviourFactory, VelocityProposal};
