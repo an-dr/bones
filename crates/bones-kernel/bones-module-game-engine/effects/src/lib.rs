@@ -10,6 +10,7 @@ mod builtin;
 mod effect;
 mod effects;
 mod module;
+mod script;
 
 pub use effect::{DrawList, Effect, EffectFactory};
 pub use effects::{EffectsState, Rect};

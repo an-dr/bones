@@ -10,10 +10,12 @@ use bones_kernel::game_engine::GameEngine;
 use bones_kernel::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 use bones_kernel::logging::Logger;
 use bones_kernel::lua::LuaHost;
+use bones_kernel::messages::effects::Play;
 use bones_kernel::messages::game::Event;
 use bones_kernel::messages::game_core::{
     BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape,
 };
+use bones_kernel::messages::gfx::DrawRect;
 use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_kernel::{BuiltKernel, Kernel};
 use serde_json::Value;
@@ -36,6 +38,11 @@ function init()
                 local mine = bones.query({ entity = ctx.entity })
                 ctx:emit("poked", ctx.entity, { score = mine.score.value })
             end
+        end,
+    })
+    bones.effect("blink", {
+        draw = function(memory)
+            return { { x = 1, y = 2, w = 3, h = 4, color = { 9, 8, 7, 6 }, layer = 9, screen = true } }
         end,
     })
 end
@@ -225,4 +232,31 @@ fn parameters_a_script_refuses_attach_nothing() {
     game.component(7, "drift", r#"{"speed": "fast"}"#);
     game.frames(3);
     assert!(game.velocities().is_empty());
+}
+
+#[test]
+fn a_script_effect_draws_until_stopped() {
+    let mut game = game();
+    game.frames(2);
+    game.send(&Play {
+        name: "blink",
+        id: 4,
+        params: "{}",
+    });
+    game.frames(3);
+    let drawn = game
+        .heard()
+        .into_iter()
+        .find(|envelope| envelope.topic == DrawRect::TOPIC)
+        .map(|envelope| DrawRect::decode(&envelope.payload).unwrap())
+        .expect("the script effect drew");
+    assert_eq!((drawn.x, drawn.color, drawn.layer), (1, (9, 8, 7, 6), 9));
+    game.send(&bones_kernel::messages::effects::Stop { id: 4 });
+    game.frames(3);
+    game.heard();
+    game.frames(2);
+    assert!(game
+        .heard()
+        .iter()
+        .all(|envelope| envelope.topic != DrawRect::TOPIC));
 }

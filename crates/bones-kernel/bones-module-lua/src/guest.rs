@@ -223,7 +223,7 @@ impl Guest {
         self.call("on_message", ("", sender, payload))
     }
 
-    /// Runs a behaviour the script registered.
+    /// Runs a behaviour or effect the script registered.
     fn extension(&self, request: &serde_json::Value) -> Result<Option<Vec<u8>>, String> {
         let options = SerializeOptions::new()
             .serialize_none_to_null(false)
@@ -254,11 +254,11 @@ impl Guest {
     }
 }
 
-/// A direct call asking for a registered behaviour. Only the module that
-/// runs them is answered this way; the registry stamps the sender, so a
-/// guest cannot pose as it.
+/// A direct call asking for a registered behaviour or effect. Only the
+/// modules that run them are answered this way; the registry stamps the
+/// sender, so a guest cannot pose as one.
 fn extension_request(sender: &str, payload: &[u8]) -> Option<serde_json::Value> {
-    if sender != "gameplay" {
+    if sender != "gameplay" && sender != "effects" {
         return None;
     }
     let request: serde_json::Value = serde_json::from_slice(payload).ok()?;
