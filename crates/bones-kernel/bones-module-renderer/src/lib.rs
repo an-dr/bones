@@ -7,8 +7,10 @@
 mod circle_geometry;
 mod frame_capture;
 mod inner;
+mod pass;
 mod renderer;
 mod retained_draw;
+mod screen;
 mod shared_inner;
 mod text_alignment;
 mod text_rasterizer;

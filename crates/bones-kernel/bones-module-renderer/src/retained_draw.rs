@@ -25,6 +25,15 @@ pub(crate) enum RetainedDraw {
 }
 
 impl RetainedDraw {
+    /// Whether it ignores the camera and fills the window.
+    pub(crate) fn screen_space(&self) -> bool {
+        match self {
+            Self::Rect(d) => d.screen_space,
+            Self::Text { screen_space, .. } => *screen_space,
+            _ => false,
+        }
+    }
+
     pub(crate) fn layer(&self) -> u8 {
         match self {
             Self::Sprite(d) => d.layer,
