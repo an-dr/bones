@@ -1,6 +1,9 @@
 use crate::{DecodeError, DecodeMessage, Message};
 
-use super::{LoadSound, PlayMusic, PlaySound, SetMusicVolume, StopMusic};
+use super::{
+    Duck, LoadSound, PlayAt, PlayMusic, PlayOn, PlaySound, SetBus, SetListener, SetMusicVolume,
+    StopMusic,
+};
 
 /// Any currently supported `audio/*` command, decoded by exact topic — the
 /// same grouping-enum pattern as `gfx::Command`.
@@ -17,6 +20,16 @@ pub enum Command<'a> {
     StopMusic(StopMusic),
     /// Changes the music volume (`audio/set-music-volume`).
     SetMusicVolume(SetMusicVolume),
+    /// Plays a sound on a bus (`audio/play-on`).
+    PlayOn(PlayOn<'a>),
+    /// Plays a sound from a place (`audio/play-at`).
+    PlayAt(PlayAt),
+    /// Moves the listener (`audio/set-listener`).
+    SetListener(SetListener),
+    /// Sets a mixer bus (`audio/set-bus`).
+    SetBus(SetBus<'a>),
+    /// Ducks the music (`audio/duck`).
+    Duck(Duck),
 }
 
 impl<'a> Command<'a> {
@@ -39,6 +52,13 @@ impl<'a> Command<'a> {
             SetMusicVolume::TOPIC => {
                 SetMusicVolume::decode(payload).map(|value| Some(Self::SetMusicVolume(value)))
             }
+            PlayOn::TOPIC => PlayOn::decode(payload).map(|value| Some(Self::PlayOn(value))),
+            PlayAt::TOPIC => PlayAt::decode(payload).map(|value| Some(Self::PlayAt(value))),
+            SetListener::TOPIC => {
+                SetListener::decode(payload).map(|value| Some(Self::SetListener(value)))
+            }
+            SetBus::TOPIC => SetBus::decode(payload).map(|value| Some(Self::SetBus(value))),
+            Duck::TOPIC => Duck::decode(payload).map(|value| Some(Self::Duck(value))),
             _ => Ok(None),
         }
     }
