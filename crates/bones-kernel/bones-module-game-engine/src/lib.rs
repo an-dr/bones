@@ -27,6 +27,8 @@ pub use bones_game_engine_effects as effects;
 pub use bones_game_engine_gameplay as gameplay;
 #[cfg(feature = "input")]
 pub use bones_game_engine_input as input;
+#[cfg(feature = "states")]
+pub use bones_game_engine_states as states;
 #[cfg(feature = "ui")]
 pub use bones_game_engine_ui as ui;
 
@@ -53,6 +55,8 @@ pub struct GameEngine {
     gameplay: Option<gameplay::Gameplay>,
     #[cfg(feature = "area")]
     areas: Option<area::Areas>,
+    #[cfg(feature = "states")]
+    states: Option<states::States>,
     #[cfg(feature = "ui")]
     ui: Option<ui::GameUi>,
 }
@@ -70,6 +74,8 @@ impl GameEngine {
             gameplay: None,
             #[cfg(feature = "area")]
             areas: None,
+            #[cfg(feature = "states")]
+            states: None,
             #[cfg(feature = "ui")]
             ui: None,
         }
@@ -93,6 +99,13 @@ impl GameEngine {
     /// Shared component service, also usable for offline area checks.
     pub fn component_service(&self) -> core::ComponentService {
         self.core.component_service()
+    }
+
+    /// Adds the state stack, configured by the caller.
+    #[cfg(feature = "states")]
+    pub fn states(mut self, states: states::States) -> Self {
+        self.states = Some(states);
+        self
     }
 
     /// Adds input actions, configured by the caller.
@@ -180,6 +193,10 @@ impl GameEngine {
         // Only mutated when a feature adds parts.
         #[allow(unused_mut)]
         let mut modules: Vec<Box<dyn Module>> = vec![Box::new(self.core)];
+        #[cfg(feature = "states")]
+        if let Some(states) = self.states {
+            modules.push(Box::new(states));
+        }
         #[cfg(feature = "input")]
         if let Some(actions) = self.actions {
             modules.push(Box::new(actions));

@@ -421,6 +421,13 @@ pub mod effects {
     pub use bones_module_game_engine::effects::*;
 }
 
+/// The game's state stack: menu, play, pause, and what each pauses. Part of
+/// the game engine; add it with `GameEngine::states`.
+#[cfg(feature = "game-states")]
+pub mod states {
+    pub use bones_module_game_engine::states::*;
+}
+
 /// The game engine as one composition (ADR-059): the simulation and the
 /// game parts an application picks, registered together with
 /// `Kernel::game_engine`.
