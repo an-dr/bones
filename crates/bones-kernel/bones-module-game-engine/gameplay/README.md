@@ -103,6 +103,21 @@ A machine's movement proposes at priority `5`: above the built-in movement, belo
 
 `sense` (`{near, far}`) announces `target.near` and `target.far` about its entity.
 
+## Characters
+
+The `character` behaviour is the movement controller. It takes what the entity's other behaviours propose, moves its kinematic body through the world's solid colliders — map tiles and fixed bodies — one axis at a time, and has the final word on the velocity. Gravity comes from the world (`gameplay/gravity`, an area's `gravity`): with none the world is seen from above, and proposals move the entity both ways; with some, they move it across and the controller does the falling.
+
+| Behaviour   | Parameters and their defaults                                                              |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `character` | `gravity_scale` 1, `max_fall` 600, `max_slope` 46 degrees, `step` 8, `snap` 8              |
+| `run`       | `speed` 120, `factor` 1.8 while `action` `run` is held; actions `left` `right` `up` `down` |
+| `jump`      | `action` `jump`, `speed` 330, `buffer` 0.1 s, `coyote` 0.1 s, `cut` 0.4                    |
+| `dash`      | `action` `dash`, `speed` 380, `duration` 0.18 s, `cooldown` 0.5 s                          |
+
+`run`, `jump`, and `dash` hear [input actions](../input/README.md); the movement actions default to `move_left`, `move_right`, `move_up`, and `move_down`. `jump` accepts a press up to `buffer` before landing and `coyote` after leaving a ledge, and letting go early keeps `cut` of the rise. A character walks up ledges no taller than `step`, stays on ground that drops no more than `snap`, and walks the sides of a triangle collider no steeper than `max_slope`; steeper ones are walls.
+
+The controller keeps the `contacts` component (`{floor, ceiling, left, right}`) and announces `character.landed`, `character.left_floor`, `character.hit_wall`, and `character.hit_ceiling`; `jump` and `dash` announce `character.jumped` and `character.dashed`. A behaviour of the game's own steers the same controller: it proposes velocities and reads `contacts`, `gravity`, and the actions from its `BehaviourCtx`, and `launch` and `cut_rise` shape the fall. The [platformer example](../../examples/platformer.rs) is a whole game of this: an area and a key table.
+
 ## Tweens and timers
 
 `tween` changes values over time and `timer` announces `timer.<name>`; each takes one entry or an array. This pickup fades in once and bobs for good:
@@ -135,6 +150,7 @@ A `value` tween is how an owner animates its own numbers, such as a game screen'
 | --------------------------- | --------- | --------------------------------------------------------------------- |
 | `gameplay/script-behaviour` | in        | the sender implements the behaviours of a component name              |
 | `gameplay/tween`            | in        | attach tweens to an entity                                            |
+| `gameplay/gravity`          | in        | the gravity characters fall under                                     |
 | `gameplay/timer`            | in        | attach timers to an entity                                            |
 | `gameplay/actor`            | in        | declare or replace an entity's behaviours                             |
 | `gameplay/remove`           | in        | drop an actor; the entity stays                                       |
