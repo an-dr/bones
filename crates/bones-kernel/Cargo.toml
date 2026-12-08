@@ -22,6 +22,8 @@ game-ui = ["presentation", "game-core", "bones-module-game-engine/ui"]
 game-input = ["game-core", "bones-module-game-engine/input"]
 # Screen fades and world-space particles.
 game-effects = ["game-core", "bones-module-game-engine/effects"]
+# The game state stack: menu, play, pause, and what each pauses.
+game-states = ["game-core", "bones-module-game-engine/states"]
 # Reusable gameplay behaviours (health, rewards, chasing, melee) for
 # game-core entities, configured by data (ADR-057).
 gameplay = ["game-core", "bones-module-game-engine/gameplay"]
@@ -85,6 +87,10 @@ required-features = ["area", "game-input", "devtools"]
 [[example]]
 name = "settings"
 required-features = ["audio", "game-ui", "devtools"]
+
+[[example]]
+name = "slots"
+required-features = ["area", "game-input", "game-ui", "devtools"]
 
 [dev-dependencies]
 # tests/game_extensions.rs extends the engine from outside its crates.

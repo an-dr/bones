@@ -11,6 +11,7 @@ publish.workspace = true
 # Each part beyond the simulation is opt-in; a part pulls in what it needs.
 ui = ["dep:bones-game-engine-ui"]
 input = ["dep:bones-game-engine-input"]
+states = ["dep:bones-game-engine-states"]
 effects = ["dep:bones-game-engine-effects"]
 gameplay = ["dep:bones-game-engine-gameplay"]
 area = ["gameplay", "dep:bones-game-engine-area"]
@@ -23,6 +24,7 @@ serde = "1.0"
 bones-game-engine-core = { path = "./core" }
 bones-game-engine-ui = { path = "./ui", optional = true }
 bones-game-engine-input = { path = "./input", optional = true }
+bones-game-engine-states = { path = "./states", optional = true }
 bones-game-engine-effects = { path = "./effects", optional = true }
 bones-game-engine-gameplay = { path = "./gameplay", optional = true }
 bones-game-engine-area = { path = "./area", optional = true }
