@@ -4,17 +4,22 @@
 //!
 //! - [`InputActions`] is the native module, endpoint `actions`. Owners
 //!   talk to it over `actions/*`.
-//! - [`Bindings`] is the same logic with no engine attached: inputs in,
+//! - [`Mapper`] holds the shared action map and one per local player;
+//!   [`Bindings`] is one map. Both work with no engine attached: inputs in,
 //!   [`Event`]s out.
 
 mod action;
 mod binding;
 mod bindings;
+mod device;
+mod mapper;
 mod modifier;
 mod module;
 
 pub use action::Action;
 pub use binding::Binding;
 pub use bindings::{Bindings, Event, Input, AXIS_THRESHOLD, DEAD_ZONE};
+pub use device::Device;
+pub use mapper::Mapper;
 pub use modifier::Modifier;
 pub use module::InputActions;
