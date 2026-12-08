@@ -83,6 +83,16 @@ wire_message!(
 );
 
 wire_message!(
+    /// Holds sound effects and voices where they are, or resumes them.
+    /// Music plays on.
+    Pause, "audio/pause",
+    {
+        /// Whether they are held.
+        paused: bool,
+    }
+);
+
+wire_message!(
     /// Lowers the music for a while, as under a line of dialogue.
     Duck, "audio/duck",
     {

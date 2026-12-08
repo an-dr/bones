@@ -123,6 +123,37 @@
           }
         },
         {
+          "topics": ["states/push", "states/replace", "states/reset"],
+          "description": "Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.",
+          "payload": { "fields": [
+            { "name": "pauses", "type": "u8", "meaning": "what the state pauses, as bits: 1 the world, 2 effects, 4 sound" },
+            { "name": "name", "type": "str-rest", "meaning": "the state's name" }
+          ] }
+        },
+        {
+          "topics": ["states/pop"],
+          "description": "Removes the top state if it has this name; an empty name removes any.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["states/entered", "states/exited"],
+          "description": "A state joined or left the stack.",
+          "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
+        },
+        {
+          "topics": ["states/changed"],
+          "description": "The state stack after a change.",
+          "payload": { "fields": [
+            { "name": "paused", "type": "u8", "meaning": "what the stack pauses, as bits" },
+            { "name": "stack", "type": "str-rest", "meaning": "the names bottom to top, one per line" }
+          ] }
+        },
+        {
+          "topics": ["effects/pause", "audio/pause"],
+          "description": "Freezes effects and particles, or holds sound effects and voices; music plays on.",
+          "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
+        },
+        {
           "topics": ["input/mouse-wheel"],
           "payload": {
             "fields": [
@@ -929,6 +960,36 @@
     {
       "name": "area/*",
       "entries": [
+        {
+          "topics": ["area/clear-flags"],
+          "description": "Forgets every area's saved flags.",
+          "payload": { "fields": [  ] }
+        },
+        {
+          "topics": ["area/save-slot"],
+          "description": "Saves the game into a numbered slot.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "data", "type": "str-rest", "meaning": "the owner's own"} ] }
+        },
+        {
+          "topics": ["area/load-slot"],
+          "description": "Brings a saved slot back.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
+        },
+        {
+          "topics": ["area/clear-slot"],
+          "description": "Empties a slot.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
+        },
+        {
+          "topics": ["area/slot-loaded"],
+          "description": "A slot was brought back.",
+          "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "x", "type": "f32", "meaning": "where the followed entity was"}, {"name": "y", "type": "f32"}, {"name": "area", "type": "str"}, {"name": "data", "type": "str-rest"} ] }
+        },
+        {
+          "topics": ["area/slots"],
+          "description": "The filled slots, at start and after each change.",
+          "payload": { "fields": [ {"name": "list", "type": "str-rest", "meaning": "a JSON array of {slot, area, title, data}"} ] }
+        },
         {
           "topics": ["area/load"],
           "description": "Loads an area by its folder name, unloading the current one first.",

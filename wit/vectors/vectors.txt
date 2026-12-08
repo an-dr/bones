@@ -40,6 +40,24 @@ input/mouse-move 0000c842000048430000c0bf00001040 x=100;y=200;dx=-1.5;dy=2.25
 
 input/mouse-wheel 000000000000803f x=0;y=1
 
+audio/pause 01 paused=true
+
+effects/pause 01 paused=true
+
+states/push 017061757365 pauses=1;name=pause
+
+states/replace 00706c6179 pauses=0;name=play
+
+states/reset 017374617274 pauses=1;name=start
+
+states/pop 7061757365 name=pause
+
+states/entered 7061757365 name=pause
+
+states/exited 7061757365 name=pause
+
+states/changed 07706c6179 paused=7;stack=play
+
 input/gamepad-connected 07000000 id=7
 
 input/gamepad-disconnected 07000000 id=7
@@ -287,6 +305,18 @@ area/exited 646f636b name=dock
 area/picked 0600636f696e2d31636f696e name=coin-1;prefab=coin
 
 area/set-flag 040070616964796573 key=paid;value=yes
+
+area/clear-flags - 
+
+area/save-slot 010000007b22636f696e73223a327d slot=1;data={"coins":2}
+
+area/load-slot 01000000 slot=1
+
+area/clear-slot 02000000 slot=2
+
+area/slot-loaded 0100000000008040000000c1050068696c6c7364 slot=1;x=4;y=-8;area=hills;data=d
+
+area/slots 5b5d list=[]
 
 area/flags 0d0077686974652d686172626f75727b2270616964223a22796573227d area=white-harbour;flags={"paid":"yes"}
 

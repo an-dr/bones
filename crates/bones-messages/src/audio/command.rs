@@ -1,8 +1,8 @@
 use crate::{DecodeError, DecodeMessage, Message};
 
 use super::{
-    Duck, LoadSound, PlayAt, PlayMusic, PlayOn, PlaySound, SetBus, SetListener, SetMusicVolume,
-    StopMusic,
+    Duck, LoadSound, Pause, PlayAt, PlayMusic, PlayOn, PlaySound, SetBus, SetListener,
+    SetMusicVolume, StopMusic,
 };
 
 /// Any currently supported `audio/*` command, decoded by exact topic — the
@@ -30,6 +30,8 @@ pub enum Command<'a> {
     SetBus(SetBus<'a>),
     /// Ducks the music (`audio/duck`).
     Duck(Duck),
+    /// Holds or resumes effects and voices (`audio/pause`).
+    Pause(Pause),
 }
 
 impl<'a> Command<'a> {
@@ -59,6 +61,7 @@ impl<'a> Command<'a> {
             }
             SetBus::TOPIC => SetBus::decode(payload).map(|value| Some(Self::SetBus(value))),
             Duck::TOPIC => Duck::decode(payload).map(|value| Some(Self::Duck(value))),
+            Pause::TOPIC => Pause::decode(payload).map(|value| Some(Self::Pause(value))),
             _ => Ok(None),
         }
     }
