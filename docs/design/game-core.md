@@ -14,13 +14,13 @@ It has no rendering authority. Simulated state becomes `gfx/*` draw commands eac
 
 One topic carries every entity operation, as a tagged union rather than a topic per verb. A new operation extends the union; the topic list does not grow ([ADR-023](../adr/ADR-023-evolve-game-core-entity-operations-additively.md)).
 
-| Concern | Operations |
-| --- | --- |
-| Existence | `Spawn`, `Despawn`, `Reset` |
-| Motion | `SetVelocity` |
-| Appearance | `SetColor`, `SetSprite`, `SetSpriteTint`, `SetSpriteSource` |
-| Camera | `SetCameraFollow`, `SetCameraSmoothing`, `ShakeCamera` |
-| Global state | `SetPaused`, `SetDebugHitboxes` |
+| Concern      | Operations                                                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Existence    | `Spawn`, `Despawn`, `Reset`                                                                                                       |
+| Motion       | `SetVelocity`                                                                                                                     |
+| Appearance   | `SetColor`, `SetSprite`, `SetSpriteTint`, `SetSpriteSource`                                                                       |
+| Camera       | `SetCameraFollow`, `SetCameraSmoothing`, `ShakeCamera`, `SetCameraZoom`, `SetCameraBounds`, `SetCameraLookAhead`, `SetCameraView` |
+| Global state | `SetPaused`, `SetDebugHitboxes`                                                                                                   |
 
 Every entity is addressed by a **caller-assigned id**. The module never invents one, so a caller can refer to an entity it spawned without waiting for a reply — which is what keeps the interface one-way and cheap. An operation naming an unknown id is a no-op rather than an error: a caller that despawns an entity twice, or addresses one the simulation already removed, is not doing anything wrong.
 
