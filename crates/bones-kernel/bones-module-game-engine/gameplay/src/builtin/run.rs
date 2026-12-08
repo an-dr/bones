@@ -3,14 +3,17 @@ use serde_json::Value;
 
 use crate::behaviour::{Behaviour, BehaviourCtx, VelocityProposal};
 
-/// `{"speed": 120, "factor": 1.8, "action": "run", "left": "move_left",
-/// "right": "move_right", "up": "move_up", "down": "move_down"}`.
+/// `{"speed": 120, "factor": 1.8, "action": "run", "axis": "move",
+/// "left": "move_left", "right": "move_right", "up": "move_up", "down":
+/// "move_down"}`.
 #[derive(Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Params {
     speed: f32,
     factor: f32,
     action: String,
+    /// A two-way action, added to the four direction actions.
+    axis: String,
     left: String,
     right: String,
     up: String,
@@ -23,6 +26,7 @@ impl Default for Params {
             speed: 120.0,
             factor: 1.8,
             action: "run".into(),
+            axis: "move".into(),
             left: "move_left".into(),
             right: "move_right".into(),
             up: "move_up".into(),
@@ -49,7 +53,9 @@ impl Behaviour for RunBehaviour {
             f32::from(u8::from(ctx.action_held(positive)))
                 - f32::from(u8::from(ctx.action_held(negative)))
         };
-        let (x, y) = (axis(&p.left, &p.right), axis(&p.up, &p.down));
+        let stick = ctx.action_axis(&p.axis);
+        let x = (axis(&p.left, &p.right) + stick.0).clamp(-1.0, 1.0);
+        let y = (axis(&p.up, &p.down) + stick.1).clamp(-1.0, 1.0);
         let length = x.hypot(y).max(1.0);
         let speed = if ctx.action_held(&p.action) {
             p.speed * p.factor

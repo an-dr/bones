@@ -329,6 +329,11 @@ impl Actors {
         }
     }
 
+    /// A two-way input action moved.
+    pub fn axis(&mut self, name: &str, vector: (f32, f32)) {
+        self.actions.turn(name, vector);
+    }
+
     /// The gravity characters fall under, down the screen.
     pub fn set_gravity(&mut self, gravity: f32) {
         self.gravity = if gravity.is_finite() { gravity } else { 0.0 };

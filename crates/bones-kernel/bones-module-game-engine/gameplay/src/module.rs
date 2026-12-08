@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use bones_game_engine_components::{ComponentService, QueryService};
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
-use bones_messages::actions::{Pressed, Released};
+use bones_messages::actions::{Axis, Pressed, Released};
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
 use bones_messages::gameplay::{
     Actor, Attack, Damage, Defeated, Gravity, Hit, Obstacles, Pause, Projectile, ProjectileEnd,
@@ -385,6 +385,7 @@ impl Module for Gameplay {
             Gravity::TOPIC,
             Pressed::TOPIC,
             Released::TOPIC,
+            Axis::TOPIC,
             EntityTransform::TOPIC,
             EntityOpMessage::TOPIC,
             bones_messages::game::Event::TOPIC,
@@ -457,6 +458,11 @@ impl Handler for Gameplay {
             Released::TOPIC => {
                 if let Ok(action) = Released::decode(payload) {
                     self.actors.action(action.action, false);
+                }
+            }
+            Axis::TOPIC => {
+                if let Ok(axis) = Axis::decode(payload) {
+                    self.actors.axis(axis.action, (axis.x, axis.y));
                 }
             }
             Actor::TOPIC => {
