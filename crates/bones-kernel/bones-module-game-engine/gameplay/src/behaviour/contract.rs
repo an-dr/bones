@@ -15,6 +15,10 @@ pub trait Behaviour: Send {
     fn tick(&mut self, entity: u32, ctx: &mut BehaviourCtx<'_>, dt: f32);
     /// Reacts to a named game event; filter by `event.entity` and name.
     fn on_event(&mut self, _entity: u32, _event: &GameEvent<'_>, _ctx: &mut BehaviourCtx<'_>) {}
+    /// What an inspector shows of the instance, such as the state it is in.
+    fn inspect(&self) -> Value {
+        Value::Null
+    }
     /// A swing struck the entity and cost it health.
     fn on_hit(&mut self, _entity: u32, _ctx: &mut BehaviourCtx<'_>) {}
     /// The frame phase it ticks in.

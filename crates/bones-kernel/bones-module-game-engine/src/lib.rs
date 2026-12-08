@@ -27,6 +27,8 @@ pub use bones_game_engine_effects as effects;
 pub use bones_game_engine_gameplay as gameplay;
 #[cfg(feature = "input")]
 pub use bones_game_engine_input as input;
+#[cfg(feature = "inspector")]
+pub use bones_game_engine_inspector as inspector;
 #[cfg(feature = "states")]
 pub use bones_game_engine_states as states;
 #[cfg(feature = "ui")]
@@ -57,6 +59,8 @@ pub struct GameEngine {
     areas: Option<area::Areas>,
     #[cfg(feature = "states")]
     states: Option<states::States>,
+    #[cfg(feature = "inspector")]
+    inspector: Option<inspector::Inspector>,
     #[cfg(feature = "ui")]
     ui: Option<ui::GameUi>,
 }
@@ -76,6 +80,8 @@ impl GameEngine {
             areas: None,
             #[cfg(feature = "states")]
             states: None,
+            #[cfg(feature = "inspector")]
+            inspector: None,
             #[cfg(feature = "ui")]
             ui: None,
         }
@@ -105,6 +111,13 @@ impl GameEngine {
     #[cfg(feature = "states")]
     pub fn states(mut self, states: states::States) -> Self {
         self.states = Some(states);
+        self
+    }
+
+    /// Adds the inspector, for looking into the running game.
+    #[cfg(feature = "inspector")]
+    pub fn inspector(mut self, inspector: inspector::Inspector) -> Self {
+        self.inspector = Some(inspector);
         self
     }
 
@@ -221,6 +234,10 @@ impl GameEngine {
         #[cfg(feature = "area")]
         if let Some(areas) = self.areas {
             modules.push(Box::new(areas));
+        }
+        #[cfg(feature = "inspector")]
+        if let Some(inspector) = self.inspector {
+            modules.push(Box::new(inspector));
         }
         #[cfg(feature = "ui")]
         if let Some(ui) = self.ui {

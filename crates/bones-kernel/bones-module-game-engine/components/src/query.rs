@@ -62,6 +62,11 @@ impl WorldQuery {
         self.centers = centers;
     }
 
+    /// Every entity's center, in ascending id order.
+    pub fn centers(&self) -> &[(u32, (f32, f32))] {
+        &self.centers
+    }
+
     /// All collider snapshots.
     pub fn colliders(&self) -> &[ColliderSnapshot] {
         &self.bodies

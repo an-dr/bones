@@ -12,6 +12,7 @@ publish.workspace = true
 ui = ["dep:bones-game-engine-ui"]
 input = ["dep:bones-game-engine-input"]
 states = ["dep:bones-game-engine-states"]
+inspector = ["dep:bones-game-engine-inspector"]
 effects = ["dep:bones-game-engine-effects"]
 gameplay = ["dep:bones-game-engine-gameplay"]
 area = ["gameplay", "dep:bones-game-engine-area"]
@@ -25,6 +26,7 @@ bones-game-engine-core = { path = "./core" }
 bones-game-engine-ui = { path = "./ui", optional = true }
 bones-game-engine-input = { path = "./input", optional = true }
 bones-game-engine-states = { path = "./states", optional = true }
+bones-game-engine-inspector = { path = "./inspector", optional = true }
 bones-game-engine-effects = { path = "./effects", optional = true }
 bones-game-engine-gameplay = { path = "./gameplay", optional = true }
 bones-game-engine-area = { path = "./area", optional = true }

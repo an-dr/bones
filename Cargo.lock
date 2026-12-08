@@ -538,6 +538,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-game-engine-inspector"
+version = "6.0.0"
+dependencies = [
+ "bones-game-engine-components",
+ "bones-kernel-infra",
+ "bones-messages",
+ "serde_json",
+]
+
+[[package]]
 name = "bones-game-engine-states"
 version = "6.0.0"
 dependencies = [
@@ -658,6 +668,7 @@ dependencies = [
  "bones-game-engine-effects",
  "bones-game-engine-gameplay",
  "bones-game-engine-input",
+ "bones-game-engine-inspector",
  "bones-game-engine-states",
  "bones-game-engine-ui",
  "bones-kernel-infra",
