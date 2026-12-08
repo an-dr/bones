@@ -533,6 +533,7 @@ version = "6.0.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
+ "serde",
  "serde_json",
 ]
 

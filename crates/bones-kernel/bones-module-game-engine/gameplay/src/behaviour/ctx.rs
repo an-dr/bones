@@ -64,6 +64,11 @@ impl BehaviourCtx<'_> {
         });
     }
 
+    /// A two-way input action's vector, y down the screen.
+    pub fn action_axis(&self, name: &str) -> (f32, f32) {
+        self.actions.axis(name)
+    }
+
     /// Whether an input action is held.
     pub fn action_held(&self, name: &str) -> bool {
         self.actions.held(name)

@@ -1,60 +1,15 @@
-//! The binding table and which actions are held.
+//! The binding table and what its actions are doing.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-/// One input an action can be bound to.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum Binding {
-    /// A key, by its `input/key-down` name.
-    Key(String),
-    /// A gamepad button, by its `input/gamepad-button-down` name.
-    Pad(String),
-    /// One direction of a gamepad axis: `true` is the positive side.
-    Axis(String, bool),
-}
+use crate::action::DIRECTIONS;
+use crate::{Action, Binding, Modifier};
 
 /// How far an axis must move for its direction to count as held.
 pub const AXIS_THRESHOLD: f32 = 0.5;
 
-impl Binding {
-    /// Reads `Space`, `pad:a`, or `axis:leftx:-`.
-    pub fn parse(text: &str) -> Result<Self, String> {
-        if let Some(button) = text.strip_prefix("pad:") {
-            if button.is_empty() {
-                return Err(format!("`{text}` names no button"));
-            }
-            return Ok(Self::Pad(button.to_string()));
-        }
-        if let Some(rest) = text.strip_prefix("axis:") {
-            let (axis, sign) = rest
-                .rsplit_once(':')
-                .ok_or_else(|| format!("`{text}` needs a direction, `:+` or `:-`"))?;
-            let positive = match sign {
-                "+" => true,
-                "-" => false,
-                _ => return Err(format!("`{text}`: the direction is `+` or `-`")),
-            };
-            if axis.is_empty() {
-                return Err(format!("`{text}` names no axis"));
-            }
-            return Ok(Self::Axis(axis.to_string(), positive));
-        }
-        if text.is_empty() {
-            return Err("an empty binding".to_string());
-        }
-        Ok(Self::Key(text.to_string()))
-    }
-
-    /// The text form [`Self::parse`] reads.
-    pub fn text(&self) -> String {
-        match self {
-            Self::Key(key) => key.clone(),
-            Self::Pad(button) => format!("pad:{button}"),
-            Self::Axis(axis, true) => format!("axis:{axis}:+"),
-            Self::Axis(axis, false) => format!("axis:{axis}:-"),
-        }
-    }
-}
+/// Stick movement this small is rest, for two-way actions.
+pub const DEAD_ZONE: f32 = 0.2;
 
 /// One raw input change.
 #[derive(Debug, Clone, PartialEq)]
@@ -68,72 +23,132 @@ pub enum Input {
 }
 
 /// What the module publishes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Event {
     /// The action started.
     Pressed(String),
     /// The action stopped.
     Released(String),
+    /// A two-way action's vector changed.
+    Axis(String, f32, f32),
     /// A capture bound the action to this binding.
     Bound(String, Binding),
+}
+
+/// One action's progress.
+#[derive(Debug, Default)]
+struct State {
+    /// Any of its bindings is held.
+    down: bool,
+    /// It is on, as last announced.
+    on: bool,
+    /// Seconds since it last went down.
+    age: f32,
+    /// A first press that a second may still follow.
+    primed: bool,
+    vector: (f32, f32),
 }
 
 /// The binding table, what is held, and a pending capture.
 #[derive(Debug, Default)]
 pub struct Bindings {
-    actions: BTreeMap<String, Vec<Binding>>,
+    actions: BTreeMap<String, Action>,
     held: BTreeSet<Binding>,
-    active: BTreeSet<String>,
+    /// How far each stick direction is pushed past its dead zone.
+    analog: BTreeMap<Binding, f32>,
+    states: BTreeMap<String, State>,
     capture: Option<String>,
 }
 
 impl Bindings {
-    /// Reads a JSON object from action name to a list of bindings.
-    pub fn parse(json: &str) -> Result<BTreeMap<String, Vec<Binding>>, String> {
-        let table: BTreeMap<String, Vec<String>> =
+    /// Reads a JSON object from action name to an [`Action`].
+    pub fn parse(json: &str) -> Result<BTreeMap<String, Action>, String> {
+        let table: BTreeMap<String, serde_json::Value> =
             serde_json::from_str(json).map_err(|err| err.to_string())?;
         table
             .into_iter()
-            .map(|(action, bindings)| {
-                let bindings = bindings
-                    .iter()
-                    .map(|text| Binding::parse(text))
-                    .collect::<Result<Vec<_>, _>>()
-                    .map_err(|err| format!("`{action}`: {err}"))?;
-                Ok((action, bindings))
+            .map(|(name, value)| {
+                let action = Action::from_json(&value).map_err(|err| format!("`{name}`: {err}"))?;
+                Ok((name, action))
             })
             .collect()
     }
 
     /// The table as JSON, in the form [`Self::parse`] reads.
     pub fn to_json(&self) -> String {
-        let table: BTreeMap<&str, Vec<String>> = self
+        let table: BTreeMap<&str, serde_json::Value> = self
             .actions
             .iter()
-            .map(|(action, bindings)| {
-                (
-                    action.as_str(),
-                    bindings.iter().map(Binding::text).collect(),
-                )
-            })
+            .map(|(name, action)| (name.as_str(), action.to_json()))
             .collect();
-        serde_json::to_string(&table).expect("a map of strings serialises")
+        serde_json::to_string(&table).expect("a map of values serialises")
+    }
+
+    /// The actions bound now.
+    pub fn actions(&self) -> &BTreeMap<String, Action> {
+        &self.actions
     }
 
     /// Replaces the table; actions no longer held are released.
-    pub fn bind(&mut self, actions: BTreeMap<String, Vec<Binding>>) -> Vec<Event> {
+    pub fn bind(&mut self, actions: BTreeMap<String, Action>) -> Vec<Event> {
+        let mut events = Vec::new();
+        for (name, state) in &self.states {
+            if actions.get(name) == self.actions.get(name) {
+                continue;
+            }
+            if state.on {
+                events.push(Event::Released(name.clone()));
+            }
+            if state.vector != (0.0, 0.0) {
+                events.push(Event::Axis(name.clone(), 0.0, 0.0));
+            }
+        }
+        self.states
+            .retain(|name, _| actions.get(name) == self.actions.get(name));
         self.actions = actions;
-        self.update()
+        events.extend(self.update());
+        events
     }
 
-    /// The next input that goes down binds to `action`.
+    /// The next input that goes down binds to `action`; `move.left` names
+    /// one direction of a two-way action.
     pub fn capture(&mut self, action: &str) {
         self.capture = Some(action.to_string());
     }
 
-    /// Whether the action is held now.
+    /// Whether the action is on now.
     pub fn is_active(&self, action: &str) -> bool {
-        self.active.contains(action)
+        self.states.get(action).is_some_and(|state| state.on)
+    }
+
+    /// A two-way action's vector now.
+    pub fn vector(&self, action: &str) -> (f32, f32) {
+        self.states
+            .get(action)
+            .map_or((0.0, 0.0), |state| state.vector)
+    }
+
+    fn rebind(&mut self, target: &str, binding: Binding) {
+        if let Some((name, direction)) = target.rsplit_once('.') {
+            let index = DIRECTIONS.iter().position(|known| *known == direction);
+            if let (Some(Action::Axis(directions)), Some(index)) =
+                (self.actions.get_mut(name), index)
+            {
+                directions[index] = vec![binding];
+                return;
+            }
+        }
+        let modifier = match self.actions.get(target) {
+            Some(Action::Button { modifier, .. }) => *modifier,
+            _ => None,
+        };
+        self.actions.insert(
+            target.to_string(),
+            Action::Button {
+                bindings: vec![binding],
+                modifier,
+            },
+        );
     }
 
     /// Applies one input change.
@@ -141,16 +156,26 @@ impl Bindings {
         let changes: Vec<(Binding, bool)> = match input {
             Input::Key(key, down) => vec![(Binding::Key(key), down)],
             Input::Pad(button, down) => vec![(Binding::Pad(button), down)],
-            Input::Axis(axis, value) => vec![
-                (Binding::Axis(axis.clone(), true), value >= AXIS_THRESHOLD),
-                (Binding::Axis(axis, false), value <= -AXIS_THRESHOLD),
-            ],
+            Input::Axis(axis, value) => [(true, value), (false, -value)]
+                .into_iter()
+                .map(|(positive, push)| {
+                    let binding = Binding::Axis(axis.clone(), positive);
+                    if push > DEAD_ZONE {
+                        let strength = ((push - DEAD_ZONE) / (1.0 - DEAD_ZONE)).min(1.0);
+                        self.analog.insert(binding.clone(), strength);
+                    } else {
+                        self.analog.remove(&binding);
+                    }
+                    (binding, push >= AXIS_THRESHOLD)
+                })
+                .collect(),
         };
         let mut events = Vec::new();
         for (binding, down) in changes {
             if down && !self.held.contains(&binding) {
                 if let Some(action) = self.capture.take() {
-                    self.actions.insert(action.clone(), vec![binding.clone()]);
+                    self.analog.remove(&binding);
+                    self.rebind(&action, binding.clone());
                     events.push(Event::Bound(action, binding));
                     // The captured input is not also a press.
                     continue;
@@ -164,30 +189,106 @@ impl Bindings {
         events
     }
 
-    /// Releases everything held, as when the window loses focus.
+    /// Lets time pass, for holds and the gap between taps.
+    pub fn tick(&mut self, dt: f32) -> Vec<Event> {
+        let mut events = Vec::new();
+        for (name, state) in &mut self.states {
+            state.age += dt;
+            let Some(Action::Button {
+                modifier: Some(Modifier::Hold(time)),
+                ..
+            }) = self.actions.get(name)
+            else {
+                continue;
+            };
+            if state.down && !state.on && state.age >= *time {
+                state.on = true;
+                events.push(Event::Pressed(name.clone()));
+            }
+        }
+        events
+    }
+
+    /// Releases everything held, as when a device goes away.
     pub fn release_all(&mut self) -> Vec<Event> {
         self.held.clear();
+        self.analog.clear();
         self.update()
     }
 
-    fn update(&mut self) -> Vec<Event> {
-        let now: BTreeSet<String> = self
-            .actions
+    fn strength(&self, bindings: &[Binding]) -> f32 {
+        bindings
             .iter()
-            .filter(|(_, bindings)| bindings.iter().any(|binding| self.held.contains(binding)))
-            .map(|(action, _)| action.clone())
-            .collect();
-        let mut events: Vec<Event> = self
-            .active
-            .difference(&now)
-            .map(|action| Event::Released(action.clone()))
-            .collect();
-        events.extend(
-            now.difference(&self.active)
-                .map(|action| Event::Pressed(action.clone())),
-        );
-        self.active = now;
-        events
+            .map(|binding| match binding {
+                Binding::Axis(..) => self.analog.get(binding).copied().unwrap_or(0.0),
+                _ => f32::from(u8::from(self.held.contains(binding))),
+            })
+            .fold(0.0, f32::max)
+    }
+
+    /// Announces what changed, releases before presses.
+    fn update(&mut self) -> Vec<Event> {
+        let mut released = Vec::new();
+        let mut started = Vec::new();
+        let mut moved = Vec::new();
+        for (name, action) in &self.actions {
+            match action {
+                Action::Axis([left, right, up, down]) => {
+                    let x = self.strength(right) - self.strength(left);
+                    let y = self.strength(down) - self.strength(up);
+                    let length = x.hypot(y).max(1.0);
+                    // Coarse enough that a resting stick stays quiet.
+                    let round = |v: f32| (v / length * 100.0).round() / 100.0;
+                    let vector = (round(x), round(y));
+                    let state = self.states.entry(name.clone()).or_default();
+                    if state.vector != vector {
+                        state.vector = vector;
+                        moved.push(Event::Axis(name.clone(), vector.0, vector.1));
+                    }
+                }
+                Action::Button { bindings, modifier } => {
+                    let down = bindings.iter().any(|binding| self.held.contains(binding));
+                    let state = self.states.entry(name.clone()).or_default();
+                    if down == state.down {
+                        continue;
+                    }
+                    state.down = down;
+                    let on = match modifier {
+                        None => down,
+                        // `tick` turns it on.
+                        Some(Modifier::Hold(_)) => state.on && down,
+                        Some(Modifier::Tap(time)) => {
+                            if !down && state.age <= *time {
+                                started.push(Event::Pressed(name.clone()));
+                                started.push(Event::Released(name.clone()));
+                            }
+                            false
+                        }
+                        Some(Modifier::DoubleTap(time)) => {
+                            let second = down && state.primed && state.age <= *time;
+                            if down {
+                                state.primed = !second;
+                            }
+                            second
+                        }
+                    };
+                    if down {
+                        state.age = 0.0;
+                    }
+                    if on != state.on {
+                        state.on = on;
+                        if on {
+                            started.push(Event::Pressed(name.clone()));
+                        } else {
+                            released.push(Event::Released(name.clone()));
+                        }
+                    }
+                }
+            }
+        }
+        released.extend(started);
+        released.extend(moved);
+        released
     }
 }
 
