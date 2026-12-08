@@ -275,6 +275,29 @@ impl Actors {
         }
     }
 
+    /// What drives an entity: its mode, health, and behaviours in tick
+    /// order, each with what it shows of itself.
+    pub fn inspect(&self, entity_id: u32) -> Option<serde_json::Value> {
+        let host = self.hosts.get(&entity_id)?;
+        let behaviours: Vec<_> = host
+            .slots
+            .iter()
+            .map(|slot| {
+                serde_json::json!({
+                    "name": slot.name,
+                    "priority": slot.behaviour.priority(),
+                    "detail": slot.behaviour.inspect(),
+                })
+            })
+            .collect();
+        let mut seen = serde_json::json!({"behaviours": behaviours});
+        if host.body.declared {
+            seen["mode"] = host.body.mode.name().into();
+            seen["health"] = host.body.health.into();
+        }
+        Some(seen)
+    }
+
     /// Drops a declared actor: its configured behaviours and its health.
     pub fn remove(&mut self, entity_id: u32) {
         if let Some(host) = self.hosts.get_mut(&entity_id) {

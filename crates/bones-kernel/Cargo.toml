@@ -24,6 +24,8 @@ game-input = ["game-core", "bones-module-game-engine/input"]
 game-effects = ["game-core", "bones-module-game-engine/effects"]
 # The game state stack: menu, play, pause, and what each pauses.
 game-states = ["game-core", "bones-module-game-engine/states"]
+# Looking into a running game: entities, events, and an overlay.
+game-inspector = ["presentation", "game-core", "bones-module-game-engine/inspector"]
 # Reusable gameplay behaviours (health, rewards, chasing, melee) for
 # game-core entities, configured by data (ADR-057).
 gameplay = ["game-core", "bones-module-game-engine/gameplay"]
