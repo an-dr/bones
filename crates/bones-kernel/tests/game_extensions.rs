@@ -313,3 +313,54 @@ fn a_pickup_bobs_and_fades_in_through_data() {
     let heights: std::collections::BTreeSet<i32> = seen.iter().map(|&(y, _, _)| y).collect();
     assert!(heights.len() > 3, "bobs: {heights:?}");
 }
+
+/// A node type this crate owns.
+#[cfg(feature = "game-ui")]
+struct Radar;
+
+#[cfg(feature = "game-ui")]
+impl bones_kernel::game_ui::Widget for Radar {
+    fn measure(&self, _: &Value) -> (f32, f32) {
+        (64.0, 64.0)
+    }
+
+    fn draw(&self, _: &Value, canvas: &mut bones_kernel::game_ui::Canvas<'_, '_>) {
+        canvas.text(0, 0, 12.0, "#ffffff", "radar");
+    }
+}
+
+#[cfg(feature = "game-ui")]
+#[test]
+fn a_game_adds_a_widget_node_type() {
+    use bones_kernel::messages::game_ui::{Frame, Show};
+
+    let engine = GameEngine::new().widget("radar", Radar).unwrap();
+    let mut kernel = Kernel::new().game_engine(engine).build().unwrap();
+    let heard = Arc::new(Mutex::new(String::new()));
+    let sink = heard.clone();
+    let listener = kernel
+        .runner
+        .bus()
+        .register("listener", move |envelope: &Envelope| {
+            if let Ok(frame) = Frame::decode(&envelope.payload) {
+                frame.text.clone_into(&mut sink.lock().unwrap());
+            }
+        });
+    listener.subscribe(Frame::TOPIC);
+    let show = Show {
+        screen: "hud",
+        document: r#"{"root": {"type": "row", "align_items": "start",
+            "children": [{"type": "radar"}]}}"#,
+    };
+    kernel.runner.bus().publish(Envelope {
+        topic: Show::TOPIC.into(),
+        sender: "test".into(),
+        correlation: None,
+        payload: show.encode(),
+    });
+    for _ in 0..3 {
+        kernel.step(1.0 / 60.0);
+    }
+    let frame = heard.lock().unwrap();
+    assert!(frame.contains("widget radar @0,0 64x64"), "{frame}");
+}
