@@ -174,6 +174,7 @@ fn vectors() -> Vec<Vector> {
             "x=100;y=200;dx=-1.5;dy=2.25",
         ),
         vector(&MouseWheel { x: 0.0, y: 1.0 }, "x=0;y=1"),
+        vector(&bones_messages::input::Text { text: "Ada" }, "text=Ada"),
         vector(&bones_messages::audio::Pause { paused: true }, "paused=true"),
         vector(&bones_messages::effects::Pause { paused: true }, "paused=true"),
         vector(
@@ -213,6 +214,14 @@ fn vectors() -> Vec<Vector> {
             },
             "paused=7;stack=play",
         ),
+        vector(
+            &bones_messages::game_ui::Strings {
+                language: "en",
+                table: r#"{"start":"Start"}"#,
+            },
+            r#"language=en;table={"start":"Start"}"#,
+        ),
+        vector(&bones_messages::game_ui::Language { code: "ru" }, "code=ru"),
         vector(&GamepadConnected { id: 7 }, "id=7"),
         vector(&GamepadDisconnected { id: 7 }, "id=7"),
         vector(

@@ -40,6 +40,8 @@ input/mouse-move 0000c842000048430000c0bf00001040 x=100;y=200;dx=-1.5;dy=2.25
 
 input/mouse-wheel 000000000000803f x=0;y=1
 
+input/text 416461 text=Ada
+
 audio/pause 01 paused=true
 
 effects/pause 01 paused=true
@@ -57,6 +59,10 @@ states/entered 7061757365 name=pause
 states/exited 7061757365 name=pause
 
 states/changed 07706c6179 paused=7;stack=play
+
+game-ui/strings 0200656e7b227374617274223a225374617274227d language=en;table={"start":"Start"}
+
+game-ui/language 7275 code=ru
 
 input/gamepad-connected 07000000 id=7
 

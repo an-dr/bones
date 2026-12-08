@@ -154,6 +154,11 @@
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
+          "topics": ["input/text"],
+          "description": "Characters the player typed, as the keyboard layout and input method make them.",
+          "payload": { "fields": [{ "name": "text", "type": "str-rest", "meaning": "the typed characters" }] }
+        },
+        {
           "topics": ["input/mouse-wheel"],
           "payload": {
             "fields": [
@@ -754,6 +759,19 @@
           "topics": ["game-ui/hide"],
           "description": "Removes one of the sender's screens; hiding a screen that is not shown does nothing.",
           "payload": { "fields": [{ "name": "screen", "type": "str-rest", "meaning": "the name the screen was shown under" }] }
+        },
+        {
+          "topics": ["game-ui/strings"],
+          "description": "Gives the sender's screens their strings in one language; documents insert one with `{@key}`.",
+          "payload": { "fields": [
+            { "name": "language", "type": "str", "meaning": "the language code, such as `en`" },
+            { "name": "table", "type": "str-rest", "meaning": "a JSON object from key to string" }
+          ] }
+        },
+        {
+          "topics": ["game-ui/language"],
+          "description": "Switches the language every screen shows its strings in.",
+          "payload": { "fields": [{ "name": "code", "type": "str-rest", "meaning": "the language code" }] }
         },
         {
           "topics": ["game-ui/image"],
