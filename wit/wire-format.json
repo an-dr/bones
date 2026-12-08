@@ -154,6 +154,11 @@
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
+          "topics": ["inspector/overlay"],
+          "description": "Shows or hides the inspector's overlay describing the entity under the cursor.",
+          "payload": { "fields": [{ "name": "on", "type": "bool" }] }
+        },
+        {
           "topics": ["input/text"],
           "description": "Characters the player typed, as the keyboard layout and input method make them.",
           "payload": { "fields": [{ "name": "text", "type": "str-rest", "meaning": "the typed characters" }] }

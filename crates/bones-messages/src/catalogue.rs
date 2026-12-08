@@ -10,7 +10,7 @@
 
 use crate::{
     actions, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
-    install, instance, lifecycle, os, tray,
+    inspector, install, instance, lifecycle, os, tray,
 };
 use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
@@ -40,6 +40,7 @@ pub const TOPICS: &[&str] = &[
     states::Entered::TOPIC,
     states::Exited::TOPIC,
     states::Changed::TOPIC,
+    inspector::Overlay::TOPIC,
     input::GamepadConnected::TOPIC,
     input::GamepadDisconnected::TOPIC,
     input::GamepadButtonDown::TOPIC,
@@ -233,6 +234,7 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         states::Entered::TOPIC => check::<states::Entered>(payload),
         states::Exited::TOPIC => check::<states::Exited>(payload),
         states::Changed::TOPIC => check::<states::Changed>(payload),
+        inspector::Overlay::TOPIC => check::<inspector::Overlay>(payload),
         input::GamepadConnected::TOPIC => check::<input::GamepadConnected>(payload),
         input::GamepadDisconnected::TOPIC => check::<input::GamepadDisconnected>(payload),
         input::GamepadButtonDown::TOPIC => check::<input::GamepadButtonDown>(payload),
