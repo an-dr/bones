@@ -6,7 +6,7 @@
 //! simulated state into `gfx/*` draw-command batches, same as any other
 //! module — no rendering authority of its own.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
@@ -14,7 +14,7 @@ use bones_messages::game_core::{
     BodyKind as WireBodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap,
     PhysicsWorlds, Shape as WireShape,
 };
-use bones_messages::gfx::{Clear, DrawRect, DrawSprite, DrawTriangle, LoadSprite};
+use bones_messages::gfx::{Clear, DrawRect, DrawSprite, DrawTriangle, LoadSprite, SetView};
 use bones_messages::tick::Tick;
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
 use glam::Vec2;
@@ -30,6 +30,7 @@ use crate::physics::{
 use crate::tiles::{
     load_collision_rects, load_tile_draws, map_pixel_size, CollisionRect, TileDraw,
 };
+use crate::view::View;
 use bones_game_engine_components::{
     ColliderSnapshot, ComponentService, ComponentStore, QueryService, QueryShape, WorldQuery,
 };
@@ -107,6 +108,9 @@ pub struct GameCore {
     // target unclamped rather than pinning to `(0, 0)`.
     level_size_px: Option<(f32, f32)>,
     camera: Camera,
+    /// The part of the screen the main camera draws, when not all of it.
+    main_rect: Option<[u32; 4]>,
+    views: BTreeMap<u8, View>,
     /// Entities spawned with a fixed body.
     fixed: HashSet<u32>,
 }
@@ -145,6 +149,8 @@ impl GameCore {
             tile_draws: Vec::new(),
             level_size_px: None,
             camera: Camera::new(),
+            main_rect: None,
+            views: BTreeMap::new(),
             fixed: HashSet::new(),
             paused: false,
         }
@@ -262,6 +268,24 @@ impl GameCore {
             EntityOp::RemoveCollider { entity_id } => self.remove_collider(entity_id),
             EntityOp::SetPosition { entity_id, x, y } => self.set_position(entity_id, x, y),
             EntityOp::SetCameraZoom { zoom } => self.camera.set_zoom(zoom),
+            EntityOp::SetCameraBounds {
+                min_x,
+                min_y,
+                max_x,
+                max_y,
+            } => self
+                .camera
+                .set_bounds(Vec2::new(min_x, min_y), Vec2::new(max_x, max_y)),
+            EntityOp::SetCameraLookAhead { distance } => self.camera.set_look_ahead(distance),
+            EntityOp::SetCameraView {
+                view,
+                entity_id,
+                left,
+                top,
+                width,
+                height,
+                zoom,
+            } => self.set_view(view, entity_id, [left, top, width, height], zoom),
             EntityOp::SetComponent {
                 entity_id,
                 name,
@@ -314,8 +338,68 @@ impl GameCore {
         }
     }
 
+    /// Places the main camera (view `0`) or adds, moves, or removes
+    /// another one.
+    fn set_view(&mut self, view: u8, entity_id: u32, rect: [u32; 4], zoom: f32) {
+        let present = rect[2] > 0 && rect[3] > 0;
+        if view == 0 {
+            if self.main_rect.is_some() && !present {
+                self.remove_view(0);
+            }
+            self.main_rect = present.then_some(rect);
+        } else if present {
+            let mut camera = Camera::new();
+            camera.set_follow(entity_id, rect[2] as f32, rect[3] as f32, 1.0);
+            camera.set_zoom(zoom);
+            self.views.insert(view, View { camera, rect });
+        } else if self.views.remove(&view).is_some() {
+            self.remove_view(view);
+        }
+    }
+
+    /// Tells the renderer a view is gone: it keeps the last it heard.
+    fn remove_view(&self, view: u8) {
+        self.publish(SetView {
+            view,
+            x: 0,
+            y: 0,
+            w: 0,
+            h: 0,
+            camera_x: 0.0,
+            camera_y: 0.0,
+            zoom: 1.0,
+        });
+    }
+
+    fn publish_views(&self) {
+        let main = self.main_rect.map(|rect| (0, rect, &self.camera));
+        let others = self
+            .views
+            .iter()
+            .map(|(&id, view)| (id, view.rect, &view.camera));
+        for (view, [x, y, w, h], camera) in main.into_iter().chain(others) {
+            let (position, zoom) = camera.view();
+            self.publish(SetView {
+                view,
+                x,
+                y,
+                w,
+                h,
+                camera_x: position.x,
+                camera_y: position.y,
+                zoom,
+            });
+        }
+    }
+
     /// Restores session state without disconnecting the module from its bus.
     fn reset_session(&mut self) {
+        if self.main_rect.is_some() {
+            self.remove_view(0);
+        }
+        for &view in self.views.keys() {
+            self.remove_view(view);
+        }
         let bus = self.bus.take();
         self.components_mut().clear();
         let components = self.components.clone();
@@ -1073,6 +1157,7 @@ impl GameCore {
             a: 255,
         });
         self.publish(self.camera.build_gfx_command());
+        self.publish_views();
         // Ground tiles first, on BACKGROUND_LAYER — resolved once by
         // `load_tilemap`, replayed unchanged every tick (see
         // `tile_draws`'s own field doc comment).
@@ -1150,15 +1235,25 @@ impl GameCore {
         }
     }
 
-    /// Resolves the followed entity from ECS and advances the camera state.
+    /// Resolves each followed entity from ECS and advances its camera.
     fn advance_camera(&mut self, dt: f32) {
-        let target_center = self
-            .camera
-            .get_followed_entity_id()
-            .and_then(|entity_id| self.entities.get(&entity_id))
-            .and_then(|&entity| self.world.get::<&Transform>(entity).ok())
-            .map(|transform| Vec2::new(transform.x, transform.y));
-        self.camera.advance(target_center, self.level_size_px, dt);
+        let (entities, world) = (&self.entities, &self.world);
+        let centre = |camera: &Camera| {
+            camera
+                .get_followed_entity_id()
+                .and_then(|entity_id| entities.get(&entity_id))
+                .and_then(|&entity| world.get::<&Transform>(entity).ok())
+                .map(|transform| Vec2::new(transform.x, transform.y))
+        };
+        let target = centre(&self.camera);
+        self.camera.advance(target, self.level_size_px, dt);
+        let bounds = self.camera.bounds();
+        for view in self.views.values_mut() {
+            let target = centre(&view.camera);
+            let (min, max) = bounds.unwrap_or_default();
+            view.camera.set_bounds(min, max);
+            view.camera.advance(target, self.level_size_px, dt);
+        }
     }
 
     /// Publishes one `gfx::DrawRect` or `gfx::DrawTriangle` for `collider`'s

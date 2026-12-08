@@ -535,6 +535,25 @@ impl Loader {
             outs.push(op(EntityOp::SetCameraSmoothing {
                 responsiveness: camera.smoothing,
             }));
+            outs.push(bounds_out(camera.bounds));
+            outs.push(op(EntityOp::SetCameraLookAhead {
+                distance: camera.look_ahead,
+            }));
+            if let Some(rect) = camera.rect {
+                outs.push(view_out(0, entity_id, rect, camera.zoom));
+            }
+            for (index, view) in current.area.views.iter().enumerate() {
+                let followed = match &view.follow {
+                    None => Some(entity_id),
+                    Some(name) => current.entities.get(name).map(|placed| placed.entity_id),
+                };
+                match followed {
+                    Some(followed) => {
+                        outs.push(view_out(index as u8 + 1, followed, view.rect, view.zoom))
+                    }
+                    None => eprintln!("area: {name}: view {index} follows no placed entity"),
+                }
+            }
         }
         outs.push(out(&Loaded {
             api: current.area.api,
@@ -763,6 +782,12 @@ impl Loader {
             self.camera_target = None;
         }
         let mut outs = Vec::new();
+        if current.area.camera.rect.is_some() {
+            outs.push(view_out(0, 0, [0; 4], 1.0));
+        }
+        for index in 0..current.area.views.len() {
+            outs.push(view_out(index as u8 + 1, 0, [0; 4], 1.0));
+        }
         for placed in current.entities.values() {
             outs.push(out(&Remove {
                 entity_id: placed.entity_id,
@@ -847,6 +872,7 @@ impl Loader {
         }
         let area = current.name.clone();
         let mut new_flags = Vec::new();
+        let confined = confinement(current);
         for trigger in &current.area.triggers {
             let within = (x - trigger.at[0]).abs() <= trigger.half[0]
                 && (y - trigger.at[1]).abs() <= trigger.half[1];
@@ -887,6 +913,9 @@ impl Loader {
                     }));
                 }
             }
+        }
+        if confinement(current) != confined {
+            moved.outs.push(bounds_out(confinement(current)));
         }
         let touched: Vec<_> = current
             .entities
@@ -1133,6 +1162,43 @@ impl Loader {
 
 fn picked_flag(name: &str) -> String {
     format!("picked:{name}")
+}
+
+/// What the camera may show now: the last confining region the followed
+/// entity is in, else the area's own bounds.
+fn confinement(current: &Current) -> Option<[f32; 4]> {
+    current
+        .area
+        .triggers
+        .iter()
+        .rfind(|trigger| trigger.confine && current.inside.contains(&trigger.name))
+        .map(|trigger| {
+            let ([x, y], [w, h]) = (trigger.at, trigger.half);
+            [x - w, y - h, x + w, y + h]
+        })
+        .or(current.area.camera.bounds)
+}
+
+fn bounds_out(bounds: Option<[f32; 4]>) -> Out {
+    let [min_x, min_y, max_x, max_y] = bounds.unwrap_or_default();
+    op(EntityOp::SetCameraBounds {
+        min_x,
+        min_y,
+        max_x,
+        max_y,
+    })
+}
+
+fn view_out(view: u8, entity_id: u32, [left, top, width, height]: [u32; 4], zoom: f32) -> Out {
+    op(EntityOp::SetCameraView {
+        view,
+        entity_id,
+        left,
+        top,
+        width,
+        height,
+        zoom,
+    })
 }
 
 fn trigger_flag(name: &str) -> String {
