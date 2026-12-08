@@ -12,9 +12,9 @@ use bones_messages::area::{
 };
 use bones_messages::audio::{LoadSound, PlayMusic, PlaySound, StopMusic};
 use bones_messages::game_core::{
-    EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, Shape, SpritePresentation, TilesetImage,
+    EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, SpritePresentation, TilesetImage,
 };
-use bones_messages::gameplay::{Actor, Obstacles, Remove};
+use bones_messages::gameplay::{Actor, Gravity, Obstacles, Remove};
 use bones_messages::gfx::LoadSprite;
 use bones_messages::{EncodeMessage, Message};
 use serde::Serialize;
@@ -116,6 +116,8 @@ pub struct Loader {
     next_entity_id: u32,
     invisible_loaded: bool,
     camera_target: Option<u32>,
+    /// The followed entity is the loaded area's own player.
+    own_player: bool,
     current: Option<Current>,
     /// Saved flags of every area, by area name.
     flags: BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
@@ -137,6 +139,7 @@ impl Loader {
             next_entity_id: first_entity_id,
             invisible_loaded: false,
             camera_target: None,
+            own_player: false,
             current: None,
             flags: BTreeMap::new(),
             flags_changed: false,
@@ -492,6 +495,28 @@ impl Loader {
                 &mut outs,
             );
         }
+        // An area brings its player only to a game that follows nobody.
+        if let Some(prefab) = current.area.player.clone() {
+            if self.camera_target.is_none() {
+                self.camera_target = Some(self.next_entity_id);
+                self.own_player = true;
+                let at = (current.area.spawn[0], current.area.spawn[1]);
+                let actor = current.area.prefabs[&prefab].actor.clone();
+                self.spawn(
+                    &mut current,
+                    "player",
+                    &prefab,
+                    at,
+                    None,
+                    actor,
+                    None,
+                    &mut outs,
+                );
+            }
+        }
+        outs.push(out(&Gravity {
+            y: current.area.gravity,
+        }));
         outs.push(obstacles_out(&current));
         if let Some(music) = &current.area.music {
             outs.push(out(&PlayMusic {
@@ -654,7 +679,7 @@ impl Loader {
             y: at.1,
             sprite: Some(presentation.sprite),
             square_color: (0, 0, 0, 0),
-            shape: Shape::Rect,
+            shape: prefab.shape.shape(),
             collider_half_w: half_w,
             collider_half_h: half_h,
             body_kind: prefab.body.kind(),
@@ -734,6 +759,9 @@ impl Loader {
         let Some(current) = self.current.take() else {
             return Vec::new();
         };
+        if std::mem::take(&mut self.own_player) {
+            self.camera_target = None;
+        }
         let mut outs = Vec::new();
         for placed in current.entities.values() {
             outs.push(out(&Remove {
