@@ -736,6 +736,15 @@ fn vectors() -> Vec<Vector> {
             "tag=18;zoom=2",
         ),
         vector(
+            &EntityOpMessage(EntityOp::SetCameraBounds { min_x: -1.0, min_y: 0.0, max_x: 100.0, max_y: 50.0 }),
+            "tag=19;min_x=-1;min_y=0;max_x=100;max_y=50",
+        ),
+        vector(&EntityOpMessage(EntityOp::SetCameraLookAhead { distance: 40.0 }), "tag=20;distance=40"),
+        vector(
+            &EntityOpMessage(EntityOp::SetCameraView { view: 1, entity_id: 7, left: 600, top: 8, width: 192, height: 108, zoom: 0.25 }),
+            "tag=21;view=1;entity_id=7;left=600;top=8;width=192;height=108;zoom=0.25",
+        ),
+        vector(
             &bones_messages::gfx::SetView { view: 1, x: 600, y: 8, w: 192, h: 108, camera_x: -4.0, camera_y: 2.5, zoom: 0.25 },
             "view=1;x=600;y=8;w=192;h=108;camera_x=-4;camera_y=2.5;zoom=0.25",
         ),
