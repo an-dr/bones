@@ -45,6 +45,7 @@ pub const TOPICS: &[&str] = &[
     gfx::DrawTriangle::TOPIC,
     gfx::DrawText::TOPIC,
     gfx::SetCamera::TOPIC,
+    gfx::SetView::TOPIC,
     gfx::SetDisplay::TOPIC,
     renderer::DisplayChanged::TOPIC,
     renderer::LogicalCanvas::TOPIC,

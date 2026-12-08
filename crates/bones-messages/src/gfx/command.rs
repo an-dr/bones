@@ -2,7 +2,7 @@ use crate::{DecodeError, DecodeMessage, Message};
 
 use super::{
     Clear, ClearDrawBatch, DrawCircle, DrawLine, DrawRect, DrawSprite, DrawText, DrawTriangle,
-    LoadSprite, SetCamera, SetDisplay,
+    LoadSprite, SetCamera, SetDisplay, SetView,
 };
 
 /// Any currently supported `gfx/*` command, decoded by exact topic.
@@ -19,6 +19,8 @@ pub enum Command<'a> {
     DrawSprite(DrawSprite),
     /// `gfx/set-camera`.
     SetCamera(SetCamera),
+    /// A viewport.
+    SetView(SetView),
     /// `gfx/set-display`.
     SetDisplay(SetDisplay),
     /// `gfx/draw-rect`.
@@ -48,6 +50,7 @@ impl<'a> Command<'a> {
             DrawSprite::TOPIC => {
                 DrawSprite::decode(payload).map(|value| Some(Self::DrawSprite(value)))
             }
+            SetView::TOPIC => SetView::decode(payload).map(|value| Some(Self::SetView(value))),
             SetCamera::TOPIC => {
                 SetCamera::decode(payload).map(|value| Some(Self::SetCamera(value)))
             }

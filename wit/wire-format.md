@@ -279,6 +279,21 @@ Empty payload, zero bytes.
 | `y` | `f32` |
 | `zoom` | `f32` |
 
+### `gfx/set-view`
+
+A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view.
+
+| Field | Type |
+| --- | --- |
+| `view` | `u8` |
+| `x` | `u32` |
+| `y` | `u32` |
+| `w` | `u32` |
+| `h` | `u32` |
+| `camera_x` | `f32` |
+| `camera_y` | `f32` |
+| `zoom` | `f32` |
+
 ### `gfx/set-display`
 
 | Field | Type |

@@ -225,6 +225,18 @@ export interface GfxSetCamera {
   zoom: number;
 }
 
+/** `gfx/set-view` */
+export interface GfxSetView {
+  view: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  camera_x: number;
+  camera_y: number;
+  zoom: number;
+}
+
 /** `gfx/set-display` */
 export interface GfxSetDisplay {
   width: number;
@@ -940,6 +952,7 @@ export interface Messages {
   "gfx/draw-triangle": GfxDrawTriangle;
   "gfx/draw-text": GfxDrawText;
   "gfx/set-camera": GfxSetCamera;
+  "gfx/set-view": GfxSetView;
   "gfx/set-display": GfxSetDisplay;
   "renderer/display-changed": RendererDisplayChanged;
   "renderer/logical-canvas": RendererLogicalCanvas;
@@ -1078,6 +1091,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gfx/draw-triangle": [["x1", "i32"], ["y1", "i32"], ["x2", "i32"], ["y2", "i32"], ["x3", "i32"], ["y3", "i32"], ["filled", "bool"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["layer", "u8"]],
   "gfx/draw-text": [["text", "str"], ["x", "i32"], ["y", "i32"], ["size", "u16"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["layer", "u8"], ["screen_space", "bool"], ["align", "u8"]],
   "gfx/set-camera": [["x", "f32"], ["y", "f32"], ["zoom", "f32"]],
+  "gfx/set-view": [["view", "u8"], ["x", "u32"], ["y", "u32"], ["w", "u32"], ["h", "u32"], ["camera_x", "f32"], ["camera_y", "f32"], ["zoom", "f32"]],
   "gfx/set-display": [["width", "u32"], ["height", "u32"], ["fullscreen", "bool"]],
   "renderer/display-changed": [["width", "u32"], ["height", "u32"]],
   "renderer/logical-canvas": [["width", "u32"], ["height", "u32"]],
