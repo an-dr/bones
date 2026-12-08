@@ -320,6 +320,22 @@
           }
         },
         {
+          "topics": ["gfx/set-view"],
+          "description": "A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view.",
+          "payload": {
+            "fields": [
+              { "name": "view", "type": "u8" },
+              { "name": "x", "type": "u32" },
+              { "name": "y", "type": "u32" },
+              { "name": "w", "type": "u32" },
+              { "name": "h", "type": "u32" },
+              { "name": "camera_x", "type": "f32" },
+              { "name": "camera_y", "type": "f32" },
+              { "name": "zoom", "type": "f32" }
+            ]
+          }
+        },
+        {
           "topics": ["gfx/set-display"],
           "payload": {
             "fields": [

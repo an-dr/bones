@@ -735,6 +735,10 @@ fn vectors() -> Vec<Vector> {
             &EntityOpMessage(EntityOp::SetCameraZoom { zoom: 2.0 }),
             "tag=18;zoom=2",
         ),
+        vector(
+            &bones_messages::gfx::SetView { view: 1, x: 600, y: 8, w: 192, h: 108, camera_x: -4.0, camera_y: 2.5, zoom: 0.25 },
+            "view=1;x=600;y=8;w=192;h=108;camera_x=-4;camera_y=2.5;zoom=0.25",
+        ),
         vector(&bones_messages::game::Event { name: "door.opened", entity: 1, data: "{}" }, "name=door.opened;entity=1;data={}"),
         vector(&bones_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
         vector(&bones_messages::actions::Capture { action: "attack" }, "action=attack"),
