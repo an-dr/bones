@@ -8,6 +8,7 @@ fn body(id: Option<u32>, position: Point, shape: QueryShape, layer: u32) -> Coll
         velocity: (0.0, 0.0),
         shape,
         layer,
+        solid: false,
     }
 }
 

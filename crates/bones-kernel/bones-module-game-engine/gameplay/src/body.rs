@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::actors::Event;
+use crate::character::Contacts;
 use crate::config::ActorConfig;
 
 /// The built-in lifecycle of an actor.
@@ -54,6 +55,13 @@ pub(crate) struct Body {
     pub hold_range: Option<f32>,
     pub disabled: BTreeSet<String>,
     pub machine_state: Option<String>,
+    /// Whether a character resolves this entity's motion.
+    pub is_character: bool,
+    pub contacts: Contacts,
+    /// A vertical speed asked of the character this tick.
+    pub launch: Option<f32>,
+    /// What to keep of an upward speed, asked this tick.
+    pub cut: Option<f32>,
 }
 
 impl Default for Body {
@@ -73,6 +81,10 @@ impl Default for Body {
             hold_range: None,
             disabled: BTreeSet::new(),
             machine_state: None,
+            is_character: false,
+            contacts: Contacts::default(),
+            launch: None,
+            cut: None,
         }
     }
 }
@@ -91,6 +103,8 @@ impl Body {
             at: self.at,
             disabled: std::mem::take(&mut self.disabled),
             machine_state: self.machine_state.take(),
+            is_character: self.is_character,
+            contacts: self.contacts,
             ..Self::default()
         };
     }
