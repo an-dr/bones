@@ -79,6 +79,12 @@ impl Camera {
         };
     }
 
+    /// The world point in the middle of the view, while following.
+    pub(crate) fn centre(&self) -> Option<Vec2> {
+        self.target_available
+            .then(|| self.position + self.viewport / self.zoom / 2.0)
+    }
+
     /// The world position of the view's top left corner, and its zoom.
     pub(crate) fn view(&self) -> (Vec2, f32) {
         (self.position, self.zoom)

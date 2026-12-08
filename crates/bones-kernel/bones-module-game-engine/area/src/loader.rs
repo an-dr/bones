@@ -10,7 +10,7 @@ use bones_messages::area::{
     Defeated as AreaDefeated, Entered, Exited, Flags, Interacted, Loaded, Picked, Reward, Unloaded,
     API_VERSION,
 };
-use bones_messages::audio::{LoadSound, PlayMusic, PlaySound, StopMusic};
+use bones_messages::audio::{LoadSound, PlayAt, PlayMusic, PlaySound, StopMusic};
 use bones_messages::game_core::{
     EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, SpritePresentation, TilesetImage,
 };
@@ -1058,12 +1058,20 @@ impl Loader {
         }
     }
 
-    /// Plays the current area's sound of this name, if it has one.
-    pub fn named_sound(&self, name: &str) -> Vec<Out> {
-        self.current
-            .as_ref()
-            .and_then(|current| current.sounds.get(name))
-            .map(|&id| out(&PlaySound { id, volume: 1.0 }))
+    /// Plays the current area's sound of this name, if it has one, from
+    /// where `entity_id` is when the area placed it.
+    pub fn named_sound(&self, name: &str, entity_id: u32) -> Vec<Out> {
+        let Some(current) = &self.current else {
+            return Vec::new();
+        };
+        let at = current
+            .names
+            .get(&entity_id)
+            .map(|name| current.entities[name].at);
+        current
+            .sounds
+            .get(name)
+            .map(|&id| sound(current, id, at))
             .into_iter()
             .collect()
     }
@@ -1083,11 +1091,8 @@ impl Loader {
         let placed = &current.entities[&name];
         let prefab = &current.area.prefabs[&placed.prefab];
         let mut outs = Vec::new();
-        if let Some(sound) = prefab.sounds.get(state) {
-            outs.push(out(&PlaySound {
-                id: current.sounds[sound],
-                volume: 1.0,
-            }));
+        if let Some(name) = prefab.sounds.get(state) {
+            outs.push(sound(current, current.sounds[name], Some(placed.at)));
         }
         let sprite = prefab.states.get(state).or(prefab.sprite.as_ref());
         let Some(sprite) = sprite else {
@@ -1177,6 +1182,22 @@ fn confinement(current: &Current) -> Option<[f32; 4]> {
             [x - w, y - h, x + w, y + h]
         })
         .or(current.area.camera.bounds)
+}
+
+/// A sound in full, or from its place in an area that sets how far sounds
+/// carry.
+fn sound(current: &Current, id: u32, at: Option<(f32, f32)>) -> Out {
+    let range = current.area.hearing;
+    match at {
+        Some((x, y)) if range > 0.0 => out(&PlayAt {
+            id,
+            volume: 1.0,
+            x,
+            y,
+            range,
+        }),
+        _ => out(&PlaySound { id, volume: 1.0 }),
+    }
 }
 
 fn bounds_out(bounds: Option<[f32; 4]>) -> Out {

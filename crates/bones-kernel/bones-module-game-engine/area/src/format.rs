@@ -33,6 +33,9 @@ pub struct AreaFile {
     /// is a world seen from above.
     #[serde(default)]
     pub gravity: f32,
+    /// How far the world's sounds carry; `0` plays them all in full.
+    #[serde(default)]
+    pub hearing: f32,
     /// Viewports besides the camera's.
     #[serde(default)]
     pub views: Vec<ViewDef>,

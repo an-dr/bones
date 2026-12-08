@@ -625,3 +625,34 @@ fn attached_children_spawn_follow_and_leave_with_their_parent() {
         .collect();
     assert_eq!(despawned, vec![spawned[1].0, spawned[0].0]);
 }
+
+#[test]
+fn an_area_with_hearing_places_its_sounds_and_a_region_confines_the_camera() {
+    let mut w = keep();
+    let areas = w.loader.paths().areas.clone();
+    let near = KEEP
+        .replace(r#""title": "Keep","#, r#""title": "Keep", "hearing": 300,"#)
+        .replace(r#""name": "hall","#, r#""name": "hall", "confine": true,"#);
+    write(&areas, "keep/area.json", near.as_bytes());
+    w.loader.load("keep").unwrap();
+    let slime = id_of(&w, "slime");
+    assert!(topics(&w.loader.state(slime, "hurt")).contains(&"audio/play-at"));
+    assert!(topics(&w.loader.named_sound("squish", slime)).contains(&"audio/play-at"));
+    assert!(topics(&w.loader.named_sound("squish", 0)).contains(&"audio/play-sound"));
+    let bounds = |outs: &[Out]| {
+        outs.iter()
+            .filter_map(|o| EntityOpMessage::decode(&o.payload).ok())
+            .find_map(|message| match message.0 {
+                EntityOp::SetCameraBounds { min_x, max_x, .. } => Some((min_x, max_x)),
+                _ => None,
+            })
+    };
+    assert_eq!(
+        bounds(&w.loader.moved(1, 100.0, 0.0).outs),
+        Some((90.0, 110.0))
+    );
+    assert_eq!(
+        bounds(&w.loader.moved(1, 150.0, 0.0).outs),
+        Some((0.0, 0.0))
+    );
+}
