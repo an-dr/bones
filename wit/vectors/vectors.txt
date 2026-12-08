@@ -242,6 +242,8 @@ gameplay/tween 070000007b7d entity_id=7;spec={}
 
 gameplay/timer 070000007b7d entity_id=7;spec={}
 
+gameplay/gravity 00006144 y=900
+
 effects/script-effect 666c617368 name=flash
 
 gameplay/script-behaviour 01fbffffff01636972636c65 phase=1;priority=-5;moves=1;name=circle
