@@ -12,6 +12,7 @@ use bones_kernel::game_engine::GameEngine;
 use bones_kernel::input_actions::InputActions;
 use bones_kernel::messages::game::Event;
 use bones_kernel::messages::game_core::EntityTransform;
+use bones_kernel::messages::gfx::{SetCamera, SetView};
 use bones_kernel::messages::input::{GamepadButtonDown, KeyDown, KeyUp};
 use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_kernel::{BuiltKernel, Kernel};
@@ -32,6 +33,8 @@ const FIRST: u32 = 100_006;
 struct Heard {
     at: BTreeMap<u32, (f32, f32)>,
     events: Vec<String>,
+    camera: f32,
+    views: BTreeMap<u8, (u32, f32)>,
 }
 
 struct Game {
@@ -65,6 +68,16 @@ fn start(area: &str, actions: InputActions) -> Game {
                     heard.at.insert(at.entity_id, (at.x, at.y));
                 }
             }
+            if envelope.topic == SetCamera::TOPIC {
+                if let Ok(camera) = SetCamera::decode(&envelope.payload) {
+                    heard.camera = camera.x;
+                }
+            }
+            if envelope.topic == SetView::TOPIC {
+                if let Ok(view) = SetView::decode(&envelope.payload) {
+                    heard.views.insert(view.view, (view.w, view.camera_x));
+                }
+            }
             if envelope.topic == Event::TOPIC {
                 if let Ok(event) = Event::decode(&envelope.payload) {
                     heard.events.push(event.name.to_string());
@@ -73,6 +86,8 @@ fn start(area: &str, actions: InputActions) -> Game {
         });
     listener.subscribe(EntityTransform::TOPIC);
     listener.subscribe(Event::TOPIC);
+    listener.subscribe(SetCamera::TOPIC);
+    listener.subscribe(SetView::TOPIC);
     Game {
         kernel,
         heard,
@@ -195,4 +210,18 @@ fn two_pads_move_two_players() {
     game.frames(20);
     assert!(game.of(FIRST).0 < first - 20.0, "{:?}", game.of(FIRST));
     assert!(game.of(SECOND).0 > second + 20.0, "{:?}", game.of(SECOND));
+}
+
+#[test]
+fn the_camera_stops_at_the_edge_and_a_minimap_follows_along() {
+    let mut game = game();
+    game.frames(60);
+    // The area is 800 wide and the camera shows 640: it cannot centre a
+    // player near the left edge.
+    assert_eq!(game.heard.lock().unwrap().camera, -400.0);
+    game.send(&KeyDown { key: "D" });
+    game.frames(400);
+    let heard = game.heard.lock().unwrap();
+    assert_eq!(heard.camera, -240.0, "nor past the right one");
+    assert_eq!(heard.views[&1].0, 256, "the minimap is drawn");
 }
