@@ -97,6 +97,8 @@ impl From<Vec<Record>> for Value {
 pub(crate) struct Scope<'a> {
     pub values: &'a BTreeMap<String, Value>,
     pub item: Option<(usize, &'a Record)>,
+    /// The owner's strings in the current language, for `{@key}`.
+    pub strings: &'a BTreeMap<String, String>,
 }
 
 impl Scope<'_> {
@@ -139,9 +141,14 @@ impl Scope<'_> {
         }
     }
 
-    /// Replaces every `{name}` in `template` with its value; `{{` and `}}`
-    /// are literal braces. An unset name inserts nothing.
+    /// Replaces every `{name}` in `template` with its value, and `{@key}`
+    /// with the string of that key; `{{` and `}}` are literal braces. An
+    /// unset name inserts nothing, and a missing string inserts its key.
     pub fn interpolate(&self, template: &str, missing: &mut BTreeSet<String>) -> String {
+        self.expand(template, true, missing)
+    }
+
+    fn expand(&self, template: &str, strings: bool, missing: &mut BTreeSet<String>) -> String {
         let mut out = String::with_capacity(template.len());
         let mut chars = template.chars().peekable();
         while let Some(c) = chars.next() {
@@ -165,8 +172,21 @@ impl Scope<'_> {
                         name.push(c);
                     }
                     if closed {
-                        if let Some(value) = self.lookup(name.trim(), missing) {
-                            out.push_str(&value.to_string());
+                        let name = name.trim();
+                        match name.strip_prefix('@') {
+                            // A string may hold bindings, but no strings.
+                            Some(key) if strings => match self.strings.get(key) {
+                                Some(text) => out.push_str(&self.expand(text, false, missing)),
+                                None => {
+                                    missing.insert(name.to_owned());
+                                    out.push_str(key);
+                                }
+                            },
+                            _ => {
+                                if let Some(value) = self.lookup(name, missing) {
+                                    out.push_str(&value.to_string());
+                                }
+                            }
                         }
                     } else {
                         out.push('{');

@@ -18,9 +18,12 @@ use crate::model::{
 };
 use crate::paint::Rect;
 use crate::value::{Scope, Value};
+use crate::widget::Widgets;
 
 pub(crate) const DEFAULT_TEXT_SIZE: f32 = 18.0;
 const DEFAULT_BAR_HEIGHT: f32 = 8.0;
+const DEFAULT_INPUT_WIDTH: f32 = 200.0;
+const DEFAULT_INPUT_LENGTH: usize = 32;
 
 /// A node after layout, in paint order.
 #[derive(Debug, Clone)]
@@ -38,8 +41,36 @@ pub(crate) struct Placed {
     pub fill: Option<String>,
     pub image: Option<String>,
     pub src: Option<[u32; 4]>,
+    pub input: Option<Field>,
+    /// A widget node's name and parameters.
+    pub widget: Option<(String, serde_json::Value)>,
+    pub scroll: Option<Scrolling>,
+    /// The viewport of the scroll containers around it.
+    pub clip: Option<Rect>,
+    /// The key of the innermost scroll container around it.
+    pub scroller: Option<String>,
     /// Identifies a button across rebuilds: its id, else its action, else its tree path.
     pub key: String,
+}
+
+/// What the player has typed into an input.
+#[derive(Debug, Clone)]
+pub(crate) struct Field {
+    pub value: String,
+    pub placeholder: String,
+    /// The value it edits.
+    pub binding: Option<String>,
+    /// The most characters it takes.
+    pub max: usize,
+}
+
+/// How far a scroll container is scrolled.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Scrolling {
+    pub offset: f32,
+    pub max: f32,
+    /// Nothing inside takes focus, so the container does.
+    pub leaf: bool,
 }
 
 /// A slider's numbers.
@@ -54,7 +85,19 @@ pub(crate) struct Slider {
 impl Placed {
     /// Whether focus and the pointer stop here.
     pub fn focusable(&self) -> bool {
-        matches!(self.kind, Kind::Button | Kind::Slider) && !self.disabled
+        let takes = match self.kind {
+            Kind::Button | Kind::Slider | Kind::Input => true,
+            Kind::Widget => self.action.is_some(),
+            Kind::Scroll => self.scroll.is_some_and(|s| s.leaf && s.max > 0.0),
+            _ => false,
+        };
+        takes && !self.disabled
+    }
+
+    /// Whether any of it can be seen through its scroll containers.
+    pub fn visible(&self) -> bool {
+        self.clip
+            .is_none_or(|area| self.rect.intersect(area).is_some())
     }
 }
 
@@ -77,6 +120,8 @@ struct Resolved {
     fill: Option<String>,
     image: Option<String>,
     src: Option<[u32; 4]>,
+    input: Option<Field>,
+    widget: Option<(String, serde_json::Value)>,
     path: String,
     children: Vec<Resolved>,
 }
@@ -88,31 +133,44 @@ enum Measure {
         size: f32,
         text: String,
     },
-    Image {
-        width: f32,
-        height: f32,
-    },
+    /// An image or a widget.
+    Fixed { width: f32, height: f32 },
 }
 
 /// Image sizes, by registered name.
 pub(crate) type ImageSizes = BTreeMap<String, (u32, u32)>;
 
+/// What a screen is laid out from.
+pub(crate) struct Sources<'a> {
+    pub values: &'a BTreeMap<String, Value>,
+    pub strings: &'a BTreeMap<String, String>,
+    pub fonts: &'a Fonts,
+    pub images: &'a ImageSizes,
+    pub widgets: &'a Widgets,
+    /// Scroll offsets by container key.
+    pub scrolls: &'a BTreeMap<String, f32>,
+}
+
 pub(crate) fn build(
     doc: &Document,
-    values: &BTreeMap<String, Value>,
-    fonts: &Fonts,
-    images: &ImageSizes,
+    sources: &Sources<'_>,
     canvas: (u32, u32),
     problems: &mut Problems,
 ) -> Vec<Placed> {
-    let scope = Scope { values, item: None };
+    let scope = Scope {
+        values: sources.values,
+        strings: sources.strings,
+        item: None,
+    };
     let Some(root) = resolve(doc, &doc.root, &scope, "root".to_owned(), problems) else {
         return Vec::new();
     };
+    let (fonts, images) = (sources.fonts, sources.images);
     check_style_refs(&root, fonts, images, problems);
+    check_widgets(&root, sources.widgets, problems);
 
     let mut tree: TaffyTree<Measure> = TaffyTree::new();
-    let root_id = to_taffy(&mut tree, &root, images);
+    let root_id = to_taffy(&mut tree, &root, sources);
     let available = Size {
         width: AvailableSpace::Definite(canvas.0 as f32),
         height: AvailableSpace::Definite(canvas.1 as f32),
@@ -123,8 +181,50 @@ pub(crate) fn build(
     .expect("layout of a tree we just built cannot fail");
 
     let mut placed = Vec::new();
-    flatten(&tree, root_id, &root, (0.0, 0.0), 0, &mut placed);
+    let around = Around {
+        origin: (0.0, 0.0),
+        depth: 0,
+        clip: None,
+        scroller: None,
+    };
+    flatten(&tree, root_id, &root, &around, sources.scrolls, &mut placed);
     placed
+}
+
+fn check_widgets(node: &Resolved, widgets: &Widgets, problems: &mut Problems) {
+    if let Some((name, _)) = &node.widget {
+        if !widgets.contains(name) {
+            problems.other.insert(format!("unknown widget `{name}`"));
+        }
+    }
+    for child in &node.children {
+        check_widgets(child, widgets, problems);
+    }
+}
+
+/// Parameters with the bindings in their strings filled in.
+fn interpolated(
+    value: &serde_json::Value,
+    scope: &Scope<'_>,
+    missing: &mut BTreeSet<String>,
+) -> serde_json::Value {
+    use serde_json::Value as Json;
+    match value {
+        Json::String(text) => Json::String(scope.interpolate(text, missing)),
+        Json::Array(items) => Json::Array(
+            items
+                .iter()
+                .map(|item| interpolated(item, scope, missing))
+                .collect(),
+        ),
+        Json::Object(fields) => Json::Object(
+            fields
+                .iter()
+                .map(|(key, item)| (key.clone(), interpolated(item, scope, missing)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
 }
 
 fn resolve(
@@ -183,6 +283,40 @@ fn resolve(
         0.0
     };
 
+    let input = (node.kind == Kind::Input).then(|| {
+        let binding = match &node.value {
+            Some(NumberOrBinding::Binding(name)) => Some(name.clone()),
+            _ => None,
+        };
+        // Nothing typed yet is not a mistake.
+        let value = binding
+            .as_ref()
+            .and_then(|name| scope.values.get(name))
+            .map(Value::to_string)
+            .unwrap_or_default();
+        let max = match &node.max {
+            Some(NumberOrBinding::Number(n)) => n.max(0.0) as usize,
+            _ => DEFAULT_INPUT_LENGTH,
+        };
+        Field {
+            value,
+            placeholder: text.clone().unwrap_or_default(),
+            binding,
+            max,
+        }
+    });
+    let text = match &input {
+        Some(field) => Some(field.value.clone()),
+        None => text,
+    };
+    let widget = (node.kind == Kind::Widget).then(|| {
+        let name = node.widget.clone().unwrap_or_default();
+        let params = node.params.as_ref().map_or(serde_json::Value::Null, |p| {
+            interpolated(p, scope, &mut problems.missing_bindings)
+        });
+        (name, params)
+    });
+
     let (kind, children) = match node.kind {
         Kind::List => {
             let kind = match node.direction {
@@ -196,6 +330,7 @@ fn resolve(
                     for (index, record) in records.iter().enumerate() {
                         let item_scope = Scope {
                             values: scope.values,
+                            strings: scope.strings,
                             item: Some((index, record)),
                         };
                         let child_path = format!("{path}[{index}]");
@@ -239,6 +374,8 @@ fn resolve(
         fill: node.fill.clone(),
         image: node.image.clone(),
         src: node.src,
+        input,
+        widget,
         path,
         children,
     })
@@ -254,7 +391,7 @@ fn resolved_style(doc: &Document, node: &Node, problems: &mut Problems) -> UiSty
         style.text_align = Some(TextAlign::Center);
     }
     let theme_default = match node.kind {
-        Kind::Button => doc.theme.button.as_ref(),
+        Kind::Button | Kind::Input => doc.theme.button.as_ref(),
         Kind::Label => doc.theme.label.as_ref(),
         Kind::Bar | Kind::Slider => doc.theme.bar.as_ref(),
         _ => None,
@@ -357,6 +494,13 @@ fn taffy_style(node: &Resolved) -> Style {
     if matches!(node.kind, Kind::Bar | Kind::Slider) && ui.height.is_none() {
         style.size.height = Dimension::from_length(DEFAULT_BAR_HEIGHT);
     }
+    // An input keeps its width while its text changes.
+    if node.kind == Kind::Input && ui.width.is_none() {
+        style.size.width = Dimension::from_length(DEFAULT_INPUT_WIDTH);
+    }
+    if node.kind == Kind::Scroll {
+        style.overflow.y = taffy::Overflow::Scroll;
+    }
     if let Some(v) = &ui.min_width {
         style.min_size.width = length(v);
     }
@@ -427,8 +571,9 @@ fn taffy_style(node: &Resolved) -> Style {
     style
 }
 
-fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, images: &ImageSizes) -> NodeId {
+fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, sources: &Sources<'_>) -> NodeId {
     let style = taffy_style(node);
+    let images = sources.images;
     // A stack is a one-cell grid: every child occupies that cell.
     let stack_child_style = |child: &Resolved| -> Style {
         let mut style = taffy_style(child);
@@ -443,7 +588,7 @@ fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, images: &ImageSizes)
         style
     };
     match node.kind {
-        Kind::Label | Kind::Button => {
+        Kind::Label | Kind::Button | Kind::Input => {
             let size = node.style.size.unwrap_or(DEFAULT_TEXT_SIZE);
             let font = node.style.font.clone().unwrap_or_else(|| "default".into());
             let text = node.text.clone().unwrap_or_default();
@@ -458,12 +603,21 @@ fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, images: &ImageSizes)
             };
             tree.new_leaf_with_context(
                 style,
-                Measure::Image {
+                Measure::Fixed {
                     width: w as f32,
                     height: h as f32,
                 },
             )
             .expect("taffy leaf")
+        }
+        Kind::Widget => {
+            let (width, height) = node
+                .widget
+                .as_ref()
+                .and_then(|(name, params)| Some(sources.widgets.get(name)?.measure(params)))
+                .unwrap_or_default();
+            tree.new_leaf_with_context(style, Measure::Fixed { width, height })
+                .expect("taffy leaf")
         }
         Kind::Bar | Kind::Slider | Kind::Spacer => tree.new_leaf(style).expect("taffy leaf"),
         _ => {
@@ -471,10 +625,16 @@ fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, images: &ImageSizes)
                 .children
                 .iter()
                 .map(|child| {
-                    let id = to_taffy(tree, child, images);
+                    let id = to_taffy(tree, child, sources);
                     if node.kind == Kind::Stack {
                         tree.set_style(id, stack_child_style(child))
                             .expect("taffy style");
+                    }
+                    // What scrolls keeps its size instead of squeezing in.
+                    if node.kind == Kind::Scroll {
+                        let mut style = tree.style(id).expect("taffy style").clone();
+                        style.flex_shrink = child.style.shrink.unwrap_or(0.0);
+                        tree.set_style(id, style).expect("taffy style");
                     }
                     id
                 })
@@ -498,13 +658,15 @@ fn measure_leaf(
         |known, _available| {
             let content = match context.as_deref() {
                 Some(Measure::Text { font, size, text }) => {
-                    let (w, h) = fonts.measure(font, *size, text);
+                    let line = if text.is_empty() { " " } else { text };
+                    let (w, h) = fonts.measure(font, *size, line);
+                    let w = if text.is_empty() { 0.0 } else { w };
                     Size {
                         width: w,
                         height: h,
                     }
                 }
-                Some(Measure::Image { width, height }) => Size {
+                Some(Measure::Fixed { width, height }) => Size {
                     width: *width,
                     height: *height,
                 },
@@ -518,32 +680,58 @@ fn measure_leaf(
     )
 }
 
+/// What a node inherits from the nodes around it.
+struct Around {
+    origin: (f32, f32),
+    depth: usize,
+    clip: Option<Rect>,
+    scroller: Option<String>,
+}
+
 fn flatten(
     tree: &TaffyTree<Measure>,
     id: NodeId,
     node: &Resolved,
-    origin: (f32, f32),
-    depth: usize,
+    around: &Around,
+    scrolls: &BTreeMap<String, f32>,
     out: &mut Vec<Placed>,
 ) {
     let layout = tree.layout(id).expect("laid-out node");
-    let x = origin.0 + layout.location.x;
-    let y = origin.1 + layout.location.y;
+    let x = around.origin.0 + layout.location.x;
+    let y = around.origin.1 + layout.location.y;
     let key = node
         .id
         .clone()
         .or_else(|| node.action.clone())
         .unwrap_or_else(|| node.path.clone());
+    let rect = Rect::new(
+        x.round() as i32,
+        y.round() as i32,
+        layout.size.width.round().max(0.0) as u32,
+        layout.size.height.round().max(0.0) as u32,
+    );
+    let children = tree.children(id).expect("children of a laid-out node");
+    let scroll = (node.kind == Kind::Scroll).then(|| {
+        let bottom = children
+            .iter()
+            .filter_map(|&child| tree.layout(child).ok())
+            .map(|child| child.location.y + child.size.height + child.margin.bottom)
+            .fold(0.0_f32, f32::max);
+        let end = bottom + layout.padding.bottom + layout.border.bottom;
+        let max = (end - layout.size.height).max(0.0).round();
+        let offset = scrolls.get(&key).copied().unwrap_or(0.0).clamp(0.0, max);
+        Scrolling {
+            offset,
+            max,
+            leaf: true,
+        }
+    });
+    let at = out.len();
     out.push(Placed {
         kind: node.kind,
         id: node.id.clone(),
-        depth,
-        rect: Rect::new(
-            x.round() as i32,
-            y.round() as i32,
-            layout.size.width.round().max(0.0) as u32,
-            layout.size.height.round().max(0.0) as u32,
-        ),
+        depth: around.depth,
+        rect,
         style: node.style.clone(),
         text: node.text.clone(),
         action: node.action.clone(),
@@ -553,11 +741,36 @@ fn flatten(
         fill: node.fill.clone(),
         image: node.image.clone(),
         src: node.src,
-        key,
+        input: node.input.clone(),
+        widget: node.widget.clone(),
+        scroll,
+        clip: around.clip,
+        scroller: around.scroller.clone(),
+        key: key.clone(),
     });
-    let children = tree.children(id).expect("children of a laid-out node");
+    let inside = match scroll {
+        Some(scroll) => Around {
+            origin: (x, y - scroll.offset),
+            depth: around.depth + 1,
+            clip: Some(match around.clip {
+                Some(outer) => outer.intersect(rect).unwrap_or_default(),
+                None => rect,
+            }),
+            scroller: Some(key),
+        },
+        None => Around {
+            origin: (x, y),
+            depth: around.depth + 1,
+            clip: around.clip,
+            scroller: around.scroller.clone(),
+        },
+    };
     for (child_id, child) in children.into_iter().zip(&node.children) {
-        flatten(tree, child_id, child, (x, y), depth + 1, out);
+        flatten(tree, child_id, child, &inside, scrolls, out);
+    }
+    let takes_focus = out[at + 1..].iter().any(Placed::focusable);
+    if let Some(scroll) = &mut out[at].scroll {
+        scroll.leaf = !takes_focus;
     }
 }
 

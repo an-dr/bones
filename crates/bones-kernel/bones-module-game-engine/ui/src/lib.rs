@@ -9,6 +9,7 @@
 //!
 //! The README describes the document format.
 
+mod clip;
 mod fonts;
 mod images;
 mod layout;
@@ -17,8 +18,10 @@ mod model;
 mod module;
 mod paint;
 mod screens;
+mod transition;
 mod ui;
 mod value;
+mod widget;
 
 pub use fonts::AtlasImage;
 pub use model::{
@@ -27,12 +30,14 @@ pub use model::{
 };
 pub use module::GameUi;
 pub use paint::{Color, DrawCommand, Frame, ImageInfo, Rect, SpriteSource};
+pub use transition::Transition;
 pub use ui::{Error, Input, Key, Ui};
 pub use value::{record, Record, Value};
+pub use widget::{Canvas, Widget, Widgets};
 
 /// Parses a JSON document without creating a screen; the error names the JSON path at fault.
 pub fn parse_document(json: &str) -> Result<Document, Error> {
-    ui::parse_document(json)
+    ui::parse_document(json, &Widgets::default())
 }
 
 /// The JSON Schema of documents, for editors and validators.
