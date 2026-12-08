@@ -1245,6 +1245,9 @@ One tagged union, the whole payload (ADR-023 — the operation set grows additiv
 | 16 | remove-collider | `entity_id`: `u32` |
 | 17 | set-position | `entity_id`: `u32`; `x`, `y`: `f32` |
 | 18 | set-camera-zoom | `zoom`: `f32` — screen pixels per world unit |
+| 19 | set-camera-bounds | `min_x`, `min_y`, `max_x`, `max_y`: `f32` |
+| 20 | set-camera-look-ahead | `distance`: `f32` — world units shown ahead of a moving target |
+| 21 | set-camera-view | `view`: `u8`; `entity_id`, `left`, `top`: `u32`; `width`: `u32` — 0 removes the view; `height`: `u32`; `zoom`: `f32` |
 
 #### spawn
 
