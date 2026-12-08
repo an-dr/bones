@@ -141,6 +141,48 @@ The topic is the whole message.
 | `x`, `y` | `f32` each | window coordinate |
 | `dx`, `dy` | `f32` each | movement since the previous event |
 
+### `states/push`, `states/replace`, `states/reset`
+
+Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `pauses` | `u8` | what the state pauses, as bits: 1 the world, 2 effects, 4 sound |
+| `name` | `str-rest` | the state's name |
+
+### `states/pop`
+
+Removes the top state if it has this name; an empty name removes any.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `states/entered`, `states/exited`
+
+A state joined or left the stack.
+
+| Field | Type |
+| --- | --- |
+| `name` | `str-rest` |
+
+### `states/changed`
+
+The state stack after a change.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `paused` | `u8` | what the stack pauses, as bits |
+| `stack` | `str-rest` | the names bottom to top, one per line |
+
+### `effects/pause`, `audio/pause`
+
+Freezes effects and particles, or holds sound effects and voices; music plays on.
+
+| Field | Type |
+| --- | --- |
+| `paused` | `bool` |
+
 ### `input/mouse-wheel`
 
 | Field | Type | Meaning |
@@ -935,6 +977,57 @@ A projectile stopped: it hit a target or an obstacle, or ran out of range.
 | `y` | `f32` |
 
 ## `area/*`
+
+### `area/clear-flags`
+
+Forgets every area's saved flags.
+
+Empty payload, zero bytes.
+
+### `area/save-slot`
+
+Saves the game into a numbered slot.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `slot` | `u32` | |
+| `data` | `str-rest` | the owner's own |
+
+### `area/load-slot`
+
+Brings a saved slot back.
+
+| Field | Type |
+| --- | --- |
+| `slot` | `u32` |
+
+### `area/clear-slot`
+
+Empties a slot.
+
+| Field | Type |
+| --- | --- |
+| `slot` | `u32` |
+
+### `area/slot-loaded`
+
+A slot was brought back.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `slot` | `u32` | |
+| `x` | `f32` | where the followed entity was |
+| `y` | `f32` | |
+| `area` | `str` | |
+| `data` | `str-rest` | |
+
+### `area/slots`
+
+The filled slots, at start and after each change.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `list` | `str-rest` | a JSON array of {slot, area, title, data} |
 
 ### `area/load`
 

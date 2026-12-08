@@ -72,6 +72,55 @@ export interface InputMouseMove {
   dy: number;
 }
 
+/** `states/push` */
+export interface StatesPush {
+  pauses: number;
+  name: string;
+}
+
+/** `states/replace` */
+export interface StatesReplace {
+  pauses: number;
+  name: string;
+}
+
+/** `states/reset` */
+export interface StatesReset {
+  pauses: number;
+  name: string;
+}
+
+/** `states/pop` */
+export interface StatesPop {
+  name: string;
+}
+
+/** `states/entered` */
+export interface StatesEntered {
+  name: string;
+}
+
+/** `states/exited` */
+export interface StatesExited {
+  name: string;
+}
+
+/** `states/changed` */
+export interface StatesChanged {
+  paused: number;
+  stack: string;
+}
+
+/** `effects/pause` */
+export interface EffectsPause {
+  paused: boolean;
+}
+
+/** `audio/pause` */
+export interface AudioPause {
+  paused: boolean;
+}
+
 /** `input/mouse-wheel` */
 export interface InputMouseWheel {
   x: number;
@@ -488,6 +537,40 @@ export interface GameplayProjectileEnd {
   id: number;
   x: number;
   y: number;
+}
+
+/** `area/clear-flags` */
+export interface AreaClearFlags {
+}
+
+/** `area/save-slot` */
+export interface AreaSaveSlot {
+  slot: number;
+  data: string;
+}
+
+/** `area/load-slot` */
+export interface AreaLoadSlot {
+  slot: number;
+}
+
+/** `area/clear-slot` */
+export interface AreaClearSlot {
+  slot: number;
+}
+
+/** `area/slot-loaded` */
+export interface AreaSlotLoaded {
+  slot: number;
+  x: number;
+  y: number;
+  area: string;
+  data: string;
+}
+
+/** `area/slots` */
+export interface AreaSlots {
+  list: string;
 }
 
 /** `area/load` */
@@ -978,6 +1061,15 @@ export interface Messages {
   "input/mouse-down": InputMouseDown;
   "input/mouse-up": InputMouseUp;
   "input/mouse-move": InputMouseMove;
+  "states/push": StatesPush;
+  "states/replace": StatesReplace;
+  "states/reset": StatesReset;
+  "states/pop": StatesPop;
+  "states/entered": StatesEntered;
+  "states/exited": StatesExited;
+  "states/changed": StatesChanged;
+  "effects/pause": EffectsPause;
+  "audio/pause": AudioPause;
   "input/mouse-wheel": InputMouseWheel;
   "input/gamepad-connected": InputGamepadConnected;
   "input/gamepad-disconnected": InputGamepadDisconnected;
@@ -1035,6 +1127,12 @@ export interface Messages {
   "gameplay/obstacles": GameplayObstacles;
   "gameplay/projectile": GameplayProjectile;
   "gameplay/projectile-end": GameplayProjectileEnd;
+  "area/clear-flags": AreaClearFlags;
+  "area/save-slot": AreaSaveSlot;
+  "area/load-slot": AreaLoadSlot;
+  "area/clear-slot": AreaClearSlot;
+  "area/slot-loaded": AreaSlotLoaded;
+  "area/slots": AreaSlots;
   "area/load": AreaLoad;
   "area/unload": AreaUnload;
   "area/loaded": AreaLoaded;
@@ -1123,6 +1221,15 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "input/mouse-down": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-up": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-move": [["x", "f32"], ["y", "f32"], ["dx", "f32"], ["dy", "f32"]],
+  "states/push": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/replace": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/reset": [["pauses", "u8"], ["name", "str-rest"]],
+  "states/pop": [["name", "str-rest"]],
+  "states/entered": [["name", "str-rest"]],
+  "states/exited": [["name", "str-rest"]],
+  "states/changed": [["paused", "u8"], ["stack", "str-rest"]],
+  "effects/pause": [["paused", "bool"]],
+  "audio/pause": [["paused", "bool"]],
   "input/mouse-wheel": [["x", "f32"], ["y", "f32"]],
   "input/gamepad-connected": [["id", "u32"]],
   "input/gamepad-disconnected": [["id", "u32"]],
@@ -1180,6 +1287,12 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "gameplay/obstacles": [["rects", "str-rest"]],
   "gameplay/projectile": [["id", "u32"], ["owner", "u32"], ["x", "f32"], ["y", "f32"], ["vx", "f32"], ["vy", "f32"], ["kind", "str-rest"]],
   "gameplay/projectile-end": [["id", "u32"], ["x", "f32"], ["y", "f32"]],
+  "area/clear-flags": [],
+  "area/save-slot": [["slot", "u32"], ["data", "str-rest"]],
+  "area/load-slot": [["slot", "u32"]],
+  "area/clear-slot": [["slot", "u32"]],
+  "area/slot-loaded": [["slot", "u32"], ["x", "f32"], ["y", "f32"], ["area", "str"], ["data", "str-rest"]],
+  "area/slots": [["list", "str-rest"]],
   "area/load": [["area", "str-rest"]],
   "area/unload": [],
   "area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],

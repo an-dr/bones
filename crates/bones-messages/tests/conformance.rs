@@ -174,6 +174,45 @@ fn vectors() -> Vec<Vector> {
             "x=100;y=200;dx=-1.5;dy=2.25",
         ),
         vector(&MouseWheel { x: 0.0, y: 1.0 }, "x=0;y=1"),
+        vector(&bones_messages::audio::Pause { paused: true }, "paused=true"),
+        vector(&bones_messages::effects::Pause { paused: true }, "paused=true"),
+        vector(
+            &bones_messages::states::Push {
+                pauses: 1,
+                name: "pause",
+            },
+            "pauses=1;name=pause",
+        ),
+        vector(
+            &bones_messages::states::Replace {
+                pauses: 0,
+                name: "play",
+            },
+            "pauses=0;name=play",
+        ),
+        vector(
+            &bones_messages::states::Reset {
+                pauses: 1,
+                name: "start",
+            },
+            "pauses=1;name=start",
+        ),
+        vector(&bones_messages::states::Pop { name: "pause" }, "name=pause"),
+        vector(
+            &bones_messages::states::Entered { name: "pause" },
+            "name=pause",
+        ),
+        vector(
+            &bones_messages::states::Exited { name: "pause" },
+            "name=pause",
+        ),
+        vector(
+            &bones_messages::states::Changed {
+                paused: 7,
+                stack: "play",
+            },
+            "paused=7;stack=play",
+        ),
         vector(&GamepadConnected { id: 7 }, "id=7"),
         vector(&GamepadDisconnected { id: 7 }, "id=7"),
         vector(
@@ -779,6 +818,12 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::area::Exited { name: "dock" }, "name=dock"),
         vector(&bones_messages::area::Picked { name: "coin-1", prefab: "coin" }, "name=coin-1;prefab=coin"),
         vector(&bones_messages::area::SetFlag { key: "paid", value: "yes" }, "key=paid;value=yes"),
+        vector(&bones_messages::area::ClearFlags, ""),
+        vector(&bones_messages::area::SaveSlot { slot: 1, data: r#"{"coins":2}"# }, r#"slot=1;data={"coins":2}"#),
+        vector(&bones_messages::area::LoadSlot { slot: 1 }, "slot=1"),
+        vector(&bones_messages::area::ClearSlot { slot: 2 }, "slot=2"),
+        vector(&bones_messages::area::SlotLoaded { slot: 1, x: 4.0, y: -8.0, area: "hills", data: "d" }, "slot=1;x=4;y=-8;area=hills;data=d"),
+        vector(&bones_messages::area::Slots { list: "[]" }, "list=[]"),
         vector(&bones_messages::area::Flags { area: "white-harbour", flags: r#"{"paid":"yes"}"# }, r#"area=white-harbour;flags={"paid":"yes"}"#),
         vector(
             &EntityTransform {
