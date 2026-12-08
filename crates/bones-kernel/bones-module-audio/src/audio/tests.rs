@@ -58,7 +58,7 @@ fn init_opens_a_real_audio_device_and_subscribes_audio_topics() {
         return;
     }
 
-    assert_eq!(ctx.into_subscriptions(), vec!["audio/*"]);
+    assert_eq!(ctx.into_subscriptions(), vec!["audio/*", "core/tick"]);
     assert!(audio.manager.is_some());
 }
 

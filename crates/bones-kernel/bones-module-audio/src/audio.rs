@@ -5,13 +5,23 @@
 
 use std::collections::HashMap;
 use std::io::Cursor;
+use std::time::Duration;
 
-use bones_kernel_infra::bus::{Envelope, Handler, Module, ModuleContext};
-use bones_messages::audio::Command;
+use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
+use bones_kernel_infra::runner::read_tick_dt;
+use bones_messages::audio::{Bus as BusState, Command};
+use bones_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
+use bones_messages::{EncodeMessage, Message};
 use kira::sound::static_sound::{StaticSoundData, StaticSoundHandle};
-use kira::Tween;
+use kira::track::{TrackBuilder, TrackHandle};
+use kira::{Panning, Tween};
 
+use crate::bus_id::BusId;
 use crate::decibels::linear_to_decibels;
+use crate::mixer::{spatial, Mixer};
+
+/// The bus endpoint and the sender of what the module publishes.
+const NAME: &str = "audio";
 
 pub struct Audio {
     manager: Option<kira::AudioManager<kira::DefaultBackend>>,
@@ -24,6 +34,14 @@ pub struct Audio {
     // (playback lives on the audio thread, not tied to the handle), so
     // only music needs a retained handle to stop/adjust later.
     music: Option<StaticSoundHandle>,
+    /// The music, effect, and voice tracks; master is the main track.
+    tracks: Option<[TrackHandle; 3]>,
+    mixer: Mixer,
+    listener: (f32, f32),
+    bus: Option<Bus>,
+    registry: Option<Registry>,
+    /// Whether the saved settings have been read and announced.
+    started: bool,
 }
 
 impl Audio {
@@ -32,6 +50,12 @@ impl Audio {
             manager: None,
             sounds: HashMap::new(),
             music: None,
+            tracks: None,
+            mixer: Mixer::default(),
+            listener: (0.0, 0.0),
+            bus: None,
+            registry: None,
+            started: false,
         }
     }
 }
@@ -39,6 +63,87 @@ impl Audio {
 impl Default for Audio {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl Audio {
+    fn publish<M: EncodeMessage + Message>(&self, message: &M) {
+        if let Some(bus) = &self.bus {
+            bus.publish(Envelope {
+                topic: M::TOPIC.to_string(),
+                sender: NAME.to_string(),
+                correlation: None,
+                payload: message.encode(),
+            });
+        }
+    }
+
+    fn announce(&self, id: BusId) {
+        let (volume, muted) = self.mixer.setting(id);
+        self.publish(&BusState {
+            volume,
+            muted,
+            bus: id.name(),
+        });
+    }
+
+    /// Reads the saved settings once, when every module is registered.
+    fn start(&mut self) {
+        if std::mem::replace(&mut self.started, true) {
+            return;
+        }
+        let saved = self
+            .registry
+            .as_ref()
+            .and_then(|registry| registry.call(NAME, PERSISTENCE, &[]).ok());
+        if let Some(saved) = saved.filter(|saved| !saved.is_empty()) {
+            self.mixer.restore(&String::from_utf8_lossy(&saved));
+        }
+        self.apply();
+        BusId::ALL.iter().for_each(|&id| self.announce(id));
+    }
+
+    /// Brings the device's tracks to the mixer's gains.
+    fn apply(&mut self) {
+        let tween = Tween {
+            duration: Duration::from_millis(150),
+            ..Tween::default()
+        };
+        let master = linear_to_decibels(self.mixer.gain(BusId::Master));
+        if let Some(manager) = self.manager.as_mut() {
+            manager.main_track().set_volume(master, tween);
+        }
+        if let Some(tracks) = self.tracks.as_mut() {
+            for (track, id) in tracks
+                .iter_mut()
+                .zip([BusId::Music, BusId::Sfx, BusId::Voice])
+            {
+                track.set_volume(linear_to_decibels(self.mixer.gain(id)), tween);
+            }
+        }
+    }
+
+    fn play(&mut self, id: u32, bus: BusId, volume: f32, panning: f32) {
+        let Some(data) = self.sounds.get(&id) else {
+            return;
+        };
+        let data = data
+            .clone()
+            .volume(linear_to_decibels(volume))
+            .panning(Panning(panning));
+        if bus == BusId::Voice {
+            self.mixer.speak(data.duration().as_secs_f32());
+            self.apply();
+        }
+        let Some([music, sfx, voice]) = self.tracks.as_mut() else {
+            return;
+        };
+        let track = match bus {
+            BusId::Music => music,
+            BusId::Voice => voice,
+            BusId::Master | BusId::Sfx => sfx,
+        };
+        let _ = track.play(data);
     }
 }
 
@@ -53,13 +158,17 @@ impl Handler for Audio {
     //   (`Module::init` never ran or failed) are silently no-ops rather
     //   than reported nowhere useful.
     fn handle(&mut self, envelope: &Envelope) {
+        if let Some(dt) = read_tick_dt(envelope) {
+            self.start();
+            if self.mixer.tick(dt) {
+                self.apply();
+            }
+            return;
+        }
         let Some(command) = Command::decode(&envelope.topic, &envelope.payload)
             .ok()
             .flatten()
         else {
-            return;
-        };
-        let Some(manager) = self.manager.as_mut() else {
             return;
         };
         match command {
@@ -68,22 +177,49 @@ impl Handler for Audio {
                     self.sounds.insert(load.id, data);
                 }
             }
-            Command::PlaySound(play) => {
-                if let Some(data) = self.sounds.get(&play.id) {
-                    let data = data.clone().volume(linear_to_decibels(play.volume));
-                    let _ = manager.play(data);
+            Command::PlaySound(play) => self.play(play.id, BusId::Sfx, play.volume, 0.0),
+            Command::PlayOn(play) => {
+                if let Some(bus) = BusId::parse(play.bus) {
+                    self.play(play.id, bus, play.volume, 0.0);
                 }
             }
+            Command::PlayAt(play) => {
+                let (nearness, side) = spatial(self.listener, (play.x, play.y), play.range);
+                if nearness > 0.0 {
+                    self.play(play.id, BusId::Sfx, play.volume * nearness, side);
+                }
+            }
+            Command::SetListener(at) => self.listener = (at.x, at.y),
+            Command::SetBus(set) => {
+                // A change must not be overwritten by the saved settings.
+                self.start();
+                let Some(id) = BusId::parse(set.bus) else {
+                    return;
+                };
+                self.mixer.set(id, set.volume, set.muted);
+                self.apply();
+                self.announce(id);
+                self.publish(&Save {
+                    bytes: self.mixer.save().as_bytes(),
+                });
+            }
+            Command::Duck(duck) => {
+                self.mixer.duck(duck.level, duck.seconds);
+                self.apply();
+            }
             Command::PlayMusic(play) => {
-                if let Some(data) = self.sounds.get(&play.id) {
-                    if let Some(mut previous) = self.music.take() {
-                        previous.stop(Tween::default());
-                    }
-                    let data = data
-                        .clone()
-                        .loop_region(..)
-                        .volume(linear_to_decibels(play.volume));
-                    if let Ok(handle) = manager.play(data) {
+                let Some(data) = self.sounds.get(&play.id) else {
+                    return;
+                };
+                if let Some(mut previous) = self.music.take() {
+                    previous.stop(Tween::default());
+                }
+                let data = data
+                    .clone()
+                    .loop_region(..)
+                    .volume(linear_to_decibels(play.volume));
+                if let Some([music, ..]) = self.tracks.as_mut() {
+                    if let Ok(handle) = music.play(data) {
                         self.music = Some(handle);
                     }
                 }
@@ -104,7 +240,7 @@ impl Handler for Audio {
 
 impl Module for Audio {
     fn name(&self) -> &str {
-        "audio"
+        NAME
     }
 
     /// Opens the default output device.
@@ -115,9 +251,18 @@ impl Module for Audio {
     ///   from.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         ctx.subscribe("audio/*");
-        let manager =
+        ctx.subscribe("core/tick");
+        self.bus = ctx.get_service::<Bus>().cloned();
+        self.registry = ctx.get_service::<Registry>().cloned();
+        let mut manager =
             kira::AudioManager::<kira::DefaultBackend>::new(kira::AudioManagerSettings::default())
                 .map_err(|e| e.to_string())?;
+        let mut track = || {
+            manager
+                .add_sub_track(TrackBuilder::new())
+                .map_err(|e| e.to_string())
+        };
+        self.tracks = Some([track()?, track()?, track()?]);
         self.manager = Some(manager);
         Ok(())
     }
