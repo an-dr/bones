@@ -70,6 +70,8 @@ A script implements one with [`bones.behaviour`](../../bones-module-lua/README.m
 
 **Arbitration.** The velocity proposal with the highest priority wins each tick; a tie goes to the behaviour that ran first, and `Behaviour::priority` sets the run order. The built-in movement proposes at negative priorities (`flee` -10, `chase` -20, `patrol` -30), so a game's proposal at `0` or above overrides it. `hurt`, `attack`, and `death` hold the entity: proposals are ignored while one lasts. An entity with a behaviour that `moves` is stopped whenever nothing is proposed.
 
+**Inspecting.** `{"inspect": id}` sent to `gameplay` answers an entity's mode, health, and behaviours in tick order, each with what its `Behaviour::inspect` returns; a state machine names its state. The [inspector](../inspector/README.md) asks it.
+
 ## State machines
 
 `state_machine` writes an enemy, a door, or a boss as data. This one notices its target, warns, charges, and rests:
