@@ -78,6 +78,10 @@ bones-kernel-launch = { path = "./bones-kernel-launch", optional = true }
 bones-kernel-watch = { path = "./bones-kernel-watch", optional = true }
 bones-kernel-consent = { path = "./bones-kernel-consent", optional = true }
 
+[[example]]
+name = "platformer"
+required-features = ["area", "game-input", "devtools"]
+
 [dev-dependencies]
 # tests/game_extensions.rs extends the engine from outside its crates.
 serde = { version = "1", features = ["derive"] }
