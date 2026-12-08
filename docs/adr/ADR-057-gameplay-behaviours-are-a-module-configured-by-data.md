@@ -1,5 +1,7 @@
 # ADR-057: Gameplay behaviours are a module configured by data
 
+Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-062](ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), and [ADR-063](ADR-063-characters-are-moved-by-a-built-in-controller.md).
+
 ## Problem
 
 game-core simulates bodies but knows nothing of health, rewards, or enemies (ADR-019). Every game therefore writes the same behaviours again: an enemy that walks toward the player, winds up an attack that lands partway through its animation, takes a few hits, drops a reward, and plays a death before it disappears. Written in each level or each guest, the code is repeated per level and per game, and an area that should be data has to be a program.

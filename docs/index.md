@@ -14,7 +14,7 @@ Map of the documentation in this repository.
 - `design/` — behaviour contracts for one subsystem: semantics, guarantees, state machines. Never exact signatures or file layout.
 - `adr/` — decisions with rationale. Immutable; superseded by later ADRs, never edited.
 - `contributing/` — how to build, test, and release the repository.
-- [roadmap.md](roadmap.md) — remaining work only; completed work is deleted rather than checked off. A large entry may keep its detailed plan beside it, such as [roadmap-game-engine-extensibility.md](roadmap-game-engine-extensibility.md).
+- [roadmap.md](roadmap.md) — remaining work only; completed work is deleted rather than checked off. A large entry may keep its detailed plan beside it.
 
 The altitude test: **an ordinary refactoring must not require a documentation update.** Documentation changes when observable behaviour, a contract, or a component boundary changes — not when code moves, splits, or is renamed. A page that needs editing during refactorings is written too low; raise it rather than maintain it.
 

@@ -60,9 +60,10 @@ The bus carries *behavior*; **services** carry in-process plumbing that must not
 | Service | Provider | Consumers | Carries |
 | --- | --- | --- | --- |
 | window-surface | platform (kernel infrastructure), via `Kernel::build` | renderer, web | `sdl3::video::Window` |
-| bus | kernel infrastructure, via `Kernel::build` | game-core, game-ui, gameplay, area | `bus::Bus` |
-| game components | game-core | area and native game modules | Shared named JSON components with optional validated native values |
-| draw-target | renderer, via its own `init` | ui, game-ui | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
+| bus | kernel infrastructure, via `Kernel::build` | game-core, actions, effects, game-ui, gameplay, area, states, inspector | `bus::Bus` |
+| game components | game-core | gameplay, area, inspector, and native game modules | Shared named JSON components with optional validated native values |
+| game queries | game-core | gameplay, inspector | Ray, rectangle, circle, and radius queries over colliders and map geometry (ADR-063) |
+| draw-target | renderer, via its own `init` | ui, game-ui, inspector | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
 | ui | ui, via its own `init` | any native module showing widgets | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed |
 | window-control | platform (kernel infrastructure), via `Kernel::build` | instance | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035) |
 | frame-control | kernel infrastructure, via `Kernel::build` | devtools | `FrameControl`: pause the simulation, resume it, or step it a number of frames at the fixed tick period |
