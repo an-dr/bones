@@ -1,7 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use ab_glyph::FontRef;
 use bones_messages::gfx::Command;
+use bones_messages::gfx::SetView;
 use sdl3::image::LoadTexture;
 use sdl3::pixels::{Color, FColor, PixelFormat};
 use sdl3::rect::Rect;
@@ -9,7 +10,9 @@ use sdl3::render::{Canvas, FPoint, FRect, Texture, TextureCreator, Vertex};
 use sdl3::video::{Window, WindowContext};
 
 use crate::circle_geometry::{circle_fill_lines, circle_outline_points};
+use crate::pass::{passes, Pass};
 use crate::retained_draw::RetainedDraw;
+use crate::screen::Screen;
 use crate::text_alignment::aligned_text_x;
 use crate::text_rasterizer::rasterize_text;
 use bones_kernel_infra::draw_target::UiMesh;
@@ -43,6 +46,8 @@ pub(crate) struct Inner {
     // viewport for the scene), retained like `clear_color` — last writer
     // wins. Defaults to an identity transform.
     camera: (f32, f32, f32),
+    // Further viewports, and the main one's rectangle, `gfx/set-view`.
+    views: BTreeMap<u8, SetView>,
     // The window's size at construction (`Kernel::window(...)`/`bones.toml`)
     // — every `gfx/*` coordinate stays expressed in this fixed logical
     // space forever after, regardless of `gfx::SetDisplay` resizing the
@@ -78,6 +83,7 @@ impl Inner {
             retained_draws: HashMap::new(),
             sender_order: Vec::new(),
             camera: (0.0, 0.0, 1.0),
+            views: BTreeMap::new(),
             reference_size,
             font,
         }
@@ -110,6 +116,13 @@ impl Inner {
             }
             Command::DrawSprite(draw) => {
                 push_pending_draw(&mut self.pending_draws, sender, RetainedDraw::Sprite(draw));
+            }
+            Command::SetView(view) => {
+                if view.w == 0 || view.h == 0 {
+                    self.views.remove(&view.view);
+                } else {
+                    self.views.insert(view.view, view);
+                }
             }
             Command::SetCamera(camera) => {
                 self.camera = (camera.x, camera.y, camera.zoom);
@@ -213,196 +226,233 @@ impl Inner {
         let ui_scale_x = win_w as f32 / ref_w as f32;
         let ui_scale_y = win_h as f32 / ref_h as f32;
 
-        let (camera_x, camera_y, zoom) = self.camera;
+        self.canvas.set_blend_mode(sdl3::render::BlendMode::Blend);
+        let window = Screen {
+            scale: game_scale,
+            offset: (game_offset_x, game_offset_y),
+            stretch: (ui_scale_x, ui_scale_y),
+        };
+        if self.views.is_empty() {
+            let pass = passes(self.camera, [])[0];
+            for draw in &ordered {
+                self.draw(draw, &pass, &window)?;
+            }
+            return Ok(());
+        }
+        // Each view draws the world; what is fixed to the window goes on
+        // top, once.
+        let views = passes(self.camera, self.views.values());
+        for pass in &views {
+            let clip = pass.rect.map(|(x, y, w, h)| {
+                screen_rect(
+                    window.place(x as f32, y as f32),
+                    window.place((x + w) as f32, (y + h) as f32),
+                )
+            });
+            self.canvas.set_clip_rect(clip);
+            if let (true, Some(rect), Some(color)) = (pass.clear, clip, self.clear_color) {
+                self.canvas.set_draw_color(color);
+                self.canvas.fill_rect(rect).map_err(|e| e.to_string())?;
+            }
+            for draw in ordered.iter().filter(|draw| !draw.screen_space()) {
+                self.draw(draw, pass, &window)?;
+            }
+        }
+        self.canvas.set_clip_rect(None);
+        for draw in ordered.iter().filter(|draw| draw.screen_space()) {
+            self.draw(draw, &views[0], &window)?;
+        }
+        Ok(())
+    }
+
+    /// Draws one retained command through a pass's camera.
+    fn draw(&mut self, draw: &RetainedDraw, pass: &Pass, window: &Screen) -> Result<(), String> {
+        let (camera_x, camera_y, zoom) = pass.camera;
+        let (left, top) = pass.rect.map_or((0, 0), |(x, y, ..)| (x, y));
         let to_screen = |x: i32, y: i32| -> (i32, i32) {
-            let logical_x = (x as f32 - camera_x) * zoom;
-            let logical_y = (y as f32 - camera_y) * zoom;
-            (
-                (logical_x * game_scale + game_offset_x).round() as i32,
-                (logical_y * game_scale + game_offset_y).round() as i32,
+            window.place(
+                (x as f32 - camera_x) * zoom + left as f32,
+                (y as f32 - camera_y) * zoom + top as f32,
             )
         };
-        let world_scale = zoom * game_scale;
-        self.canvas.set_blend_mode(sdl3::render::BlendMode::Blend);
-        for draw in &ordered {
-            match draw {
-                RetainedDraw::Sprite(draw) => {
-                    let texture = self
-                        .textures
-                        .get_mut(&draw.id)
-                        .ok_or_else(|| format!("unknown sprite id {}", draw.id))?;
-                    let (tint_r, tint_g, tint_b, tint_a) = draw.tint;
-                    texture.set_color_mod(tint_r, tint_g, tint_b);
-                    texture.set_alpha_mod(tint_a);
+        let world_scale = zoom * window.scale;
+        let (ui_scale_x, ui_scale_y) = window.stretch;
+        match draw {
+            RetainedDraw::Sprite(draw) => {
+                let texture = self
+                    .textures
+                    .get_mut(&draw.id)
+                    .ok_or_else(|| format!("unknown sprite id {}", draw.id))?;
+                let (tint_r, tint_g, tint_b, tint_a) = draw.tint;
+                texture.set_color_mod(tint_r, tint_g, tint_b);
+                texture.set_alpha_mod(tint_a);
 
-                    let src = inset_source(draw.src_x, draw.src_y, draw.src_w, draw.src_h);
-                    let dst = screen_rect(
-                        to_screen(draw.dst_x, draw.dst_y),
-                        to_screen(
-                            draw.dst_x + draw.dst_w as i32,
-                            draw.dst_y + draw.dst_h as i32,
-                        ),
-                    );
-                    self.canvas
-                        .copy_ex(
-                            texture,
-                            src,
-                            dst,
-                            draw.angle as f64,
-                            None::<FPoint>,
-                            draw.flip_h,
-                            draw.flip_v,
-                        )
-                        .map_err(|e| e.to_string())?;
-                }
-                RetainedDraw::Rect(draw) => {
-                    let (r, g, b, a) = draw.color;
-                    self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
-                    // `screen_space` draws bypass the camera transform and
-                    // the game's letterboxed scale entirely, stretching to
-                    // fill the window instead — see `ui_scale_x`/`ui_scale_y`
-                    // above — for HUD/menu content that must stay anchored
-                    // to the actual window as the camera pans or the window
-                    // resizes.
-                    let (screen_x, screen_y, scale_x, scale_y) = if draw.screen_space {
-                        (
-                            (draw.x as f32 * ui_scale_x).round() as i32,
-                            (draw.y as f32 * ui_scale_y).round() as i32,
-                            ui_scale_x,
-                            ui_scale_y,
-                        )
-                    } else {
-                        let (x, y) = to_screen(draw.x, draw.y);
-                        (x, y, world_scale, world_scale)
-                    };
-                    let screen_w = (draw.w as f32 * scale_x).round().max(0.0) as u32;
-                    let screen_h = (draw.h as f32 * scale_y).round().max(0.0) as u32;
-                    let rect = Rect::new(screen_x, screen_y, screen_w, screen_h);
-                    let result = if draw.filled {
-                        self.canvas.fill_rect(rect)
-                    } else {
-                        self.canvas.draw_rect(rect)
-                    };
-                    result.map_err(|e| e.to_string())?;
-                }
-                RetainedDraw::Line(draw) => {
-                    let (r, g, b, a) = draw.color;
-                    self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
-                    let (x1, y1) = to_screen(draw.x1, draw.y1);
-                    let (x2, y2) = to_screen(draw.x2, draw.y2);
-                    self.canvas
-                        .draw_line(
-                            FPoint::new(x1 as f32, y1 as f32),
-                            FPoint::new(x2 as f32, y2 as f32),
-                        )
-                        .map_err(|e| e.to_string())?;
-                }
-                RetainedDraw::Circle(draw) => {
-                    let (r, g, b, a) = draw.color;
-                    self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
-                    let (cx, cy) = to_screen(draw.x, draw.y);
-                    let radius = (draw.radius as f32 * world_scale).round().max(0.0) as i32;
-                    if draw.filled {
-                        for (p1, p2) in circle_fill_lines(cx, cy, radius) {
-                            self.canvas.draw_line(p1, p2).map_err(|e| e.to_string())?;
-                        }
-                    } else {
-                        let points = circle_outline_points(cx, cy, radius);
-                        self.canvas
-                            .draw_points(points.as_slice())
-                            .map_err(|e| e.to_string())?;
-                    }
-                }
-                RetainedDraw::Triangle(draw) => {
-                    let (r, g, b, a) = draw.color;
-                    let color = FColor {
-                        r: r as f32 / 255.0,
-                        g: g as f32 / 255.0,
-                        b: b as f32 / 255.0,
-                        a: a as f32 / 255.0,
-                    };
-                    let (x1, y1) = to_screen(draw.x1, draw.y1);
-                    let (x2, y2) = to_screen(draw.x2, draw.y2);
-                    let (x3, y3) = to_screen(draw.x3, draw.y3);
-                    let points = [
+                let src = inset_source(draw.src_x, draw.src_y, draw.src_w, draw.src_h);
+                let dst = screen_rect(
+                    to_screen(draw.dst_x, draw.dst_y),
+                    to_screen(
+                        draw.dst_x + draw.dst_w as i32,
+                        draw.dst_y + draw.dst_h as i32,
+                    ),
+                );
+                self.canvas
+                    .copy_ex(
+                        texture,
+                        src,
+                        dst,
+                        draw.angle as f64,
+                        None::<FPoint>,
+                        draw.flip_h,
+                        draw.flip_v,
+                    )
+                    .map_err(|e| e.to_string())?;
+            }
+            RetainedDraw::Rect(draw) => {
+                let (r, g, b, a) = draw.color;
+                self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
+                // `screen_space` draws bypass the camera transform and
+                // the game's letterboxed scale entirely, stretching to
+                // fill the window instead — see `ui_scale_x`/`ui_scale_y`
+                // above — for HUD/menu content that must stay anchored
+                // to the actual window as the camera pans or the window
+                // resizes.
+                let (screen_x, screen_y, scale_x, scale_y) = if draw.screen_space {
+                    (
+                        (draw.x as f32 * ui_scale_x).round() as i32,
+                        (draw.y as f32 * ui_scale_y).round() as i32,
+                        ui_scale_x,
+                        ui_scale_y,
+                    )
+                } else {
+                    let (x, y) = to_screen(draw.x, draw.y);
+                    (x, y, world_scale, world_scale)
+                };
+                let screen_w = (draw.w as f32 * scale_x).round().max(0.0) as u32;
+                let screen_h = (draw.h as f32 * scale_y).round().max(0.0) as u32;
+                let rect = Rect::new(screen_x, screen_y, screen_w, screen_h);
+                let result = if draw.filled {
+                    self.canvas.fill_rect(rect)
+                } else {
+                    self.canvas.draw_rect(rect)
+                };
+                result.map_err(|e| e.to_string())?;
+            }
+            RetainedDraw::Line(draw) => {
+                let (r, g, b, a) = draw.color;
+                self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
+                let (x1, y1) = to_screen(draw.x1, draw.y1);
+                let (x2, y2) = to_screen(draw.x2, draw.y2);
+                self.canvas
+                    .draw_line(
                         FPoint::new(x1 as f32, y1 as f32),
                         FPoint::new(x2 as f32, y2 as f32),
-                        FPoint::new(x3 as f32, y3 as f32),
-                    ];
-                    if draw.filled {
-                        // No texture: `render_geometry` only needs
-                        // `tex_coord` when a texture is passed, so an
-                        // arbitrary placeholder is fine here.
-                        let vertices: Vec<Vertex> = points
-                            .iter()
-                            .map(|&position| Vertex {
-                                position,
-                                color,
-                                tex_coord: FPoint::new(0.0, 0.0),
-                            })
-                            .collect();
-                        self.canvas
-                            .render_geometry(&vertices, None, &[0u32, 1, 2][..])
-                            .map_err(|e| e.to_string())?;
-                    } else {
-                        self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
-                        for [start, end] in [
-                            [points[0], points[1]],
-                            [points[1], points[2]],
-                            [points[2], points[0]],
-                        ] {
-                            self.canvas
-                                .draw_line(start, end)
-                                .map_err(|e| e.to_string())?;
-                        }
+                    )
+                    .map_err(|e| e.to_string())?;
+            }
+            RetainedDraw::Circle(draw) => {
+                let (r, g, b, a) = draw.color;
+                self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
+                let (cx, cy) = to_screen(draw.x, draw.y);
+                let radius = (draw.radius as f32 * world_scale).round().max(0.0) as i32;
+                if draw.filled {
+                    for (p1, p2) in circle_fill_lines(cx, cy, radius) {
+                        self.canvas.draw_line(p1, p2).map_err(|e| e.to_string())?;
                     }
-                }
-                RetainedDraw::Text {
-                    text,
-                    x,
-                    y,
-                    size,
-                    color,
-                    screen_space,
-                    align,
-                    ..
-                } => {
-                    if text.is_empty() {
-                        continue;
-                    }
-                    let (width, height, rgba) =
-                        rasterize_text(&self.font, text, *size as f32, *color);
-                    let mut texture = self
-                        .texture_creator
-                        .create_texture_streaming(PixelFormat::RGBA32, width, height)
-                        .map_err(|e| e.to_string())?;
-                    texture.set_blend_mode(sdl3::render::BlendMode::Blend);
-                    texture
-                        .update(None, &rgba, width as usize * 4)
-                        .map_err(|e| e.to_string())?;
-
-                    let (anchor_x, screen_y, scale_x, scale_y) = if *screen_space {
-                        (
-                            (*x as f32 * ui_scale_x).round() as i32,
-                            (*y as f32 * ui_scale_y).round() as i32,
-                            ui_scale_x,
-                            ui_scale_y,
-                        )
-                    } else {
-                        let (sx, sy) = to_screen(*x, *y);
-                        (sx, sy, world_scale, world_scale)
-                    };
-                    let screen_w = (width as f32 * scale_x).round().max(0.0) as u32;
-                    let screen_h = (height as f32 * scale_y).round().max(0.0) as u32;
-                    let screen_x = aligned_text_x(anchor_x, screen_w, *align);
+                } else {
+                    let points = circle_outline_points(cx, cy, radius);
                     self.canvas
-                        .copy(
-                            &texture,
-                            None,
-                            Rect::new(screen_x, screen_y, screen_w, screen_h),
-                        )
+                        .draw_points(points.as_slice())
                         .map_err(|e| e.to_string())?;
                 }
+            }
+            RetainedDraw::Triangle(draw) => {
+                let (r, g, b, a) = draw.color;
+                let color = FColor {
+                    r: r as f32 / 255.0,
+                    g: g as f32 / 255.0,
+                    b: b as f32 / 255.0,
+                    a: a as f32 / 255.0,
+                };
+                let (x1, y1) = to_screen(draw.x1, draw.y1);
+                let (x2, y2) = to_screen(draw.x2, draw.y2);
+                let (x3, y3) = to_screen(draw.x3, draw.y3);
+                let points = [
+                    FPoint::new(x1 as f32, y1 as f32),
+                    FPoint::new(x2 as f32, y2 as f32),
+                    FPoint::new(x3 as f32, y3 as f32),
+                ];
+                if draw.filled {
+                    // No texture: `render_geometry` only needs
+                    // `tex_coord` when a texture is passed, so an
+                    // arbitrary placeholder is fine here.
+                    let vertices: Vec<Vertex> = points
+                        .iter()
+                        .map(|&position| Vertex {
+                            position,
+                            color,
+                            tex_coord: FPoint::new(0.0, 0.0),
+                        })
+                        .collect();
+                    self.canvas
+                        .render_geometry(&vertices, None, &[0u32, 1, 2][..])
+                        .map_err(|e| e.to_string())?;
+                } else {
+                    self.canvas.set_draw_color(Color::RGBA(r, g, b, a));
+                    for [start, end] in [
+                        [points[0], points[1]],
+                        [points[1], points[2]],
+                        [points[2], points[0]],
+                    ] {
+                        self.canvas
+                            .draw_line(start, end)
+                            .map_err(|e| e.to_string())?;
+                    }
+                }
+            }
+            RetainedDraw::Text {
+                text,
+                x,
+                y,
+                size,
+                color,
+                screen_space,
+                align,
+                ..
+            } => {
+                if text.is_empty() {
+                    return Ok(());
+                }
+                let (width, height, rgba) = rasterize_text(&self.font, text, *size as f32, *color);
+                let mut texture = self
+                    .texture_creator
+                    .create_texture_streaming(PixelFormat::RGBA32, width, height)
+                    .map_err(|e| e.to_string())?;
+                texture.set_blend_mode(sdl3::render::BlendMode::Blend);
+                texture
+                    .update(None, &rgba, width as usize * 4)
+                    .map_err(|e| e.to_string())?;
+
+                let (anchor_x, screen_y, scale_x, scale_y) = if *screen_space {
+                    (
+                        (*x as f32 * ui_scale_x).round() as i32,
+                        (*y as f32 * ui_scale_y).round() as i32,
+                        ui_scale_x,
+                        ui_scale_y,
+                    )
+                } else {
+                    let (sx, sy) = to_screen(*x, *y);
+                    (sx, sy, world_scale, world_scale)
+                };
+                let screen_w = (width as f32 * scale_x).round().max(0.0) as u32;
+                let screen_h = (height as f32 * scale_y).round().max(0.0) as u32;
+                let screen_x = aligned_text_x(anchor_x, screen_w, *align);
+                self.canvas
+                    .copy(
+                        &texture,
+                        None,
+                        Rect::new(screen_x, screen_y, screen_w, screen_h),
+                    )
+                    .map_err(|e| e.to_string())?;
             }
         }
         Ok(())
