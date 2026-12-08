@@ -3,6 +3,7 @@
 
 #![cfg(all(feature = "area", feature = "game-input"))]
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use bones_kernel::area::Areas;
@@ -11,21 +12,25 @@ use bones_kernel::game_engine::GameEngine;
 use bones_kernel::input_actions::InputActions;
 use bones_kernel::messages::game::Event;
 use bones_kernel::messages::game_core::EntityTransform;
-use bones_kernel::messages::input::{KeyDown, KeyUp};
+use bones_kernel::messages::input::{GamepadButtonDown, KeyDown, KeyUp};
 use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_kernel::{BuiltKernel, Kernel};
 
 const BINDINGS: &str = r#"{
-    "move_left": ["A"], "move_right": ["D"], "run": ["Left Shift"],
-    "jump": ["Space"], "dash": ["J"]
+    "move": {"left": ["A", "pad:DPadLeft"], "right": ["D", "pad:DPadRight"]},
+    "run": ["Left Shift"], "jump": ["Space"], "dash": ["J"]
 }"#;
 
 /// The player, the first entity the area loader spawns after its placements.
 const PLAYER: u32 = 100_005;
 
+/// In the two-player area: the placed second player, then the area's own.
+const SECOND: u32 = 100_005;
+const FIRST: u32 = 100_006;
+
 #[derive(Default)]
 struct Heard {
-    at: (f32, f32),
+    at: BTreeMap<u32, (f32, f32)>,
     events: Vec<String>,
 }
 
@@ -36,15 +41,17 @@ struct Game {
 }
 
 fn game() -> Game {
+    start("hills", InputActions::new(BINDINGS).unwrap())
+}
+
+fn start(area: &str, actions: InputActions) -> Game {
     let areas = Areas::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/examples/platformer/areas"
     ))
-    .start("hills");
+    .start(area);
     assert!(areas.check().iter().all(|(_, result)| result.is_ok()));
-    let engine = GameEngine::new()
-        .actions(InputActions::new(BINDINGS).unwrap())
-        .areas(areas);
+    let engine = GameEngine::new().actions(actions).areas(areas);
     let kernel = Kernel::new().game_engine(engine).build().unwrap();
     let heard = Arc::new(Mutex::new(Heard::default()));
     let sink = heard.clone();
@@ -54,8 +61,8 @@ fn game() -> Game {
         .register("listener", move |envelope: &Envelope| {
             let mut heard = sink.lock().unwrap();
             if let Ok(at) = EntityTransform::decode(&envelope.payload) {
-                if envelope.topic == EntityTransform::TOPIC && at.entity_id == PLAYER {
-                    heard.at = (at.x, at.y);
+                if envelope.topic == EntityTransform::TOPIC {
+                    heard.at.insert(at.entity_id, (at.x, at.y));
                 }
             }
             if envelope.topic == Event::TOPIC {
@@ -90,7 +97,12 @@ impl Game {
     }
 
     fn at(&self) -> (f32, f32) {
-        self.heard.lock().unwrap().at
+        self.of(PLAYER)
+    }
+
+    fn of(&self, entity: u32) -> (f32, f32) {
+        let heard = self.heard.lock().unwrap();
+        heard.at.get(&entity).copied().unwrap_or_default()
     }
 
     fn events(&self) -> Vec<String> {
@@ -158,4 +170,29 @@ fn a_jump_rises_higher_the_longer_the_key_is_held_and_a_dash_is_fast() {
         "dashed from {from} to {:?}",
         game.at()
     );
+}
+
+#[test]
+fn two_pads_move_two_players() {
+    let actions = InputActions::new(BINDINGS)
+        .unwrap()
+        .player(1, r#"{"device": "pad:1"}"#)
+        .unwrap()
+        .player(2, r#"{"device": "pad:2"}"#)
+        .unwrap();
+    let mut game = start("duo", actions);
+    game.frames(60);
+    let (first, second) = (game.of(FIRST).0, game.of(SECOND).0);
+    // Pads take their slots in the order they first speak.
+    game.send(&GamepadButtonDown {
+        id: 30,
+        button: "DPadLeft",
+    });
+    game.send(&GamepadButtonDown {
+        id: 12,
+        button: "DPadRight",
+    });
+    game.frames(20);
+    assert!(game.of(FIRST).0 < first - 20.0, "{:?}", game.of(FIRST));
+    assert!(game.of(SECOND).0 > second + 20.0, "{:?}", game.of(SECOND));
 }

@@ -1,0 +1,153 @@
+{
+  "api": 1,
+  "title": "Two players",
+  "spawn": [
+    -250,
+    150
+  ],
+  "gravity": 900,
+  "player": "hero",
+  "camera": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "zoom": 2.0,
+    "smoothing": 8.0
+  },
+  "sprites": {
+    "ground": {
+      "image": "ground.png"
+    },
+    "stone": {
+      "image": "stone.png"
+    },
+    "hill": {
+      "image": "hill.png"
+    },
+    "hero": {
+      "image": "hero.png"
+    }
+  },
+  "prefabs": {
+    "hero": {
+      "sprite": "hero",
+      "collider": [
+        6,
+        12
+      ],
+      "body": "kinematic",
+      "components": {
+        "character": {},
+        "run": {},
+        "jump": {},
+        "dash": {},
+        "controls": 1
+      }
+    },
+    "ground": {
+      "sprite": "ground",
+      "collider": [
+        400,
+        16
+      ],
+      "draw": [
+        800,
+        32
+      ]
+    },
+    "hill": {
+      "sprite": "hill",
+      "collider": [
+        64,
+        20
+      ],
+      "draw": [
+        128,
+        40
+      ],
+      "shape": "triangle"
+    },
+    "step": {
+      "sprite": "stone",
+      "collider": [
+        30,
+        3
+      ],
+      "draw": [
+        60,
+        6
+      ]
+    },
+    "ledge": {
+      "sprite": "stone",
+      "collider": [
+        40,
+        6
+      ],
+      "draw": [
+        80,
+        12
+      ]
+    },
+    "wall": {
+      "sprite": "stone",
+      "collider": [
+        10,
+        30
+      ],
+      "draw": [
+        20,
+        60
+      ]
+    }
+  },
+  "entities": [
+    {
+      "prefab": "ground",
+      "at": [
+        0,
+        200
+      ]
+    },
+    {
+      "prefab": "hill",
+      "at": [
+        -100,
+        164
+      ]
+    },
+    {
+      "prefab": "step",
+      "at": [
+        30,
+        181
+      ]
+    },
+    {
+      "prefab": "ledge",
+      "at": [
+        140,
+        140
+      ]
+    },
+    {
+      "prefab": "wall",
+      "at": [
+        260,
+        154
+      ]
+    },
+    {
+      "prefab": "hero",
+      "at": [
+        -340,
+        150
+      ],
+      "name": "second",
+      "components": {
+        "controls": 2
+      }
+    }
+  ]
+}
