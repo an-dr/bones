@@ -62,7 +62,7 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
 - **`hearing`** is how far the area's sounds carry from the middle of the camera, in world units; `0`, the default, plays them in full wherever they happen.
 - **`map`** is a Tiled map and the image for each tileset it names; `extrude: [tile, pad]` pads tiles against seams.
 - **`sprites`** are whole images (`image`, optionally `frames`, `fps`, `loop`), a sprite-sheet animation (`sheet`, `animation`, `feet`), or an asset-pack entry (`pack`, `asset`, `animation`).
-- **`prefabs`** are entity templates: `sprite`, `collider` half extents, its `shape` (`rect`, or `triangle` for a hill characters walk over), `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
+- **`prefabs`** are entity templates: `save`, the components a save slot keeps, `sprite`, `collider` half extents, its `shape` (`rect`, or `triangle` for a hill characters walk over), `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
 - **`entities`** are placed at load: a `prefab`, a position, and optionally a `name`, a `collider`, and an `actor` merged over the prefab's.
 - **`sounds`** name sound files; **`music`** loops one of them while the area is loaded. A prefab's `sounds` plays one at a gameplay state, such as `{"hurt": "squish"}`.
 - **`triggers`** are named regions. When the followed entity enters or leaves one, the module publishes `area/entered` or `area/exited`. With `load`, entering loads that area: a door. With `confine`, the camera stays inside the region while the followed entity is in it. With `once`, it fires only once, ever.
@@ -74,7 +74,9 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
 
 **Projectiles.** For each `gameplay/projectile` whose `kind` names a prefab, the module spawns that prefab moving with the shot and removes it at `gameplay/projectile-end`.
 
-**Saved flags.** Each area keeps flags that outlive the area and the session. A script sets one with `area/set-flag` (an empty value clears it). Taken `once` pickups and spent `once` triggers set their own. The module saves every area's flags through the persistence module and sends the loaded area's flags as `area/flags` on the tick after a load, once the area's script has subscribed, and after each change.
+**Saved flags.** Each area keeps flags that outlive the area and the session. A script sets one with `area/set-flag` (an empty value clears it). Taken `once` pickups and spent `once` triggers set their own. The module saves every area's flags through the persistence module and sends the loaded area's flags as `area/flags` on the tick after a load, once the area's script has subscribed, and after each change. `area/clear-flags` forgets them all, for a new game.
+
+**Save slots.** `area/save-slot {slot, data}` keeps the loaded area, where the followed entity stands, every area's flags, the components a prefab lists in `save` (such as `"save": ["health", "inventory"]`) for each named placement, and the owner's own `data`. `area/load-slot` restores the flags, loads the area, sets the saved components, moves the module's own player, and answers `area/slot-loaded` with the position and `data`, so a game that owns its player puts it back itself. `area/clear-slot` empties one. `area/slots` lists the filled slots as JSON, on the first frame and after each change, which is all a menu needs ([slots example](../../examples/slots.rs)). Slots persist with the flags; a save written before slots existed still reads.
 
 Paths are relative to the area folder, or `assets:<path>` in the shared assets. Absolute paths and `..` are refused. A death drops an entity's collider and keeps its components; `gone` removes it and its attached children.
 
@@ -103,7 +105,7 @@ What a script, or any other owner, may do to the loaded area. These topics are t
 | `area/set-flag`   | in        | set or clear one of the loaded area's saved flags |
 | `area/flags`      | out       | the loaded area's saved flags, as a JSON object   |
 
-`area/load`, `unload`, `loaded`, and `unloaded` belong to the application. Field layouts are in [wire-format.md](../../../../wit/wire-format.md#area).
+`area/load`, `unload`, `loaded`, `unloaded`, `clear-flags`, and the save slot topics belong to the application. Field layouts are in [wire-format.md](../../../../wit/wire-format.md#area).
 
 ## Scripts
 
