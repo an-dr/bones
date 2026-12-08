@@ -103,6 +103,18 @@ fn mouse_button_down_becomes_an_input_mouse_down_envelope() {
 }
 
 #[test]
+fn typed_characters_become_input_text() {
+    let event = Event::TextInput {
+        timestamp: 0,
+        window_id: 0,
+        text: "Ada".into(),
+    };
+    let envelope = translate_event(&event, "platform").expect("should translate");
+    assert_eq!(envelope.topic, "input/text");
+    assert_eq!(envelope.payload, b"Ada");
+}
+
+#[test]
 fn mouse_wheel_normalizes_flipped_direction() {
     let normal = Event::MouseWheel {
         timestamp: 0,

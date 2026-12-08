@@ -61,8 +61,8 @@ impl Platform {
             .map_err(|e| e.to_string())?;
         // Started unconditionally, before the window can be handed away via
         // `take_window` — text input has no per-window "focused a text
-        // field" signal yet, so this just keeps `Event::TextInput` flowing
-        // for whichever layer (ui) wants to consume it. TODO: gate on focus
+        // field" signal yet, so this just keeps `input/text` flowing for
+        // whichever module wants to consume it. TODO: gate on focus
         // once one exists, for IME/mobile-keyboard hygiene.
         video.text_input().start(&window);
         let events = sdl.event_pump().map_err(|e| e.to_string())?;
@@ -342,6 +342,10 @@ fn translate_event(event: &sdl3::event::Event, sender: &str) -> Option<Envelope>
             let key = key.to_string();
             (KeyUp::TOPIC, KeyUp { key: &key }.encode())
         }
+        sdl3::event::Event::TextInput { text, .. } => (
+            bones_messages::input::Text::TOPIC,
+            bones_messages::input::Text { text }.encode(),
+        ),
         sdl3::event::Event::MouseMotion {
             x, y, xrel, yrel, ..
         } => (
