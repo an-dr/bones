@@ -183,6 +183,14 @@ Freezes effects and particles, or holds sound effects and voices; music plays on
 | --- | --- |
 | `paused` | `bool` |
 
+### `inspector/overlay`
+
+Shows or hides the inspector's overlay describing the entity under the cursor.
+
+| Field | Type |
+| --- | --- |
+| `on` | `bool` |
+
 ### `input/text`
 
 Characters the player typed, as the keyboard layout and input method make them.

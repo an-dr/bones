@@ -23,6 +23,7 @@ pub mod gfx;
 #[cfg(feature = "guest")]
 pub mod guest;
 pub mod input;
+pub mod inspector;
 pub mod install;
 pub mod instance;
 #[cfg(feature = "json")]

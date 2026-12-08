@@ -54,6 +54,8 @@ states/reset 017374617274 pauses=1;name=start
 
 states/pop 7061757365 name=pause
 
+inspector/overlay 01 on=true
+
 states/entered 7061757365 name=pause
 
 states/exited 7061757365 name=pause

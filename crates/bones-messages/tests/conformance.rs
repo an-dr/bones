@@ -199,6 +199,7 @@ fn vectors() -> Vec<Vector> {
             "pauses=1;name=start",
         ),
         vector(&bones_messages::states::Pop { name: "pause" }, "name=pause"),
+        vector(&bones_messages::inspector::Overlay { on: true }, "on=true"),
         vector(
             &bones_messages::states::Entered { name: "pause" },
             "name=pause",
