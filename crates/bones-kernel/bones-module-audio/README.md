@@ -5,4 +5,8 @@ Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018
 - Behaviour — the effect/music split, the volume convention, and why failures are silent: [docs/design/audio.md](../../../docs/design/audio.md).
 - Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
 
+- **Buses.** `master`, `music`, `sfx`, and `voice`. `audio/set-bus` sets a bus's volume and mute; the module saves them through persistence, restores them at the next start, and announces each as `audio/bus`, which is all a settings screen needs ([settings example](../examples/settings.rs)).
+- **Places.** `audio/play-at` plays a sound from a point in the world, fading to nothing at its range and panned to its side of the listener, which `audio/set-listener` moves; the game engine moves it with the camera.
+- **Ducking.** The music drops while anything plays on the `voice` bus (`audio/play-on`), or for as long as `audio/duck` asks.
+
 Compiled in by default, registered only when the composition asks for it: not every deployment target has a working audio device. Implementation notes are in the source doc comments — the linear-amplitude to decibel conversion has its own module.
