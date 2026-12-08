@@ -1,0 +1,161 @@
+//! The platformer example played headlessly: its area and nothing but key
+//! presses.
+
+#![cfg(all(feature = "area", feature = "game-input"))]
+
+use std::sync::{Arc, Mutex};
+
+use bones_kernel::area::Areas;
+use bones_kernel::bus::{Endpoint, Envelope};
+use bones_kernel::game_engine::GameEngine;
+use bones_kernel::input_actions::InputActions;
+use bones_kernel::messages::game::Event;
+use bones_kernel::messages::game_core::EntityTransform;
+use bones_kernel::messages::input::{KeyDown, KeyUp};
+use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
+use bones_kernel::{BuiltKernel, Kernel};
+
+const BINDINGS: &str = r#"{
+    "move_left": ["A"], "move_right": ["D"], "run": ["Left Shift"],
+    "jump": ["Space"], "dash": ["J"]
+}"#;
+
+/// The player, the first entity the area loader spawns after its placements.
+const PLAYER: u32 = 100_005;
+
+#[derive(Default)]
+struct Heard {
+    at: (f32, f32),
+    events: Vec<String>,
+}
+
+struct Game {
+    kernel: BuiltKernel,
+    heard: Arc<Mutex<Heard>>,
+    _listener: Endpoint,
+}
+
+fn game() -> Game {
+    let areas = Areas::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/examples/platformer/areas"
+    ))
+    .start("hills");
+    assert!(areas.check().iter().all(|(_, result)| result.is_ok()));
+    let engine = GameEngine::new()
+        .actions(InputActions::new(BINDINGS).unwrap())
+        .areas(areas);
+    let kernel = Kernel::new().game_engine(engine).build().unwrap();
+    let heard = Arc::new(Mutex::new(Heard::default()));
+    let sink = heard.clone();
+    let listener = kernel
+        .runner
+        .bus()
+        .register("listener", move |envelope: &Envelope| {
+            let mut heard = sink.lock().unwrap();
+            if let Ok(at) = EntityTransform::decode(&envelope.payload) {
+                if envelope.topic == EntityTransform::TOPIC && at.entity_id == PLAYER {
+                    heard.at = (at.x, at.y);
+                }
+            }
+            if envelope.topic == Event::TOPIC {
+                if let Ok(event) = Event::decode(&envelope.payload) {
+                    heard.events.push(event.name.to_string());
+                }
+            }
+        });
+    listener.subscribe(EntityTransform::TOPIC);
+    listener.subscribe(Event::TOPIC);
+    Game {
+        kernel,
+        heard,
+        _listener: listener,
+    }
+}
+
+impl Game {
+    fn send<M: EncodeMessage + Message>(&self, message: &M) {
+        self.kernel.runner.bus().publish(Envelope {
+            topic: M::TOPIC.into(),
+            sender: "test".into(),
+            correlation: None,
+            payload: message.encode(),
+        });
+    }
+
+    fn frames(&mut self, count: usize) {
+        for _ in 0..count {
+            self.kernel.step(1.0 / 60.0);
+        }
+    }
+
+    fn at(&self) -> (f32, f32) {
+        self.heard.lock().unwrap().at
+    }
+
+    fn events(&self) -> Vec<String> {
+        std::mem::take(&mut self.heard.lock().unwrap().events)
+    }
+}
+
+/// Standing on the ground: its top is at 184 and the player is 24 tall.
+const STANDING: f32 = 172.0;
+
+fn near(actual: f32, expected: f32) -> bool {
+    (actual - expected).abs() < 0.5
+}
+
+#[test]
+fn the_player_falls_walks_over_the_hill_and_stops_at_the_wall() {
+    let mut game = game();
+    game.frames(60);
+    assert!(near(game.at().1, STANDING), "landed at {:?}", game.at());
+    assert!(game.events().contains(&"character.landed".to_string()));
+
+    game.send(&KeyDown { key: "D" });
+    let mut highest = STANDING;
+    while game.at().0 < -20.0 {
+        game.frames(1);
+        highest = highest.min(game.at().1);
+    }
+    assert!(highest < STANDING - 30.0, "went over the hill: {highest}");
+    game.frames(300);
+    assert!(
+        near(game.at().0, 244.0),
+        "against the wall: {:?}",
+        game.at()
+    );
+    assert!(game.events().contains(&"character.hit_wall".to_string()));
+}
+
+#[test]
+fn a_jump_rises_higher_the_longer_the_key_is_held_and_a_dash_is_fast() {
+    let mut game = game();
+    game.frames(60);
+    let height = |game: &mut Game, held: usize| {
+        game.send(&KeyDown { key: "Space" });
+        let mut top = STANDING;
+        for frame in 0..80 {
+            if frame == held {
+                game.send(&KeyUp { key: "Space" });
+            }
+            game.frames(1);
+            top = top.min(game.at().1);
+        }
+        assert!(near(game.at().1, STANDING), "back down: {:?}", game.at());
+        STANDING - top
+    };
+    let tap = height(&mut game, 3);
+    let held = height(&mut game, 70);
+    assert!(held > 45.0 && tap < held * 0.7, "tap {tap}, held {held}");
+    assert!(game.events().contains(&"character.jumped".to_string()));
+
+    let from = game.at().0;
+    game.send(&KeyDown { key: "J" });
+    game.frames(12);
+    assert!(
+        game.at().0 - from > 50.0,
+        "dashed from {from} to {:?}",
+        game.at()
+    );
+}
