@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use bones_game_engine_components::{ComponentService, QueryService, QueryShape};
 use bones_messages::game_core::{EntityOp, EntityOpMessage};
 use bones_messages::{EncodeMessage, Message};
@@ -64,24 +66,36 @@ impl BehaviourCtx<'_> {
         });
     }
 
+    /// An action's name as this entity hears it: one with the `controls`
+    /// component hears that local player's, `p<number>:<name>`.
+    fn own_action<'n>(&self, name: &'n str) -> Cow<'n, str> {
+        match self
+            .component(self.entity, "controls")
+            .and_then(|player| player.as_u64())
+        {
+            Some(player) => format!("p{player}:{name}").into(),
+            None => name.into(),
+        }
+    }
+
     /// A two-way input action's vector, y down the screen.
     pub fn action_axis(&self, name: &str) -> (f32, f32) {
-        self.actions.axis(name)
+        self.actions.axis(&self.own_action(name))
     }
 
     /// Whether an input action is held.
     pub fn action_held(&self, name: &str) -> bool {
-        self.actions.held(name)
+        self.actions.held(&self.own_action(name))
     }
 
     /// Whether an input action went down since the last tick.
     pub fn action_pressed(&self, name: &str) -> bool {
-        self.actions.pressed(name)
+        self.actions.pressed(&self.own_action(name))
     }
 
     /// Whether an input action was let go since the last tick.
     pub fn action_released(&self, name: &str) -> bool {
-        self.actions.released(name)
+        self.actions.released(&self.own_action(name))
     }
 
     /// The world's gravity, down the screen.
