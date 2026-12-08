@@ -817,6 +817,14 @@ Attaches timers to an entity, replacing those this topic set before.
 | `entity_id` | `u32` | zero for none |
 | `spec` | `str-rest` | one timer, or an array of them, as JSON |
 
+### `gameplay/gravity`
+
+The world's gravity for characters, down the screen; zero is a world seen from above.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `y` | `f32` | world units per second squared |
+
 ### `gameplay/attack`
 
 One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.

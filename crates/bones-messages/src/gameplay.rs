@@ -456,5 +456,13 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// The world's gravity for characters, down the screen; `0` is a world
+    /// seen from above.
+    Gravity, "gameplay/gravity",
+    { /// World units per second squared.
+    y: f32, }
+);
+
 #[cfg(test)]
 mod tests;
