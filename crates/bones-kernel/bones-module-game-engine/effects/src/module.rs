@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
-use bones_messages::effects::{Fade, Particles, Play, ScriptEffect as ScriptRegistration, Stop};
+use bones_messages::effects::{
+    Fade, Particles, Pause, Play, ScriptEffect as ScriptRegistration, Stop,
+};
 use bones_messages::gfx::ClearDrawBatch;
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
@@ -24,6 +26,7 @@ pub struct Effects {
     factories: BTreeMap<String, EffectFactory>,
     active: BTreeMap<u32, Box<dyn Effect>>,
     phased: bool,
+    paused: bool,
     /// Reaches the owners of script effects.
     registry: Option<Registry>,
     /// Effects other endpoints implement, by name.
@@ -47,6 +50,7 @@ impl Default for Effects {
             factories,
             active: BTreeMap::new(),
             phased: false,
+            paused: false,
             registry: None,
             scripts: BTreeMap::new(),
             instances: 0,
@@ -170,6 +174,7 @@ impl Module for Effects {
             Particles::TOPIC,
             Play::TOPIC,
             Stop::TOPIC,
+            Pause::TOPIC,
             Phase::TOPIC,
             "core/tick",
         ] {
@@ -184,11 +189,15 @@ impl Handler for Effects {
         if envelope.topic == Phase::TOPIC {
             if let Ok(phase) = Phase::decode(&envelope.payload) {
                 self.phased = true;
-                self.active
-                    .retain(|_, effect| effect.phase() != phase.phase || effect.tick(phase.dt));
+                if !self.paused {
+                    self.active
+                        .retain(|_, effect| effect.phase() != phase.phase || effect.tick(phase.dt));
+                }
                 if phase.phase == PhaseKind::Presentation {
-                    self.particles.tick(phase.dt);
-                    self.fade.tick(phase.dt);
+                    if !self.paused {
+                        self.particles.tick(phase.dt);
+                        self.fade.tick(phase.dt);
+                    }
                     self.draw();
                     self.phased = false;
                 }
@@ -197,15 +206,22 @@ impl Handler for Effects {
         }
         if let Some(dt) = read_tick_dt(envelope) {
             if !self.phased {
-                self.particles.tick(dt);
-                self.fade.tick(dt);
-                self.active.retain(|_, effect| effect.tick(dt));
+                if !self.paused {
+                    self.particles.tick(dt);
+                    self.fade.tick(dt);
+                    self.active.retain(|_, effect| effect.tick(dt));
+                }
                 self.draw();
             }
             return;
         }
         let payload = envelope.payload.as_slice();
         match envelope.topic.as_str() {
+            Pause::TOPIC => {
+                if let Ok(pause) = Pause::decode(payload) {
+                    self.paused = pause.paused;
+                }
+            }
             Play::TOPIC => {
                 if let Ok(play) = Play::decode(payload) {
                     self.play(&play, &envelope.sender);
@@ -317,6 +333,34 @@ mod tests {
         ));
         effects.handle(&envelope(Stop::TOPIC, Stop { id: 1 }.encode()));
         assert!(effects.active.is_empty());
+    }
+
+    #[test]
+    fn paused_effects_hold_still() {
+        let mut effects = Effects::new();
+        effects
+            .effect("flash", Box::new(|| Box::new(Flash { ticks: 0 })))
+            .unwrap();
+        let mut send = |topic: &str, payload| {
+            effects.handle(&Envelope {
+                topic: topic.into(),
+                sender: "test".into(),
+                correlation: None,
+                payload,
+            });
+            effects.active.len()
+        };
+        let play = Play {
+            name: "flash",
+            id: 1,
+            params: "1",
+        };
+        let tick = bones_messages::tick::Tick { dt: 0.1 }.encode();
+        send(Play::TOPIC, play.encode());
+        send(Pause::TOPIC, Pause { paused: true }.encode());
+        assert_eq!(send("core/tick", tick.clone()), 1);
+        send(Pause::TOPIC, Pause { paused: false }.encode());
+        assert_eq!(send("core/tick", tick), 0);
     }
 
     #[test]

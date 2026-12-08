@@ -42,6 +42,8 @@ pub struct Audio {
     registry: Option<Registry>,
     /// Whether the saved settings have been read and announced.
     started: bool,
+    /// Whether effects and voices are held.
+    paused: bool,
 }
 
 impl Audio {
@@ -56,6 +58,7 @@ impl Audio {
             bus: None,
             registry: None,
             started: false,
+            paused: false,
         }
     }
 }
@@ -123,6 +126,20 @@ impl Audio {
         }
     }
 
+    /// Holds the effect and voice tracks, or lets them go on.
+    fn hold(&mut self, paused: bool) {
+        self.paused = paused;
+        if let Some([_, sfx, voice]) = self.tracks.as_mut() {
+            for track in [sfx, voice] {
+                if paused {
+                    track.pause(Tween::default());
+                } else {
+                    track.resume(Tween::default());
+                }
+            }
+        }
+    }
+
     fn play(&mut self, id: u32, bus: BusId, volume: f32, panning: f32) {
         let Some(data) = self.sounds.get(&id) else {
             return;
@@ -160,7 +177,8 @@ impl Handler for Audio {
     fn handle(&mut self, envelope: &Envelope) {
         if let Some(dt) = read_tick_dt(envelope) {
             self.start();
-            if self.mixer.tick(dt) {
+            // A held voice has not finished speaking.
+            if !self.paused && self.mixer.tick(dt) {
                 self.apply();
             }
             return;
@@ -203,6 +221,7 @@ impl Handler for Audio {
                     bytes: self.mixer.save().as_bytes(),
                 });
             }
+            Command::Pause(pause) => self.hold(pause.paused),
             Command::Duck(duck) => {
                 self.mixer.duck(duck.level, duck.seconds);
                 self.apply();
