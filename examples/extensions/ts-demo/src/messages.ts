@@ -603,6 +603,12 @@ export interface ActionsAxis {
   action: string;
 }
 
+/** `actions/player` */
+export interface ActionsPlayer {
+  player: number;
+  config: string;
+}
+
 /** `effects/fade` */
 export interface EffectsFade {
   r: number;
@@ -996,6 +1002,7 @@ export interface Messages {
   "actions/pressed": ActionsPressed;
   "actions/released": ActionsReleased;
   "actions/axis": ActionsAxis;
+  "actions/player": ActionsPlayer;
   "effects/fade": EffectsFade;
   "effects/particles": EffectsParticles;
   "effects/play": EffectsPlay;
@@ -1133,6 +1140,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "actions/pressed": [["action", "str-rest"]],
   "actions/released": [["action", "str-rest"]],
   "actions/axis": [["x", "f32"], ["y", "f32"], ["action", "str-rest"]],
+  "actions/player": [["player", "u32"], ["config", "str-rest"]],
   "effects/fade": [["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["duration", "f32"]],
   "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
   "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],

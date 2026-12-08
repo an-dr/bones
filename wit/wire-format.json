@@ -1075,6 +1075,14 @@
             {"name": "y", "type": "f32", "meaning": "down the screen, in -1..=1"},
             {"name": "action", "type": "str-rest"}
           ] }
+        },
+        {
+          "topics": ["actions/player"],
+          "description": "Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.",
+          "payload": { "fields": [
+            {"name": "player", "type": "u32", "meaning": "from 1"},
+            {"name": "config", "type": "str-rest", "meaning": "JSON with device (keyboard, pad:<n>, any) and optional bindings; empty removes the player"}
+          ] }
         }
       ]
     },
