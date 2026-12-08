@@ -149,6 +149,50 @@ impl Fonts {
         (width.ceil(), self.line_height(font_name, size))
     }
 
+    /// `text` broken into lines: at each line break, and between words
+    /// wherever a line would grow past `width`. A word longer than `width`
+    /// keeps a line of its own. Without a width only line breaks split it.
+    pub fn wrap(&self, font: &str, size: f32, text: &str, width: Option<f32>) -> Vec<String> {
+        let mut lines = Vec::new();
+        for paragraph in text.split('\n') {
+            let Some(width) = width else {
+                lines.push(paragraph.to_owned());
+                continue;
+            };
+            let mut line = String::new();
+            for word in paragraph.split(' ') {
+                let candidate = if line.is_empty() {
+                    word.to_owned()
+                } else {
+                    format!("{line} {word}")
+                };
+                if !line.is_empty() && self.measure(font, size, &candidate).0 > width {
+                    lines.push(std::mem::replace(&mut line, word.to_owned()));
+                } else {
+                    line = candidate;
+                }
+            }
+            lines.push(line);
+        }
+        lines
+    }
+
+    /// Width and height of `text` broken into lines by [`Fonts::wrap`].
+    pub fn measure_wrapped(
+        &self,
+        font: &str,
+        size: f32,
+        text: &str,
+        width: Option<f32>,
+    ) -> (f32, f32) {
+        let lines = self.wrap(font, size, text, width);
+        let widest = lines
+            .iter()
+            .map(|line| self.measure(font, size, line).0)
+            .fold(0.0, f32::max);
+        (widest, self.line_height(font, size) * lines.len() as f32)
+    }
+
     /// Places `text` with its line box's top-left corner at `(x, y)`.
     pub fn layout_line(
         &mut self,
