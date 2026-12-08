@@ -741,6 +741,7 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_messages::actions::Bound { action: "attack", binding: "pad:a" }, "action=attack;binding=pad:a"),
         vector(&bones_messages::actions::Pressed { action: "move_left" }, "action=move_left"),
         vector(&bones_messages::actions::Released { action: "move_left" }, "action=move_left"),
+        vector(&bones_messages::actions::Axis { x: -1.0, y: 0.5, action: "move" }, "x=-1;y=0.5;action=move"),
         vector(&bones_messages::effects::Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.25 }, "r=0;g=0;b=0;a=255;duration=0.25"),
         vector(&bones_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
         vector(&bones_messages::effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),

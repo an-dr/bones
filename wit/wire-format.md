@@ -1101,6 +1101,16 @@ An action stopped: its last held binding went up.
 | --- | --- |
 | `action` | `str-rest` |
 
+### `actions/axis`
+
+A two-way action moved: a vector no longer than 1.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `x` | `f32` | right of 0, in -1..=1 |
+| `y` | `f32` | down the screen, in -1..=1 |
+| `action` | `str-rest` | |
+
 ## `effects/*`
 
 ### `effects/fade`
