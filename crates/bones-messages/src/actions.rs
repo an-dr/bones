@@ -73,6 +73,18 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// Gives a local player a device and, optionally, bindings of its own;
+    /// the player's actions are then published as `p<number>:<action>`.
+    Player<'a>, "actions/player",
+    {
+        /// The player, from 1.
+        player: u32,
+        /// `{"device": "keyboard"|"pad:<n>"|"any", "bindings": {...}}`; empty removes the player.
+        config: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
