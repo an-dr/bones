@@ -89,6 +89,10 @@ name = "settings"
 required-features = ["audio", "game-ui", "devtools"]
 
 [[example]]
+name = "quests"
+required-features = ["game-ui", "devtools"]
+
+[[example]]
 name = "slots"
 required-features = ["area", "game-input", "game-ui", "devtools"]
 
