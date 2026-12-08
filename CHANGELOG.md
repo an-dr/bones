@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **Labels wrap.** A game-ui `label` breaks into lines to fit its width, between words, and `\n` starts a new line; buttons and inputs stay on one line.
 - **Generated reference in the user guide.** `cargo xtask guide` fills each page's topic tables from `wit/wire-format.json`, which now describes every topic, each code block from a compiled crate in `examples/guide/`, and the `area.json` and game-ui document tables from JSON Schemas in `schemas/`, made by `cargo xtask schemas` from the types that read them, so a page's facts come from their source and its examples from code that builds; the workspace tests fail while a block is stale. An editor can check an area or a screen against those schemas.
 - **The user guide is checked.** The workspace tests fail when a core topic, endpoint, or `bones-kernel` feature is named on no user guide page, and `cargo xtask check-docs`, run in CI, warns when commits change user-facing code but no guide page.
 - **An inspector.** The opt-in `game-inspector` part answers what any entity of a running game carries and what drives it, keeps recent game events, and draws an overlay describing the entity under the cursor (`inspector/overlay`, F4); behaviours show themselves through `Behaviour::inspect`.

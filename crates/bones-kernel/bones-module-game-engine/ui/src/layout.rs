@@ -132,6 +132,8 @@ enum Measure {
         font: String,
         size: f32,
         text: String,
+        /// Whether it breaks into lines to fit its width, as a label does.
+        wraps: bool,
     },
     /// An image or a widget.
     Fixed { width: f32, height: f32 },
@@ -592,7 +594,14 @@ fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, sources: &Sources<'_
             let size = node.style.size.unwrap_or(DEFAULT_TEXT_SIZE);
             let font = node.style.font.clone().unwrap_or_else(|| "default".into());
             let text = node.text.clone().unwrap_or_default();
-            tree.new_leaf_with_context(style, Measure::Text { font, size, text })
+            let wraps = node.kind == Kind::Label;
+            let measure = Measure::Text {
+                font,
+                size,
+                text,
+                wraps,
+            };
+            tree.new_leaf_with_context(style, measure)
                 .expect("taffy leaf")
         }
         Kind::Image => {
@@ -655,11 +664,24 @@ fn measure_leaf(
         inputs,
         style,
         |_, _| 0.0,
-        |known, _available| {
+        |known, available| {
             let content = match context.as_deref() {
-                Some(Measure::Text { font, size, text }) => {
+                Some(Measure::Text {
+                    font,
+                    size,
+                    text,
+                    wraps,
+                }) => {
                     let line = if text.is_empty() { " " } else { text };
-                    let (w, h) = fonts.measure(font, *size, line);
+                    let limit = match (known.width, available.width) {
+                        (Some(width), _) | (None, AvailableSpace::Definite(width)) => Some(width),
+                        _ => None,
+                    };
+                    let (w, h) = if *wraps {
+                        fonts.measure_wrapped(font, *size, line, limit)
+                    } else {
+                        fonts.measure(font, *size, line)
+                    };
                     let w = if text.is_empty() { 0.0 } else { w };
                     Size {
                         width: w,
