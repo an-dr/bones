@@ -141,10 +141,7 @@ impl Ui {
     /// Feeds one input; activations become actions.
     pub fn input(&mut self, input: Input) {
         let placed = self.layout();
-        let buttons: Vec<&Placed> = placed
-            .iter()
-            .filter(|p| p.kind == Kind::Button && !p.disabled)
-            .collect();
+        let buttons: Vec<&Placed> = placed.iter().filter(|p| p.focusable()).collect();
         match input {
             Input::Key(Key::Back) => {
                 if let Some(back) = self.doc.back.clone() {
@@ -154,12 +151,28 @@ impl Ui {
             Input::Key(Key::Confirm) => {
                 let focused = self.focused.clone();
                 if let Some(button) = buttons.iter().find(|b| Some(&b.key) == focused.as_ref()) {
-                    if let Some(action) = &button.action {
+                    if let (None, Some(action)) = (&button.slider, &button.action) {
                         self.actions.push(action.clone());
                     }
                 }
             }
             Input::Key(direction) => {
+                let slider = buttons
+                    .iter()
+                    .find(|b| Some(&b.key) == self.focused.as_ref() && b.slider.is_some());
+                let way = match direction {
+                    Key::Left => -1.0,
+                    Key::Right => 1.0,
+                    _ => 0.0,
+                };
+                if let (Some(slider), true) = (slider, way != 0.0) {
+                    let value = slider
+                        .slider
+                        .as_ref()
+                        .map_or(0.0, |s| s.value + way * s.max / 10.0);
+                    self.slide(slider, value);
+                    return;
+                }
                 if let Some(next) = navigate(&buttons, self.focused.as_deref(), direction) {
                     self.focused = Some(next);
                 }
@@ -179,12 +192,35 @@ impl Ui {
                 let pressed = self.pressed.take();
                 if let Some(button) = hit(&buttons, x, y) {
                     if pressed.as_ref() == Some(&button.key) {
-                        if let Some(action) = &button.action {
+                        if let Some(slider) = &button.slider {
+                            // Where along it the pointer let go, in tenths.
+                            let along =
+                                f64::from(x - button.rect.x) / f64::from(button.rect.w.max(1));
+                            self.slide(button, (along * 10.0).round() / 10.0 * slider.max);
+                        } else if let Some(action) = &button.action {
                             self.actions.push(action.clone());
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// Moves a slider: the value it shows changes at once, and its action
+    /// is sent as `<action>:<value>`.
+    fn slide(&mut self, node: &Placed, value: f64) {
+        let Some(slider) = &node.slider else {
+            return;
+        };
+        let value = (value.clamp(0.0, slider.max) * 1000.0).round() / 1000.0;
+        if value == slider.value {
+            return;
+        }
+        if let Some(name) = &slider.binding {
+            self.values.insert(name.clone(), Value::Number(value));
+        }
+        if let Some(action) = &node.action {
+            self.actions.push(format!("{action}:{value}"));
         }
     }
 
@@ -196,9 +232,7 @@ impl Ui {
     /// Moves focus to the button with this `id` (or action). Returns whether it exists.
     pub fn focus(&mut self, id: &str) -> bool {
         let placed = self.layout();
-        let found = placed
-            .iter()
-            .any(|p| p.kind == Kind::Button && !p.disabled && p.key == id);
+        let found = placed.iter().any(|p| p.focusable() && p.key == id);
         if found {
             self.focused = Some(id.to_owned());
         }
@@ -256,10 +290,12 @@ impl Ui {
             if let Some(action) = &p.action {
                 let _ = write!(out, " [action={action}]");
             }
-            if p.kind == Kind::Bar {
+            if matches!(p.kind, Kind::Bar | Kind::Slider) {
                 let _ = write!(out, " [{:.0}%]", p.ratio * 100.0);
             }
-            if p.kind == Kind::Button && Some(&p.key) == self.focused.as_ref() {
+            if matches!(p.kind, Kind::Button | Kind::Slider)
+                && Some(&p.key) == self.focused.as_ref()
+            {
                 out.push_str(" focused");
             }
             if p.disabled {
@@ -298,14 +334,11 @@ impl Ui {
             .map(|name| format!("binding `{name}` is not set"))
             .chain(problems.other)
             .collect();
-        let mut buttons = placed
-            .iter()
-            .filter(|p| p.kind == Kind::Button && !p.disabled);
-        let focus_exists = self.focused.as_ref().is_some_and(|key| {
-            placed
-                .iter()
-                .any(|p| p.kind == Kind::Button && !p.disabled && &p.key == key)
-        });
+        let mut buttons = placed.iter().filter(|p| p.focusable());
+        let focus_exists = self
+            .focused
+            .as_ref()
+            .is_some_and(|key| placed.iter().any(|p| p.focusable() && &p.key == key));
         if !focus_exists {
             self.focused = buttons.next().map(|b| b.key.clone());
         }
@@ -321,6 +354,7 @@ fn kind_name(kind: Kind) -> &'static str {
         Kind::Label => "label",
         Kind::Button => "button",
         Kind::Bar => "bar",
+        Kind::Slider => "slider",
         Kind::Image => "image",
         Kind::Spacer => "spacer",
         Kind::List => "list",

@@ -34,11 +34,28 @@ pub(crate) struct Placed {
     pub action: Option<String>,
     pub disabled: bool,
     pub ratio: f32,
+    pub slider: Option<Slider>,
     pub fill: Option<String>,
     pub image: Option<String>,
     pub src: Option<[u32; 4]>,
     /// Identifies a button across rebuilds: its id, else its action, else its tree path.
     pub key: String,
+}
+
+/// A slider's numbers.
+#[derive(Debug, Clone)]
+pub(crate) struct Slider {
+    pub value: f64,
+    pub max: f64,
+    /// The value it shows, which a change also sets.
+    pub binding: Option<String>,
+}
+
+impl Placed {
+    /// Whether focus and the pointer stop here.
+    pub fn focusable(&self) -> bool {
+        matches!(self.kind, Kind::Button | Kind::Slider) && !self.disabled
+    }
 }
 
 /// Problems found while resolving, reported by `Ui::diagnostics`.
@@ -56,6 +73,7 @@ struct Resolved {
     action: Option<String>,
     disabled: bool,
     ratio: f32,
+    slider: Option<Slider>,
     fill: Option<String>,
     image: Option<String>,
     src: Option<[u32; 4]>,
@@ -142,9 +160,20 @@ fn resolve(
             Some(NumberOrBinding::Number(n)) => *n,
             Some(NumberOrBinding::Binding(name)) => scope.number(name, missing),
         };
-    let ratio = if node.kind == Kind::Bar {
+    let mut slider = None;
+    let ratio = if matches!(node.kind, Kind::Bar | Kind::Slider) {
         let value = number(&node.value, 0.0, missing);
         let max = number(&node.max, 1.0, missing);
+        if node.kind == Kind::Slider && max > 0.0 {
+            slider = Some(Slider {
+                value: value.clamp(0.0, max),
+                max,
+                binding: match &node.value {
+                    Some(NumberOrBinding::Binding(name)) => Some(name.clone()),
+                    _ => None,
+                },
+            });
+        }
         if max > 0.0 {
             (value / max).clamp(0.0, 1.0) as f32
         } else {
@@ -206,6 +235,7 @@ fn resolve(
         action,
         disabled,
         ratio,
+        slider,
         fill: node.fill.clone(),
         image: node.image.clone(),
         src: node.src,
@@ -226,7 +256,7 @@ fn resolved_style(doc: &Document, node: &Node, problems: &mut Problems) -> UiSty
     let theme_default = match node.kind {
         Kind::Button => doc.theme.button.as_ref(),
         Kind::Label => doc.theme.label.as_ref(),
-        Kind::Bar => doc.theme.bar.as_ref(),
+        Kind::Bar | Kind::Slider => doc.theme.bar.as_ref(),
         _ => None,
     };
     if let Some(theme_default) = theme_default {
@@ -324,7 +354,7 @@ fn taffy_style(node: &Resolved) -> Style {
     if let Some(v) = &ui.height {
         style.size.height = length(v);
     }
-    if node.kind == Kind::Bar && ui.height.is_none() {
+    if matches!(node.kind, Kind::Bar | Kind::Slider) && ui.height.is_none() {
         style.size.height = Dimension::from_length(DEFAULT_BAR_HEIGHT);
     }
     if let Some(v) = &ui.min_width {
@@ -435,7 +465,7 @@ fn to_taffy(tree: &mut TaffyTree<Measure>, node: &Resolved, images: &ImageSizes)
             )
             .expect("taffy leaf")
         }
-        Kind::Bar | Kind::Spacer => tree.new_leaf(style).expect("taffy leaf"),
+        Kind::Bar | Kind::Slider | Kind::Spacer => tree.new_leaf(style).expect("taffy leaf"),
         _ => {
             let children: Vec<NodeId> = node
                 .children
@@ -519,6 +549,7 @@ fn flatten(
         action: node.action.clone(),
         disabled: node.disabled,
         ratio: node.ratio,
+        slider: node.slider.clone(),
         fill: node.fill.clone(),
         image: node.image.clone(),
         src: node.src,

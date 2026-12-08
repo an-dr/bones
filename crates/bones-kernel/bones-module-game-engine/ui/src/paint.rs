@@ -162,8 +162,11 @@ pub(crate) fn paint(
     let mut commands = Vec::new();
     for node in placed {
         let mut style = node.style.clone();
-        if node.kind == Kind::Button {
+        let mut ring = false;
+        if matches!(node.kind, Kind::Button | Kind::Slider) {
             let state = states(node);
+            // A slider with no look of its own for focus gets an outline.
+            ring = node.kind == Kind::Slider && state.focused && node.style.focused.is_none();
             if node.disabled {
                 if let Some(s) = &node.style.disabled_style {
                     style.apply_state(s);
@@ -199,6 +202,15 @@ pub(crate) fn paint(
             }
         }
 
+        if ring {
+            for rect in border_rects(node.rect, 2) {
+                commands.push(DrawCommand::Rect {
+                    rect,
+                    color: [255, 255, 255, 255],
+                });
+            }
+        }
+
         let content = content_rect(node);
         match node.kind {
             Kind::Label | Kind::Button => {
@@ -228,7 +240,7 @@ pub(crate) fn paint(
                     });
                 }
             }
-            Kind::Bar => {
+            Kind::Bar | Kind::Slider => {
                 let fill = match &node.fill {
                     Some(fill) => colors.resolve(fill),
                     None => [255, 255, 255, 255],
