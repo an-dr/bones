@@ -1066,6 +1066,15 @@
           "payload": { "fields": [
             {"name": "action", "type": "str-rest"}
           ] }
+        },
+        {
+          "topics": ["actions/axis"],
+          "description": "A two-way action moved: a vector no longer than 1.",
+          "payload": { "fields": [
+            {"name": "x", "type": "f32", "meaning": "right of 0, in -1..=1"},
+            {"name": "y", "type": "f32", "meaning": "down the screen, in -1..=1"},
+            {"name": "action", "type": "str-rest"}
+          ] }
         }
       ]
     },

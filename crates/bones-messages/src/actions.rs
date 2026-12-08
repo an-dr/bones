@@ -59,6 +59,20 @@ wire_message!(
     }
 );
 
+wire_message!(
+    /// A two-way action moved: a stick, or keys and buttons for its four
+    /// directions, as one vector no longer than 1, y down the screen.
+    Axis<'a>, "actions/axis",
+    {
+        /// To the right of 0, in `-1..=1`.
+        x: f32,
+        /// Below 0, in `-1..=1`.
+        y: f32,
+        /// The action.
+        action: rest,
+    }
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
