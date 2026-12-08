@@ -33,6 +33,9 @@ pub struct AreaFile {
     /// is a world seen from above.
     #[serde(default)]
     pub gravity: f32,
+    /// Viewports besides the camera's.
+    #[serde(default)]
+    pub views: Vec<ViewDef>,
     #[serde(default)]
     pub camera: CameraDef,
     /// Images and animations, by name.
@@ -85,6 +88,9 @@ pub struct Trigger {
     /// An area to load on entering: a door.
     #[serde(default)]
     pub load: Option<String>,
+    /// Keeps the camera inside the region while the followed entity is.
+    #[serde(default)]
+    pub confine: bool,
 }
 
 /// A Tiled map and the images of its tilesets.
@@ -109,6 +115,23 @@ pub struct TilesetDef {
     pub extrude: Option<[u32; 2]>,
 }
 
+/// A further viewport: a split screen half, or a minimap.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ViewDef {
+    /// The placed entity it follows; the camera's own target when absent.
+    #[serde(default)]
+    pub follow: Option<String>,
+    /// `[x, y, width, height]` on screen.
+    pub rect: [u32; 4],
+    #[serde(default = "unit")]
+    pub zoom: f32,
+}
+
+fn unit() -> f32 {
+    1.0
+}
+
 /// How the camera follows the player.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -117,6 +140,12 @@ pub struct CameraDef {
     pub zoom: f32,
     /// How quickly it catches up; `0` follows without easing.
     pub smoothing: f32,
+    /// What it may show, `[left, top, right, bottom]`; the map when absent.
+    pub bounds: Option<[f32; 4]>,
+    /// World units shown ahead of the followed entity as it moves.
+    pub look_ahead: f32,
+    /// The part of the screen it draws, `[x, y, width, height]`.
+    pub rect: Option<[u32; 4]>,
 }
 
 impl Default for CameraDef {
@@ -125,6 +154,9 @@ impl Default for CameraDef {
             viewport: [800.0, 600.0],
             zoom: 1.0,
             smoothing: 0.0,
+            bounds: None,
+            look_ahead: 0.0,
+            rect: None,
         }
     }
 }

@@ -5,6 +5,7 @@ mod graphics;
 mod parent_link;
 mod physics;
 mod tiles;
+mod view;
 
 pub use bones_game_engine_components::{ComponentService, ComponentStore};
 pub use collision_filter::CollisionFilter;

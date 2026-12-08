@@ -10,6 +10,12 @@ pub(crate) struct Camera {
     responsiveness: f32,
     target_available: bool,
     shake: Shake,
+    /// What it may show, as opposite corners; the map when absent.
+    bounds: Option<(Vec2, Vec2)>,
+    look_ahead: f32,
+    /// How far ahead of the target it looks now.
+    lead: Vec2,
+    last_target: Option<Vec2>,
 }
 
 /// A camera shake in progress: an offset that eases out over `duration`.
@@ -48,7 +54,49 @@ impl Camera {
             responsiveness: 0.0,
             target_available: false,
             shake: Shake::default(),
+            bounds: None,
+            look_ahead: 0.0,
+            lead: Vec2::ZERO,
+            last_target: None,
         }
+    }
+
+    /// Confines the view to a rectangle; an empty one lifts the limit.
+    pub(crate) fn set_bounds(&mut self, min: Vec2, max: Vec2) {
+        let usable = min.is_finite() && max.is_finite() && max.x > min.x && max.y > min.y;
+        self.bounds = usable.then_some((min, max));
+    }
+
+    pub(crate) fn bounds(&self) -> Option<(Vec2, Vec2)> {
+        self.bounds
+    }
+
+    pub(crate) fn set_look_ahead(&mut self, distance: f32) {
+        self.look_ahead = if distance.is_finite() {
+            distance.max(0.0)
+        } else {
+            0.0
+        };
+    }
+
+    /// The world position of the view's top left corner, and its zoom.
+    pub(crate) fn view(&self) -> (Vec2, f32) {
+        (self.position, self.zoom)
+    }
+
+    /// Turns the lead toward where the target moves, and holds it there
+    /// while the target stands.
+    fn look(&mut self, target: Vec2, dt: f32) -> Vec2 {
+        const TURN: f32 = 3.0;
+        let moved = self.last_target.map_or(Vec2::ZERO, |last| target - last);
+        self.last_target = Some(target);
+        if self.look_ahead == 0.0 {
+            self.lead = Vec2::ZERO;
+        } else if moved.length() > 0.05 {
+            let wanted = moved.normalize() * self.look_ahead;
+            self.lead += (wanted - self.lead) * (TURN * dt).clamp(0.0, 1.0);
+        }
+        target + self.lead
     }
 
     pub(crate) fn set_follow(
@@ -103,19 +151,25 @@ impl Camera {
         let Some(target_center) = target_center else {
             self.position = Vec2::ZERO;
             self.target_available = false;
+            self.last_target = None;
             return;
         };
 
         self.target_available = true;
         let effective_viewport = self.viewport / self.zoom;
-        let target = target_center - effective_viewport / 2.0;
+        let target = self.look(target_center, dt) - effective_viewport / 2.0;
         let factor = (self.responsiveness * dt).clamp(0.0, 1.0);
         self.position = if self.responsiveness == 0.0 {
             target
         } else {
             self.position + (target - self.position) * factor
         };
-        if let Some((level_w, level_h)) = level_size_px {
+        if let Some((min, max)) = self.bounds {
+            // A rectangle smaller than the view sits in its middle.
+            let room = max - min - effective_viewport;
+            let low = min + room.min(Vec2::ZERO) / 2.0;
+            self.position = self.position.clamp(low, low + room.max(Vec2::ZERO));
+        } else if let Some((level_w, level_h)) = level_size_px {
             let maximum = (Vec2::new(level_w, level_h) - effective_viewport).max(Vec2::ZERO);
             self.position = self.position.clamp(Vec2::ZERO, maximum);
         }
@@ -163,3 +217,6 @@ mod shake_tests {
         assert_eq!(camera.shake.amplitude, 8.0);
     }
 }
+
+#[cfg(test)]
+mod follow_tests;
