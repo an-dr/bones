@@ -443,3 +443,27 @@ fn swapping_documents_resets_focus_to_the_first_button() {
     ui.set_document(crate::parse_document(PAUSE).unwrap());
     assert_eq!(ui.focused().as_deref(), Some("resume"));
 }
+
+#[test]
+fn a_slider_moves_by_keys_and_the_pointer_and_reports_it() {
+    let mut ui = Ui::from_json(
+        r#"{"root": {"type": "column", "width": 200, "children": [
+            {"type": "slider", "id": "music", "value": "music", "max": 1, "action": "volume:music"},
+            {"type": "button", "text": "Done", "action": "done"}
+        ]}}"#,
+    )
+    .unwrap();
+    ui.set("music", 0.5);
+    ui.input(Input::Key(Key::Right));
+    ui.input(Input::Key(Key::Confirm));
+    assert_eq!(ui.take_actions(), ["volume:music:0.6"]);
+    assert!(ui
+        .layout_dump(200, 100)
+        .contains("slider #music [action=volume:music] [60%] focused"));
+    ui.input(Input::PointerDown { x: 40, y: 2 });
+    ui.input(Input::PointerUp { x: 40, y: 2 });
+    assert_eq!(ui.take_actions(), ["volume:music:0.2"]);
+    ui.input(Input::Key(Key::Down));
+    ui.input(Input::Key(Key::Confirm));
+    assert_eq!(ui.take_actions(), ["done"]);
+}
