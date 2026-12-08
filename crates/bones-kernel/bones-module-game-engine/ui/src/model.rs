@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::transition::Transition;
+
 /// A whole screen: theme, reusable styles, and the node tree.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -32,6 +34,12 @@ pub struct Document {
     /// theme and styles this document inherits where it sets none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extends: Option<String>,
+    /// How the screen arrives when shown.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub enter: Option<Transition>,
+    /// How the screen leaves when hidden.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exit: Option<Transition>,
 }
 
 impl Document {
@@ -119,7 +127,19 @@ pub enum Kind {
     Spacer,
     /// Repeats `template` for every record of a list value.
     List,
+    /// A focusable line the player types into.
+    Input,
+    /// Children top to bottom in a viewport that scrolls.
+    Scroll,
+    /// A node type the game registered; naming it as the `type` does this.
+    Widget,
 }
+
+/// The node types documents know without registration.
+pub(crate) const BUILT_IN_KINDS: &[&str] = &[
+    "column", "row", "stack", "label", "button", "bar", "slider", "image", "spacer", "list",
+    "input", "scroll", "widget",
+];
 
 /// One node of the tree. Fields that do not apply to the node's `type` are ignored.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -172,6 +192,12 @@ pub struct Node {
     /// Direction a `list` repeats in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub direction: Option<Direction>,
+    /// The registered widget a `widget` node is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget: Option<String>,
+    /// What a widget is given; `{name}` in its strings inserts a value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub params: Option<serde_json::Value>,
     /// Layout and appearance.
     #[serde(flatten)]
     pub style: Style,
@@ -434,6 +460,8 @@ pub(crate) const NODE_FIELDS: &[&str] = &[
     "items",
     "template",
     "direction",
+    "widget",
+    "params",
 ];
 
 /// Field names of `Style`, which a node accepts too.

@@ -3,10 +3,14 @@
 
 use std::collections::BTreeMap;
 
-use crate::{parse_document, Document, Input, Key, Ui, Value};
+use crate::ui::parse_document;
+use crate::{Document, Frame, Input, Key, Ui, Value, Widgets};
 
 /// A logical canvas the renderer has not reported yet is assumed to be this.
 const DEFAULT_CANVAS: (u32, u32) = (800, 600);
+
+/// The language strings fall back to, and the one shown at first.
+const DEFAULT_LANGUAGE: &str = "en";
 
 /// A stick past this deflection counts as a direction press.
 const STICK_THRESHOLD: f32 = 0.5;
@@ -23,6 +27,21 @@ pub(crate) struct Entry {
     pub ui: Ui,
     /// Glyph atlases uploaded so far: index to size in pixels.
     pub atlases: BTreeMap<u32, (u32, u32)>,
+    /// How far into place the screen is, `0` to `1`.
+    shown: f32,
+    /// Hidden, and playing its way out.
+    leaving: bool,
+}
+
+impl Entry {
+    /// Applies the screen's arrival or departure to what it drew.
+    pub fn animate(&self, frame: &mut Frame) {
+        let doc = self.ui.document();
+        let way = if self.leaving { doc.exit } else { doc.enter };
+        if let (Some(way), true) = (way, self.shown < 1.0) {
+            way.apply(frame, self.shown);
+        }
+    }
 }
 
 /// An action for an owner: owner, screen, action.
@@ -75,11 +94,18 @@ pub(crate) struct Screens {
     window: Option<(u32, u32)>,
     stick: (i8, i8),
     last_frame: String,
+    widgets: Widgets,
+    /// String tables by owner and language.
+    strings: BTreeMap<(String, String), BTreeMap<String, String>>,
+    language: String,
 }
 
 impl Screens {
     pub fn new() -> Self {
         Self {
+            widgets: Widgets::default(),
+            strings: BTreeMap::new(),
+            language: DEFAULT_LANGUAGE.to_owned(),
             entries: Vec::new(),
             values: BTreeMap::new(),
             themes: BTreeMap::new(),
@@ -88,6 +114,34 @@ impl Screens {
             window: None,
             stick: (0, 0),
             last_frame: String::new(),
+        }
+    }
+
+    /// The widgets documents may name.
+    pub fn widgets_mut(&mut self) -> &mut Widgets {
+        &mut self.widgets
+    }
+
+    /// Takes an owner's strings in one language, as a JSON object.
+    pub fn set_strings(&mut self, owner: &str, language: &str, json: &str) -> Result<(), String> {
+        let table = serde_json::from_str(json)
+            .map_err(|e| format!("{owner}: strings are not an object of strings: {e}"))?;
+        self.strings
+            .insert((owner.to_owned(), language.to_owned()), table);
+        self.translate();
+        Ok(())
+    }
+
+    pub fn set_language(&mut self, code: &str) {
+        self.language = code.to_owned();
+        self.translate();
+    }
+
+    fn translate(&mut self) {
+        for entry in &mut self.entries {
+            entry
+                .ui
+                .set_strings(table(&self.strings, &entry.owner, &self.language));
         }
     }
 
@@ -111,7 +165,8 @@ impl Screens {
     /// theme-only document is kept for the owner's other screens to
     /// extend, and is not drawn.
     pub fn show(&mut self, owner: &str, name: &str, json: &str) -> Result<(), String> {
-        let doc = parse_document(json).map_err(|e| format!("{owner}/{name}: {e}"))?;
+        let doc =
+            parse_document(json, &self.widgets).map_err(|e| format!("{owner}/{name}: {e}"))?;
         if doc.is_theme_only() {
             self.themes.insert((owner.to_owned(), name.to_owned()), doc);
             let themes = &self.themes;
@@ -124,6 +179,7 @@ impl Screens {
         }
         let effective = resolve(&self.themes, owner, &doc);
         if let Some(entry) = self.find_mut(owner, name) {
+            entry.leaving = false;
             if entry.json != json {
                 entry.json = json.to_owned();
                 entry.doc = doc;
@@ -132,7 +188,10 @@ impl Screens {
             self.sort();
             return Ok(());
         }
+        let shown = if effective.enter.is_some() { 0.0 } else { 1.0 };
         let mut ui = Ui::new(effective);
+        ui.set_widgets(self.widgets.clone());
+        ui.set_strings(table(&self.strings, owner, &self.language));
         let key = (owner.to_owned(), name.to_owned());
         for (binding, value) in self.values.get(&key).into_iter().flatten() {
             ui.set(binding.clone(), value.clone());
@@ -147,18 +206,51 @@ impl Screens {
             doc,
             ui,
             atlases: BTreeMap::new(),
+            shown,
+            leaving: false,
         });
         self.sort();
         Ok(())
     }
 
-    /// Removes a screen; returns it so its textures can be freed.
+    /// Removes a screen; returns it so its textures can be freed. A screen
+    /// with a way out stays until [`Self::advance`] has played it.
     pub fn hide(&mut self, owner: &str, name: &str) -> Option<Entry> {
         let at = self
             .entries
             .iter()
             .position(|e| e.owner == owner && e.name == name)?;
+        if self.entries[at].ui.document().exit.is_some() {
+            self.entries[at].leaving = true;
+            return None;
+        }
         Some(self.entries.remove(at))
+    }
+
+    /// Moves arrivals and departures on by `dt` seconds; returns the
+    /// screens that finished leaving.
+    pub fn advance(&mut self, dt: f32) -> Vec<Entry> {
+        for entry in &mut self.entries {
+            let doc = entry.ui.document();
+            let (way, direction) = if entry.leaving {
+                (doc.exit, -1.0)
+            } else {
+                (doc.enter, 1.0)
+            };
+            let duration = way.map_or(0.0, |way| way.duration);
+            entry.shown = if duration > 0.0 {
+                (entry.shown + direction * dt / duration).clamp(0.0, 1.0)
+            } else if entry.leaving {
+                0.0
+            } else {
+                1.0
+            };
+        }
+        let (gone, kept) = std::mem::take(&mut self.entries)
+            .into_iter()
+            .partition(|e| e.leaving && e.shown <= 0.0);
+        self.entries = kept;
+        gone
     }
 
     /// Gives every shown screen of `owner` an image.
@@ -183,6 +275,7 @@ impl Screens {
     pub fn drop_owner(&mut self, owner: &str) -> Vec<Entry> {
         self.values.retain(|(o, _), _| o != owner);
         self.themes.retain(|(o, _), _| o != owner);
+        self.strings.retain(|(o, _), _| o != owner);
         let (gone, kept) = std::mem::take(&mut self.entries)
             .into_iter()
             .partition(|e| e.owner == owner);
@@ -193,14 +286,9 @@ impl Screens {
     /// Feeds input to the top screen that has a focusable button, and
     /// returns the actions it produced.
     pub fn input(&mut self, input: Input) -> Vec<Action> {
-        let Some(at) = self
-            .entries
-            .iter_mut()
-            .rposition(|e| e.ui.focused().is_some() || e.ui.document().back.is_some())
-        else {
+        let Some(entry) = self.listening() else {
             return Vec::new();
         };
-        let entry = &mut self.entries[at];
         entry.ui.input(input);
         entry
             .ui
@@ -208,6 +296,20 @@ impl Screens {
             .into_iter()
             .map(|action| (entry.owner.clone(), entry.name.clone(), action))
             .collect()
+    }
+
+    /// Whether the screen taking input has a focused input to type into.
+    pub fn typing(&mut self) -> bool {
+        self.listening().is_some_and(|entry| entry.ui.typing())
+    }
+
+    /// The screen input goes to.
+    fn listening(&mut self) -> Option<&mut Entry> {
+        self.entries.iter_mut().rev().find_map(|entry| {
+            let takes = !entry.leaving
+                && (entry.ui.focused().is_some() || entry.ui.document().back.is_some());
+            takes.then_some(entry)
+        })
     }
 
     /// A window-space pointer position in UI units.
@@ -245,7 +347,7 @@ impl Screens {
     pub fn take_frame(&mut self) -> Option<String> {
         let view = self.view();
         let mut text = String::new();
-        for entry in &mut self.entries {
+        for entry in self.entries.iter_mut().filter(|e| !e.leaving) {
             text.push_str(&format!("screen {}/{}\n", entry.owner, entry.name));
             text.push_str(&entry.ui.layout_dump(view.width, view.height));
         }
@@ -268,6 +370,19 @@ impl Screens {
     }
 }
 
+/// An owner's strings in `language`, over its strings in the default one.
+fn table(
+    strings: &BTreeMap<(String, String), BTreeMap<String, String>>,
+    owner: &str,
+    language: &str,
+) -> BTreeMap<String, String> {
+    [DEFAULT_LANGUAGE, language]
+        .iter()
+        .filter_map(|&code| strings.get(&(owner.to_owned(), code.to_owned())))
+        .flat_map(|table| table.clone())
+        .collect()
+}
+
 /// `doc` with the theme it extends applied, when the owner showed that theme.
 fn resolve(themes: &BTreeMap<(String, String), Document>, owner: &str, doc: &Document) -> Document {
     let mut effective = doc.clone();
@@ -282,7 +397,7 @@ fn resolve(themes: &BTreeMap<(String, String), Document>, owner: &str, doc: &Doc
 }
 
 /// The UI key a bus key name means: arrows and WASD move, Enter and Space
-/// confirm, Escape is Back.
+/// confirm, Escape is Back, and Backspace erases.
 pub(crate) fn key_for(key: &str) -> Option<Key> {
     Some(match key {
         "Up" | "W" => Key::Up,
@@ -291,6 +406,7 @@ pub(crate) fn key_for(key: &str) -> Option<Key> {
         "Right" | "D" => Key::Right,
         "Return" | "Enter" | "Space" | "Keypad Enter" => Key::Confirm,
         "Escape" => Key::Back,
+        "Backspace" => Key::Erase,
         _ => return None,
     })
 }
@@ -307,6 +423,12 @@ pub(crate) fn button_for(button: &str) -> Option<Key> {
         "East" => Key::Back,
         _ => return None,
     })
+}
+
+/// Whether a key name is one that types a character, which an input takes
+/// as text rather than as a command.
+pub(crate) fn types(key: &str) -> bool {
+    key == "Space" || key.chars().count() == 1
 }
 
 #[cfg(test)]

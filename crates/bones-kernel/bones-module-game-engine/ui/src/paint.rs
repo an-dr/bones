@@ -2,9 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::clip::clip;
 use crate::fonts::Fonts;
 use crate::layout::{content_rect, Placed, DEFAULT_TEXT_SIZE};
 use crate::model::{Kind, TextAlign, Theme};
+use crate::widget::{Canvas, Widgets};
 
 /// A rectangle in logical canvas pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -28,6 +30,16 @@ impl Rect {
     /// Whether the point lies inside.
     pub fn contains(&self, x: i32, y: i32) -> bool {
         x >= self.x && y >= self.y && x < self.x + self.w as i32 && y < self.y + self.h as i32
+    }
+
+    /// The part both cover, if any.
+    pub fn intersect(&self, other: Rect) -> Option<Rect> {
+        let left = self.x.max(other.x);
+        let top = self.y.max(other.y);
+        let right = (self.x + self.w as i32).min(other.x + other.w as i32);
+        let bottom = (self.y + self.h as i32).min(other.y + other.h as i32);
+        (right > left && bottom > top)
+            .then(|| Rect::new(left, top, (right - left) as u32, (bottom - top) as u32))
     }
 
     /// The centre point.
@@ -157,125 +169,174 @@ pub(crate) fn paint(
     colors: &mut Colors<'_>,
     fonts: &mut Fonts,
     images: &BTreeMap<String, ImageInfo>,
+    widgets: &Widgets,
     layer: u8,
 ) -> Frame {
     let mut commands = Vec::new();
     for node in placed {
-        let mut style = node.style.clone();
-        let mut ring = false;
-        if matches!(node.kind, Kind::Button | Kind::Slider) {
-            let state = states(node);
-            // A slider with no look of its own for focus gets an outline.
-            ring = node.kind == Kind::Slider && state.focused && node.style.focused.is_none();
-            if node.disabled {
-                if let Some(s) = &node.style.disabled_style {
-                    style.apply_state(s);
-                }
-            } else {
-                if state.focused {
-                    if let Some(s) = &node.style.focused {
-                        style.apply_state(s);
-                    }
-                }
-                if state.pressed {
-                    if let Some(s) = &node.style.pressed {
-                        style.apply_state(s);
-                    }
-                }
-            }
-        }
-
-        if let Some(background) = &style.background {
-            let color = colors.resolve(background);
-            commands.push(DrawCommand::Rect {
-                rect: node.rect,
-                color,
-            });
-        }
-        let border = style.border_width.unwrap_or(0.0).round() as u32;
-        if border > 0 {
-            if let Some(border_color) = &style.border_color {
-                let color = colors.resolve(border_color);
-                for rect in border_rects(node.rect, border) {
-                    commands.push(DrawCommand::Rect { rect, color });
-                }
-            }
-        }
-
-        if ring {
-            for rect in border_rects(node.rect, 2) {
-                commands.push(DrawCommand::Rect {
-                    rect,
-                    color: [255, 255, 255, 255],
-                });
-            }
-        }
-
-        let content = content_rect(node);
-        match node.kind {
-            Kind::Label | Kind::Button => {
-                let text = node.text.as_deref().unwrap_or("");
-                if text.is_empty() {
-                    continue;
-                }
-                let size = style.size.unwrap_or(DEFAULT_TEXT_SIZE);
-                let font = style.font.as_deref().unwrap_or("default");
-                let color = match &style.color {
-                    Some(c) => colors.resolve(c),
-                    None => colors.text_default(),
-                };
-                let (text_w, text_h) = fonts.measure(font, size, text);
-                let x = match style.text_align.unwrap_or(TextAlign::Left) {
-                    TextAlign::Left => content.x as f32,
-                    TextAlign::Center => content.x as f32 + (content.w as f32 - text_w) / 2.0,
-                    TextAlign::Right => content.x as f32 + content.w as f32 - text_w,
-                };
-                let y = content.y as f32 + (content.h as f32 - text_h) / 2.0;
-                for glyph in fonts.layout_line(font, size, text, x.round(), y.round()) {
-                    commands.push(DrawCommand::Sprite {
-                        source: SpriteSource::Atlas(glyph.atlas),
-                        src: glyph.src,
-                        dst: glyph.dst,
-                        tint: color,
-                    });
-                }
-            }
-            Kind::Bar | Kind::Slider => {
-                let fill = match &node.fill {
-                    Some(fill) => colors.resolve(fill),
-                    None => [255, 255, 255, 255],
-                };
-                let width = (content.w as f32 * node.ratio).round() as u32;
-                if width > 0 && content.h > 0 {
-                    commands.push(DrawCommand::Rect {
-                        rect: Rect::new(content.x, content.y, width, content.h),
-                        color: fill,
-                    });
-                }
-            }
-            Kind::Image => {
-                let Some(info) = node.image.as_ref().and_then(|name| images.get(name)) else {
-                    continue;
-                };
-                let src = match node.src {
-                    Some([x, y, w, h]) => Rect::new(x as i32, y as i32, w, h),
-                    None => Rect::new(0, 0, info.width, info.height),
-                };
-                let tint = match &style.color {
-                    Some(c) => colors.resolve(c),
-                    None => [255, 255, 255, 255],
-                };
-                commands.push(DrawCommand::Sprite {
-                    source: SpriteSource::Sprite(info.sprite),
-                    src,
-                    dst: content,
-                    tint,
-                });
-            }
-            _ => {}
+        let from = commands.len();
+        paint_node(node, states, colors, fonts, images, widgets, &mut commands);
+        if let Some(area) = node.clip {
+            let drawn: Vec<DrawCommand> = commands.drain(from..).collect();
+            commands.extend(drawn.into_iter().filter_map(|command| clip(command, area)));
         }
     }
     Frame { layer, commands }
+}
+
+fn paint_node(
+    node: &Placed,
+    states: &dyn Fn(&Placed) -> NodeState,
+    colors: &mut Colors<'_>,
+    fonts: &mut Fonts,
+    images: &BTreeMap<String, ImageInfo>,
+    widgets: &Widgets,
+    commands: &mut Vec<DrawCommand>,
+) {
+    let mut style = node.style.clone();
+    let mut ring = false;
+    let mut focused = false;
+    if node.focusable() || matches!(node.kind, Kind::Button | Kind::Slider | Kind::Input) {
+        let state = states(node);
+        focused = state.focused && !node.disabled;
+        // Anything but a button with no look of its own for focus gets
+        // an outline.
+        ring = node.kind != Kind::Button && focused && node.style.focused.is_none();
+        if node.disabled {
+            if let Some(s) = &node.style.disabled_style {
+                style.apply_state(s);
+            }
+        } else {
+            if state.focused {
+                if let Some(s) = &node.style.focused {
+                    style.apply_state(s);
+                }
+            }
+            if state.pressed {
+                if let Some(s) = &node.style.pressed {
+                    style.apply_state(s);
+                }
+            }
+        }
+    }
+
+    if let Some(background) = &style.background {
+        let color = colors.resolve(background);
+        commands.push(DrawCommand::Rect {
+            rect: node.rect,
+            color,
+        });
+    }
+    let border = style.border_width.unwrap_or(0.0).round() as u32;
+    if border > 0 {
+        if let Some(border_color) = &style.border_color {
+            let color = colors.resolve(border_color);
+            for rect in border_rects(node.rect, border) {
+                commands.push(DrawCommand::Rect { rect, color });
+            }
+        }
+    }
+
+    if ring {
+        for rect in border_rects(node.rect, 2) {
+            commands.push(DrawCommand::Rect {
+                rect,
+                color: [255, 255, 255, 255],
+            });
+        }
+    }
+
+    let content = content_rect(node);
+    match node.kind {
+        Kind::Label | Kind::Button | Kind::Input => {
+            let mut text = node.text.clone().unwrap_or_default();
+            let mut faded = false;
+            if let Some(field) = &node.input {
+                faded = field.value.is_empty() && !focused;
+                if !focused && field.value.is_empty() {
+                    text.clone_from(&field.placeholder);
+                } else if focused {
+                    text = format!("{}_", field.value);
+                }
+            }
+            if text.is_empty() {
+                return;
+            }
+            let size = style.size.unwrap_or(DEFAULT_TEXT_SIZE);
+            let font = style.font.as_deref().unwrap_or("default");
+            let mut color = match &style.color {
+                Some(c) => colors.resolve(c),
+                None => colors.text_default(),
+            };
+            if faded {
+                color[3] /= 2;
+            }
+            let (text_w, text_h) = fonts.measure(font, size, &text);
+            let x = match style.text_align.unwrap_or(TextAlign::Left) {
+                TextAlign::Left => content.x as f32,
+                TextAlign::Center => content.x as f32 + (content.w as f32 - text_w) / 2.0,
+                TextAlign::Right => content.x as f32 + content.w as f32 - text_w,
+            };
+            let y = content.y as f32 + (content.h as f32 - text_h) / 2.0;
+            for glyph in fonts.layout_line(font, size, &text, x.round(), y.round()) {
+                commands.push(DrawCommand::Sprite {
+                    source: SpriteSource::Atlas(glyph.atlas),
+                    src: glyph.src,
+                    dst: glyph.dst,
+                    tint: color,
+                });
+            }
+        }
+        Kind::Bar | Kind::Slider => {
+            let fill = match &node.fill {
+                Some(fill) => colors.resolve(fill),
+                None => [255, 255, 255, 255],
+            };
+            let width = (content.w as f32 * node.ratio).round() as u32;
+            if width > 0 && content.h > 0 {
+                commands.push(DrawCommand::Rect {
+                    rect: Rect::new(content.x, content.y, width, content.h),
+                    color: fill,
+                });
+            }
+        }
+        Kind::Image => {
+            let Some(info) = node.image.as_ref().and_then(|name| images.get(name)) else {
+                return;
+            };
+            let src = match node.src {
+                Some([x, y, w, h]) => Rect::new(x as i32, y as i32, w, h),
+                None => Rect::new(0, 0, info.width, info.height),
+            };
+            let tint = match &style.color {
+                Some(c) => colors.resolve(c),
+                None => [255, 255, 255, 255],
+            };
+            commands.push(DrawCommand::Sprite {
+                source: SpriteSource::Sprite(info.sprite),
+                src,
+                dst: content,
+                tint,
+            });
+        }
+        Kind::Widget => {
+            let Some((name, params)) = &node.widget else {
+                return;
+            };
+            if let Some(widget) = widgets.get(name) {
+                let mut canvas = Canvas {
+                    area: content,
+                    focused,
+                    commands,
+                    colors,
+                    fonts,
+                    images,
+                };
+                widget.draw(params, &mut canvas);
+            }
+        }
+        _ => {}
+    }
 }
 
 /// Four filled rectangles forming a border `width` pixels thick inside `rect`.
