@@ -82,6 +82,10 @@ bones-kernel-consent = { path = "./bones-kernel-consent", optional = true }
 name = "platformer"
 required-features = ["area", "game-input", "devtools"]
 
+[[example]]
+name = "settings"
+required-features = ["audio", "game-ui", "devtools"]
+
 [dev-dependencies]
 # tests/game_extensions.rs extends the engine from outside its crates.
 serde = { version = "1", features = ["derive"] }
