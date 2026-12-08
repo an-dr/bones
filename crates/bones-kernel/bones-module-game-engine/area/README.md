@@ -59,6 +59,7 @@ Prefab `children` is a list of `{ "prefab": "name", "offset": [x, y] }`. Each en
 - **`player`** names a prefab spawned at `spawn` and followed by the camera, for a game that follows no entity of its own.
 - **`camera`** is how the followed entity is shown: `viewport`, `zoom`, `smoothing`, `look_ahead` (how much more is seen ahead of a moving target), `bounds` `[left, top, right, bottom]` the view stays inside (the map when absent), and `rect` `[x, y, width, height]`, the part of the screen it draws.
 - **`views`** are further viewports, each `{rect, zoom, follow}`: a split screen half following another placed entity, or a minimap following the same one.
+- **`hearing`** is how far the area's sounds carry from the middle of the camera, in world units; `0`, the default, plays them in full wherever they happen.
 - **`map`** is a Tiled map and the image for each tileset it names; `extrude: [tile, pad]` pads tiles against seams.
 - **`sprites`** are whole images (`image`, optionally `frames`, `fps`, `loop`), a sprite-sheet animation (`sheet`, `animation`, `feet`), or an asset-pack entry (`pack`, `asset`, `animation`).
 - **`prefabs`** are entity templates: `sprite`, `collider` half extents, its `shape` (`rect`, or `triangle` for a hill characters walk over), `body` (`fixed`, `dynamic`, `kinematic`, `frictionless`), per-state sprites in `states` keyed by gameplay state, a gameplay `actor`, and `interact` to answer the player's interaction.
