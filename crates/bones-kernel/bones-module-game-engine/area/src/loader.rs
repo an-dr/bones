@@ -120,7 +120,10 @@ pub struct Loader {
     own_player: bool,
     current: Option<Current>,
     /// Saved flags of every area, by area name.
-    flags: BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
+    flags: slots::Flags,
+    slots: BTreeMap<u32, slots::Slot>,
+    /// Where the followed entity last was.
+    target_at: (f32, f32),
     /// Whether the flags changed since [`Loader::take_flags_changed`].
     flags_changed: bool,
 }
@@ -142,6 +145,8 @@ impl Loader {
             own_player: false,
             current: None,
             flags: BTreeMap::new(),
+            slots: BTreeMap::new(),
+            target_at: (0.0, 0.0),
             flags_changed: false,
         }
     }
@@ -151,18 +156,8 @@ impl Loader {
         self.components = Some(components);
     }
 
-    /// Replaces every area's flags with saved ones: the JSON
-    /// [`Loader::flags_json`] wrote. Unreadable JSON leaves them empty.
-    pub fn restore_flags(&mut self, json: &[u8]) {
-        self.flags = serde_json::from_slice(json).unwrap_or_default();
-    }
-
-    /// Every area's flags, as JSON to save.
-    pub fn flags_json(&self) -> Vec<u8> {
-        serde_json::to_vec(&self.flags).expect("flags serialise")
-    }
-
-    /// Whether the flags changed since the last call; the owner saves them.
+    /// Whether the flags or slots changed since the last call; the owner
+    /// saves them.
     pub fn take_flags_changed(&mut self) -> bool {
         std::mem::take(&mut self.flags_changed)
     }
@@ -455,6 +450,7 @@ impl Loader {
         unload.append(&mut outs);
         let mut outs = unload;
         self.invisible_loaded = true;
+        self.target_at = (area.spawn[0], area.spawn[1]);
         let mut current = Current {
             name: name.to_string(),
             area,
@@ -870,6 +866,7 @@ impl Loader {
         if self.camera_target != Some(entity_id) {
             return moved;
         }
+        self.target_at = (x, y);
         let area = current.name.clone();
         let mut new_flags = Vec::new();
         let confined = confinement(current);
@@ -1255,6 +1252,8 @@ fn sibling(document: &str, file: &str) -> String {
         },
     }
 }
+
+mod slots;
 
 #[cfg(test)]
 mod tests;

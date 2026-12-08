@@ -256,6 +256,9 @@ impl Outline {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Prefab {
+    /// Components a save slot keeps for each placed entity of this prefab.
+    #[serde(default)]
+    pub save: Vec<String>,
     /// The collider's outline.
     #[serde(default)]
     pub shape: Outline,

@@ -474,8 +474,8 @@ fn a_pickup_rewards_and_stays_taken_across_loads_and_sessions() {
         .entities
         .contains_key("coin"));
     assert!(w.loader.take_flags_changed());
-    let saved = w.loader.flags_json();
-    w.loader.restore_flags(b"{}");
+    let saved = w.loader.saved_json();
+    w.loader.restore_saved(b"{}");
     w.loader.load("keep").unwrap();
     assert!(w
         .loader
@@ -484,7 +484,7 @@ fn a_pickup_rewards_and_stays_taken_across_loads_and_sessions() {
         .unwrap()
         .entities
         .contains_key("coin"));
-    w.loader.restore_flags(&saved);
+    w.loader.restore_saved(&saved);
     w.loader.load("keep").unwrap();
     assert!(
         !w.loader
@@ -655,4 +655,54 @@ fn an_area_with_hearing_places_its_sounds_and_a_region_confines_the_camera() {
         bounds(&w.loader.moved(1, 150.0, 0.0).outs),
         Some((0.0, 0.0))
     );
+}
+
+#[test]
+fn a_slot_keeps_the_area_the_flags_and_marked_components_across_sessions() {
+    let mut w = keep();
+    let areas = w.loader.paths().areas.clone();
+    let marked = KEEP.replace(
+        r#""wall": {"sprite": "box", "collider": [8, 40]},"#,
+        r#""wall": {"sprite": "box", "collider": [8, 40], "save": ["stock"], "components": {"stock": 3}},"#,
+    );
+    write(&areas, "keep/area.json", marked.as_bytes());
+    let store = bones_game_engine_components::ComponentService::default();
+    w.loader.set_components(store.clone());
+    assert!(w.loader.save_slot(1, "").is_err(), "nothing is loaded");
+    w.loader.load("keep").unwrap();
+    let wall = id_of(&w, "wall-0");
+    store
+        .write()
+        .unwrap()
+        .set(wall, "stock", serde_json::json!(1))
+        .unwrap();
+    w.loader.moved(1, 40.0, 7.0);
+    w.loader.set_flag("paid", "true");
+    w.loader.save_slot(1, "coins").unwrap();
+    w.loader.clear_flags();
+    let saved = w.loader.saved_json();
+    w.loader.restore_saved(b"{}");
+    assert!(w.loader.load_slot(1).is_err(), "gone");
+    w.loader.restore_saved(&saved);
+    let outs = w.loader.load_slot(1).unwrap();
+    let loaded = outs.iter().find(|o| o.topic == "area/slot-loaded").unwrap();
+    let loaded = bones_messages::area::SlotLoaded::decode(&loaded.payload).unwrap();
+    assert_eq!((loaded.x, loaded.y, loaded.data), (40.0, 7.0, "coins"));
+    let wall = id_of(&w, "wall-0");
+    let restored = outs
+        .iter()
+        .filter_map(|o| EntityOpMessage::decode(&o.payload).ok())
+        .filter_map(|message| match message.0 {
+            EntityOp::SetComponent {
+                entity_id,
+                name,
+                json,
+            } if entity_id == wall && name == "stock" => Some(json),
+            _ => None,
+        })
+        .next_back();
+    assert_eq!(restored.as_deref(), Some("1"), "over the prefab's 3");
+    assert!(w.loader.flag("keep", "paid"));
+    assert!(!w.loader.clear_slot(1).is_empty());
+    assert!(w.loader.clear_slot(1).is_empty());
 }
