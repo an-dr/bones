@@ -121,6 +121,11 @@ export interface AudioPause {
   paused: boolean;
 }
 
+/** `input/text` */
+export interface InputText {
+  text: string;
+}
+
 /** `input/mouse-wheel` */
 export interface InputMouseWheel {
   x: number;
@@ -397,6 +402,17 @@ export interface GameUiShow {
 /** `game-ui/hide` */
 export interface GameUiHide {
   screen: string;
+}
+
+/** `game-ui/strings` */
+export interface GameUiStrings {
+  language: string;
+  table: string;
+}
+
+/** `game-ui/language` */
+export interface GameUiLanguage {
+  code: string;
 }
 
 /** `game-ui/image` */
@@ -1070,6 +1086,7 @@ export interface Messages {
   "states/changed": StatesChanged;
   "effects/pause": EffectsPause;
   "audio/pause": AudioPause;
+  "input/text": InputText;
   "input/mouse-wheel": InputMouseWheel;
   "input/gamepad-connected": InputGamepadConnected;
   "input/gamepad-disconnected": InputGamepadDisconnected;
@@ -1106,6 +1123,8 @@ export interface Messages {
   "ui/reached-end": UiReachedEnd;
   "game-ui/show": GameUiShow;
   "game-ui/hide": GameUiHide;
+  "game-ui/strings": GameUiStrings;
+  "game-ui/language": GameUiLanguage;
   "game-ui/image": GameUiImage;
   "game-ui/action": GameUiAction;
   "game-ui/frame": GameUiFrame;
@@ -1230,6 +1249,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "states/changed": [["paused", "u8"], ["stack", "str-rest"]],
   "effects/pause": [["paused", "bool"]],
   "audio/pause": [["paused", "bool"]],
+  "input/text": [["text", "str-rest"]],
   "input/mouse-wheel": [["x", "f32"], ["y", "f32"]],
   "input/gamepad-connected": [["id", "u32"]],
   "input/gamepad-disconnected": [["id", "u32"]],
@@ -1266,6 +1286,8 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "ui/reached-end": [["id", "u32"]],
   "game-ui/show": [["screen", "str"], ["document", "str-rest"]],
   "game-ui/hide": [["screen", "str-rest"]],
+  "game-ui/strings": [["language", "str"], ["table", "str-rest"]],
+  "game-ui/language": [["code", "str-rest"]],
   "game-ui/image": [["name", "str"], ["png_bytes", "rest"]],
   "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
   "game-ui/frame": [["text", "str-rest"]],
