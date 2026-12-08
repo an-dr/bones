@@ -10,6 +10,7 @@ use bones_kernel::area::Areas;
 use bones_kernel::bus::{Endpoint, Envelope};
 use bones_kernel::game_engine::GameEngine;
 use bones_kernel::input_actions::InputActions;
+use bones_kernel::messages::area::{LoadSlot, SaveSlot};
 use bones_kernel::messages::game::Event;
 use bones_kernel::messages::game_core::EntityTransform;
 use bones_kernel::messages::gfx::{SetCamera, SetView};
@@ -224,4 +225,28 @@ fn the_camera_stops_at_the_edge_and_a_minimap_follows_along() {
     let heard = game.heard.lock().unwrap();
     assert_eq!(heard.camera, -240.0, "nor past the right one");
     assert_eq!(heard.views[&1].0, 256, "the minimap is drawn");
+}
+
+#[test]
+fn a_save_slot_brings_the_player_back() {
+    let mut game = game();
+    game.frames(60);
+    let spawn = game.at();
+    game.send(&KeyDown { key: "D" });
+    game.frames(30);
+    game.send(&KeyUp { key: "D" });
+    game.frames(30);
+    // Saved away from the spawn, so a respawn alone would not pass.
+    let saved = game.at();
+    assert!(saved.0 > spawn.0 + 30.0);
+    game.send(&SaveSlot { slot: 7, data: "" });
+    game.frames(2);
+    game.send(&KeyDown { key: "D" });
+    game.frames(40);
+    game.send(&KeyUp { key: "D" });
+    game.frames(30);
+    assert!(game.at().0 > saved.0 + 50.0);
+    game.send(&LoadSlot { slot: 7 });
+    game.frames(30);
+    assert!(near(game.at().0, saved.0), "back at {:?}", game.at());
 }
