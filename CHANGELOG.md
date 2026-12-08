@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **An inspector.** The opt-in `game-inspector` part answers what any entity of a running game carries and what drives it, keeps recent game events, and draws an overlay describing the entity under the cursor (`inspector/overlay`, F4); behaviours show themselves through `Behaviour::inspect`.
 - **A game state stack.** The opt-in `game-states` part keeps menu, play, pause, and cutscene states that the controller pushes, pops, replaces, and resets, announces what entered and left, and pauses the world, effects, and sound as the states in it ask; `states/*`, `effects/pause`, and `audio/pause` are new messages.
 - **Richer game screens.** Games register their own node types with `GameEngine::widget`, screens gain text inputs, scroll containers, per-language string tables, and enter and exit transitions, and the platform publishes typed characters; `input/text`, `game-ui/strings`, and `game-ui/language` are new messages. The quests example is a name entry and a quest log.
 - **Save slots.** The area module keeps numbered slots of the loaded area, the player's place, area flags, the components prefabs mark to save, and the owner's data; `area/save-slot`, `load-slot`, `clear-slot`, `slot-loaded`, `slots`, and `clear-flags` are new messages. The slots example is a menu of two.
