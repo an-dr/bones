@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use bones_messages::game_core::BodyKind;
+use bones_messages::game_core::{BodyKind, Shape};
 use serde::Deserialize;
 
 /// `area.json`.
@@ -25,6 +25,14 @@ pub struct AreaFile {
     pub map: Option<MapDef>,
     /// Where the player enters, in world units.
     pub spawn: [f32; 2],
+    /// A prefab the area spawns at `spawn` as the followed entity, for a
+    /// game with no player of its own.
+    #[serde(default)]
+    pub player: Option<String>,
+    /// What characters fall under, in world units per second squared; `0`
+    /// is a world seen from above.
+    #[serde(default)]
+    pub gravity: f32,
     #[serde(default)]
     pub camera: CameraDef,
     /// Images and animations, by name.
@@ -190,10 +198,32 @@ impl Body {
     }
 }
 
+/// The outline of a prefab's collider.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Outline {
+    #[default]
+    Rect,
+    /// The isosceles triangle inscribed in the box, apex up: a hill.
+    Triangle,
+}
+
+impl Outline {
+    pub fn shape(self) -> Shape {
+        match self {
+            Self::Rect => Shape::Rect,
+            Self::Triangle => Shape::Triangle,
+        }
+    }
+}
+
 /// An entity template.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Prefab {
+    /// The collider's outline.
+    #[serde(default)]
+    pub shape: Outline,
     /// Attached child prefabs, spawned recursively.
     #[serde(default)]
     pub children: Vec<ChildPrefab>,
@@ -377,6 +407,14 @@ impl AreaFile {
             if !trigger_names.insert(&trigger.name) {
                 return Err(format!("trigger `{}` is defined twice", trigger.name));
             }
+        }
+        if let Some(player) = &self.player {
+            if !self.prefabs.contains_key(player) {
+                return Err(format!("player names unknown prefab `{player}`"));
+            }
+        }
+        if !self.gravity.is_finite() {
+            return Err("gravity must be a number".into());
         }
         for (index, placement) in self.entities.iter().enumerate() {
             if !self.prefabs.contains_key(&placement.prefab) {
