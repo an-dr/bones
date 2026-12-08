@@ -11,6 +11,7 @@ use bones_messages::tick::PhaseKind;
 
 pub use event::Event;
 
+use crate::actions::Actions;
 use crate::behaviour::{Behaviour, BehaviourCtx, VelocityProposal};
 use crate::body::{Body, Mode};
 use crate::builtin::{
@@ -60,6 +61,8 @@ struct World<'a> {
     obstacles: &'a [Obstacle],
     components: Option<&'a ComponentService>,
     queries: Option<&'a QueryService>,
+    actions: &'a Actions,
+    gravity: f32,
 }
 
 /// Runs `call` on each slot of one entity with a context, and returns the
@@ -87,6 +90,8 @@ fn invoke(
             components: world.components,
             queries: world.queries,
             body: &mut host.body,
+            actions: world.actions,
+            gravity: world.gravity,
             obstacles: world.obstacles,
             moves,
             best: &mut best,
@@ -128,6 +133,8 @@ pub struct Actors {
     last_sequence: Option<u32>,
     components: Option<ComponentService>,
     queries: Option<QueryService>,
+    actions: Actions,
+    gravity: f32,
 }
 
 /// Borrows everything a context reads, leaving the hosts free to change.
@@ -139,6 +146,8 @@ macro_rules! world {
             obstacles: &$actors.obstacles,
             components: $actors.components.as_ref(),
             queries: $actors.queries.as_ref(),
+            actions: &$actors.actions,
+            gravity: $actors.gravity,
         }
     };
 }
@@ -311,6 +320,20 @@ impl Actors {
         self.targets.remove(&entity_id);
     }
 
+    /// An input action went down or came up.
+    pub fn action(&mut self, name: &str, down: bool) {
+        if down {
+            self.actions.press(name);
+        } else {
+            self.actions.release(name);
+        }
+    }
+
+    /// The gravity characters fall under, down the screen.
+    pub fn set_gravity(&mut self, gravity: f32) {
+        self.gravity = if gravity.is_finite() { gravity } else { 0.0 };
+    }
+
     /// Replaces the boxes actors walk around and projectiles stop at.
     pub fn set_obstacles(&mut self, obstacles: Vec<Obstacle>) {
         self.obstacles = obstacles;
@@ -325,6 +348,8 @@ impl Actors {
         *self = Self {
             components: self.components.take(),
             queries: self.queries.take(),
+            // Keys stay down across an area change.
+            actions: std::mem::take(&mut self.actions),
             ..Self::default()
         };
     }
@@ -428,6 +453,9 @@ impl Actors {
                 .collect();
             self.projectiles
                 .fly(&targets, &self.obstacles, dt, &mut events);
+        }
+        if leading {
+            self.actions.settle();
         }
         events
     }
@@ -542,6 +570,18 @@ fn settle(
     events: &mut Vec<Event>,
 ) {
     let moves = host.moves();
+    // A character keeps falling whatever state holds it.
+    let character = host.body.is_character;
+    if character && (host.body.entered || host.body.locked()) {
+        if let Some(best) = best {
+            events.push(Event::Velocity {
+                entity_id,
+                vx: best.vx,
+                vy: best.vy,
+            });
+        }
+        return;
+    }
     if host.body.entered {
         return;
     }
@@ -559,11 +599,13 @@ fn settle(
     }
     let (vx, vy) = best.map_or((0.0, 0.0), |best| (best.vx, best.vy));
     if host.body.declared {
-        let wanted = if vx == 0.0 && vy == 0.0 {
-            Mode::Idle
+        // A character's resting jitter is not walking.
+        let still = if character {
+            vx.abs() < 1.0
         } else {
-            Mode::Walk
+            vx == 0.0 && vy == 0.0
         };
+        let wanted = if still { Mode::Idle } else { Mode::Walk };
         if host.body.mode != wanted {
             host.body.mode = wanted;
             // A state machine animates its entity itself.

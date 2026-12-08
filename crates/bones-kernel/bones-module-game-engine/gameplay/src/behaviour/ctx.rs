@@ -1,11 +1,13 @@
-use bones_game_engine_components::{ComponentService, QueryService};
+use bones_game_engine_components::{ComponentService, QueryService, QueryShape};
 use bones_messages::game_core::{EntityOp, EntityOpMessage};
 use bones_messages::{EncodeMessage, Message};
 use serde_json::Value;
 
 use super::VelocityProposal;
+use crate::actions::Actions;
 use crate::actors::Event;
 use crate::body::{Body, Mode};
+use crate::character::{Contacts, Solid};
 use crate::navigation::{self, Obstacle};
 
 /// What one behaviour invocation sees and may do. Effects are collected and
@@ -24,6 +26,8 @@ pub struct BehaviourCtx<'a> {
     /// World geometry and physics queries, when game-core is present.
     pub queries: Option<&'a QueryService>,
     pub(crate) body: &'a mut Body,
+    pub(crate) actions: &'a Actions,
+    pub(crate) gravity: f32,
     pub(crate) obstacles: &'a [Obstacle],
     pub(crate) moves: bool,
     pub(crate) best: &'a mut Option<VelocityProposal>,
@@ -44,6 +48,80 @@ impl BehaviourCtx<'_> {
     /// Whether movement of at least this priority is already proposed.
     pub fn movement_claimed(&self, priority: i32) -> bool {
         self.best.is_some_and(|best| best.priority >= priority)
+    }
+
+    /// The velocity proposed so far this tick.
+    pub fn proposed(&self) -> Option<(f32, f32)> {
+        self.best.map(|best| (best.vx, best.vy))
+    }
+
+    /// Replaces every proposal: the final word of a movement resolver.
+    pub(crate) fn override_velocity(&mut self, vx: f32, vy: f32) {
+        *self.best = Some(VelocityProposal {
+            priority: i32::MAX,
+            vx,
+            vy,
+        });
+    }
+
+    /// Whether an input action is held.
+    pub fn action_held(&self, name: &str) -> bool {
+        self.actions.held(name)
+    }
+
+    /// Whether an input action went down since the last tick.
+    pub fn action_pressed(&self, name: &str) -> bool {
+        self.actions.pressed(name)
+    }
+
+    /// Whether an input action was let go since the last tick.
+    pub fn action_released(&self, name: &str) -> bool {
+        self.actions.released(name)
+    }
+
+    /// The world's gravity, down the screen.
+    pub fn gravity(&self) -> f32 {
+        self.gravity
+    }
+
+    /// What the entity's character touched when it last moved.
+    pub fn contacts(&self) -> Contacts {
+        self.body.contacts
+    }
+
+    /// Gives the entity's character a vertical speed; negative is up.
+    pub fn launch(&mut self, speed: f32) {
+        self.body.launch = Some(speed);
+    }
+
+    /// Keeps only this fraction of the character's upward speed.
+    pub fn cut_rise(&mut self, keep: f32) {
+        self.body.cut = Some(keep.clamp(0.0, 1.0));
+    }
+
+    /// The entity's half extents and the solid colliders it collides with.
+    pub(crate) fn solids(&self) -> ((f32, f32), Vec<Solid>) {
+        let mut half = (self.body.half[0], self.body.half[1]);
+        let mask = self
+            .component(self.entity, "collision")
+            .and_then(|filter| filter.get("mask")?.as_u64())
+            .map_or(u32::MAX, |mask| mask as u32);
+        let Some(world) = self.queries.and_then(|world| world.read().ok()) else {
+            return (half, Vec::new());
+        };
+        let mut solids = Vec::new();
+        for body in world.colliders() {
+            if body.entity == Some(self.entity) {
+                half = body.half;
+            } else if body.solid && body.layer & mask != 0 {
+                solids.push(Solid {
+                    centre: body.position,
+                    half: body.half,
+                    triangle: body.shape == QueryShape::Triangle,
+                });
+            }
+        }
+        (half, solids)
     }
 
     /// Publishes a named event after this invocation; entity `0` is none.

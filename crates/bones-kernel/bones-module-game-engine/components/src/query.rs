@@ -27,6 +27,8 @@ pub struct ColliderSnapshot {
     pub shape: QueryShape,
     /// Collision membership bits.
     pub layer: u32,
+    /// Map geometry or a fixed body: what a character cannot pass.
+    pub solid: bool,
 }
 
 /// A ray hit; `fraction` runs from zero at the origin to one at the end.
@@ -131,6 +133,7 @@ impl WorldQuery {
             velocity: (0.0, 0.0),
             shape: QueryShape::Rect,
             layer: mask,
+            solid: false,
         });
         self.bodies
             .iter()

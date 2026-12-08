@@ -6,10 +6,11 @@ use std::sync::{Arc, Mutex};
 use bones_game_engine_components::{ComponentService, QueryService};
 use bones_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use bones_kernel_infra::runner::read_tick_dt;
+use bones_messages::actions::{Pressed, Released};
 use bones_messages::game_core::{EntityOp, EntityOpMessage, EntityTransform};
 use bones_messages::gameplay::{
-    Actor, Attack, Damage, Defeated, Hit, Obstacles, Pause, Projectile, ProjectileEnd, Remove,
-    ScriptBehaviour as ScriptRegistration, State, Target, Timer, Tween, Untarget,
+    Actor, Attack, Damage, Defeated, Gravity, Hit, Obstacles, Pause, Projectile, ProjectileEnd,
+    Remove, ScriptBehaviour as ScriptRegistration, State, Target, Timer, Tween, Untarget,
 };
 use bones_messages::tick::{Phase, PhaseKind};
 use bones_messages::{DecodeMessage, EncodeMessage, Message};
@@ -381,6 +382,9 @@ impl Module for Gameplay {
             ScriptRegistration::TOPIC,
             Tween::TOPIC,
             Timer::TOPIC,
+            Gravity::TOPIC,
+            Pressed::TOPIC,
+            Released::TOPIC,
             EntityTransform::TOPIC,
             EntityOpMessage::TOPIC,
             bones_messages::game::Event::TOPIC,
@@ -438,6 +442,21 @@ impl Handler for Gameplay {
             Timer::TOPIC => {
                 if let Ok(timer) = Timer::decode(payload) {
                     self.attach(timer.entity_id, "timer", timer.spec, &envelope.sender);
+                }
+            }
+            Gravity::TOPIC => {
+                if let Ok(gravity) = Gravity::decode(payload) {
+                    self.actors.set_gravity(gravity.y);
+                }
+            }
+            Pressed::TOPIC => {
+                if let Ok(action) = Pressed::decode(payload) {
+                    self.actors.action(action.action, true);
+                }
+            }
+            Released::TOPIC => {
+                if let Ok(action) = Released::decode(payload) {
+                    self.actors.action(action.action, false);
                 }
             }
             Actor::TOPIC => {
