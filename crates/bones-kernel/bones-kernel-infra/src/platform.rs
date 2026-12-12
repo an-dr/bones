@@ -51,14 +51,23 @@ pub struct Platform {
 
 impl Platform {
     pub fn new(title: &str, width: u32, height: u32) -> Result<Self, String> {
+        Self::new_with_options(title, width, height, false)
+    }
+
+    pub fn new_with_options(
+        title: &str,
+        width: u32,
+        height: u32,
+        borderless: bool,
+    ) -> Result<Self, String> {
         let sdl = sdl3::init().map_err(|e| e.to_string())?;
         let video = sdl.video().map_err(|e| e.to_string())?;
-        let window = video
-            .window(title, width, height)
-            .position_centered()
-            .resizable()
-            .build()
-            .map_err(|e| e.to_string())?;
+        let mut builder = video.window(title, width, height);
+        builder.position_centered().resizable();
+        if borderless {
+            builder.borderless();
+        }
+        let window = builder.build().map_err(|e| e.to_string())?;
         // Started unconditionally, before the window can be handed away via
         // `take_window` — text input has no per-window "focused a text
         // field" signal yet, so this just keeps `input/text` flowing for

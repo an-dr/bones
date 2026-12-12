@@ -114,6 +114,8 @@ pub struct Kernel {
     #[cfg(feature = "presentation")]
     min_window_size: Option<(u32, u32)>,
     #[cfg(feature = "presentation")]
+    window_decorations: bool,
+    #[cfg(feature = "presentation")]
     offscreen: bool,
     #[cfg(feature = "presentation")]
     offscreen_variable: Option<String>,
@@ -173,6 +175,8 @@ impl Kernel {
             window: None,
             #[cfg(feature = "presentation")]
             min_window_size: None,
+            #[cfg(feature = "presentation")]
+            window_decorations: true,
             #[cfg(feature = "presentation")]
             offscreen: false,
             #[cfg(feature = "presentation")]
@@ -299,6 +303,15 @@ impl Kernel {
     #[cfg(feature = "presentation")]
     pub fn min_window_size(mut self, width: u32, height: u32) -> Self {
         self.min_window_size = Some((width, height));
+        self
+    }
+
+    /// Controls whether `.window(...)` uses native OS window decorations
+    /// (title bar and border). Defaults to `true`. Set to `false` when the
+    /// application renders its own custom title bar.
+    #[cfg(feature = "presentation")]
+    pub fn window_decorations(mut self, decorations: bool) -> Self {
+        self.window_decorations = decorations;
         self
     }
 
@@ -620,6 +633,8 @@ impl Kernel {
 
         #[cfg(feature = "presentation")]
         let min_window_size = self.min_window_size.take();
+        #[cfg(feature = "presentation")]
+        let borderless = !self.window_decorations;
         // Web panels embed X11 child views on Linux; selected before the
         // window exists, and without touching the process environment.
         #[cfg(feature = "web")]
@@ -649,9 +664,10 @@ impl Kernel {
         #[cfg(feature = "presentation")]
         let mut platform = match window {
             Some((title, width, height)) => {
-                let mut platform =
-                    bones_kernel_infra::platform::Platform::new(&title, width, height)
-                        .map_err(crate::Error::msg)?;
+                let mut platform = bones_kernel_infra::platform::Platform::new_with_options(
+                    &title, width, height, borderless,
+                )
+                .map_err(crate::Error::msg)?;
                 if let Some((min_width, min_height)) = min_window_size {
                     platform
                         .set_min_size(min_width, min_height)

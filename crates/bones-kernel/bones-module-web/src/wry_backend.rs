@@ -17,6 +17,30 @@ mod tests;
 
 type PanelKey = (String, String);
 type EventQueue = Arc<Mutex<Vec<BackendEvent>>>;
+type WindowActionQueue = Arc<Mutex<Vec<WindowAction>>>;
+
+#[derive(Debug, Clone)]
+enum WindowAction {
+    Minimize,
+    ToggleMaximize,
+    Close,
+    Drag,
+    Resize(String),
+}
+
+fn parse_window_action(json: &str) -> Option<WindowAction> {
+    let value: serde_json::Value = serde_json::from_str(json).ok()?;
+    let action = value.get("__bonesWindowAction")?.as_str()?;
+    match action {
+        "minimize" => Some(WindowAction::Minimize),
+        "toggleMaximize" => Some(WindowAction::ToggleMaximize),
+        "close" => Some(WindowAction::Close),
+        "drag" => Some(WindowAction::Drag),
+        _ => action
+            .strip_prefix("resize:")
+            .map(|edge| WindowAction::Resize(edge.to_string())),
+    }
+}
 
 /// Wry child-webview backend attached to an SDL window.
 ///
@@ -28,6 +52,7 @@ pub struct WryBackend {
     pixel_size: (u32, u32),
     panels: HashMap<PanelKey, SendWrapper<WebView>>,
     events: EventQueue,
+    window_actions: WindowActionQueue,
 }
 
 impl WryBackend {
@@ -39,6 +64,7 @@ impl WryBackend {
             pixel_size: window.size_in_pixels(),
             panels: HashMap::new(),
             events: Arc::new(Mutex::new(Vec::new())),
+            window_actions: Arc::new(Mutex::new(Vec::new())),
         })
     }
 
@@ -75,14 +101,22 @@ impl Backend for WryBackend {
         let event_owner = owner.to_string();
         let event_panel = panel.to_string();
         let events = Arc::clone(&self.events);
+        let window_actions = Arc::clone(&self.window_actions);
         let builder = WebViewBuilder::new()
             .with_bounds(panel_bounds(self.pixel_size))
             .with_ipc_handler(move |request| {
+                let body = request.body();
+                if let Some(action) = parse_window_action(body) {
+                    if let Ok(mut queue) = window_actions.lock() {
+                        queue.push(action);
+                    }
+                    return;
+                }
                 if let Ok(mut events) = events.lock() {
                     events.push(BackendEvent::PageMessage {
                         owner: event_owner.clone(),
                         panel: event_panel.clone(),
-                        json: request.body().clone(),
+                        json: body.clone(),
                     });
                 }
             });
@@ -133,6 +167,35 @@ impl Backend for WryBackend {
 
     fn update(&mut self) -> Result<(), String> {
         pump_gtk_events();
+        let actions = self
+            .window_actions
+            .lock()
+            .map(|mut queue| std::mem::take(&mut *queue))
+            .unwrap_or_default();
+        for action in actions {
+            match action {
+                WindowAction::Minimize => self.parent.minimize(),
+                WindowAction::ToggleMaximize => self.parent.toggle_maximize(),
+                WindowAction::Close => self.parent.close(),
+                WindowAction::Drag => self.parent.start_drag(),
+                WindowAction::Resize(edge) => {
+                    let parent = &self.parent;
+                    let panels = &mut self.panels;
+                    let pixel_size = &mut self.pixel_size;
+                    parent.start_resize(&edge, &mut || {
+                        let next_size = parent.pixel_size();
+                        if next_size == *pixel_size {
+                            return;
+                        }
+                        let bounds = panel_bounds(next_size);
+                        for view in panels.values_mut() {
+                            let _ = view.set_bounds(bounds);
+                        }
+                        *pixel_size = next_size;
+                    });
+                }
+            }
+        }
         self.sync_bounds()
     }
 
