@@ -9,6 +9,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+## engine 6.1.0 - 2026-12-12
+
 ### Added
 
 - **Frameless windows and webview window controls.** `KernelBuilder::window_decorations(false)` opens a borderless SDL3 window, and `WryBackend` handles `__bonesWindowAction` IPC messages (`minimize`, `toggleMaximize`, `close`, `drag`, and `resize:<edge>`) with live `SDL_AddEventWatch` bounds syncing during native Windows modal resize loops.
