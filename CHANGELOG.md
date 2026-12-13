@@ -9,6 +9,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+## engine 6.1.1 - 2026-12-13
+
 ### Fixed
 
 - **Frameless webview dragging and resizing on Linux.** `WryBackend` now initiates native X11 window moves and edge resizes via `gdk_x11_window_foreign_new_for_display` (`begin_move_drag` / `begin_resize_drag`) when handling `__bonesWindowAction` `drag` and `resize:<edge>` messages, and flushes pending GTK teardown events on panel close so closing a webview before destroying the parent SDL window no longer triggers an asynchronous `BadWindow` X11 error.
