@@ -9,6 +9,10 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+### Fixed
+
+- **Frameless webview window moves on Linux.** A title-bar `drag` action did nothing on X11 and Xwayland: GTK 3 ignores `begin_move_drag` on foreign windows such as the SDL parent. `WryBackend` now sends the EWMH `_NET_WM_MOVERESIZE` move request itself, the same request GDK sends for an edge resize.
+
 ## engine 6.1.1 - 2026-12-13
 
 ### Fixed
