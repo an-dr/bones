@@ -142,10 +142,13 @@ impl Backend for WryBackend {
     }
 
     fn close(&mut self, owner: &str, panel: &str) -> Result<(), String> {
-        self.panels
+        let removed = self
+            .panels
             .remove(&(owner.to_string(), panel.to_string()))
-            .map(drop)
-            .ok_or_else(|| format!("unknown panel '{owner}/{panel}'"))
+            .ok_or_else(|| format!("unknown panel '{owner}/{panel}'"))?;
+        drop(removed);
+        flush_gtk_events();
+        Ok(())
     }
 
     fn navigate(&mut self, owner: &str, panel: &str, url: &str) -> Result<(), String> {
@@ -290,6 +293,30 @@ fn pump_gtk_events() {
     target_os = "openbsd"
 )))]
 fn pump_gtk_events() {}
+
+/// Flushes pending GTK teardown requests while the parent X11 window is still alive.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+))]
+fn flush_gtk_events() {
+    pump_gtk_events();
+    if let Some(display) = gtk::gdk::Display::default() {
+        display.sync();
+    }
+}
+
+#[cfg(not(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+)))]
+fn flush_gtk_events() {}
 
 fn panel_bounds((width, height): (u32, u32)) -> Rect {
     Rect {

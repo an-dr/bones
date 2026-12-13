@@ -152,6 +152,42 @@ fn child_webview_loads_and_exchanges_messages_on_linux() {
     backend.close("smoke", "panel").unwrap();
 }}
 
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_resize_edge_mapping_covers_all_eight_edges() {
+    use gtk::gdk::WindowEdge;
+    use parent_handle::gdk_resize_edge;
+
+    assert_eq!(gdk_resize_edge("nw"), Some(WindowEdge::NorthWest));
+    assert_eq!(gdk_resize_edge("n"), Some(WindowEdge::North));
+    assert_eq!(gdk_resize_edge("ne"), Some(WindowEdge::NorthEast));
+    assert_eq!(gdk_resize_edge("w"), Some(WindowEdge::West));
+    assert_eq!(gdk_resize_edge("e"), Some(WindowEdge::East));
+    assert_eq!(gdk_resize_edge("sw"), Some(WindowEdge::SouthWest));
+    assert_eq!(gdk_resize_edge("s"), Some(WindowEdge::South));
+    assert_eq!(gdk_resize_edge("se"), Some(WindowEdge::SouthEast));
+    assert_eq!(gdk_resize_edge("unknown"), None);
+}
+
+sdl_test! {
+#[cfg(target_os = "linux")]
+fn linux_window_drag_and_resize_actions_do_not_panic() {
+    let sdl = sdl3::init().unwrap();
+    let video = sdl.video().unwrap();
+    let window = video
+        .window("bones Linux drag smoke", 160, 120)
+        .borderless()
+        .resizable()
+        .build()
+        .unwrap();
+    let mut backend = WryBackend::new(&window).unwrap();
+
+    backend.parent.start_drag();
+    backend.parent.start_resize("se", &mut || {});
+    backend.parent.start_resize("unknown", &mut || {});
+    backend.update().unwrap();
+}}
+
 #[cfg(any(target_os = "windows", target_os = "linux"))]
 fn wait_for_message(backend: &mut WryBackend, events: &mut sdl3::EventPump) -> Option<String> {
     let deadline = Instant::now() + Duration::from_secs(10);

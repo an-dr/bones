@@ -42,7 +42,28 @@ impl ParentHandle {
         self.send_nc_lbuttondown(2); // HTCAPTION
     }
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    pub(super) fn start_drag(&self) {
+        self.with_x11_gdk_window(|display, gdk_window, root_x, root_y| {
+            gdk_window.begin_move_drag(1, root_x, root_y, 0);
+            display.flush();
+        });
+    }
+
+    #[cfg(not(any(
+        target_os = "windows",
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    )))]
     pub(super) fn start_drag(&self) {}
 
     #[cfg(target_os = "windows")]
@@ -84,8 +105,78 @@ impl ParentHandle {
         }
     }
 
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    pub(super) fn start_resize(&self, edge: &str, _on_resize: &mut dyn FnMut()) {
+        let Some(gdk_edge) = gdk_resize_edge(edge) else {
+            return;
+        };
+        self.with_x11_gdk_window(|display, gdk_window, root_x, root_y| {
+            gdk_window.begin_resize_drag(gdk_edge, 1, root_x, root_y, 0);
+            display.flush();
+        });
+    }
+
+    #[cfg(not(any(
+        target_os = "windows",
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    )))]
     pub(super) fn start_resize(&self, _edge: &str, _on_resize: &mut dyn FnMut()) {}
+
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    fn with_x11_gdk_window(&self, f: impl FnOnce(&gtk::gdk::Display, &gtk::gdk::Window, i32, i32)) {
+        use gtk::gdk::prelude::{DeviceExt, SeatExt};
+        use gtk::glib::translate::{FromGlibPtrFull, ToGlibPtr};
+        use raw_window_handle::RawWindowHandle;
+
+        let Ok(handle) = self.window.window_handle() else {
+            return;
+        };
+        let xid: std::ffi::c_ulong = match handle.as_raw() {
+            RawWindowHandle::Xlib(xlib) => xlib.window,
+            RawWindowHandle::Xcb(xcb) => std::ffi::c_ulong::from(xcb.window.get()),
+            _ => return,
+        };
+        let Some(display) = gtk::gdk::Display::default() else {
+            return;
+        };
+        let Some(pointer) = display.default_seat().and_then(|seat| seat.pointer()) else {
+            return;
+        };
+        let (_, root_x, root_y) = pointer.position();
+
+        unsafe extern "C" {
+            fn gdk_x11_window_foreign_new_for_display(
+                display: *mut gtk::gdk::ffi::GdkDisplay,
+                window: std::ffi::c_ulong,
+            ) -> *mut gtk::gdk::ffi::GdkWindow;
+        }
+        // SAFETY: `init_gtk` ensures `display` is a live `GdkX11Display` on the
+        // GTK thread, and `gdk_x11_window_foreign_new_for_display` returns a
+        // full-transfer nullable wrapper around the existing X11 window.
+        let raw_window =
+            unsafe { gdk_x11_window_foreign_new_for_display(display.to_glib_none().0, xid) };
+        if raw_window.is_null() {
+            return;
+        }
+        let gdk_window = unsafe { gtk::gdk::Window::from_glib_full(raw_window) };
+        f(&display, &gdk_window, root_x, root_y);
+    }
 
     #[cfg(target_os = "windows")]
     fn send_nc_lbuttondown(&self, hit_test: usize) {
@@ -109,5 +200,26 @@ impl ParentHandle {
 impl HasWindowHandle for ParentHandle {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
         self.window.window_handle()
+    }
+}
+
+#[cfg(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+))]
+pub(super) fn gdk_resize_edge(edge: &str) -> Option<gtk::gdk::WindowEdge> {
+    match edge {
+        "nw" => Some(gtk::gdk::WindowEdge::NorthWest),
+        "n" => Some(gtk::gdk::WindowEdge::North),
+        "ne" => Some(gtk::gdk::WindowEdge::NorthEast),
+        "w" => Some(gtk::gdk::WindowEdge::West),
+        "e" => Some(gtk::gdk::WindowEdge::East),
+        "sw" => Some(gtk::gdk::WindowEdge::SouthWest),
+        "s" => Some(gtk::gdk::WindowEdge::South),
+        "se" => Some(gtk::gdk::WindowEdge::SouthEast),
+        _ => None,
     }
 }
