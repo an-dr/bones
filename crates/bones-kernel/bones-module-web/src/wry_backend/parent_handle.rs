@@ -50,9 +50,13 @@ impl ParentHandle {
         target_os = "openbsd"
     ))]
     pub(super) fn start_drag(&self) {
+        // Not `GdkWindow::begin_move_drag`: GTK 3's X11 backend returns early
+        // from it for foreign windows (it checks WINDOW_IS_TOPLEVEL, while
+        // begin_resize_drag accepts WINDOW_IS_TOPLEVEL_OR_FOREIGN), and the
+        // SDL parent is a foreign window. Send the EWMH request ourselves,
+        // as GDK does internally for a resize.
         self.with_x11_gdk_window(|display, gdk_window, root_x, root_y| {
-            gdk_window.begin_move_drag(1, root_x, root_y, 0);
-            display.flush();
+            send_net_wm_moveresize(display, gdk_window, root_x, root_y, NET_WM_MOVERESIZE_MOVE);
         });
     }
 
@@ -195,6 +199,114 @@ impl ParentHandle {
             }
         }
     }
+}
+
+/// `_NET_WM_MOVERESIZE` direction that starts an interactive move (EWMH).
+#[cfg(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+))]
+pub(super) const NET_WM_MOVERESIZE_MOVE: std::ffi::c_long = 8;
+
+/// Asks the window manager to start an interactive move or resize of
+/// `gdk_window`, driven by the left button at root position `(root_x, root_y)`.
+///
+/// Mirrors GDK's internal `wmspec_moveresize`: release the pointer grab the
+/// webview holds from the button press, then send the EWMH client message to
+/// the root window.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+))]
+fn send_net_wm_moveresize(
+    display: &gtk::gdk::Display,
+    gdk_window: &gtk::gdk::Window,
+    root_x: i32,
+    root_y: i32,
+    direction: std::ffi::c_long,
+) {
+    use gtk::gdk::prelude::SeatExt;
+    use gtk::glib::translate::ToGlibPtr;
+    use std::ffi::{c_char, c_int, c_long, c_ulong, c_void};
+
+    /// Xlib's `XClientMessageEvent`, padded to the size of the `XEvent` union.
+    #[repr(C)]
+    struct XClientMessageEvent {
+        kind: c_int,
+        serial: c_ulong,
+        send_event: c_int,
+        display: *mut c_void,
+        window: c_ulong,
+        message_type: c_ulong,
+        format: c_int,
+        data: [c_long; 5],
+        _pad: [c_long; 12],
+    }
+    const CLIENT_MESSAGE: c_int = 33;
+    const SUBSTRUCTURE_NOTIFY_MASK: c_long = 1 << 19;
+    const SUBSTRUCTURE_REDIRECT_MASK: c_long = 1 << 20;
+    const SOURCE_APPLICATION: c_long = 1;
+
+    unsafe extern "C" {
+        fn gdk_x11_display_get_xdisplay(display: *mut gtk::gdk::ffi::GdkDisplay) -> *mut c_void;
+        fn gdk_x11_window_get_xid(window: *mut gtk::gdk::ffi::GdkWindow) -> c_ulong;
+    }
+    // libX11 is already loaded through GDK; name it so the linker resolves
+    // the Xlib symbols directly.
+    #[link(name = "X11")]
+    unsafe extern "C" {
+        fn XDefaultRootWindow(display: *mut c_void) -> c_ulong;
+        fn XInternAtom(display: *mut c_void, name: *const c_char, only_if_exists: c_int) -> c_ulong;
+        fn XSendEvent(
+            display: *mut c_void,
+            window: c_ulong,
+            propagate: c_int,
+            mask: c_long,
+            event: *mut XClientMessageEvent,
+        ) -> c_int;
+    }
+
+    if let Some(seat) = display.default_seat() {
+        seat.ungrab();
+    }
+    // SAFETY: `display` is a live GdkX11Display and `gdk_window` an X11
+    // window on it (see `with_x11_gdk_window`); the event is a fully
+    // initialised, union-sized ClientMessage, as XSendEvent requires.
+    unsafe {
+        let xdisplay = gdk_x11_display_get_xdisplay(display.to_glib_none().0);
+        let xid = gdk_x11_window_get_xid(gdk_window.to_glib_none().0);
+        let mut event = XClientMessageEvent {
+            kind: CLIENT_MESSAGE,
+            serial: 0,
+            send_event: 1,
+            display: xdisplay,
+            window: xid,
+            message_type: XInternAtom(xdisplay, c"_NET_WM_MOVERESIZE".as_ptr(), 0),
+            format: 32,
+            data: [
+                c_long::from(root_x),
+                c_long::from(root_y),
+                direction,
+                1, // Button1
+                SOURCE_APPLICATION,
+            ],
+            _pad: [0; 12],
+        };
+        XSendEvent(
+            xdisplay,
+            XDefaultRootWindow(xdisplay),
+            0,
+            SUBSTRUCTURE_REDIRECT_MASK | SUBSTRUCTURE_NOTIFY_MASK,
+            &mut event,
+        );
+    }
+    display.flush();
 }
 
 impl HasWindowHandle for ParentHandle {
