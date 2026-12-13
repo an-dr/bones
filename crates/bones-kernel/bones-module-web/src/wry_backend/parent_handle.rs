@@ -136,6 +136,65 @@ impl ParentHandle {
     )))]
     pub(super) fn start_resize(&self, _edge: &str, _on_resize: &mut dyn FnMut()) {}
 
+    /// Sets the X11 background of the window and of its direct children,
+    /// the X windows wry creates for each webview, to `rgb`.
+    ///
+    /// The X server clears a window's newly exposed area to its background
+    /// the moment the window grows, well before WebKit repaints at the new
+    /// size; wry creates its windows with a black background, which is what
+    /// showed during a resize.
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    pub(super) fn set_background(&self, (r, g, b): (u8, u8, u8)) {
+        use gtk::glib::translate::ToGlibPtr;
+        use std::ffi::{c_uint, c_ulong};
+        use xlib::*;
+
+        self.with_x11_gdk_window(|display, gdk_window, _, _| {
+            let pixel = (c_ulong::from(r) << 16) | (c_ulong::from(g) << 8) | c_ulong::from(b);
+            // SAFETY: `display` is a live GdkX11Display and `gdk_window` an
+            // X11 window on it; XQueryTree's child list is freed with XFree.
+            unsafe {
+                let xdisplay = gdk_x11_display_get_xdisplay(display.to_glib_none().0);
+                let parent = gdk_x11_window_get_xid(gdk_window.to_glib_none().0);
+                XSetWindowBackground(xdisplay, parent, pixel);
+                let (mut root, mut tree_parent) = (0, 0);
+                let mut children: *mut c_ulong = std::ptr::null_mut();
+                let mut count: c_uint = 0;
+                if XQueryTree(
+                    xdisplay,
+                    parent,
+                    &mut root,
+                    &mut tree_parent,
+                    &mut children,
+                    &mut count,
+                ) != 0
+                    && !children.is_null()
+                {
+                    for child in std::slice::from_raw_parts(children, count as usize) {
+                        XSetWindowBackground(xdisplay, *child, pixel);
+                    }
+                    XFree(children.cast());
+                }
+            }
+            display.flush();
+        });
+    }
+
+    #[cfg(not(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    )))]
+    pub(super) fn set_background(&self, _rgb: (u8, u8, u8)) {}
+
     #[cfg(any(
         target_os = "linux",
         target_os = "dragonfly",
@@ -233,44 +292,12 @@ fn send_net_wm_moveresize(
 ) {
     use gtk::gdk::prelude::SeatExt;
     use gtk::glib::translate::ToGlibPtr;
-    use std::ffi::{c_char, c_int, c_long, c_ulong, c_void};
-
-    /// Xlib's `XClientMessageEvent`, padded to the size of the `XEvent` union.
-    #[repr(C)]
-    struct XClientMessageEvent {
-        kind: c_int,
-        serial: c_ulong,
-        send_event: c_int,
-        display: *mut c_void,
-        window: c_ulong,
-        message_type: c_ulong,
-        format: c_int,
-        data: [c_long; 5],
-        _pad: [c_long; 12],
-    }
+    use std::ffi::{c_int, c_long};
+    use xlib::*;
     const CLIENT_MESSAGE: c_int = 33;
     const SUBSTRUCTURE_NOTIFY_MASK: c_long = 1 << 19;
     const SUBSTRUCTURE_REDIRECT_MASK: c_long = 1 << 20;
     const SOURCE_APPLICATION: c_long = 1;
-
-    unsafe extern "C" {
-        fn gdk_x11_display_get_xdisplay(display: *mut gtk::gdk::ffi::GdkDisplay) -> *mut c_void;
-        fn gdk_x11_window_get_xid(window: *mut gtk::gdk::ffi::GdkWindow) -> c_ulong;
-    }
-    // libX11 is already loaded through GDK; name it so the linker resolves
-    // the Xlib symbols directly.
-    #[link(name = "X11")]
-    unsafe extern "C" {
-        fn XDefaultRootWindow(display: *mut c_void) -> c_ulong;
-        fn XInternAtom(display: *mut c_void, name: *const c_char, only_if_exists: c_int) -> c_ulong;
-        fn XSendEvent(
-            display: *mut c_void,
-            window: c_ulong,
-            propagate: c_int,
-            mask: c_long,
-            event: *mut XClientMessageEvent,
-        ) -> c_int;
-    }
 
     if let Some(seat) = display.default_seat() {
         seat.ungrab();
@@ -307,6 +334,72 @@ fn send_net_wm_moveresize(
         );
     }
     display.flush();
+}
+
+/// The few GDK-X11 and Xlib entry points the frameless window needs.
+#[cfg(any(
+    target_os = "linux",
+    target_os = "dragonfly",
+    target_os = "freebsd",
+    target_os = "netbsd",
+    target_os = "openbsd"
+))]
+mod xlib {
+    use std::ffi::{c_char, c_int, c_long, c_uint, c_ulong, c_void};
+
+    /// Xlib's `XClientMessageEvent`, padded to the size of the `XEvent` union.
+    #[repr(C)]
+    pub(super) struct XClientMessageEvent {
+        pub(super) kind: c_int,
+        pub(super) serial: c_ulong,
+        pub(super) send_event: c_int,
+        pub(super) display: *mut c_void,
+        pub(super) window: c_ulong,
+        pub(super) message_type: c_ulong,
+        pub(super) format: c_int,
+        pub(super) data: [c_long; 5],
+        pub(super) _pad: [c_long; 12],
+    }
+
+    unsafe extern "C" {
+        pub(super) fn gdk_x11_display_get_xdisplay(
+            display: *mut gtk::gdk::ffi::GdkDisplay,
+        ) -> *mut c_void;
+        pub(super) fn gdk_x11_window_get_xid(window: *mut gtk::gdk::ffi::GdkWindow) -> c_ulong;
+    }
+
+    // libX11 is already loaded through GDK; name it so the linker resolves
+    // the Xlib symbols directly.
+    #[link(name = "X11")]
+    unsafe extern "C" {
+        pub(super) fn XDefaultRootWindow(display: *mut c_void) -> c_ulong;
+        pub(super) fn XInternAtom(
+            display: *mut c_void,
+            name: *const c_char,
+            only_if_exists: c_int,
+        ) -> c_ulong;
+        pub(super) fn XSendEvent(
+            display: *mut c_void,
+            window: c_ulong,
+            propagate: c_int,
+            mask: c_long,
+            event: *mut XClientMessageEvent,
+        ) -> c_int;
+        pub(super) fn XSetWindowBackground(
+            display: *mut c_void,
+            window: c_ulong,
+            pixel: c_ulong,
+        ) -> c_int;
+        pub(super) fn XQueryTree(
+            display: *mut c_void,
+            window: c_ulong,
+            root: *mut c_ulong,
+            parent: *mut c_ulong,
+            children: *mut *mut c_ulong,
+            count: *mut c_uint,
+        ) -> c_int;
+        pub(super) fn XFree(data: *mut c_void) -> c_int;
+    }
 }
 
 impl HasWindowHandle for ParentHandle {

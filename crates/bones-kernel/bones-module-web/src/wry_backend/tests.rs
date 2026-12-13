@@ -245,3 +245,21 @@ fn wait_for_message_matching(
     }
     None
 }
+
+#[test]
+fn background_action_parses_hex_colours_only() {
+    let parse =
+        |action: &str| parse_window_action(&format!(r#"{{"__bonesWindowAction":"{action}"}}"#));
+    assert!(matches!(
+        parse("background:#f3F3a0"),
+        Some(WindowAction::Background((0xf3, 0xf3, 0xa0)))
+    ));
+    for bad in [
+        "background:f3f3f3",
+        "background:#fff",
+        "background:#f3f3fz",
+        "background:#é3f3f",
+    ] {
+        assert!(parse(bad).is_none(), "{bad} parsed");
+    }
+}

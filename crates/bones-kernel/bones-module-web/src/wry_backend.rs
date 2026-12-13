@@ -26,6 +26,19 @@ enum WindowAction {
     Close,
     Drag,
     Resize(String),
+    /// The colour behind the page, `(r, g, b)`, shown where the window has
+    /// grown but the page has not yet re-laid out to fill it.
+    Background((u8, u8, u8)),
+}
+
+/// Parses `#rrggbb`.
+fn parse_hex_rgb(value: &str) -> Option<(u8, u8, u8)> {
+    let hex = value.strip_prefix('#')?;
+    if hex.len() != 6 || !hex.is_ascii() {
+        return None;
+    }
+    let channel = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).ok();
+    Some((channel(0)?, channel(2)?, channel(4)?))
 }
 
 fn parse_window_action(json: &str) -> Option<WindowAction> {
@@ -36,9 +49,16 @@ fn parse_window_action(json: &str) -> Option<WindowAction> {
         "toggleMaximize" => Some(WindowAction::ToggleMaximize),
         "close" => Some(WindowAction::Close),
         "drag" => Some(WindowAction::Drag),
-        _ => action
-            .strip_prefix("resize:")
-            .map(|edge| WindowAction::Resize(edge.to_string())),
+        _ => {
+            if let Some(edge) = action.strip_prefix("resize:") {
+                Some(WindowAction::Resize(edge.to_string()))
+            } else {
+                action
+                    .strip_prefix("background:")
+                    .and_then(parse_hex_rgb)
+                    .map(WindowAction::Background)
+            }
+        }
     }
 }
 
@@ -53,6 +73,7 @@ pub struct WryBackend {
     panels: HashMap<PanelKey, SendWrapper<WebView>>,
     events: EventQueue,
     window_actions: WindowActionQueue,
+    background: Option<(u8, u8, u8)>,
 }
 
 impl WryBackend {
@@ -65,6 +86,7 @@ impl WryBackend {
             panels: HashMap::new(),
             events: Arc::new(Mutex::new(Vec::new())),
             window_actions: Arc::new(Mutex::new(Vec::new())),
+            background: None,
         })
     }
 
@@ -102,7 +124,11 @@ impl Backend for WryBackend {
         let event_panel = panel.to_string();
         let events = Arc::clone(&self.events);
         let window_actions = Arc::clone(&self.window_actions);
-        let builder = WebViewBuilder::new()
+        let mut builder = WebViewBuilder::new();
+        if let Some((r, g, b)) = self.background {
+            builder = builder.with_background_color((r, g, b, 255));
+        }
+        let builder = builder
             .with_bounds(panel_bounds(self.pixel_size))
             .with_ipc_handler(move |request| {
                 let body = request.body();
@@ -137,6 +163,10 @@ impl Backend for WryBackend {
         let view = builder
             .build_as_child(&*self.parent)
             .map_err(|error| format!("opening panel '{owner}/{panel}': {error}"))?;
+        if let Some(rgb) = self.background {
+            paint_view_background(&view, rgb);
+            self.parent.set_background(rgb);
+        }
         self.panels.insert(key, SendWrapper::new(view));
         Ok(())
     }
@@ -181,6 +211,15 @@ impl Backend for WryBackend {
                 WindowAction::ToggleMaximize => self.parent.toggle_maximize(),
                 WindowAction::Close => self.parent.close(),
                 WindowAction::Drag => self.parent.start_drag(),
+                WindowAction::Background(rgb) => {
+                    self.background = Some(rgb);
+                    // GDK resets a window's X background to None when its
+                    // own background is set, so the X backgrounds go last.
+                    for view in self.panels.values() {
+                        paint_view_background(view, rgb);
+                    }
+                    self.parent.set_background(rgb);
+                }
                 WindowAction::Resize(edge) => {
                     let parent = &self.parent;
                     let panels = &mut self.panels;
@@ -317,6 +356,53 @@ fn flush_gtk_events() {
     target_os = "openbsd"
 )))]
 fn flush_gtk_events() {}
+
+/// Shows `rgb` wherever the page has not painted yet: the webview's own
+/// background, and on GTK the background GDK clears each repaint to before
+/// WebKit draws -- black by default, which is what a growing window showed
+/// until WebKit caught up with the new size.
+fn paint_view_background(view: &WebView, (r, g, b): (u8, u8, u8)) {
+    let _ = view.set_background_color((r, g, b, 255));
+    #[cfg(any(
+        target_os = "linux",
+        target_os = "dragonfly",
+        target_os = "freebsd",
+        target_os = "netbsd",
+        target_os = "openbsd"
+    ))]
+    {
+        use gtk::glib::translate::ToGlibPtr;
+        use gtk::prelude::{Cast, WidgetExt};
+        use wry::WebViewExtUnix;
+
+        unsafe extern "C" {
+            // Deprecated in GTK 3.22 and not bound by gtk-rs, but still what
+            // GDK clears a window's repaint region to.
+            fn gdk_window_set_background_rgba(
+                window: *mut gtk::gdk::ffi::GdkWindow,
+                rgba: *const gtk::gdk::ffi::GdkRGBA,
+            );
+        }
+
+        let rgba = gtk::gdk::RGBA::new(
+            f64::from(r) / 255.0,
+            f64::from(g) / 255.0,
+            f64::from(b) / 255.0,
+            1.0,
+        );
+        let webview = view.webview();
+        let mut widget: Option<gtk::Widget> = Some(webview.upcast());
+        while let Some(current) = widget {
+            if let Some(window) = current.window() {
+                // SAFETY: both are live GDK objects borrowed for the call.
+                unsafe {
+                    gdk_window_set_background_rgba(window.to_glib_none().0, rgba.to_glib_none().0);
+                }
+            }
+            widget = current.parent();
+        }
+    }
+}
 
 fn panel_bounds((width, height): (u32, u32)) -> Rect {
     Rect {
