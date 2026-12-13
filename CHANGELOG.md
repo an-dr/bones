@@ -9,6 +9,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+## engine 6.2.0 - 2026-12-13
+
 ### Added
 
 - **Webview background colour.** The `__bonesWindowAction` message `background:#rrggbb` sets the colour shown wherever the page has not painted yet. Send it whenever the page's background changes. On Linux, a growing frameless window then shows that colour, not black, while WebKit catches up with the new size: `WryBackend` applies it to the webview, to the GDK windows GTK clears before each repaint, and to the X windows of the SDL parent and its webviews.
