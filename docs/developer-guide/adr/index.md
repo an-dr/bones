@@ -72,6 +72,7 @@ Most readers want the [architecture chapter](../architecture/index.md) instead. 
 | [062](ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) | Game data composes into prefabs, state machines, and tweens | active |
 | [063](ADR-063-characters-are-moved-by-a-built-in-controller.md) | Characters are moved by a built-in controller | active |
 | [064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) | Game engine systems: saves, screens, states, and inspection | active |
+| [065](ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md) | AI setup is a library behind a module and a command | active |
 
 ## The two reversals
 
