@@ -11,14 +11,15 @@ A bones product owns its executable and launcher. It composes native modules, su
 
 The references hold the bones user guide, split by topic. Read the one your task needs before writing code, and take names, fields, and defaults from it rather than from memory.
 
-| Task | Reference |
-| --- | --- |
-| The model: application, kernel, modules, bus, frame; the words; `bones-develop` | [references/start.md](references/start.md) |
-| Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md) |
-| A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector | [references/game-engine.md](references/game-engine.md) |
-| A WASM extension or a Lua guest, permissions, the `bones-messages` library | [references/extensions.md](references/extensions.md) |
-| Headless checks with `bones-test`, and the devtools routes | [references/testing.md](references/testing.md) |
-| Every core topic's fields and encoding | [references/wire-format.md](references/wire-format.md) |
+| Task                                                                                                                                          | Reference                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The model: application, kernel, modules, bus, frame; the words; `bones-develop`                                                               | [references/start.md](references/start.md)             |
+| Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md)                 |
+| A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector        | [references/game-engine.md](references/game-engine.md) |
+| A WASM extension or a Lua guest, permissions, the `bones-messages` library                                                                    | [references/extensions.md](references/extensions.md)   |
+| Headless checks with `bones-test`, and the devtools routes                                                                                    | [references/testing.md](references/testing.md)         |
+| Teaching the users' AI agents to work with the product                            | [references/ai.md](references/ai.md)                   |
+| Every core topic's fields and encoding                                                                                                        | [references/wire-format.md](references/wire-format.md) |
 
 Each page in them has the same shape: the idea, a runnable example, task recipes, then the reference tables. Relative links in them point into the bones repository.
 
@@ -63,6 +64,17 @@ Every frame the interface should show, publish one `ui/spec`: a `Root` (`Window`
 - Images are uploaded once with `ui/image` and shown by handle.
 - In a check, `spec.body.widgets_of::<Label>()` lists what a frame showed.
 
+## Give the product AI support
+
+A product can teach its users' AI agents to work with it, such as to sort its downloads, organize its files, or generate a widget for it ([references/ai.md](references/ai.md)):
+
+1. Ship an Agent Plugins folder with the application: `plugin.json`, and `skills/<name>/SKILL.md` that says how to work with the product's files and commands.
+2. Enable the kernel's `ai` feature and compose `AiModule` with that folder. Set the workspace, the folder agents work in, from native code.
+3. Ask `describe` for the tools the user has, let them choose, then send `install`. Never install without asking: it changes the user's AI tools.
+4. Ask `inspect` at start and offer an update for a skill that is not `current`. Keep `edited` ones unless the user agrees to lose their changes.
+
+Test with `Setup::home` set to a temporary folder, never with the user's own.
+
 ## See it run
 
 With the MCP server (`.mcp.json` registers it):
@@ -83,10 +95,10 @@ Without MCP, `bones-develop dev` runs the same engine with the devtools channel 
 
 ## When something is wrong
 
-| Symptom | Look at |
-| --- | --- |
-| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic |
-| Nothing is drawn | `frame`: no batch for your extension means `on_tick` did not publish |
-| The extension stopped | `extensions` says `faulted`; `logs` names the budget, trap, or timeout |
-| A payload is ignored | `logs` for a malformed core payload, which names the topic's section of `wit/wire-format.md` |
-| It does not load | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine |
+| Symptom                         | Look at                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                           |
+| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                         |
+| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                       |
+| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/wire-format.md` |
+| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine        |

@@ -1,6 +1,6 @@
 ---
 name: bones-dev
-description: Change the bones engine itself — its crates, the wire format, the extension host, the developer tools, its documentation, or the release. Use in the bones repository (a Cargo workspace with crates/bones-kernel, wit/wire-format.json, and xtask/), not in a product built on bones; for that, use the bones skill.
+description: Change or review the bones engine itself — its crates, the wire format, the extension host, the developer tools, its documentation, or the release. Use in the bones repository (a Cargo workspace with crates/bones-kernel, wit/wire-format.json, and xtask/), not in a product built on bones; for that, use the bones skill.
 ---
 
 # bones-dev
@@ -9,16 +9,17 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 
 ## Find your way
 
-| Path | Holds |
-| --- | --- |
-| `crates/bones-kernel/` | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging) |
-| `crates/bones-messages/` | the ABI line: the message codec and optional Rust guest bindings, outside the root workspace so it builds for `wasm32-wasip2` |
-| `crates/bones-execs/` | editable app and launcher source generation |
-| `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics |
-| `wit/` | the extension ABI: `extension.wit`, `wire-format.json`, and the conformance vectors |
-| `xtask/` | every build, gate, and generator, as `cargo xtask <command>` |
-| `examples/`, `tests/agent/` | runnable examples, and the agent benchmark |
-| `agent-plugins/` | everything AI-specific, as Agent Plugins packages: `bones-user` and this one |
+| Path                                                               | Holds                                                                                                                         |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `crates/bones-kernel/`                                             | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging)           |
+| `crates/bones-messages/`                                           | the ABI line: the message codec and optional Rust guest bindings, outside the root workspace so it builds for `wasm32-wasip2` |
+| `crates/bones-execs/`                                              | editable app and launcher source generation                                                                                   |
+| `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics                                                     |
+| `crates/bones-ai/`                                                 | setting up AI coding tools, as a library and the `bones-ai` command; `bones-module-ai` puts it on the bus                     |
+| `wit/`                                                             | the extension ABI: `extension.wit`, `wire-format.json`, and the conformance vectors                                           |
+| `xtask/`                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                  |
+| `examples/`, `tests/agent/`                                        | runnable examples, and the agent benchmark                                                                                    |
+| `agent-plugins/`                                                   | everything AI-specific, as Agent Plugins packages: `bones-user` and this one                                                  |
 
 ## Check a change
 
@@ -45,6 +46,10 @@ The documentation has two audiences, and a page has one ([docs/developer-guide/d
 ## Change a message
 
 The steps are in [references/wire-format.md](references/wire-format.md). In short: specify it in `wit/wire-format.json`, implement it in `bones-messages` with a conformance vector, then regenerate. Whether it moves the ABI line decides everything else.
+
+## Review a change
+
+For a code review, of your own change before it is committed or of someone else's, follow [references/review.md](references/review.md).
 
 ## Keep the invariants
 
