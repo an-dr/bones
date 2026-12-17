@@ -2,15 +2,35 @@
 
 # bones
 
-**A native application core for desktop apps and games: a message bus, native modules, native and web UI, a 2D game engine, an optional WASM- and Lua-based extension subsystem, and tools for building and shipping self-updating applications.**
+**A native application core for desktop apps and games: a message bus, native modules, native and web UI, a 2D game engine, an optional WASM- and Lua-based extension subsystem, tools for building and shipping self-updating applications, and AI readiness on both sides: agents build your app, and your app sets up its users' AI tools.**
 
 [![CI](https://github.com/an-dr/bones/actions/workflows/ci.yml/badge.svg)](https://github.com/an-dr/bones/actions/workflows/ci.yml) [![engine](https://img.shields.io/github/v/tag/an-dr/bones?filter=v*&label=engine&color=2f6f5e)](CHANGELOG.md) [![ABI](https://img.shields.io/github/v/tag/an-dr/bones?filter=abi-v*&label=ABI&color=4a6fa5)](wit/README.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![AI Level 3](https://ai-level.dev/badge/standard/3.svg)](https://ai-level.dev/level-3)
 
-[Building with an AI agent](#building-with-an-ai-agent) · [How to use it](#how-to-use-bones) · [Developer tools](#developer-tools) · [Examples](examples/README.md) · [Documentation](docs/index.md) · [Changelog](CHANGELOG.md)
+[AI ready](#ai-ready) · [How to use it](#how-to-use-bones) · [Developer tools](#developer-tools) · [Examples](examples/README.md) · [Documentation](docs/index.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
+
+## AI ready
+
+Your application can teach its users' AI agents to work with it, and an AI agent can build the application. A wallpaper manager can ship instructions for sorting new downloads by colour, a file organizer for cleaning up a folder its user's way, a dashboard for generating widgets. The application installs them, and the user's own agent does the work.
+
+| For your users, with the [`ai` module](docs/user-guide/ai/setup.md) |                                                                                                                   |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Skills and MCP servers**                                          | install what you ship in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness                |
+| **Always current**                                                  | an update replaces outdated skills, follows renames, and keeps what the user edited                               |
+| **One folder only**                                                 | the skills go into the folder being worked on, listed in its `AGENTS.md`, and nothing else on the machine changes |
+| **Instructions for agents**                                         | permanent or temporary sections in `AGENTS.md` and `CLAUDE.md`, without disturbing the rest of the file           |
+| **Health check**                                                    | finds broken links, invalid skills, and leftovers, each with its fix                                              |
+
+The [`bones-ai`](crates/bones-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
+
+### Building with an AI agent
+
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-test](crates/bones-test/README.md) runs a WASM extension headless and records draw commands as text.
+
+## What bones is
 
 An application owns its executable and composes `bones-kernel` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
@@ -24,10 +44,6 @@ flowchart LR
   bus <--> native["native modules"]
   bus <--> guests["optional WASM / Lua guests"]
 ```
-
-## Building with an AI agent
-
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-test](crates/bones-test/README.md) runs a WASM extension headless and records draw commands as text.
 
 The shared [wire format](wit/README.md) describes every core topic. Rust WASM guests use `bones-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
 
@@ -64,10 +80,10 @@ The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-
 
 The engine Rust API and the optional guest ABI have independent tags ([ADR-029](docs/developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)):
 
-| Line | What it covers | Moves when |
-| --- | --- | --- |
+| Line                                                      | What it covers                       | Moves when                              |
+| --------------------------------------------------------- | ------------------------------------ | --------------------------------------- |
 | **engine** — `bones-kernel`, `bones-execs`, `bones-build` | the Rust API and application tooling | the library or tooling contract changes |
-| **ABI** — `bones:extension`, `bones-messages` | the WASM guest contract | the guest contract changes |
+| **ABI** — `bones:extension`, `bones-messages`             | the WASM guest contract              | the guest contract changes              |
 
 ```toml
 [dependencies]
@@ -82,14 +98,14 @@ Windows x64 and ARM64 and Linux x64 and ARM64 are tested in CI. The optional web
 
 ## Projects using bones
 
-| Project | What it is | Screenshot |
-| --- | --- | --- |
-| [commits](https://github.com/an-dr/commits) | A desktop Git client. Embeds bones and runs its Git Graph view in a wry web panel | <img src="docs/README/commits.jpg" alt="Commits browsing a repository with branches, a commit graph, and changed files" width="320"> |
-| [crossWall](https://github.com/an-dr/cross-wall) | A cross-platform wallpaper manager that syncs across devices. Embeds bones as its engine | <img src="docs/README/crosswall.png" alt="The crossWall Library showing wallpapers as a gallery" width="320"> |
-| [DevPanel](https://github.com/an-dr/dev-panel) | A desktop dashboard for your git repositories: see which need a pull, push, or commit and fix them in one click. Built on bones | <img src="docs/README/dev-panel.png" alt="DevPanel listing tracked repositories with their branch and sync state" width="320"> |
-| [artificial-will-game-v2](https://github.com/an-dr/artificial-will-game-v2) | A game about a robot named Will. Embeds bones and ships its gameplay as extensions | <img src="docs/README/artificial-will-game.png" alt="Will, a TV-head robot, among breakable boxes on Level One, with the lives, level, XP, and coins HUD" width="320"> |
-| [copper](https://github.com/an-dr-vibe/an-dr-copper) | A manifest-first automation host for AI-generated extensions. Embeds bones for its settings UI and tray | |
-| [Cozy Tools](https://github.com/an-dr/cozy-tools) | Desktop tools for Windows and Linux written as Lua scripts you edit and reload, starting with a tiling window manager. Runs them on bones' Lua host | <img src="docs/README/cozy-tools.png" alt="The Cozy Tools window with the tiler asking for its permissions" width="320"> |
+| Project                                                                     | What it is                                                                                                                                          | Screenshot                                                                                                                                                             |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [commits](https://github.com/an-dr/commits)                                 | A desktop Git client. Embeds bones and runs its Git Graph view in a wry web panel                                                                   | <img src="docs/README/commits.jpg" alt="Commits browsing a repository with branches, a commit graph, and changed files" width="320">                                   |
+| [crossWall](https://github.com/an-dr/cross-wall)                            | A cross-platform wallpaper manager that syncs across devices. Embeds bones as its engine                                                            | <img src="docs/README/crosswall.png" alt="The crossWall Library showing wallpapers as a gallery" width="320">                                                          |
+| [DevPanel](https://github.com/an-dr/dev-panel)                              | A desktop dashboard for your git repositories: see which need a pull, push, or commit and fix them in one click. Built on bones                     | <img src="docs/README/dev-panel.png" alt="DevPanel listing tracked repositories with their branch and sync state" width="320">                                         |
+| [artificial-will-game-v2](https://github.com/an-dr/artificial-will-game-v2) | A game about a robot named Will. Embeds bones and ships its gameplay as extensions                                                                  | <img src="docs/README/artificial-will-game.png" alt="Will, a TV-head robot, among breakable boxes on Level One, with the lives, level, XP, and coins HUD" width="320"> |
+| [copper](https://github.com/an-dr-vibe/an-dr-copper)                        | A manifest-first automation host for AI-generated extensions. Embeds bones for its settings UI and tray                                             |                                                                                                                                                                        |
+| [Cozy Tools](https://github.com/an-dr/cozy-tools)                           | Desktop tools for Windows and Linux written as Lua scripts you edit and reload, starting with a tiling window manager. Runs them on bones' Lua host | <img src="docs/README/cozy-tools.png" alt="The Cozy Tools window with the tiler asking for its permissions" width="320">                                               |
 
 Built something on bones? Add the badge to your README, and open a pull request to list it here:
 

@@ -240,24 +240,24 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 
 ### Builder
 
-| Call                                                  | Does                                                                  |
-| ----------------------------------------------------- | --------------------------------------------------------------------- |
-| `.window(title, w, h)`, `.min_window_size(w, h)`      | opens the window, with the renderer                                   |
-| `.without_renderer()`                                 | a window with no renderer, for web panels or your own drawing module  |
-| `.offscreen()`, `.offscreen_from_env(var)`            | draws into memory instead of a display                                |
-| `.ui()`, `.ui_kind(kind)`, `.ui_native_look(bool)`    | [desktop widgets](ui.md), a widget kind of your own, the desktop look |
-| `.web()`                                              | [web panels](web.md)                                                  |
-| `.os()`                                               | [clipboard, browser, dialogs, fetch](os.md) for extensions            |
-| `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                            |
-| `.module(module)`                                     | any module: audio, tray, window manager, Lua host, your own           |
-| `.single_instance(primary)`                           | [one instance per user](single-instance.md)                           |
-| `.install(config)`, `.app_id(id)`                     | [installation and updates](install.md)                                |
-| `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port      |
-| `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                              |
-| `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                           |
-| `.files_root(path)`                                   | the folder extensions may read                                        |
-| `.logger(logger)`, `.tick_hz(hz)`                     | where logs go; the fixed tick rate                                    |
-| `.build()`, `.run()`                                  | a kernel to drive yourself; or run it until it exits                  |
+| Call                                                  | Does                                                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `.window(title, w, h)`, `.min_window_size(w, h)`      | opens the window, with the renderer                                                       |
+| `.without_renderer()`                                 | a window with no renderer, for web panels or your own drawing module                      |
+| `.offscreen()`, `.offscreen_from_env(var)`            | draws into memory instead of a display                                                    |
+| `.ui()`, `.ui_kind(kind)`, `.ui_native_look(bool)`    | [desktop widgets](ui.md), a widget kind of your own, the desktop look                     |
+| `.web()`                                              | [web panels](web.md)                                                                      |
+| `.os()`                                               | [clipboard, browser, dialogs, fetch](os.md) for extensions                                |
+| `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                                                |
+| `.module(module)`                                     | any module: audio, [AI support](../ai/setup.md), tray, window manager, Lua host, your own |
+| `.single_instance(primary)`                           | [one instance per user](single-instance.md)                                               |
+| `.install(config)`, `.app_id(id)`                     | [installation and updates](install.md)                                                    |
+| `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port                          |
+| `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                                                  |
+| `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                                               |
+| `.files_root(path)`                                   | the folder extensions may read                                                            |
+| `.logger(logger)`, `.tick_hz(hz)`                     | where logs go; the fixed tick rate                                                        |
+| `.build()`, `.run()`                                  | a kernel to drive yourself; or run it until it exits                                      |
 
 ### Kernel features
 
@@ -271,6 +271,7 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `game-core`, `game-ui`, `gameplay`, `area`, `area-scripts`, `game-input`, `game-effects`, `game-states`, `game-inspector` | the game engine parts                                                      |
 | `tray`, `window-manager`                                                                                                  | the tray icon; the desktop's windows                                       |
 | `instance`, `install`, `install-download`                                                                                 | single instance; installation and updates                                  |
+| `ai`                                                                                                                      | [AI support](../ai/setup.md) and agents' progress                          |
 | `devtools`                                                                                                                | the local control channel                                                  |
 | `launch`, `watch`, `consent`                                                                                              | libraries: start programs, watch folders, ask the user what a guest may do |
 

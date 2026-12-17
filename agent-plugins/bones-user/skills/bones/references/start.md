@@ -69,6 +69,12 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 | [bones-develop](tools/bones-develop.md)                                   | `dev`, `build`, `screenshot`, `upgrade`, `mcp`                   |
 | [Migrate to application executables](tools/migrate-to-app-executables.md) | move an older stock-engine project to an application             |
 
+## Work with AI agents
+
+| Page                      | Covers                                                 |
+| ------------------------- | ------------------------------------------------------ |
+| [AI support](ai/setup.md) | teach your users' agents to work with your application |
+
 ## Reference
 
 - [Glossary](glossary.md) — the words the rest of the documentation assumes.

@@ -493,6 +493,7 @@ The raw host imports are in `guest::bindings::bones::extension::host_api`; guest
 - `os` — `Request` and `Result` on `os/*`: clipboard, browser, native file dialogs and HTTPS fetch, performed by the trusted `os` module on a sandboxed guest's behalf.
 - `instance` — `Launched` on `instance/launched`: a later launch of a single-instance application, with its arguments and working directory.
 - `window_manager` — the desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, and the `Snapshot` a direct send to the `window-manager` endpoint answers with.
+- `ai` — `Request` on `ai/request` installs or inspects the instructions an application ships for its users' AI agents, and `Result` on `ai/result` answers it. The payloads are JSON documents.
 - `tray` — `Menu` on `tray/menu` sets the tray icon's tooltip and entries; `Selected` on `tray/selected` names the entry the user picked.
 - `install` — `Request` and `Result` on `install/*`: register the composition-fixed application, check and stage releases, install, or ask which version ran before this one.
 - `web` — direct commands to the `web` endpoint for panel lifecycle, navigation, and extension-to-page JSON; `web/*` lifecycle and page-message events back to guests.
