@@ -16,10 +16,14 @@ mod directory_link;
 mod edit;
 mod error;
 mod plugin;
+mod setup;
 mod skills_folder;
 mod tool;
 
 pub use error::{Error, Result};
 pub use plugin::{McpServer, Plugin, Skill, Transport};
+pub use setup::{
+    inspect, install, uninstall, Action, Change, InstalledSkill, Method, Options, State,
+};
 pub use skills_folder::SkillsFolder;
 pub use tool::Tool;
