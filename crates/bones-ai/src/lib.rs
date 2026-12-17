@@ -11,12 +11,14 @@
 //! - What this crate cannot prove it placed, it never changes: a copy is
 //!   proven by its receipt, a link by where it points, a server by the ledger
 //!   beside the tool's configuration, and a section by its markers.
+
 mod content_hash;
 mod directory_link;
 mod edit;
 mod error;
 mod health;
 mod instructions;
+mod operations;
 mod plugin;
 mod sections;
 mod servers;
@@ -27,6 +29,9 @@ mod workspace;
 
 pub use error::{Error, Result};
 pub use health::{check_tools, check_workspace, Finding, FindingKind};
+pub use operations::{
+    Description, Outcome, PluginDescription, Request, Response, Setup, Target, ToolDescription,
+};
 pub use plugin::{McpServer, Plugin, Skill, Transport};
 pub use sections::{read_sections, remove_section, set_section, FoundSection, Lifetime, Section};
 pub use servers::{inspect_servers, register_servers, unregister_servers, InstalledServer};
