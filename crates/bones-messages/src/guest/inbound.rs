@@ -1,3 +1,4 @@
+use crate::ai::Result as AiResult;
 use crate::game::Event as GameEvent;
 use crate::game_core::{Collision, EntityTransform};
 use crate::input::{
@@ -107,6 +108,8 @@ pub enum Inbound<'a> {
     Collision(Collision),
     /// `instance/launched`.
     Launched(Launched<'a>),
+    /// `ai/result`.
+    AiResult(AiResult<'a>),
     /// `tray/selected`.
     TraySelected(TraySelected<'a>),
     /// `window-manager/window-opened`.
@@ -199,6 +202,7 @@ impl<'a> Inbound<'a> {
             EntityTransform::TOPIC => as_(payload, Self::EntityTransform),
             Collision::TOPIC => as_(payload, Self::Collision),
             Launched::TOPIC => as_(payload, Self::Launched),
+            AiResult::TOPIC => as_(payload, Self::AiResult),
             TraySelected::TOPIC => as_(payload, Self::TraySelected),
             WmWindowOpened::TOPIC => as_(payload, Self::WmWindowOpened),
             WmWindowClosed::TOPIC => as_(payload, Self::WmWindowClosed),

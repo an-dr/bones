@@ -11,6 +11,7 @@
 // A fragment shows what a reader writes, which is not always used here.
 #![allow(dead_code, unused_variables)]
 
+mod ai;
 mod area;
 mod audio;
 mod effects;

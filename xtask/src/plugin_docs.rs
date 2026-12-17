@@ -30,7 +30,7 @@ pub struct Topic {
 }
 
 /// The topics, each with its documents in reading order.
-pub const TOPICS: [Topic; 6] = [
+pub const TOPICS: [Topic; 7] = [
     Topic {
         file: "start.md",
         title: "concepts, words, and the bones-develop tool",
@@ -69,6 +69,11 @@ pub const TOPICS: [Topic; 6] = [
             "crates/bones-test/README.md",
             "docs/user-guide/tools/devtools.md",
         ],
+    },
+    Topic {
+        file: "ai.md",
+        title: "giving a product AI support",
+        sources: &["docs/user-guide/ai/"],
     },
     Topic {
         file: "wire-format.md",

@@ -276,6 +276,15 @@ pub mod window_manager {
     };
 }
 
+/// Letting the user's AI agents work with the application, by installing the
+/// instructions it ships (ADR-065): compose [`AiModule`](ai::AiModule) with
+/// `.module(...)`, and ask over `ai/request`.
+#[cfg(feature = "ai")]
+pub mod ai {
+    pub use bones_ai::*;
+    pub use bones_module_ai::{AiModule, Workspace};
+}
+
 /// The application's tray icon (ADR-052): compose
 /// [`Tray`](tray::Tray) with `.module(...)` after `.window(...)`, set its menu
 /// over `tray/menu`, and read picks from `tray/selected`.

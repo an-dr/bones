@@ -9,6 +9,7 @@ That distinction is enforced by the dependency graph rather than by convention. 
 - Root — `Kernel`, `BuiltKernel`, `Runner`, `read_tick_dt`, and the `Error`/`Result` pair the fallible calls return.
 - `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-040).
 - `window_manager` (with `window-manager`) — `WindowManager`, the window management module, and `native_backend`; compose it with `.module(...)` (ADR-053).
+- `ai` (with `ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also brings everything in [bones-ai](../bones-ai/README.md) (ADR-065).
 - `tray` (with `tray`) — `Tray`, the tray icon module; compose it with `.module(...)` after `.window(...)` (ADR-052).
 - `lua` (with `lua`) — `LuaHost`, the Lua side of the extension subsystem, and `LuaControl`; compose it with `.module(...)` (ADR-051).
 - `exit`, `display` — `ExitRequest` and `DisplayInfo`, the `exit-request` and `display-info` services.
@@ -36,4 +37,4 @@ When adding a public signature that mentions a type from a crate beneath this on
 
 `messages` re-exports a crate on the **ABI version line**, not this crate's engine version. `bones-messages` moves only when the guest contract changes, which is why a native module and a WASM guest can share one vocabulary.
 
-Feature gates are forwarded, not redefined. `presentation` and `web` map straight onto `bones-kernel-infra`'s own gates (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `tray`, `window-manager`, `launch`, `watch`, `consent`, and `lua` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.
+Feature gates are forwarded, not redefined. `presentation` and `web` map straight onto `bones-kernel-infra`'s own gates (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `ai`, `tray`, `window-manager`, `launch`, `watch`, `consent`, and `lua` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.

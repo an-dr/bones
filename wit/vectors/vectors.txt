@@ -372,6 +372,10 @@ window-manager/menu 01006d050000000600000000000100020000000100770107000000 id=m;
 
 window-manager/snapshot 0100000000000003007831310000000000000000 list=1;move_windows=0;focus=0;minimize=0;hotkeys=0;overlays=0;menus=0;platform=x11;window_count=0;windows=;monitor_count=0;monitors=;focused=0
 
+ai/request 070000007b22616374696f6e223a226465736372696265227d request_id=7;request={"action":"describe"}
+
+ai/result 0600656469746f72070000007b2266696e64696e6773223a5b5d7d requester=editor;request_id=7;result={"findings":[]}
+
 tray/menu 03004170700100040073686f77040053686f77010101 tooltip=App;count=1;items=show(Show,1,1,1)
 
 tray/selected 040073686f77 id=show

@@ -12,7 +12,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `os/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `ai/*`, `os/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -2018,6 +2018,29 @@ Published by the install module: how one request ended, with its id.
 | 6 | registered | `registered`: `bool` — whether every part of the registration is now present |
 
 `has_previous` is false on the first run of an installed application and on every run outside an install; `previous` is then empty. An application shows "updated" only when `has_previous` is true and `previous` differs from `current`.
+
+## `ai/*`
+
+Letting the user's AI agents work with the application: installing the instructions it ships (ADR-065). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
+
+### `ai/request`
+
+Asks the ai module for one operation; answered on `ai/result`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `request_id` | `u32` | chosen by the caller, echoed on the result |
+| `request` | `str-rest` | a JSON object whose `action` is `describe`, `inspect`, `install`, `uninstall`, or `check` |
+
+### `ai/result`
+
+Published by the ai module: the answer to an `ai/request`, naming who asked and its id.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `requester` | `str` | host-stamped sender of the request; match this and request_id |
+| `request_id` | `u32` | the request this answers |
+| `result` | `str-rest` | a JSON object with one member: `description`, `installed`, `changed`, `findings`, or `error` |
 
 ## Direct-send endpoints
 

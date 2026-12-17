@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -2522,6 +2522,33 @@
             }
           },
           "notes": "`has_previous` is false on the first run of an installed application and on every run outside an install; `previous` is then empty. An application shows \"updated\" only when `has_previous` is true and `previous` differs from `current`."
+        }
+      ]
+    },
+    {
+      "name": "ai/*",
+      "description": "Letting the user's AI agents work with the application: installing the instructions it ships (ADR-065). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.",
+      "entries": [
+        {
+          "topics": ["ai/request"],
+          "description": "Asks the ai module for one operation; answered on `ai/result`.",
+          "payload": {
+            "fields": [
+              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
+              { "name": "request", "type": "str-rest", "meaning": "a JSON object whose `action` is `describe`, `inspect`, `install`, `uninstall`, or `check`" }
+            ]
+          }
+        },
+        {
+          "topics": ["ai/result"],
+          "description": "Published by the ai module: the answer to an `ai/request`, naming who asked and its id.",
+          "payload": {
+            "fields": [
+              { "name": "requester", "type": "str", "meaning": "host-stamped sender of the request; match this and request_id" },
+              { "name": "request_id", "type": "u32", "meaning": "the request this answers" },
+              { "name": "result", "type": "str-rest", "meaning": "a JSON object with one member: `description`, `installed`, `changed`, `findings`, or `error`" }
+            ]
+          }
         }
       ]
     },

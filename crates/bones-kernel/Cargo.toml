@@ -40,6 +40,8 @@ area-scripts = ["area", "lua", "bones-module-game-engine/area-lua"]
 instance = ["dep:bones-module-single-instance"]
 install = ["dep:bones-module-install"]
 install-download = ["install", "bones-module-install/download"]
+# Letting the user's AI agents work with the application (ADR-065).
+ai = ["dep:bones-ai", "dep:bones-module-ai"]
 # A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.
 tray = ["presentation", "dep:bones-module-tray"]
 # The desktop's windows, hotkeys, overlays, and menus on the bus, for guests
@@ -71,6 +73,8 @@ bones-module-audio = { path = "./bones-module-audio", optional = true }
 bones-module-game-engine = { path = "./bones-module-game-engine", optional = true }
 bones-module-single-instance = { path = "./bones-module-single-instance", optional = true }
 bones-module-install = { path = "./bones-module-install", optional = true }
+bones-ai = { path = "../bones-ai", optional = true }
+bones-module-ai = { path = "./bones-module-ai", optional = true }
 bones-module-tray = { path = "./bones-module-tray", optional = true }
 bones-module-window-manager = { path = "./bones-module-window-manager", optional = true }
 bones-module-devtools = { path = "./bones-module-devtools", optional = true }

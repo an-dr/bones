@@ -9,7 +9,7 @@
 //! - [`closest`] names the core topic a misspelt one most likely meant.
 
 use crate::{
-    actions, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
+    actions, ai, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
     inspector, install, instance, lifecycle, os, tray,
 };
 use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
@@ -155,6 +155,8 @@ pub const TOPICS: &[&str] = &[
     web::PanelFailed::TOPIC,
     web::PageMessage::TOPIC,
     instance::Launched::TOPIC,
+    ai::Request::TOPIC,
+    ai::Result::TOPIC,
     tray::Menu::TOPIC,
     tray::Selected::TOPIC,
     window_manager::WindowOpened::TOPIC,
@@ -327,6 +329,8 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         web::PanelFailed::TOPIC => check::<web::PanelFailed>(payload),
         web::PageMessage::TOPIC => check::<web::PageMessage>(payload),
         instance::Launched::TOPIC => check::<instance::Launched>(payload),
+        ai::Request::TOPIC => check::<ai::Request>(payload),
+        ai::Result::TOPIC => check::<ai::Result>(payload),
         tray::Menu::TOPIC => check::<tray::Menu>(payload),
         tray::Selected::TOPIC => check::<tray::Selected>(payload),
         window_manager::WindowOpened::TOPIC => check::<window_manager::WindowOpened>(payload),

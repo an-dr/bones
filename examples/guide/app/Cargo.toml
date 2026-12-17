@@ -11,6 +11,7 @@ publish = false
 # workspace is what keeps them compiling.
 [dependencies]
 bones-kernel = { path = "../../../crates/bones-kernel", features = [
+    "ai",
     "tray",
     "window-manager",
     "instance",

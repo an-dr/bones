@@ -8,6 +8,7 @@
 mod wire_macro;
 
 pub mod actions;
+pub mod ai;
 pub mod area;
 pub mod audio;
 pub mod catalogue;

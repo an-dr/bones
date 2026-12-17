@@ -1063,6 +1063,19 @@ export interface InstallRequest {
   action: number;
 }
 
+/** `ai/request` */
+export interface AiRequest {
+  request_id: number;
+  request: string;
+}
+
+/** `ai/result` */
+export interface AiResult {
+  requester: string;
+  request_id: number;
+  result: string;
+}
+
 /** `persistence/save` */
 export interface PersistenceSave {
   bytes: Uint8Array;
@@ -1229,6 +1242,8 @@ export interface Messages {
   "os/result": OsResult;
   "os/reply": OsReply;
   "install/request": InstallRequest;
+  "ai/request": AiRequest;
+  "ai/result": AiResult;
   "persistence/save": PersistenceSave;
 }
 
@@ -1393,5 +1408,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "os/reply": [["requester", "str"], ["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "install/request": [["request_id", "u32"], ["action", "u8"]],
+  "ai/request": [["request_id", "u32"], ["request", "str-rest"]],
+  "ai/result": [["requester", "str"], ["request_id", "u32"], ["result", "str-rest"]],
   "persistence/save": [["bytes", "rest"]],
 };

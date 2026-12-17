@@ -588,11 +588,13 @@ name = "bones-kernel"
 version = "6.2.0"
 dependencies = [
  "anyhow",
+ "bones-ai",
  "bones-kernel-consent",
  "bones-kernel-infra",
  "bones-kernel-launch",
  "bones-kernel-watch",
  "bones-messages",
+ "bones-module-ai",
  "bones-module-audio",
  "bones-module-devtools",
  "bones-module-game-engine",
@@ -653,6 +655,17 @@ name = "bones-messages"
 version = "3.0.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "bones-module-ai"
+version = "6.2.0"
+dependencies = [
+ "bones-ai",
+ "bones-kernel-infra",
+ "bones-messages",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
