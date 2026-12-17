@@ -15,17 +15,24 @@ mod content_hash;
 mod directory_link;
 mod edit;
 mod error;
+mod health;
+mod instructions;
 mod plugin;
+mod sections;
 mod servers;
 mod setup;
 mod skills_folder;
 mod tool;
+mod workspace;
 
 pub use error::{Error, Result};
+pub use health::{check_tools, check_workspace, Finding, FindingKind};
 pub use plugin::{McpServer, Plugin, Skill, Transport};
+pub use sections::{read_sections, remove_section, set_section, FoundSection, Lifetime, Section};
 pub use servers::{inspect_servers, register_servers, unregister_servers, InstalledServer};
 pub use setup::{
     inspect, install, uninstall, Action, Change, InstalledSkill, Method, Options, State,
 };
 pub use skills_folder::SkillsFolder;
 pub use tool::Tool;
+pub use workspace::{install_in_workspace, uninstall_from_workspace};
