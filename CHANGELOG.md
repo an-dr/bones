@@ -9,6 +9,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+## engine 6.3.0 - 2026-12-17
+
 ### Added
 
 - **AI support.** With the `ai` kernel feature, an application teaches its users' AI agents to work with it: to sort its downloads, organize its files, generate a widget, or whatever its instructions say. It installs the skills and MCP servers the application ships in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness, or in one folder through its `AGENTS.md`. What an agent must know at every start, it puts into the file the tool always loads. It copies or links, tells an outdated, edited, or renamed skill apart, updates and uninstalls, checks for what is broken, and edits permanent and temporary sections of `AGENTS.md` and `CLAUDE.md`. The `bones-ai` crate and command do the same without the kernel; `ai/request` and `ai/result` are new messages.

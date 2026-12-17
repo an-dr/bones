@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "bones-ai"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "dirs",
  "junction",
@@ -457,14 +457,14 @@ dependencies = [
 
 [[package]]
 name = "bones-build"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "bones-develop"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-build",
  "bones-execs",
@@ -475,7 +475,7 @@ dependencies = [
 
 [[package]]
 name = "bones-execs"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-build",
  "bones-versioning",
@@ -484,7 +484,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-area"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-game-engine-components",
  "bones-kernel-infra",
@@ -499,7 +499,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-components"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -507,7 +507,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-core"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-game-engine-components",
  "bones-kernel-infra",
@@ -522,7 +522,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-effects"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -532,7 +532,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-gameplay"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-game-engine-components",
  "bones-kernel-infra",
@@ -543,7 +543,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-input"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-inspector"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-game-engine-components",
  "bones-kernel-infra",
@@ -563,7 +563,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-states"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "bones-game-engine-ui"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -585,7 +585,7 @@ dependencies = [
 
 [[package]]
 name = "bones-kernel"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "anyhow",
  "bones-ai",
@@ -616,7 +616,7 @@ dependencies = [
 
 [[package]]
 name = "bones-kernel-consent"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-messages",
  "serde",
@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "bones-kernel-infra"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-messages",
  "pubsub-bus",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "bones-kernel-launch"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "dirs",
  "tempfile",
@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "bones-kernel-watch"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "notify",
  "tempfile",
@@ -659,7 +659,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-ai"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-ai",
  "bones-kernel-infra",
@@ -670,7 +670,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-audio"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-devtools"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -688,7 +688,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-game-engine"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-game-engine-area",
  "bones-game-engine-core",
@@ -704,7 +704,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-install"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "base64",
  "bones-kernel-infra",
@@ -722,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-lua"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-os"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "arboard",
  "base64",
@@ -748,7 +748,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-renderer"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "ab_glyph",
  "bones-kernel-infra",
@@ -764,7 +764,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-single-instance"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -775,7 +775,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-tray"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -786,7 +786,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-ui"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "arboard",
  "bones-kernel-infra",
@@ -800,7 +800,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-wasm"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -810,7 +810,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-web"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -824,7 +824,7 @@ dependencies = [
 
 [[package]]
 name = "bones-module-window-manager"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel-infra",
  "bones-messages",
@@ -839,7 +839,7 @@ dependencies = [
 
 [[package]]
 name = "bones-test"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-build",
  "bones-kernel",
@@ -850,7 +850,7 @@ dependencies = [
 
 [[package]]
 name = "bones-versioning"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "semver",
 ]
@@ -1807,7 +1807,7 @@ checksum = "af9673d8203fcb076b19dfd17e38b3d4ae9f44959416ea532ce72415a6020365"
 
 [[package]]
 name = "extension-host"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-kernel",
  "serde",
@@ -6667,7 +6667,7 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 
 [[package]]
 name = "xtask"
-version = "6.2.0"
+version = "6.3.0"
 dependencies = [
  "bones-build",
  "schemars",
