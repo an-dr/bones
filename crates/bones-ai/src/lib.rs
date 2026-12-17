@@ -1,0 +1,25 @@
+//! Sets up AI coding tools with a product's skills and MCP servers (ADR-065).
+//!
+//! - A [`Plugin`] is what a product ships; a [`SkillsFolder`] is where a tool
+//!   or a workspace looks for skills.
+//! - [`install`] makes a folder match a plugin, [`inspect`] says how far it is
+//!   from that, and [`uninstall`] takes the plugin out again.
+//! - [`register_servers`] does for MCP servers what [`install`] does for
+//!   skills; [`install_in_workspace`] sets up one workspace alone.
+//! - [`set_section`] keeps guidance in `AGENTS.md`, and the checks find what
+//!   is broken.
+//! - What this crate cannot prove it placed, it never changes: a copy is
+//!   proven by its receipt, a link by where it points, a server by the ledger
+//!   beside the tool's configuration, and a section by its markers.
+mod content_hash;
+mod directory_link;
+mod edit;
+mod error;
+mod plugin;
+mod skills_folder;
+mod tool;
+
+pub use error::{Error, Result};
+pub use plugin::{McpServer, Plugin, Skill, Transport};
+pub use skills_folder::SkillsFolder;
+pub use tool::Tool;

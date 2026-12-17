@@ -1,0 +1,72 @@
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use serde::Deserialize;
+
+use crate::{Error, Result};
+
+/// An MCP server a plugin declares in its `mcp.json`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct McpServer {
+    pub name: String,
+    pub transport: Transport,
+}
+
+/// How an AI tool reaches a server.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum Transport {
+    Stdio {
+        command: String,
+        #[serde(default)]
+        args: Vec<String>,
+        #[serde(default)]
+        env: BTreeMap<String, String>,
+        cwd: Option<String>,
+    },
+    StreamableHttp {
+        url: String,
+        #[serde(default)]
+        headers: BTreeMap<String, String>,
+    },
+    Sse {
+        url: String,
+        #[serde(default)]
+        headers: BTreeMap<String, String>,
+    },
+}
+
+// `File` stays here: it is only the shape `mcp.json` is read through.
+#[derive(Deserialize)]
+struct File {
+    #[serde(default, rename = "mcpServers")]
+    servers: BTreeMap<String, Transport>,
+}
+
+impl McpServer {
+    /// The servers of the plugin in `plugin`; none when it has no `mcp.json`.
+    pub(crate) fn read_all(plugin: &Path) -> Result<Vec<Self>> {
+        let path = plugin.join("mcp.json");
+        if !path.is_file() {
+            return Ok(Vec::new());
+        }
+        let text = std::fs::read_to_string(&path).map_err(Error::io(&path, "reading"))?;
+        let file: File = serde_json::from_str(&text)
+            .map_err(|error| Error::new(&path, format!("is not a valid mcp.json: {error}")))?;
+        Ok(file
+            .servers
+            .into_iter()
+            .map(|(name, mut transport)| {
+                // The tool starts the server from a folder of its own.
+                if let Transport::Stdio { command, cwd, .. } = &mut transport {
+                    for value in [Some(command), cwd.as_mut()].into_iter().flatten() {
+                        if let Some(relative) = value.strip_prefix("./") {
+                            *value = plugin.join(relative).to_string_lossy().into_owned();
+                        }
+                    }
+                }
+                Self { name, transport }
+            })
+            .collect())
+    }
+}
