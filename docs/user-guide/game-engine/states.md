@@ -87,7 +87,7 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 | `states/entered`, `states/exited`               | `name`            | A state joined or left the stack.                                                                           |
 | `states/changed`                                | `paused`, `stack` | The state stack after a change.                                                                             |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

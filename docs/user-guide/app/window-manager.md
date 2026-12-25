@@ -80,7 +80,7 @@ Give the module a `Trace` with `WindowManager::trace`, and a guest turns it on w
 | `window-manager/menu`                                                                              | `id`, `at_x`, `at_y`, `accent`, `items`                                                                                   | Opens a popup menu for the sender at a screen position.                                                                                                |
 | `window-manager/snapshot`                                                                          | `list`, `move_windows`, `focus`, `minimize`, `hotkeys`, `overlays`, `menus`, `platform`, `windows`, `monitors`, `focused` | The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.       |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

@@ -82,7 +82,7 @@ fn an_explanation_names_the_topic_the_bytes_and_the_specification() {
     assert!(text.contains("'gfx/draw-rect'"), "{text}");
     assert!(text.contains("3 bytes"), "{text}");
     assert!(text.contains("010203"), "{text}");
-    assert!(text.contains("wit/wire-format.md"), "{text}");
+    assert!(text.contains("wit/docs/wire-format.md"), "{text}");
 }
 
 #[test]

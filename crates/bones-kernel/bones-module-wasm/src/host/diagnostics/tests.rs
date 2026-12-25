@@ -51,7 +51,7 @@ fn a_malformed_core_payload_is_reported_once_with_its_explanation() {
     let lines = lines(&sink);
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert!(lines[0].1.contains("gfx/clear"), "{lines:?}");
-    assert!(lines[0].1.contains("wit/wire-format.md"), "{lines:?}");
+    assert!(lines[0].1.contains("wit/docs/wire-format.md"), "{lines:?}");
 }
 
 #[test]

@@ -31,7 +31,7 @@ fn a_reply_round_trips_including_the_empty_one() {
 fn an_unknown_tag_is_rejected_rather_than_guessed() {
     // What a guest built against a newer vocabulary would send. The payload
     // does not carry the length of its own variant, so a decoder that does not
-    // know the tag cannot skip it (`wit/wire-format.md`).
+    // know the tag cannot skip it (`wit/docs/wire-format.md`).
     assert_eq!(
         FactsRequest::decode(&[99]),
         Err(DecodeError::InvalidTag {

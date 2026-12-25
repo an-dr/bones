@@ -37,7 +37,7 @@ pub fn render(spec: &Spec, page: &str, prefixes: &[&str]) -> Result<String> {
             prefixes.join(" ")
         ));
     }
-    let link = relative_link(page, "wit/wire-format.md");
+    let link = relative_link(page, "wit/docs/wire-format.md");
     Ok(format!(
         "{}\n\nByte layouts are in the [wire format]({link}).",
         table::render(&["Topic", "Fields", "What it does"], &rows)

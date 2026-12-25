@@ -78,7 +78,7 @@ pub const TOPICS: [Topic; 7] = [
     Topic {
         file: "wire-format.md",
         title: "every core topic's fields and encoding",
-        sources: &["wit/wire-format.md"],
+        sources: &["wit/docs/wire-format.md"],
     },
 ];
 

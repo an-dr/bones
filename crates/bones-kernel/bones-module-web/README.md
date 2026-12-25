@@ -5,6 +5,6 @@ Optional native web-panel module ([ADR-006](../../../docs/developer-guide/adr/AD
 **Using it:** [Web panels](../../../docs/user-guide/app/web.md) in the user guide.
 
 - Panel lifecycle, the page bridge, the backend seam, and the detachable presentation: [docs/developer-guide/design/presentation.md](../../../docs/developer-guide/design/presentation.md).
-- Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
+- Message field layouts: [wit/docs/wire-format.md](../../../wit/docs/wire-format.md).
 
 Enable the `wry-backend` feature to construct the wry backend from the application's SDL window, before that window moves into the renderer.

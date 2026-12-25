@@ -162,7 +162,7 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 | `ui/appeared`    | `id`                                | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                              |
 | `ui/reached-end` | `id`                                | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                    |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -180,7 +180,7 @@ Widgets are in `bones_messages::ui::kinds`, each placed with `.node(id)`:
 | Display | `Icon`, `Image`, `Progress`, `Spinner`, `Toast`, `EmptyState`, `Separator`, `Space` |
 | Window  | `TitleBar`                                                                          |
 
-Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vertical`, `Horizontal`, `Centred`, `Grid`, `Wrap`, `RightToLeft`, `Scroll`, `Frame`, `Panel`, `Tabs`, `Gallery`, `Tile`, `Labelled`, `Tooltip`, `ContextMenu`, `Submenu`, `Draggable`, `DropTarget`, `Fade`, or `Stage`. Each one's fields, and the `ui/spec` encoding, are in the [wire format](../../../wit/wire-format.md#uispec).
+Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vertical`, `Horizontal`, `Centred`, `Grid`, `Wrap`, `RightToLeft`, `Scroll`, `Frame`, `Panel`, `Tabs`, `Gallery`, `Tile`, `Labelled`, `Tooltip`, `ContextMenu`, `Submenu`, `Draggable`, `DropTarget`, `Fade`, or `Stage`. Each one's fields, and the `ui/spec` encoding, are in the [wire format](../../../wit/docs/wire-format.md#uispec).
 
 ## Limits
 

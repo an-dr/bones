@@ -225,7 +225,7 @@ The `action` of a change is `installed`, `updated`, `removed`, `unchanged`, `kep
 | `ai/request` | `request_id`, `request`             | Asks the ai module for one operation; answered on `ai/result`.                          |
 | `ai/result`  | `requester`, `request_id`, `result` | Published by the ai module: the answer to an `ai/request`, naming who asked and its id. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

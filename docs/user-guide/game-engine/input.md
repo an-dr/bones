@@ -147,7 +147,7 @@ A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}
 | `actions/axis`     | `x`, `y`, `action`  | A two-way action moved: a vector no longer than 1.                                                                                                    |
 | `actions/player`   | `player`, `config`  | Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.                                               |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

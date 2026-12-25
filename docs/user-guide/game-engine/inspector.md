@@ -83,7 +83,7 @@ In a split screen the cursor reads through the main view.
 | ------------------- | ------ | ------------------------------------------------------------------------------ |
 | `inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

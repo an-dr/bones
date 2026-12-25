@@ -152,7 +152,7 @@ Publish `renderer/capture` with your own id; `renderer/captured` answers with a 
 | `gfx/set-view`         | `view`, `x`, `y`, `w`, `h`, `camera_x`, `camera_y`, `zoom`                                                                                                 | A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view. |
 | `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                                                                            | Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.          |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -175,7 +175,7 @@ Colours are straight-alpha RGBA; the Rust types group them as one `color: (u8, u
 | `renderer/capture`                                      | `request_id`, `scope`                           | Asks the renderer for an image of the next frame it presents. Published to the renderer, unlike the rest of `renderer/*`.                                                                    |
 | `renderer/captured`                                     | `request_id`, `scope`, `width`, `height`, `png` | The reply to `renderer/capture`: for the canvas, published once that frame is drawn and before it is shown; for the window, once it is shown.                                                |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

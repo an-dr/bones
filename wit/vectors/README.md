@@ -1,6 +1,6 @@
 # vectors
 
-Conformance vectors for the [core message wire format](../wire-format.md). If you are implementing bones extensions in a language other than Rust, this is what tells you your encoder is right.
+Conformance vectors for the [core message wire format](../docs/wire-format.md). If you are implementing bones extensions in a language other than Rust, this is what tells you your encoder is right.
 
 ## The file
 
@@ -26,7 +26,7 @@ For every vector, both directions must hold:
 
 Encoding alone is not enough. A decoder that ignores trailing bytes or accepts a short payload passes an encode-only check and then silently misreads the first message a future version sends.
 
-The vectors cover every core-owned topic, both branches of the optional sprite in `game-core/entity-op`'s spawn, every tag of every tagged union, and the empty-payload cases. They do not cover malformed input: the four failure modes are described in [wire-format.md](../wire-format.md) and are worth testing against, but a vector file of valid payloads cannot express them.
+The vectors cover every core-owned topic, both branches of the optional sprite in `game-core/entity-op`'s spawn, every tag of every tagged union, and the empty-payload cases. They do not cover malformed input: the four failure modes are described in [wire-format.md](../docs/wire-format.md) and are worth testing against, but a vector file of valid payloads cannot express them.
 
 ## Where they come from
 

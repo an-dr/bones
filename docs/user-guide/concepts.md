@@ -51,7 +51,7 @@ A message has two shapes:
 
 What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
 
-Messages the engine defines are **typed**: the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+Messages the engine defines are **typed**: the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
 
 The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
 

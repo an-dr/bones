@@ -5,7 +5,7 @@ Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018
 **Using it:** [Audio](../../../docs/user-guide/app/audio.md) in the user guide.
 
 - Behaviour — the effect/music split, the volume convention, and why failures are silent: [docs/developer-guide/design/audio.md](../../../docs/developer-guide/design/audio.md).
-- Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
+- Message field layouts: [wit/docs/wire-format.md](../../../wit/docs/wire-format.md).
 
 - **Buses.** `master`, `music`, `sfx`, and `voice`. `audio/set-bus` sets a bus's volume and mute; the module saves them through persistence, restores them at the next start, and announces each as `audio/bus`, which is all a settings screen needs ([settings example](../examples/settings.rs)).
 - **Places.** `audio/play-at` plays a sound from a point in the world, fading to nothing at its range and panned to its side of the listener, which `audio/set-listener` moves; the game engine moves it with the camera.

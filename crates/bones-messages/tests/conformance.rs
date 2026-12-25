@@ -2,7 +2,7 @@
 //! committed file still matches what this crate actually encodes.
 //!
 //! The vectors are what a non-Rust implementation tests against
-//! (`wit/wire-format.md`), so the one thing that must never happen is the
+//! (`wit/docs/wire-format.md`), so the one thing that must never happen is the
 //! shipped file describing an encoding the engine no longer produces. Deriving
 //! the file from `EncodeMessage` rather than writing it by hand makes that
 //! impossible: the bytes in it are, by construction, the bytes on the bus.
@@ -14,7 +14,7 @@
 //! ```
 //!
 //! That is a deliberate act. An encoding change is an ABI break
-//! (`wit/wire-format.md`, ADR-029), so the diff it produces is meant to be
+//! (`wit/docs/wire-format.md`, ADR-029), so the diff it produces is meant to be
 //! read, not waved through.
 
 use std::fmt::Write as _;

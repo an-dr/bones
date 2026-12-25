@@ -176,7 +176,7 @@ All on `game-core/entity-op`, as `EntityOpMessage(EntityOp::...)`:
 | `game-core/load-tilemap`     | `tmx_bytes`, `images`                                                                                                                                                                                                                                                                                                                                         | Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.                                      |
 | `game-core`                  | `query`                                                                                                                                                                                                                                                                                                                                                       | Queries named entity components and world geometry.                                                                                 |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

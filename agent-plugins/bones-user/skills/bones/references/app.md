@@ -88,7 +88,7 @@ Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: t
 | `audio/set-music-volume`               | `volume`                          | Changes the music's volume.                                                                       |
 | `audio/stop-music`                     | none                              | Stops the music.                                                                                  |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -440,7 +440,7 @@ Publish `renderer/capture` with your own id; `renderer/captured` answers with a 
 | `gfx/set-view`         | `view`, `x`, `y`, `w`, `h`, `camera_x`, `camera_y`, `zoom`                                                                                                 | A viewport onto the world with its own camera; view 0 places the main one, and a zero width removes a view. |
 | `gfx/set-display`      | `width`, `height`, `fullscreen`                                                                                                                            | Asks for a window size and fullscreen; `renderer/display-changed` reports what the system applied.          |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -463,7 +463,7 @@ Colours are straight-alpha RGBA; the Rust types group them as one `color: (u8, u
 | `renderer/capture`                                      | `request_id`, `scope`                           | Asks the renderer for an image of the next frame it presents. Published to the renderer, unlike the rest of `renderer/*`.                                                                    |
 | `renderer/captured`                                     | `request_id`, `scope`, `width`, `height`, `png` | The reply to `renderer/capture`: for the canvas, published once that frame is drawn and before it is shown; for the window, once it is shown.                                                |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -617,7 +617,7 @@ Start the previous version with `myapp --previous`, and let its application remo
 | `install/request` | `request_id`, `action`                                                                                | Asks the install module to act on the application it runs in; answered on `install/result` with the same id. |
 | `install/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the install module: how one request ended, with its id.                                         |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -727,7 +727,7 @@ A cancelled dialog answers with `accepted: false` and no error.
 | `os/result`  | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.               |
 | `os/reply`   | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to an `os/request`, naming who asked and its id. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -814,7 +814,7 @@ Dropping the `Primary` releases the claim. A handoff frame is capped at 1 MiB.
 | ------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
 | `instance/launched` | `cwd`, `args` | Published by the running instance when a later launch handed over its arguments and working directory. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -913,7 +913,7 @@ Give the item the check kind and `checked`. Clicking it does not flip it by itse
 | `tray/menu`     | `tooltip`, `items` | Replaces the tray icon's tooltip and every menu entry, in order. |
 | `tray/selected` | `id`               | Published by the tray module when the user picks a menu entry.   |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1102,7 +1102,7 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 | `ui/appeared`    | `id`                                | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                              |
 | `ui/reached-end` | `id`                                | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                    |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1120,7 +1120,7 @@ Widgets are in `bones_messages::ui::kinds`, each placed with `.node(id)`:
 | Display | `Icon`, `Image`, `Progress`, `Spinner`, `Toast`, `EmptyState`, `Separator`, `Space` |
 | Window  | `TitleBar`                                                                          |
 
-Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vertical`, `Horizontal`, `Centred`, `Grid`, `Wrap`, `RightToLeft`, `Scroll`, `Frame`, `Panel`, `Tabs`, `Gallery`, `Tile`, `Labelled`, `Tooltip`, `ContextMenu`, `Submenu`, `Draggable`, `DropTarget`, `Fade`, or `Stage`. Each one's fields, and the `ui/spec` encoding, are in the [wire format](../../../wit/wire-format.md#uispec).
+Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vertical`, `Horizontal`, `Centred`, `Grid`, `Wrap`, `RightToLeft`, `Scroll`, `Frame`, `Panel`, `Tabs`, `Gallery`, `Tile`, `Labelled`, `Tooltip`, `ContextMenu`, `Submenu`, `Draggable`, `DropTarget`, `Fade`, or `Stage`. Each one's fields, and the `ui/spec` encoding, are in the [wire format](../../../wit/docs/wire-format.md#uispec).
 
 ## Limits
 
@@ -1224,7 +1224,7 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 | `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
 | `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1327,7 +1327,7 @@ Give the module a `Trace` with `WindowManager::trace`, and a guest turns it on w
 | `window-manager/menu`                                                                              | `id`, `at_x`, `at_y`, `accent`, `items`                                                                                   | Opens a popup menu for the sender at a screen position.                                                                                                |
 | `window-manager/snapshot`                                                                          | `list`, `move_windows`, `focus`, `minimize`, `hotkeys`, `overlays`, `menus`, `platform`, `windows`, `monitors`, `focused` | The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.       |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
