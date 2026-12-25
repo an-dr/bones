@@ -27,8 +27,6 @@ pub mod input;
 pub mod inspector;
 pub mod install;
 pub mod instance;
-#[cfg(feature = "json")]
-pub mod json;
 pub mod lifecycle;
 pub mod os;
 pub mod persistence;
@@ -47,6 +45,10 @@ pub const ABI_VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 mod tests;
 
+/// The wire format as JSON fields, for tools and for guest hosts whose guests
+/// read tables.
+#[cfg(feature = "json")]
+pub use bones_engine_wit::json;
 pub use codec::{DecodeError, EncodeError, Reader, Writer};
 
 /// Identifies the exact bus topic belonging to a typed message.

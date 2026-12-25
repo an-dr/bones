@@ -1,4 +1,4 @@
-//! `wit/wire-format.json`, compiled in, as an encoder and decoder between
+//! `wire-format.json`, compiled in, as an encoder and decoder between
 //! JSON fields and payload bytes for every core topic (ADR-041), behind the
 //! `json` feature. Tools that speak to the bus in JSON, and extension hosts whose
 //! extensions read tables, use it instead of the typed messages.
@@ -14,8 +14,6 @@
 
 use serde_json::{json, Map, Value};
 
-const SPEC_JSON: &str = bones_engine_wit::WIRE_FORMAT;
-
 mod hex;
 
 /// The specification, parsed once per use.
@@ -27,7 +25,7 @@ impl Catalogue {
     /// The specification this crate was built with.
     pub fn load() -> Self {
         Self {
-            spec: serde_json::from_str(SPEC_JSON).expect("wire-format.json is valid JSON"),
+            spec: serde_json::from_str(crate::WIRE_FORMAT).expect("wire-format.json is valid JSON"),
         }
     }
 
