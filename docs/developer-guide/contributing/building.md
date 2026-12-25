@@ -21,6 +21,8 @@ cargo xtask example <name>  # build one example into its own dist/ and say how t
 cargo xtask check-commits <range>  # reject commits that credit an AI tool as an author
 cargo xtask check-docs <range>     # warn when user-facing code changes but the user guide does not
 cargo xtask linux-packages     # the Debian/Ubuntu packages a Linux build needs
+cargo wit update               # rewrite the generated files of wit/ that are out of date
+cargo wit check                # list them instead, and fail if there are any
 cargo xtask vectors            # regenerate the wire format's conformance vectors (an ABI change)
 cargo xtask schemas            # regenerate schemas/ from the types that read each data format
 cargo xtask guide              # refill the user guide's generated tables and code blocks

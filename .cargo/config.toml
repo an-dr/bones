@@ -2,3 +2,6 @@
 # so the toolchain that builds the engine is the only thing its scripts need.
 [alias]
 xtask = "run --quiet --package xtask --"
+# `cargo wit <command>` keeps the generated files of the contract crate, wit/,
+# current. The crate does that itself; xtask is not involved.
+wit = "run --quiet --package bones-engine-wit --features generate --bin wit --"

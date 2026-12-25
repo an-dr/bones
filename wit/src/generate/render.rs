@@ -7,8 +7,7 @@ use super::model::{Entry, EnumValue, Field, FieldType, Group, Payload, Section, 
 pub fn render(spec: &Spec) -> String {
     let mut blocks = vec![
         format!("# {}", spec.title),
-        "<!-- Generated from wire-format.json by `cargo xtask wire-format`. Do not edit. -->"
-            .to_string(),
+        "<!-- Generated from wire-format.json by `cargo wit update`. Do not edit. -->".to_string(),
         spec.introduction.clone(),
     ];
     for section in &spec.sections {

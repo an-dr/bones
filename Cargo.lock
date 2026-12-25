@@ -477,7 +477,10 @@ dependencies = [
 name = "bones-engine-wit"
 version = "3.0.0"
 dependencies = [
+ "schemars",
+ "serde",
  "serde_json",
+ "tempfile",
  "wasmtime",
  "wit-bindgen 0.59.0",
 ]
@@ -6808,8 +6811,7 @@ name = "xtask"
 version = "6.3.0"
 dependencies = [
  "bones-build",
- "schemars",
- "serde",
+ "bones-engine-wit",
  "serde_json",
  "sha2",
  "zip",

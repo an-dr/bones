@@ -1,11 +1,11 @@
 //! Checks the specification is complete in itself and agrees with the
-//! conformance vectors, which `bones-messages` generates from the codec.
+//! conformance vectors, which the codec of `bones-messages` reproduces.
 
 use std::collections::{HashMap, HashSet};
 
 use super::model::{Entry, Field, FieldType, Payload, Spec};
 use super::vector::Vector;
-use crate::Result;
+use super::Result;
 
 /// Fails with every problem found: a type that names nothing, a count that
 /// is not an earlier `u16`, a duplicate tag, a vector for a topic the

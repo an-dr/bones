@@ -19,8 +19,8 @@ use std::path::Path;
 
 use crate::files::write_file;
 use crate::process::repo_root;
-use crate::wire_format::{self, Spec};
 use crate::Result;
+use bones_engine_wit::generate::{self, Spec};
 
 mod blocks;
 mod schema;
@@ -66,7 +66,7 @@ impl Sources {
     pub fn load(root: &Path) -> Result<Self> {
         Ok(Self {
             root: root.to_path_buf(),
-            spec: wire_format::load(root)?,
+            spec: generate::load(&root.join("wit"))?,
         })
     }
 }

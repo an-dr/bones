@@ -9,6 +9,7 @@
 //!   JSON fields that follows the specification.
 //! - The `host` feature generates the wasmtime bindings of an engine that
 //!   hosts extensions.
+//! - The `generate` feature makes the generated files, for the `wit` program.
 //!
 //! The bindings are generated here because both macros read `extension.wit`
 //! only from inside the crate that calls them.
@@ -25,6 +26,9 @@ pub const WIRE_FORMAT: &str = include_str!("../wire-format.json");
 /// `vectors/vectors.txt`: sample messages with their exact bytes, which an
 /// implementation of the wire format tests itself against.
 pub const VECTORS: &str = include_str!("../vectors/vectors.txt");
+
+#[cfg(feature = "generate")]
+pub mod generate;
 
 #[cfg(feature = "json")]
 pub mod json;
