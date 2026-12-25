@@ -5,11 +5,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [dependencies]
-bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false, features = ["presentation"] }
-bones-messages = { path = "../../../bones-messages" }
+bones-kernel-infra = { workspace = true, features = ["presentation"] }
+bones-messages.workspace = true
 fontdue = "0.9"
 png = "0.18"
 schemars = "1.0"

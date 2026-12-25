@@ -22,7 +22,7 @@ cargo xtask linux-packages     # the Debian/Ubuntu packages a Linux build needs
 cargo wit update               # rewrite the generated files of wit/ that are out of date
 cargo wit check                # list them instead, and fail if there are any
 cargo xtask schemas            # regenerate schemas/ from the types that read each data format
-cargo xtask copies             # refresh the agent plugin files bones-develop ships
+cargo xtask copies             # refresh the licence and agent plugin files that crates ship
 cargo xtask guide              # refill the user guide's generated tables and code blocks
 ```
 

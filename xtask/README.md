@@ -3,7 +3,7 @@
 The repository's build automation, run as `cargo xtask <command>` through the alias in [.cargo/config.toml](../.cargo/config.toml). Written in Rust, so the toolchain that builds the engine is the only thing the build needs, on every platform.
 
 - `check-commits <git-log-args>` fails when a commit in the range credits an AI tool as an author; CI runs it on every push and pull request.
-- `copies` refreshes the agent plugin files that `bones-develop` ships, `apps/bones-develop/templates/plugin/`. Edit the original in `agent-plugins/bones-user/`.
+- `copies` refreshes the agent plugin files that `bones-develop` ships, `apps/bones-develop/templates/plugin/`. Edit the original in `agent-plugins/bones-user/`. It also gives every crate for crates.io its copy of the root `LICENSE`.
 - `doctor` checks every prerequisite and reports what is missing with where to install it.
 - `test` builds the extension fixtures and runs every gate and the whole test matrix.
 - `dist` builds the engine into `dist/` and a checksummed release archive; `--no-archive` stops after `dist/`.

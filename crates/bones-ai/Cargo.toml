@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 readme = "README.md"
 description = "Set up AI coding tools: place a product's skills in each tool or in one repository, keep the copies current, and remove them without touching the user's own."
 

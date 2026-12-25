@@ -84,7 +84,7 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 
 ### How each one is obtained
 
-The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. Packages remain `publish = false`.
+The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. No crate is on crates.io yet. Each is ready to be: it reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between crates a version. `xtask` and the examples are `publish = false`.
 
 ```toml
 [dependencies]

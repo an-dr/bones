@@ -8,7 +8,6 @@ license = "MIT"
 repository = "https://github.com/an-dr/bones"
 readme = "README.md"
 description = "The contract between the bones engine and its WASM extensions: the WIT package, the wire format of every core message, and bindings for both sides."
-publish = false
 
 [features]
 # Bindings for a Rust extension. Use them through `bones-messages`.

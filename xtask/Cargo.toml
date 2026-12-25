@@ -5,13 +5,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
+publish = false
 
 [dependencies]
 # Builds extensions and finds their .wasm (ADR-043).
-bones-build = { path = "../crates/bones-build" }
+bones-build.workspace = true
 # Reads the wire format specification for the user guide's topic tables.
-bones-engine-wit = { path = "../wit", features = ["generate"] }
+bones-engine-wit = { workspace = true, features = ["generate"] }
 serde_json = "1.0"
 sha2 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }

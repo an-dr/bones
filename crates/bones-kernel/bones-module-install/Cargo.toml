@@ -6,7 +6,6 @@ license.workspace = true
 repository.workspace = true
 readme = "README.md"
 description = "Installation, desktop registration, and optional release downloads over the bus."
-publish.workspace = true
 
 # Windows auto-elevates executables whose filename contains "install". Cargo
 # names the unit-test binary after the library, so keep its name neutral.
@@ -21,9 +20,9 @@ download = ["dep:native-tls", "dep:ureq"]
 base64 = "0.22"
 # The bus lives in the kernel infrastructure, not the facade: a module depending on
 # `bones-kernel` would cycle, since the facade composes the modules.
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
-bones-messages = { path = "../../bones-messages" }
-bones-versioning = { path = "../../bones-versioning" }
+bones-kernel-infra.workspace = true
+bones-messages.workspace = true
+bones-versioning.workspace = true
 dirs = "6.0.0"
 serde_json = "1.0"
 sha2 = "0.10"

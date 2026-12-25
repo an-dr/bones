@@ -6,13 +6,12 @@ license.workspace = true
 repository.workspace = true
 readme = "README.md"
 description = "Single instance per user for a bones application: claim an app_uid before the kernel starts, and carry later launches onto the bus."
-publish.workspace = true
 
 [dependencies]
 # The bus lives in the kernel infrastructure, not the facade: a module depending on
 # `bones-kernel` would cycle, since the facade composes the modules.
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
-bones-messages = { path = "../../bones-messages" }
+bones-kernel-infra.workspace = true
+bones-messages.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.61", features = [

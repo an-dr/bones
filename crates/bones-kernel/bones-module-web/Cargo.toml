@@ -1,10 +1,10 @@
 [package]
 name = "bones-module-web"
+description = "Native web panels in a bones application, with a bridge between the page and the message bus."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [features]
 default = []
@@ -19,8 +19,8 @@ wry-backend = [
 ]
 
 [dependencies]
-bones-messages = { path = "../../bones-messages" }
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
+bones-messages.workspace = true
+bones-kernel-infra.workspace = true
 raw-window-handle = { version = "0.6.2", optional = true }
 sdl3 = { version = "0.18.4", features = ["build-from-source-static", "raw-window-handle"], optional = true }
 send_wrapper = { version = "0.6.0", optional = true }

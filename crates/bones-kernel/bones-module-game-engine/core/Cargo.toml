@@ -1,18 +1,18 @@
 [package]
 name = "bones-game-engine-core"
+description = "The 2D simulation of the bones game engine: entities, physics and collision, tilemaps, cameras, and sprite animation."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [dependencies]
-bones-kernel-infra = { path = "../../bones-kernel-infra", default-features = false }
-bones-messages = { path = "../../../bones-messages" }
+bones-kernel-infra.workspace = true
+bones-messages.workspace = true
 hecs = "0.10"
 rapier2d = "0.22"
 glam = "0.30"
 tiled = "0.16"
-bones-game-engine-components = { path = "../components" }
+bones-game-engine-components.workspace = true
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

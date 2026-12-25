@@ -1,10 +1,10 @@
 [package]
 name = "bones-kernel-infra"
+description = "What every bones module builds on: the message bus, the module contract, the platform window and input, and services."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [features]
 default = ["platform", "presentation"]
@@ -14,7 +14,7 @@ platform = ["dep:sdl3"]
 presentation = []
 
 [dependencies]
-bones-messages = { path = "../../bones-messages" }
+bones-messages.workspace = true
 pubsub-bus = "3.2.0"
 sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
 
