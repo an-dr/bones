@@ -77,11 +77,7 @@ fn main() -> ExitCode {
         Some("screenshot") => screenshot::run(rest),
         Some("mcp") => mcp::run(),
         Some("--version") => {
-            println!(
-                "bones-develop {} (ABI {})",
-                versions::ENGINE,
-                versions::abi()
-            );
+            println!("bones-develop {} (ABI {})", versions::ENGINE, versions::ABI);
             Ok(())
         }
         _ => {

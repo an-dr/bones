@@ -41,6 +41,12 @@ pub mod web;
 pub mod window;
 pub mod window_manager;
 
+/// The ABI line's version (ADR-029): what an extension is built against.
+pub const ABI_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests;
+
 pub use codec::{DecodeError, EncodeError, Reader, Writer};
 
 /// Identifies the exact bus topic belonging to a typed message.

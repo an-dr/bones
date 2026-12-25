@@ -461,7 +461,7 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 
 ## Rust WASM guests
 
-Enable `guest` to generate the WIT guest bindings and get typed bus helpers and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
+Enable `guest` to get the WIT guest bindings from [`bones-engine-wit`](../../wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
 bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
@@ -503,7 +503,7 @@ The raw host imports are in `guest::bindings::bones::extension::host_api`; guest
 
 With the `json` feature, `json::Catalogue` encodes and decodes every core topic between payload bytes and one JSON object of named fields, read from `wit/wire-format.json`: for tools that speak to the bus in JSON and for extension hosts whose extensions read tables.
 
-This is a standalone workspace, like each `extensions/*` crate, so both the main workspace and separately built extensions can depend on it.
+`ABI_VERSION` is the version of the ABI line: what an extension built with this crate is built against.
 
 ## Web guest protocol
 
@@ -569,20 +569,26 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 
 Generation fails when a field type names nothing, when a list's count is not an earlier `u16` field, or when a vector lists different field names, or a different order, than the specification for its topic. The vectors come from the codec, so the specification cannot fall behind it.
 
-## What belongs here
+## The crate
 
-Only the contract. No implementation and no generated code: the host side is generated from `extension.wit` by wasmtime's `bindgen!` inside [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md), and the Rust guest side by `wit_bindgen::generate!` in [`bones-messages::guest`](../crates/bones-messages/README.md).
+This directory is also the crate `bones-engine-wit`, so Rust gets the contract as a dependency instead of a path. Its version is the ABI line.
 
-Those two crates are the only places in the repository that name this directory. Extensions do not: a Rust extension depends on `bones-messages` with its `guest` feature, which carries the package and generates the bindings for it.
+| Feature   | Provides                                                                      | Used by                                                                       |
+| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| always on | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                              |
+| `guest`   | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them |
+| `host`    | wasmtime bindings for an engine that hosts extensions                         | [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md)     |
 
-The Rust *implementation* of the wire format does not belong here either — it lives in [`bones-messages`](../crates/bones-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
+The bindings are generated here because the binding macros read `extension.wit` only from inside the crate that calls them. The host bindings expose wasmtime's types, so a wasmtime upgrade is a release of this crate too.
+
+The typed Rust *implementation* of the wire format does not belong here — it lives in [`bones-messages`](../crates/bones-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
 
 ## Obtaining it
 
 Extension authors outside this repository need `extension.wit` to build against, whatever language they write in.
 
-- **Rust** — do not fetch it at all. Depend on `bones-messages` with its `guest` feature, which carries this package and generates the bindings.
-- **Any other language** — take this whole directory from a distribution built by `cargo xtask dist`, which copies it next to the engine binary it belongs to, or from the repository at the revision you are targeting. You need `extension.wit` to generate bindings, `wire-format.md` to build payloads (or `wire-format.json` to generate a codec), and `vectors/` to check that you built them correctly. [examples/extensions/ts-demo](../examples/extensions/ts-demo/README.md) is a worked TypeScript guest whose codec is generated from `wire-format.json` and checked against the vectors.
+- **Rust** — do not fetch it at all. Depend on `bones-messages` with its `guest` feature, which carries this package and its bindings.
+- **Any other language** — take the `wit/` directory from a distribution built by `cargo xtask dist`, which copies the contract without the crate around it, or from the repository at the revision you are targeting. You need `extension.wit` to generate bindings, `wire-format.md` to build payloads (or `wire-format.json` to generate a codec), and `vectors/` to check that you built them correctly. [examples/extensions/ts-demo](../examples/extensions/ts-demo/README.md) is a worked TypeScript guest whose codec is generated from `wire-format.json` and checked against the vectors.
 
 Pin what you took. Record the `bones:extension@<version>` line from `extension.wit`'s first line alongside your own sources, and re-check it when you update the engine.
 

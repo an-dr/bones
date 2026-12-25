@@ -9,6 +9,11 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## Unreleased
 
+### Added
+
+- **`bones-engine-wit`, the extension contract as a crate.** `wit/` holds the WIT package, the wire format, and the vectors as before, and is now also the crate that gives Rust their text and the bindings for both sides. `bones-messages` re-exports the guest bindings at the same path, so an extension changes nothing.
+- **`bones_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
+
 ## engine 6.3.0 - 2026-12-17
 
 ### Added

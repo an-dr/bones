@@ -12,11 +12,11 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 | Path                                                               | Holds                                                                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `crates/bones-kernel/`                                             | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging)           |
-| `crates/bones-messages/`                                           | the ABI line: the message codec and optional Rust guest bindings, outside the root workspace so it builds for `wasm32-wasip2` |
+| `crates/bones-messages/`                                           | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                         |
 | `crates/bones-execs/`                                              | editable app and launcher source generation                                                                                   |
 | `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics                                                     |
 | `crates/bones-ai/`                                                 | setting up AI coding tools, as a library and the `bones-ai` command; `bones-module-ai` puts it on the bus                     |
-| `wit/`                                                             | the extension ABI: `extension.wit`, `wire-format.json`, and the conformance vectors                                           |
+| `wit/`                                                             | the extension ABI as the crate `bones-engine-wit`: `extension.wit`, `wire-format.json`, the vectors, and the bindings         |
 | `xtask/`                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                  |
 | `examples/`, `tests/agent/`                                        | runnable examples, and the agent benchmark                                                                                    |
 | `agent-plugins/`                                                   | everything AI-specific, as Agent Plugins packages: `bones-user` and this one                                                  |

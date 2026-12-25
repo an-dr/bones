@@ -6,7 +6,7 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 
 ## Rust WASM guests
 
-Enable `guest` to generate the WIT guest bindings and get typed bus helpers and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
+Enable `guest` to get the WIT guest bindings from [`bones-engine-wit`](../../wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
 bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
@@ -48,7 +48,7 @@ The raw host imports are in `guest::bindings::bones::extension::host_api`; guest
 
 With the `json` feature, `json::Catalogue` encodes and decodes every core topic between payload bytes and one JSON object of named fields, read from `wit/wire-format.json`: for tools that speak to the bus in JSON and for extension hosts whose extensions read tables.
 
-This is a standalone workspace, like each `extensions/*` crate, so both the main workspace and separately built extensions can depend on it.
+`ABI_VERSION` is the version of the ABI line: what an extension built with this crate is built against.
 
 ## Web guest protocol
 

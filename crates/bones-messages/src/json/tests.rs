@@ -1,6 +1,6 @@
 use super::*;
 
-const VECTORS: &str = include_str!("../../../../wit/vectors/vectors.txt");
+use bones_engine_wit::VECTORS;
 
 /// The primitive type of every field name `topic`'s layout uses, union tags
 /// included. Names repeat across variants with the same type.

@@ -13,11 +13,9 @@ use crate::prereq::{self, Check};
 use crate::process::{cargo, read_output, repo_root, run_step};
 use crate::Result;
 
-/// Excluded from the root workspace (see its Cargo.toml) because they must
-/// also compile for wasm32-wasip2 guests, so every check below runs them
+/// Crates with a workspace of their own, so every check below runs them
 /// separately, from inside their own directories.
-const STANDALONE_CRATES: [&str; 2] = [
-    "crates/bones-messages",
+const STANDALONE_CRATES: [&str; 1] = [
     // An example, but a wire contract too: it is the only place a custom
     // message vocabulary is defined, and it compiles without SDL, so checking
     // it costs seconds.
@@ -115,7 +113,6 @@ pub fn run() -> Result {
         &mut cargo(&root, &["test", "--workspace", "--all-features"]),
     )?;
     check_kernel_without_wasm(&root)?;
-    // --all-features also compiles and tests the guest bindings.
     run_in_standalone_crates(&root, "Running tests", &["test", "--all-features"])?;
 
     run_step(
