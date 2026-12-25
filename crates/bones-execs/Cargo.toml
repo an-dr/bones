@@ -4,13 +4,12 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 readme = "README.md"
 description = "Generate editable application and launcher source for a bones product, and run its launcher."
 
 [dependencies]
-bones-versioning = { path = "../bones-versioning" }
+bones-versioning.workspace = true
 
 [dev-dependencies]
-bones-build = { path = "../bones-build" }
+bones-build.workspace = true
 tempfile = "3.20"

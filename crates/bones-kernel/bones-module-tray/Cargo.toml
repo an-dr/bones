@@ -6,12 +6,11 @@ license.workspace = true
 repository.workspace = true
 readme = "README.md"
 description = "The application's tray icon on SDL's tray API: a menu set over tray/menu, picks published on tray/selected."
-publish.workspace = true
 
 [dependencies]
 # `platform` for the raw window events `filter_event` is offered.
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false, features = ["platform"] }
-bones-messages = { path = "../../bones-messages" }
+bones-kernel-infra = { workspace = true, features = ["platform"] }
+bones-messages.workspace = true
 # The same SDL the platform links: the tray needs its video subsystem.
 sdl3 = { version = "0.18.4", features = ["build-from-source-static"] }
 png = "0.17"

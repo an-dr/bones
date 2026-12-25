@@ -1,10 +1,10 @@
 [package]
 name = "bones-kernel"
+description = "The bones engine for an application: windows, rendering, UI, audio, web panels, a 2D game engine, and WASM and Lua guests, each behind a feature."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [features]
 default = ["presentation", "audio", "game-core"]
@@ -62,29 +62,29 @@ wasm = ["dep:bones-module-wasm"]
 lua = ["dep:bones-module-lua"]
 
 [dependencies]
-bones-kernel-infra = { path = "./bones-kernel-infra", default-features = false }
-bones-messages = { path = "../bones-messages" }
+bones-kernel-infra.workspace = true
+bones-messages.workspace = true
 anyhow = "1"
-bones-module-renderer = { path = "./bones-module-renderer", optional = true }
-bones-module-ui = { path = "./bones-module-ui", optional = true }
-bones-module-web = { path = "./bones-module-web", features = ["wry-backend"], optional = true }
-bones-module-os = { path = "./bones-module-os", optional = true }
-bones-module-audio = { path = "./bones-module-audio", optional = true }
-bones-module-game-engine = { path = "./bones-module-game-engine", optional = true }
-bones-module-single-instance = { path = "./bones-module-single-instance", optional = true }
-bones-module-install = { path = "./bones-module-install", optional = true }
-bones-ai = { path = "../bones-ai", optional = true }
-bones-module-ai = { path = "./bones-module-ai", optional = true }
-bones-module-tray = { path = "./bones-module-tray", optional = true }
-bones-module-window-manager = { path = "./bones-module-window-manager", optional = true }
-bones-module-devtools = { path = "./bones-module-devtools", optional = true }
-bones-module-wasm = { path = "./bones-module-wasm", optional = true }
-bones-module-lua = { path = "./bones-module-lua", optional = true }
+bones-module-renderer = { workspace = true, optional = true }
+bones-module-ui = { workspace = true, optional = true }
+bones-module-web = { workspace = true, features = ["wry-backend"], optional = true }
+bones-module-os = { workspace = true, optional = true }
+bones-module-audio = { workspace = true, optional = true }
+bones-module-game-engine = { workspace = true, optional = true }
+bones-module-single-instance = { workspace = true, optional = true }
+bones-module-install = { workspace = true, optional = true }
+bones-ai = { workspace = true, optional = true }
+bones-module-ai = { workspace = true, optional = true }
+bones-module-tray = { workspace = true, optional = true }
+bones-module-window-manager = { workspace = true, optional = true }
+bones-module-devtools = { workspace = true, optional = true }
+bones-module-wasm = { workspace = true, optional = true }
+bones-module-lua = { workspace = true, optional = true }
 # Plain libraries reached through this crate's own re-exports, so an
 # application depends on bones-kernel alone.
-bones-kernel-launch = { path = "./bones-kernel-launch", optional = true }
-bones-kernel-watch = { path = "./bones-kernel-watch", optional = true }
-bones-kernel-consent = { path = "./bones-kernel-consent", optional = true }
+bones-kernel-launch = { workspace = true, optional = true }
+bones-kernel-watch = { workspace = true, optional = true }
+bones-kernel-consent = { workspace = true, optional = true }
 
 [[example]]
 name = "platformer"
@@ -111,4 +111,4 @@ tempfile = "3.20"
 # main thread; SDL refuses to init anywhere else unless this is set. Reaches
 # bones-kernel-infra's platform module through this crate's own default features.
 sdl3 = { version = "0.18.4", features = ["build-from-source-static", "test-mode"] }
-bones-module-audio = { path = "./bones-module-audio" }
+bones-module-audio.workspace = true

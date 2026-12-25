@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 readme = "README.md"
 description = "Test a built bones extension on a headless kernel: send input, step frames, and check what it published."
 
@@ -18,10 +17,10 @@ render = ["bones-kernel/presentation", "dep:png", "dep:sdl3"]
 
 [dependencies]
 # Builds extensions and finds their .wasm (ADR-043).
-bones-build = { path = "../bones-build" }
+bones-build.workspace = true
 # Headless: no presentation, so no SDL, no window, and no display needed.
-bones-kernel = { path = "../bones-kernel", default-features = false, features = ["wasm"] }
-bones-messages = { path = "../bones-messages" }
+bones-kernel = { workspace = true, features = ["wasm"] }
+bones-messages.workspace = true
 # Decodes a screenshot so a test can read its pixels.
 png = { version = "0.18", optional = true }
 # Only for test-mode: test threads take turns running SDL, and sdl3 would

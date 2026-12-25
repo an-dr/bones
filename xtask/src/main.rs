@@ -40,7 +40,7 @@ commands:
   bench           prepare and score an agent benchmark task (tests/agent/README.md)
   check-commits   fail if a commit in a git log range credits an AI tool as an author
   check-docs      warn if a git log range changes user-facing code but not the user guide
-  copies          refresh the agent plugin files bones-develop ships
+  copies          refresh the licence and agent plugin files that crates ship
   doctor          check every prerequisite and say how to install what is missing
   dist            bundle bones-develop, the guest ABI, and product guidance
                   (--no-archive: dist/ only)

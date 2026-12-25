@@ -10,12 +10,6 @@ repository = "https://github.com/an-dr/bones"
 readme = "README.md"
 description = "Typed core messages and payload codecs for the bones engine bus, shared byte-for-byte by the native host and WASM guests."
 
-# Not on crates.io: it would package cleanly, but nothing that depends on it could be
-# published alongside it, so a registry copy would serve no one.
-# The 1.0 line is consumed by git tag; the repository README carries the
-# exact dependency snippets and what support that promises.
-publish = false
-
 [features]
 # The bindings and typed bus helpers of a Rust WASM extension.
 guest = ["dep:bones-engine-wit", "bones-engine-wit/guest", "dep:wit-bindgen"]
@@ -24,10 +18,10 @@ guest = ["dep:bones-engine-wit", "bones-engine-wit/guest", "dep:wit-bindgen"]
 json = ["dep:bones-engine-wit", "bones-engine-wit/json"]
 
 [dependencies]
-bones-engine-wit = { path = "../../wit", optional = true }
+bones-engine-wit = { workspace = true, optional = true }
 wit-bindgen = { version = "0.59.0", optional = true }
 
 [dev-dependencies]
 # The specification and its vectors, which the tests check the codec against.
-bones-engine-wit = { path = "../../wit" }
+bones-engine-wit.workspace = true
 serde_json = "1.0"

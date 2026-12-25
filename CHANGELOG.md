@@ -11,6 +11,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Changed
 
+- **The crates are ready for crates.io.** Dependencies between them carry versions, engine crates pin each other exactly, and each crate has a description and the licence text. None is uploaded yet; keep pinning a Git tag.
 - **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
 - **`wit/` generates its own files.** `cargo wit update` and `cargo wit check` replace `cargo xtask wire-format`, and work in a copy of the directory alone.
 - **`wit/wire-format.md` is now `wit/docs/wire-format.md`.** When a core payload does not decode, the log links to that page on the web, at the ABI version the program was built with.

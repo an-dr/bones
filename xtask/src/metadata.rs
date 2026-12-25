@@ -27,6 +27,26 @@ pub fn packages(metadata: &serde_json::Value) -> impl Iterator<Item = &serde_jso
     metadata["packages"].as_array().into_iter().flatten()
 }
 
+/// Every workspace package without `publish = false`: its folder, relative to
+/// the repository root with forward slashes, and its `cargo metadata` entry.
+pub fn publishable(root: &Path) -> Result<Vec<(String, serde_json::Value)>> {
+    let metadata = cargo_metadata(root, &["--no-deps"])?;
+    let root = metadata["workspace_root"].as_str().unwrap_or_default();
+    packages(&metadata)
+        // `publish = false` is an empty list of registries; no key is null.
+        .filter(|package| package["publish"].is_null())
+        .map(|package| {
+            let dir = package["manifest_path"]
+                .as_str()
+                .and_then(|path| path.strip_prefix(root))
+                .and_then(|path| path.strip_suffix("Cargo.toml"))
+                .ok_or("cargo metadata lists a package outside the workspace")?;
+            let dir = dir.replace('\\', "/").trim_matches('/').to_string();
+            Ok((dir, package.clone()))
+        })
+        .collect()
+}
+
 /// The version of workspace package `name` -- for `bones`, the engine
 /// version line (ADR-029).
 pub fn package_version(root: &Path, name: &str) -> Result<String> {
@@ -59,3 +79,6 @@ pub fn host_triple() -> Result<String> {
         })
         .ok_or_else(|| "could not read the host triple from rustc -vV".to_string())
 }
+
+#[cfg(test)]
+mod tests;

@@ -5,7 +5,6 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish.workspace = true
 
 [features]
 # Each part beyond the simulation is opt-in; a part pulls in what it needs.
@@ -20,13 +19,13 @@ area = ["gameplay", "dep:bones-game-engine-area"]
 area-lua = ["area", "bones-game-engine-area/lua"]
 
 [dependencies]
-bones-kernel-infra = { path = "../bones-kernel-infra", default-features = false }
+bones-kernel-infra.workspace = true
 serde = "1.0"
-bones-game-engine-core = { path = "./core" }
-bones-game-engine-ui = { path = "./ui", optional = true }
-bones-game-engine-input = { path = "./input", optional = true }
-bones-game-engine-states = { path = "./states", optional = true }
-bones-game-engine-inspector = { path = "./inspector", optional = true }
-bones-game-engine-effects = { path = "./effects", optional = true }
-bones-game-engine-gameplay = { path = "./gameplay", optional = true }
-bones-game-engine-area = { path = "./area", optional = true }
+bones-game-engine-core.workspace = true
+bones-game-engine-ui = { workspace = true, optional = true }
+bones-game-engine-input = { workspace = true, optional = true }
+bones-game-engine-states = { workspace = true, optional = true }
+bones-game-engine-inspector = { workspace = true, optional = true }
+bones-game-engine-effects = { workspace = true, optional = true }
+bones-game-engine-gameplay = { workspace = true, optional = true }
+bones-game-engine-area = { workspace = true, optional = true }
