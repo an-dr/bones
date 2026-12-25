@@ -1,25 +1,53 @@
 use super::*;
 
-/// The committed file at `relative`, without carriage returns: a Windows
-/// checkout may hold CRLF.
-fn committed(root: &Path, relative: &str) -> String {
-    std::fs::read_to_string(root.join(relative))
-        .unwrap_or_default()
-        .replace("\r\n", "\n")
+#[test]
+fn every_generated_file_is_current() {
+    let stale = stale(directory()).unwrap_or_else(|error| panic!("{error}"));
+    let paths: Vec<&str> = stale.iter().map(|(path, _)| *path).collect();
+    assert!(
+        paths.is_empty(),
+        "{} out of date; run `cargo wit update` and review the diff",
+        paths.join(", ")
+    );
+}
+
+/// A copy of this directory's sources, without its generated files.
+fn sources() -> tempfile::TempDir {
+    let copy = tempfile::tempdir().unwrap();
+    std::fs::create_dir(copy.path().join("vectors")).unwrap();
+    for file in [SPEC, VECTORS] {
+        std::fs::copy(directory().join(file), copy.path().join(file)).unwrap();
+    }
+    copy
 }
 
 #[test]
-fn the_committed_markdown_and_schema_are_current() {
-    let root = repo_root();
-    let generated = generate(&root).unwrap_or_else(|error| panic!("{error}"));
+fn update_writes_missing_and_edited_files_and_nothing_else() {
+    let copy = sources();
+    let all: Vec<&str> = files(copy.path()).unwrap().iter().map(|f| f.0).collect();
+    assert_eq!(update(copy.path()).unwrap(), all);
+    assert!(update(copy.path()).unwrap().is_empty());
+
+    let edited = copy.path().join(all[0]);
+    let text = std::fs::read_to_string(&edited).unwrap();
+    std::fs::write(&edited, text.replace('\n', "\r\n")).unwrap();
     assert!(
-        committed(&root, MARKDOWN) == generated.markdown,
-        "{MARKDOWN} is stale; run `cargo xtask wire-format` and review the diff"
+        stale(copy.path()).unwrap().is_empty(),
+        "CRLF is not an edit"
     );
-    assert!(
-        committed(&root, SCHEMA) == generated.schema,
-        "{SCHEMA} is stale; run `cargo xtask wire-format` and review the diff"
-    );
+    std::fs::write(&edited, "edited by hand").unwrap();
+    assert_eq!(stale(copy.path()).unwrap().len(), 1);
+    assert_eq!(update(copy.path()).unwrap(), [all[0]]);
+    assert_eq!(std::fs::read_to_string(&edited).unwrap(), text);
+}
+
+#[test]
+fn an_inconsistent_specification_writes_nothing() {
+    let copy = sources();
+    std::fs::write(copy.path().join(VECTORS), "no/such-topic 00 a=0\n").unwrap();
+    let error = update(copy.path()).unwrap_err();
+    assert!(error.contains("no/such-topic"), "{error}");
+    assert!(!copy.path().join("wire-format.md").exists());
 }
 
 /// A one-entry specification with `payload` as its payload.

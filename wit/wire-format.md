@@ -1,6 +1,6 @@
 # bones core message wire format
 
-<!-- Generated from wire-format.json by `cargo xtask wire-format`. Do not edit. -->
+<!-- Generated from wire-format.json by `cargo wit update`. Do not edit. -->
 
 This specification and [extension.wit](extension.wit) are the two halves of the extension ABI: `extension.wit` defines the calls, this defines the bytes those calls carry on core-owned topics. It describes the ABI line of the `abi-v*` tag or build you took it from; `bones-messages` carries the same version number.
 

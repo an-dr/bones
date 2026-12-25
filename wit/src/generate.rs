@@ -1,0 +1,85 @@
+//! The files of this directory made from others: what `cargo wit update`
+//! writes, `cargo wit check` compares, and the tests hold current (ADR-041).
+//!
+//! Before anything is rendered, the specification is checked against itself
+//! and against the conformance vectors.
+
+mod check;
+#[allow(
+    missing_docs,
+    reason = "a field is documented where its name does not say it"
+)]
+pub mod model;
+mod render;
+mod vector;
+
+use std::path::Path;
+
+pub use model::Spec;
+
+/// A failure, as a message the developer can act on.
+pub type Result<T = ()> = std::result::Result<T, String>;
+
+/// The specification, relative to this directory.
+const SPEC: &str = "wire-format.json";
+const VECTORS: &str = "vectors/vectors.txt";
+
+/// This directory, as it was when the crate was compiled.
+pub fn directory() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// The specification in `directory`, parsed but not checked.
+pub fn load(directory: &Path) -> Result<Spec> {
+    serde_json::from_str(&read(&directory.join(SPEC))?)
+        .map_err(|error| format!("parsing {SPEC}: {error}"))
+}
+
+/// Every generated file, as its path in `directory` and the text it should
+/// have.
+pub fn files(directory: &Path) -> Result<Vec<(&'static str, String)>> {
+    let spec = load(directory)?;
+    let vectors = vector::parse(&read(&directory.join(VECTORS))?);
+    check::check(&spec, &vectors)?;
+    Ok(vec![
+        ("wire-format.md", render::render(&spec)),
+        ("wire-format.schema.json", schema()),
+    ])
+}
+
+/// The generated files in `directory` that differ from what they should be.
+pub fn stale(directory: &Path) -> Result<Vec<(&'static str, String)>> {
+    let mut stale = files(directory)?;
+    stale.retain(|(path, text)| {
+        // A Windows checkout may hold CRLF.
+        std::fs::read_to_string(directory.join(path))
+            .map_or(true, |now| now.replace("\r\n", "\n") != *text)
+    });
+    Ok(stale)
+}
+
+/// Rewrites every stale file in `directory` and returns their paths.
+pub fn update(directory: &Path) -> Result<Vec<&'static str>> {
+    let mut updated = Vec::new();
+    for (path, text) in stale(directory)? {
+        std::fs::write(directory.join(path), text)
+            .map_err(|error| format!("writing {path}: {error}"))?;
+        updated.push(path);
+    }
+    Ok(updated)
+}
+
+/// The JSON Schema of `wire-format.json`, pretty-printed.
+fn schema() -> String {
+    let schema = schemars::schema_for!(Spec);
+    let mut text = serde_json::to_string_pretty(&schema).expect("a schema serialises");
+    text.push('\n');
+    text
+}
+
+fn read(path: &Path) -> Result<String> {
+    std::fs::read_to_string(path).map_err(|error| format!("reading {}: {error}", path.display()))
+}
+
+#[cfg(test)]
+mod tests;

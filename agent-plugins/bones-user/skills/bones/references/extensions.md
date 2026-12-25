@@ -543,7 +543,7 @@ The split is not arbitrary. WIT can describe a `list<u8>` payload but not what i
 
 ## The specification as data
 
-`wire-format.json` is the source of the wire format, and nothing else is edited by hand ([ADR-041](../docs/developer-guide/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md)). `cargo xtask wire-format` renders it as `wire-format.md` and writes [`wire-format.schema.json`](wire-format.schema.json), the JSON Schema it follows, derived from the Rust types that read it. Point an editor at the schema through the file's `$schema` key and it completes and checks every key.
+`wire-format.json` is the source of the wire format, and nothing else is edited by hand ([ADR-041](../docs/developer-guide/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md)). `cargo wit update` renders it as `wire-format.md` and writes [`wire-format.schema.json`](wire-format.schema.json), the JSON Schema it follows, derived from the Rust types that read it. Point an editor at the schema through the file's `$schema` key and it completes and checks every key.
 
 Every entry names the topics or endpoints that share one payload, and the payload is a list of fields, optionally followed by a tagged union:
 
@@ -567,18 +567,29 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 - **`values`** names what each value of an enumerated `u8` field means.
 - **Every Markdown string**, such as `description`, `meaning`, and `notes`, is rendered into `wire-format.md` as written.
 
-Generation fails when a field type names nothing, when a list's count is not an earlier `u16` field, or when a vector lists different field names, or a different order, than the specification for its topic. The vectors come from the codec, so the specification cannot fall behind it.
+The directory keeps its generated files current by itself, and nothing outside it is involved:
+
+| Run                | What it does                                                          |
+| ------------------ | --------------------------------------------------------------------- |
+| `cargo wit update` | rewrites every generated file that is out of date, and names it       |
+| `cargo wit check`  | changes nothing; lists the files that are out of date, and fails      |
+| `cargo test` in it | fails on a file that is out of date, and on a vector with wrong bytes |
+
+`cargo wit` is this repository's alias for the crate's own program; in a copy of the directory alone, run `cargo run --features generate --bin wit -- update`, and `cargo test --all-features`.
+
+Both fail when a field type names nothing, when a list's count is not an earlier `u16` field, or when a vector lists different field names, or a different order, than the specification for its topic. The vectors come from the codec, so the specification cannot fall behind it.
 
 ## The crate
 
 This directory is also the crate `bones-engine-wit`, so Rust gets the contract as a dependency instead of a path. Its version is the ABI line.
 
-| Feature   | Provides                                                                      | Used by                                                                                |
-| --------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| always on | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                                       |
-| `guest`   | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them          |
-| `json`    | an encoder and decoder that follows `wire-format.json`                        | [`bones-messages`](../crates/bones-messages/README.md), which re-exports it, and tools |
-| `host`    | wasmtime bindings for an engine that hosts extensions                         | [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md)              |
+| Feature    | Provides                                                                      | Used by                                                                                |
+| ---------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| always on  | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                                       |
+| `guest`    | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them          |
+| `json`     | an encoder and decoder that follows `wire-format.json`                        | [`bones-messages`](../crates/bones-messages/README.md), which re-exports it, and tools |
+| `generate` | what makes the generated files, and the `cargo wit` program                   | this directory, and `cargo xtask guide`, which reads the specification through it      |
+| `host`     | wasmtime bindings for an engine that hosts extensions                         | [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md)              |
 
 The bindings are generated here because the binding macros read `extension.wit` only from inside the crate that calls them. The host bindings expose wasmtime's types, so a wasmtime upgrade is a release of this crate too.
 

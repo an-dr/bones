@@ -27,7 +27,6 @@ mod schemas;
 mod test;
 mod ts_codec;
 mod vectors;
-mod wire_format;
 
 use std::process::ExitCode;
 
@@ -54,8 +53,7 @@ commands:
   schemas         regenerate schemas/ from the types that read each data format
   test            build fixtures, run every gate and the whole test matrix
   ts-codec        regenerate the TypeScript guest's messages.ts from wit/wire-format.json
-  vectors         regenerate wit/vectors/vectors.txt from the bones-messages codec
-  wire-format     render wit/wire-format.json as wire-format.md and its JSON Schema";
+  vectors         regenerate wit/vectors/vectors.txt from the bones-messages codec";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -78,7 +76,6 @@ fn main() -> ExitCode {
         Some("test") => test::run(),
         Some("ts-codec") => ts_codec::run(&args[1..]),
         Some("vectors") => vectors::run(&args[1..]),
-        Some("wire-format") => wire_format::run(&args[1..]),
         _ => {
             eprintln!("{USAGE}");
             return ExitCode::from(2);

@@ -13,7 +13,7 @@ use serde::Deserialize;
 pub struct Spec {
     /// The JSON Schema this file follows, for editors.
     #[serde(rename = "$schema", default)]
-    #[allow(dead_code, reason = "editors read it; xtask does not")]
+    #[allow(dead_code, reason = "editors read it; the generators do not")]
     pub schema: Option<String>,
     pub title: String,
     /// Markdown shown before the first section.
