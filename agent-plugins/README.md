@@ -20,5 +20,5 @@ The packages hold only the portable core: skills and MCP servers. A client-speci
 
 - `cargo xtask plugins` checks every `plugin.json` and `mcp.json` here against the 1.0.0 rules, and every skill's frontmatter; the workspace tests run the same check.
 - A plugin's `version` follows the engine line, since `bones-user` describes the engine and the tools of that release.
-- A rule an agent building a product would get wrong goes into `bones-user/skills/bones/references/rules.md` (ADR-044).
+- A rule an agent building a product would get wrong goes into `bones-user/skills/bones/references/rules.md` (ADR-044). `bones-develop` ships a copy of it and of `mcp.json`; run `cargo xtask copies` after changing either.
 - The other `bones-user` references are generated from the user guide by `cargo xtask plugin-docs`; edit the guide, never them. A new guide page joins a topic in `xtask/src/plugin_docs.rs`.
