@@ -130,7 +130,7 @@ The [ts-demo](../../../examples/extensions/ts-demo/README.md) builds a component
 | `send(endpoint, payload)` | calls one endpoint and returns its reply or an error |
 | `log(level, text)`        | writes to the application's log under your name      |
 
-The exact signatures are in [`wit/extension.wit`](../../../wit/extension.wit), and every core topic's fields in the [wire format](../../../wit/wire-format.md).
+The exact signatures are in [`wit/extension.wit`](../../../wit/extension.wit), and every core topic's fields in the [wire format](../../../wit/docs/wire-format.md).
 
 ## Limits
 

@@ -15,7 +15,7 @@ use crate::{
 use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
-/// Every core topic, in the order `wit/wire-format.md` specifies them.
+/// Every core topic, in the order `wit/docs/wire-format.md` specifies them.
 pub const TOPICS: &[&str] = &[
     tick::Tick::TOPIC,
     tick::Phase::TOPIC,
@@ -402,6 +402,14 @@ fn edit_distance(a: &str, b: &str) -> usize {
     }
     previous[b.len()]
 }
+/// The rendered wire format this crate was built with, on the web: a program
+/// that got bones from a registry has no copy of the page.
+const LAYOUTS: &str = concat!(
+    "https://github.com/an-dr/bones/blob/abi-v",
+    env!("CARGO_PKG_VERSION"),
+    "/wit/docs/wire-format.md"
+);
+
 /// How many leading payload bytes [`explain`] shows.
 const PREVIEW_BYTES: usize = 16;
 
@@ -421,7 +429,7 @@ pub fn explain(topic: &str, payload: &[u8], error: &DecodeError) -> String {
     };
     format!(
         "'{topic}' payload of {} bytes does not decode: {error} (bytes: {preview}{more}); \
-         its layout is in wit/wire-format.md under `{topic}`",
+         its layout is at {LAYOUTS} under `{topic}`",
         payload.len()
     )
 }

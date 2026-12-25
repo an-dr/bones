@@ -16,7 +16,7 @@
 //! - The codec primitives (`Reader`, `Writer`) are public, so a custom
 //!   vocabulary is encoded exactly the way core messages are — same
 //!   little-endian layout, same framing rules, same failure modes
-//!   (`wit/wire-format.md`).
+//!   (`wit/docs/wire-format.md`).
 //!
 //! A guest in another language would reimplement these two types from that
 //! document. Nothing here is Rust-only except the convenience.
@@ -71,7 +71,7 @@ impl EncodeMessage for FactsRequest<'_> {
             Fact::Hostname => Writer::new().u8(TAG_HOSTNAME).finish(),
             Fact::WorkingDirectory => Writer::new().u8(TAG_WORKING_DIRECTORY).finish(),
             // `bytes`, not `str`: nothing follows, so the length prefix would
-            // be dead weight (`wit/wire-format.md`'s framing rules).
+            // be dead weight (`wit/docs/wire-format.md`'s framing rules).
             Fact::EnvironmentVariable(name) => Writer::new()
                 .u8(TAG_ENVIRONMENT_VARIABLE)
                 .bytes(name.as_bytes())

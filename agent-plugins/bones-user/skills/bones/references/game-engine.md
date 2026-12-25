@@ -667,7 +667,7 @@ The topics marked "Area API" are what a script or any other owner may use, versi
 | `area/set-flag`    | `key`, `value`                      | Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session. |
 | `area/flags`       | `area`, `flags`                     | Area API: the current area's saved flags, published when its script starts and after each change.                       |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -844,7 +844,7 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 | `effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
 | `effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1044,7 +1044,7 @@ All on `game-core/entity-op`, as `EntityOpMessage(EntityOp::...)`:
 | `game-core/load-tilemap`     | `tmx_bytes`, `images`                                                                                                                                                                                                                                                                                                                                         | Loads a Tiled map and its tileset images into game-core, which builds its tiles and colliders.                                      |
 | `game-core`                  | `query`                                                                                                                                                                                                                                                                                                                                                       | Queries named entity components and world geometry.                                                                                 |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1382,7 +1382,7 @@ The first button is focused when a screen appears, and focus survives `game-ui/s
 | `game-ui/action`   | `owner`, `screen`, `action`                             | A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed. |
 | `game-ui/frame`    | `text`                                                  | What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.                                          |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1715,7 +1715,7 @@ The older way to give an entity behaviours, still accepted by `gameplay/actor` a
 | `gameplay/projectile`       | `id`, `owner`, `x`, `y`, `vx`, `vy`, `kind`                        | An actor fired a projectile; the module moves it and resolves what it hits.                                                 |
 | `gameplay/projectile-end`   | `id`, `x`, `y`                                                     | A projectile stopped: it hit a target or an obstacle, or ran out of range.                                                  |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1884,7 +1884,7 @@ A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}
 | `actions/axis`     | `x`, `y`, `action`  | A two-way action moved: a vector no longer than 1.                                                                                                    |
 | `actions/player`   | `player`, `config`  | Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.                                               |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -1987,7 +1987,7 @@ In a split screen the cursor reads through the main view.
 | ------------------- | ------ | ------------------------------------------------------------------------------ |
 | `inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
@@ -2093,7 +2093,7 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 | `states/entered`, `states/exited`               | `name`            | A state joined or left the stack.                                                                           |
 | `states/changed`                                | `paused`, `stack` | The state stack after a change.                                                                             |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

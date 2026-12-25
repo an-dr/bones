@@ -1,7 +1,7 @@
 //! The shape of `wit/wire-format.json`. These types read the specification,
 //! and `wit/wire-format.schema.json` is derived from them, so the schema and
 //! the reader cannot disagree. Every string documented as Markdown is
-//! rendered into `wire-format.md` as written.
+//! rendered into `docs/wire-format.md` as written.
 
 use schemars::JsonSchema;
 use serde::Deserialize;

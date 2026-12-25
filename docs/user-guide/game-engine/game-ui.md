@@ -312,7 +312,7 @@ The first button is focused when a screen appears, and focus survives `game-ui/s
 | `game-ui/action`   | `owner`, `screen`, `action`                             | A button was activated, or Back was pressed on a screen whose document names a `back` action. Owners keep the actions of the screens they showed. |
 | `game-ui/frame`    | `text`                                                  | What is on screen, published whenever it changes: every shown screen's layout dump, bottom screen first.                                          |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

@@ -87,7 +87,7 @@ The log line that reports a quarantine names its cause and how to change it: the
 
 The extension host reports the mistakes an extension can make without faulting, each once per extension and topic so a mistake repeated every frame produces one line:
 
-- **A malformed core payload.** A payload published on a core topic that does not decode is reported with the failure and the topic's section of `wit/wire-format.md`; it is still delivered.
+- **A malformed core payload.** A payload published on a core topic that does not decode is reported with the failure and the topic's section of `wit/docs/wire-format.md`; it is still delivered.
 - **A publish nobody hears.** When no endpoint subscribes to a published topic, the host says so. For a core topic, the module that handles it is probably not enabled. For any other topic close to a core one, the warning names the core topic it probably meant (`gfx/draw-rec` → `gfx/draw-rect`). Other application topics are reported at debug level only, because a topic whose receiver loads later is normal.
 
 ## Hot reload

@@ -44,7 +44,7 @@ fn topics_list_a_namespace_with_a_link_to_the_layouts() {
     let sources = Sources::load(&repo_root()).unwrap();
     let out = render(&sources, "docs/user-guide/app/audio.md", "topics audio/").unwrap();
     assert!(out.contains("`audio/play-sound`"), "{out}");
-    assert!(out.contains("](../../../wit/wire-format.md)"), "{out}");
+    assert!(out.contains("](../../../wit/docs/wire-format.md)"), "{out}");
     assert!(!out.contains("`gfx/"), "{out}");
 }
 

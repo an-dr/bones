@@ -88,7 +88,7 @@ A cancelled dialog answers with `accepted: false` and no error.
 | `os/result`  | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.               |
 | `os/reply`   | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to an `os/request`, naming who asked and its id. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

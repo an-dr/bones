@@ -12,6 +12,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 ### Changed
 
 - **`wit/` generates its own files.** `cargo wit update` and `cargo wit check` replace `cargo xtask wire-format`, and work in a copy of the directory alone.
+- **`wit/wire-format.md` is now `wit/docs/wire-format.md`.** When a core payload does not decode, the log links to that page on the web, at the ABI version the program was built with.
 
 ### Added
 

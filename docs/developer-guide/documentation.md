@@ -18,7 +18,7 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 | Fact                                                                              | Home                                                                                              |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                       |
-| A message's fields and their encoding                                             | [wit/wire-format.json](../../wit/README.md), rendered as `wire-format.md`                         |
+| A message's fields and their encoding                                             | [wit/wire-format.json](../../wit/README.md), rendered as `docs/wire-format.md`                    |
 | The API of a library a product depends on directly                                | that crate's README: `bones-kernel`, `bones-messages`, `bones-test`, `bones-execs`, `bones-build` |
 | What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                |
 | What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                  |

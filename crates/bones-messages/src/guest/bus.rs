@@ -3,7 +3,7 @@
 //! - The topic of every call comes from the message type, so a misspelt topic
 //!   fails to compile instead of reaching no subscriber.
 //! - Each core endpoint gets one call shaped like its contract
-//!   (`wit/wire-format.md`, "Direct-send endpoints"), so a caller never builds
+//!   (`wit/docs/wire-format.md`, "Direct-send endpoints"), so a caller never builds
 //!   an endpoint payload by hand.
 //! - The raw imports stay available in [`crate::guest::bindings`] for an
 //!   extension's own topics, which bones does not type.

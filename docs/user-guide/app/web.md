@@ -86,7 +86,7 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 | `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
 | `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

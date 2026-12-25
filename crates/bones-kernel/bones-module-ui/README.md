@@ -7,6 +7,6 @@ egui integration ([ADR-005](../../../docs/developer-guide/adr/ADR-005-egui-ui-la
 Every widget is drawn through a registry of kinds. `src/standard/` holds the standard ones; an embedder adds its own by implementing `Kind` and calling `Ui::register`, and the re-exported `egui` is the version to draw with.
 
 - Immediate-mode behaviour, the widget vocabulary, and input claiming: [docs/developer-guide/design/presentation.md](../../../docs/developer-guide/design/presentation.md).
-- Message field layouts: [wit/wire-format.md](../../../wit/wire-format.md).
+- Message field layouts: [wit/docs/wire-format.md](../../../wit/docs/wire-format.md).
 
 The service wiring and frame phases are in [docs/developer-guide/design/modules.md](../../../docs/developer-guide/design/modules.md).

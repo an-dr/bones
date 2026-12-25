@@ -42,7 +42,7 @@ pub fn files(directory: &Path) -> Result<Vec<(&'static str, String)>> {
     let vectors = vector::parse(&read(&directory.join(VECTORS))?);
     check::check(&spec, &vectors)?;
     Ok(vec![
-        ("wire-format.md", render::render(&spec)),
+        ("docs/wire-format.md", render::render(&spec)),
         ("wire-format.schema.json", schema()),
     ])
 }

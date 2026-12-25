@@ -100,5 +100,5 @@ Without MCP, `bones-develop dev` runs the same engine with the devtools channel 
 | Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                           |
 | Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                         |
 | The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                       |
-| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/wire-format.md` |
+| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/docs/wire-format.md` |
 | It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine        |

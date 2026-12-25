@@ -75,7 +75,7 @@ Give the item the check kind and `checked`. Clicking it does not flip it by itse
 | `tray/menu`     | `tooltip`, `items` | Replaces the tray icon's tooltip and every menu entry, in order. |
 | `tray/selected` | `id`               | Published by the tray module when the user picks a menu entry.   |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

@@ -12,13 +12,12 @@ use crate::Result;
 
 const RELEASE_README: &str = include_str!("../templates/README.md");
 
-/// What a guest author outside Rust needs of `wit/`, beside `vectors/`: the
-/// contract, not the crate that ships it to Rust.
-const CONTRACT_FILES: [&str; 5] = [
+/// What a guest author outside Rust needs of `wit/`, beside `docs/` and
+/// `vectors/`: the contract, not the crate that ships it to Rust.
+const CONTRACT_FILES: [&str; 4] = [
     "README.md",
     "extension.wit",
     "wire-format.json",
-    "wire-format.md",
     "wire-format.schema.json",
 ];
 
@@ -50,7 +49,9 @@ pub fn run(args: &[String]) -> Result {
     for name in CONTRACT_FILES {
         copy_file(&root.join("wit").join(name), &dist.join("wit").join(name))?;
     }
-    copy_dir(&root.join("wit/vectors"), &dist.join("wit/vectors"))?;
+    for name in ["docs", "vectors"] {
+        copy_dir(&root.join("wit").join(name), &dist.join("wit").join(name))?;
+    }
 
     // Product guidance travels with the tool, without the repository.
     println!("==> Copying the agent plugin...");

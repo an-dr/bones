@@ -81,7 +81,7 @@ Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: t
 | `audio/set-music-volume`               | `volume`                          | Changes the music's volume.                                                                       |
 | `audio/stop-music`                     | none                              | Stops the music.                                                                                  |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

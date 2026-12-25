@@ -66,7 +66,7 @@ Dropping the `Primary` releases the claim. A handoff frame is capped at 1 MiB.
 | ------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
 | `instance/launched` | `cwd`, `args` | Published by the running instance when a later launch handed over its arguments and working directory. |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 

@@ -14,7 +14,9 @@ fn every_generated_file_is_current() {
 /// A copy of this directory's sources, without its generated files.
 fn sources() -> tempfile::TempDir {
     let copy = tempfile::tempdir().unwrap();
-    std::fs::create_dir(copy.path().join("vectors")).unwrap();
+    for dir in ["docs", "vectors"] {
+        std::fs::create_dir(copy.path().join(dir)).unwrap();
+    }
     for file in [SPEC, VECTORS] {
         std::fs::copy(directory().join(file), copy.path().join(file)).unwrap();
     }
@@ -47,7 +49,7 @@ fn an_inconsistent_specification_writes_nothing() {
     std::fs::write(copy.path().join(VECTORS), "no/such-topic 00 a=0\n").unwrap();
     let error = update(copy.path()).unwrap_err();
     assert!(error.contains("no/such-topic"), "{error}");
-    assert!(!copy.path().join("wire-format.md").exists());
+    assert!(!copy.path().join("docs/wire-format.md").exists());
 }
 
 /// A one-entry specification with `payload` as its payload.

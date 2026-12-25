@@ -155,7 +155,7 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 | `effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
 | `effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
 
-Byte layouts are in the [wire format](../../../wit/wire-format.md).
+Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 <!-- /generated -->
 
