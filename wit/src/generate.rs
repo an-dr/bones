@@ -11,6 +11,7 @@ mod check;
 )]
 pub mod model;
 mod render;
+mod typescript;
 mod vector;
 
 use std::path::Path;
@@ -44,6 +45,7 @@ pub fn files(directory: &Path) -> Result<Vec<(&'static str, String)>> {
     Ok(vec![
         ("docs/wire-format.md", render::render(&spec)),
         ("wire-format.schema.json", schema()),
+        ("typescript/messages.ts", typescript::render(&spec)),
     ])
 }
 

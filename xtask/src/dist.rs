@@ -12,14 +12,17 @@ use crate::Result;
 
 const RELEASE_README: &str = include_str!("../templates/README.md");
 
-/// What a guest author outside Rust needs of `wit/`, beside `docs/` and
-/// `vectors/`: the contract, not the crate that ships it to Rust.
+/// What a guest author outside Rust needs of `wit/`: the contract, not the
+/// crate that ships it to Rust.
 const CONTRACT_FILES: [&str; 4] = [
     "README.md",
     "extension.wit",
     "wire-format.json",
     "wire-format.schema.json",
 ];
+
+/// The folders of the contract, copied whole.
+const CONTRACT_FOLDERS: [&str; 3] = ["docs", "typescript", "vectors"];
 
 const USAGE: &str = "usage: cargo xtask dist [--no-archive]";
 
@@ -49,7 +52,7 @@ pub fn run(args: &[String]) -> Result {
     for name in CONTRACT_FILES {
         copy_file(&root.join("wit").join(name), &dist.join("wit").join(name))?;
     }
-    for name in ["docs", "vectors"] {
+    for name in CONTRACT_FOLDERS {
         copy_dir(&root.join("wit").join(name), &dist.join("wit").join(name))?;
     }
 

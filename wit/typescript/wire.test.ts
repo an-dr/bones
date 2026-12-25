@@ -1,15 +1,15 @@
 // Every conformance vector of a topic messages.ts covers must encode to its
-// exact bytes and decode back to its exact values (wit/vectors/README.md).
+// exact bytes and decode back to its exact values (../vectors/README.md).
 
 import { deepStrictEqual, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { FIELDS, type Messages } from "../src/messages.ts";
-import { decode, encode, type FieldType } from "../src/wire.ts";
+import { FIELDS, type Messages } from "./messages.ts";
+import { decode, encode, type FieldType } from "./wire.ts";
 
-const vectors = readFileSync(join(import.meta.dirname, "../../../../wit/vectors/vectors.txt"), "utf8");
+const vectors = readFileSync(join(import.meta.dirname, "../vectors/vectors.txt"), "utf8");
 
 const hex = (bytes: Uint8Array): string => Buffer.from(bytes).toString("hex");
 const unhex = (text: string): Uint8Array => new Uint8Array(Buffer.from(text, "hex"));

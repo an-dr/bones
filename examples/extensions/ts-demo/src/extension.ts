@@ -2,7 +2,7 @@
 // counterpart of the Rust game template.
 
 import { log, publish, subscribe } from "bones:extension/host-api@1.0.0";
-import { decode, encode } from "./wire.ts";
+import { decode, encode } from "../../../../wit/typescript/wire.ts";
 
 /** Pixels per second. */
 const SPEED = 240;

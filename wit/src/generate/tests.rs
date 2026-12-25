@@ -14,7 +14,7 @@ fn every_generated_file_is_current() {
 /// A copy of this directory's sources, without its generated files.
 fn sources() -> tempfile::TempDir {
     let copy = tempfile::tempdir().unwrap();
-    for dir in ["docs", "vectors"] {
+    for dir in ["docs", "typescript", "vectors"] {
         std::fs::create_dir(copy.path().join(dir)).unwrap();
     }
     for file in [SPEC, VECTORS] {
