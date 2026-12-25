@@ -19,12 +19,9 @@ jobs:
     name: Commit attribution
     runs-on: ubuntu-24.04
     steps:
-      # Submodules too: cargo loads the whole workspace, vendor/pubsub-bus
-      # included, before it can build xtask.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
-          submodules: recursive
       - name: Rust version from rust-toolchain.toml
         id: rust
         shell: bash
@@ -73,8 +70,6 @@ jobs:
           - { name: linux-arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          submodules: recursive
       - name: Rust version from rust-toolchain.toml
         id: rust
         shell: bash
@@ -114,8 +109,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          submodules: recursive
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
@@ -156,8 +149,6 @@ jobs:
           - { name: linux-arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          submodules: recursive
       - name: Rust version from rust-toolchain.toml
         id: rust
         shell: bash

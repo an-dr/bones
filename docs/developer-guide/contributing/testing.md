@@ -7,7 +7,7 @@
 It first checks the prerequisites (see [building.md](building.md#checking-prerequisites)) and stops with install hints if one is missing. Then, in order:
 
 1. Builds the `.wasm` fixtures the integration tests load by path.
-2. Checks formatting **per package** — not `cargo fmt --all`, which would also rewrite the vendored `pubsub-bus` submodule.
+2. Checks formatting with `cargo fmt --all`.
 3. Runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 4. Runs the tests **twice**, with default features and with `--all-features`. Only the second compiles and exercises the optional wry web panels.
 5. Tests `bones-kernel` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).

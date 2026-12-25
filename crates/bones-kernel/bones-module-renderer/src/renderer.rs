@@ -19,7 +19,7 @@ use crate::window_capture::{capture_window, WindowImage};
 const GFX_TOPICS: &str = "gfx/*";
 
 /// SDL's `Window`/`Canvas` aren't `Send`/`Sync` (real thread-affinity
-/// constraints on some platforms), but the vendored `pubsub-bus` crate
+/// constraints on some platforms), but the `pubsub-bus` crate
 /// requires both on anything registered as a bus endpoint. `SendWrapper`
 /// makes the type check pass while keeping the guarantee real: it panics
 /// (not silent UB) if `State` is ever actually touched from a thread other

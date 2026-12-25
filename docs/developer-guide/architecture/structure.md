@@ -84,7 +84,7 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 
 ### How each one is obtained
 
-The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. Packages remain `publish = false`; a clone needs `--recurse-submodules` for `vendor/pubsub-bus`.
+The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. Packages remain `publish = false`.
 
 ```toml
 [dependencies]
@@ -134,7 +134,6 @@ bones/
 │   ├── bones-ai/              AI support: skills, servers, and instructions in each tool or folder
 │   └── bones-versioning/      pure version semantics
 ├── wit/                       the contract crate, bones-engine-wit: WIT package, wire format, and conformance vectors
-├── vendor/pubsub-bus/         tracked bus dependency
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```
 

@@ -68,7 +68,7 @@ For an existing Rust application, `bones-develop add` adds a pinned `bones-kerne
 A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-046](docs/developer-guide/adr/ADR-046-releases-publish-source-not-binary-archives.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
 
 ```sh
-git clone --recurse-submodules https://github.com/an-dr/bones
+git clone https://github.com/an-dr/bones
 cargo xtask doctor
 cargo xtask test
 cargo xtask dist --no-archive
