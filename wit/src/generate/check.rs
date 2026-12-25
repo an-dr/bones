@@ -1,5 +1,5 @@
 //! Checks the specification is complete in itself and agrees with the
-//! conformance vectors, which the codec of `bones-messages` reproduces.
+//! conformance vectors.
 
 use std::collections::{HashMap, HashSet};
 
@@ -123,7 +123,7 @@ fn check_vectors(
 }
 
 /// The value names a vector lists for `payload`, counts left out.
-fn wire_names<'a>(
+pub(super) fn wire_names<'a>(
     entry: &'a Entry,
     payload: &'a Payload,
     vector: &Vector,

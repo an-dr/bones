@@ -25,7 +25,6 @@ mod prereq;
 mod process;
 mod schemas;
 mod test;
-mod vectors;
 
 use std::process::ExitCode;
 
@@ -50,8 +49,7 @@ commands:
   plugin-docs     regenerate the bones-user plugin's documentation reference
   plugins         check agent-plugins/ against Agent Plugins 1.0.0
   schemas         regenerate schemas/ from the types that read each data format
-  test            build fixtures, run every gate and the whole test matrix
-  vectors         regenerate wit/vectors/vectors.txt from the bones-messages codec";
+  test            build fixtures, run every gate and the whole test matrix";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -72,7 +70,6 @@ fn main() -> ExitCode {
         Some("plugins") => plugins::run(&args[1..]),
         Some("schemas") => schemas::run(&args[1..]),
         Some("test") => test::run(),
-        Some("vectors") => vectors::run(&args[1..]),
         _ => {
             eprintln!("{USAGE}");
             return ExitCode::from(2);
