@@ -105,7 +105,7 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a cargo xtask test
 
-  # A guest that is not Rust: the TypeScript example's codec against the
+  # A guest that is not Rust: the TypeScript codec against the
   # conformance vectors, then the built component through the real extension
   # host. Linux x64 only, because jco's componentizer ships no prebuilt
   # binary for every platform the engine supports.

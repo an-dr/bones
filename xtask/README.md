@@ -16,7 +16,7 @@ Each command checks its prerequisites before doing any work and stops at the fir
 - `prereq.rs` — the checks and their install hints.
 - `native.rs` — the compiler and cmake generator setup SDL3's source build needs.
 - `process.rs` — running cargo and probing `PATH`.
-- `commits.rs`, `dist.rs`, `example.rs`, `test.rs`, `ts_codec.rs`, `vectors.rs` — one file per command; `example.rs` holds the example table.
+- `commits.rs`, `dist.rs`, `example.rs`, `test.rs`, `vectors.rs` — one file per command; `example.rs` holds the example table.
 - `metadata.rs` — versions and facts read from cargo and `wit/`, never repeated.
 - `archive.rs`, `files.rs`, `reuse_archive.rs` — zip, checksum, and copy steps the packaging commands share.
 - `templates/` — the sample `bones.toml` and release README that `dist` ships.

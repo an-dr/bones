@@ -1,10 +1,10 @@
 // The core message codec for TypeScript guests, following
-// wit/docs/wire-format.md: little-endian numbers, u16-prefixed strings,
+// ../docs/wire-format.md: little-endian numbers, u16-prefixed strings,
 // u32-prefixed blobs, and "rest" fields that take every remaining byte.
 
 import { FIELDS, type Messages } from "./messages.ts";
 
-/** A field type of wit/docs/wire-format.md that has a fixed TypeScript form. */
+/** A field type of ../docs/wire-format.md that has a fixed TypeScript form. */
 export type FieldType =
   | "u8" | "u16" | "u32" | "i32" | "f32" | "bool"
   | "str" | "str-rest" | "blob" | "rest";

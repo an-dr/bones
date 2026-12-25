@@ -16,6 +16,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **The TypeScript message codec is part of the contract.** `wit/typescript/` holds what was in `examples/extensions/ts-demo/src/`, and `cargo xtask dist` ships it. `cargo wit update` replaces `cargo xtask ts-codec`.
 - **`bones-engine-wit`, the extension contract as a crate.** `wit/` holds the WIT package, the wire format, and the vectors as before, and is now also the crate that gives Rust their text and the bindings for both sides. `bones-messages` re-exports the guest bindings at the same path, so an extension changes nothing.
 - **`bones_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
 

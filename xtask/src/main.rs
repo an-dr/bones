@@ -25,7 +25,6 @@ mod prereq;
 mod process;
 mod schemas;
 mod test;
-mod ts_codec;
 mod vectors;
 
 use std::process::ExitCode;
@@ -52,7 +51,6 @@ commands:
   plugins         check agent-plugins/ against Agent Plugins 1.0.0
   schemas         regenerate schemas/ from the types that read each data format
   test            build fixtures, run every gate and the whole test matrix
-  ts-codec        regenerate the TypeScript guest's messages.ts from wit/wire-format.json
   vectors         regenerate wit/vectors/vectors.txt from the bones-messages codec";
 
 fn main() -> ExitCode {
@@ -74,7 +72,6 @@ fn main() -> ExitCode {
         Some("plugins") => plugins::run(&args[1..]),
         Some("schemas") => schemas::run(&args[1..]),
         Some("test") => test::run(),
-        Some("ts-codec") => ts_codec::run(&args[1..]),
         Some("vectors") => vectors::run(&args[1..]),
         _ => {
             eprintln!("{USAGE}");

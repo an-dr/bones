@@ -5,7 +5,7 @@
   "engines": { "node": ">=22.18" },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test/wire.test.ts"
+    "test": "node --test ../../../wit/typescript/wire.test.ts"
   },
   "devDependencies": {
     "@bytecodealliance/componentize-js": "0.23.0",
