@@ -2,6 +2,199 @@
 
 Add future work here only when it has a demonstrable completion artifact; completed work belongs in git history.
 
+## v7
+
+The next breaking release. It starts from engine 6.3.0 and ABI 3.0.0, and every dependency line changes. An item leaves this section when it is done, and a lasting decision becomes an ADR. The examples of what products need come from [Commits](https://github.com/an-dr/commits), a Git client with a desktop app built on bones and a VS Code extension.
+
+### Goals
+
+1. **bones on crates.io**: an app adds `bones-engine` like any Rust dependency, and the developer tool installs with `cargo install`. No submodule.
+2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-ai` is the first and only one.
+3. **Documentation**: review it all, and rework what needs it.
+
+### The main use case
+
+The guides, the README, and the acceptance test of v7 all follow this path:
+
+```sh
+cargo install bones-engine-develop
+bones-develop doctor
+bones-develop new pong
+cd pong
+bones-develop dev
+bones-develop build
+```
+
+An existing Rust project adds the engine alone:
+
+```toml
+[dependencies]
+bones-engine = { version = "7", features = ["web", "install"] }
+```
+
+### 1. bones on crates.io
+
+#### One crate for users, many underneath
+
+`bones-engine` is the umbrella crate. It re-exports every module behind a feature, as `bones-kernel` does today. Cargo builds only what the enabled features need, so the umbrella does not mean building everything.
+
+The crates underneath stay separate ([ADR-030](adr/ADR-030-package-structure-follows-consumer-use-cases.md)): a disabled module never compiles, and modules cannot depend on each other. crates.io requires each of them to be published, but users do not name them.
+
+#### Crates
+
+Naming rule: `bones-` becomes `bones-engine-`, and `bones-game-engine-` becomes `bones-engine-game-`. `bones-kernel` becomes `bones-engine`.
+
+**Used directly (7):**
+
+| Published name          | Today            | For                                                   |
+| ----------------------- | ---------------- | ----------------------------------------------------- |
+| `bones-engine`          | `bones-kernel`   | every application                                     |
+| `bones-engine-develop`  | `bones-develop`  | the developer tool; its command stays `bones-develop` |
+| `bones-engine-messages` | `bones-messages` | authors of WASM extensions                            |
+| `bones-engine-ai`       | `bones-ai`       | programs that do not run the kernel                   |
+| `bones-engine-test`     | `bones-test`     | tests of an extension                                 |
+| `bones-engine-build`    | `bones-build`    | a product's own build tasks                           |
+| `bones-engine-execs`    | `bones-execs`    | the generated launcher                                |
+
+**Internal (28):** published, with "Internal part of bones-engine; depend on that instead" in the description.
+
+| Group                 | Published names                                                                                                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kernel (4)            | `bones-engine-kernel-infra`, `-kernel-launch`, `-kernel-watch`, `-kernel-consent`                                                                                                                                                                                          |
+| Modules (14)          | `bones-engine-module-ai`, `-module-audio`, `-module-devtools`, `-module-game-engine`, `-module-install`, `-module-lua`, `-module-os`, `-module-renderer`, `-module-single-instance`, `-module-tray`, `-module-ui`, `-module-wasm`, `-module-web`, `-module-window-manager` |
+| Game engine parts (9) | `bones-engine-game-area`, `-game-components`, `-game-core`, `-game-effects`, `-game-gameplay`, `-game-input`, `-game-inspector`, `-game-states`, `-game-ui`                                                                                                                |
+| Versions (1)          | `bones-engine-versioning`                                                                                                                                                                                                                                                  |
+
+All 35 names were free on 2026-12-25. `bones` is taken. `pubsub-bus` is already published from [its own repository](https://github.com/an-dr/pubsub-bus): crates.io has 3.1.0, the vendored copy is 3.2.0.
+
+Not published: `xtask`, the examples, and the guide crates.
+
+#### What blocks publishing
+
+- [ ] `bones-messages` and `bones-module-wasm` read `wit/` from outside their folders.
+- [ ] `bones-develop` reads `agent-plugins/` and the manifest of `bones-messages` from outside its folder.
+- [ ] `pubsub-bus` is a submodule: publish 3.2.0, depend on it by version, and remove the submodule.
+- [ ] Path dependencies carry no version, and every crate has `publish = false`.
+- [ ] Look for other blockers with `cargo package` on every crate; the list above comes from a search of the sources.
+
+#### Work
+
+- [ ] Decide how `wit/` reaches both crates while keeping one source: a checked copy in each, or one crate that owns it.
+- [ ] Rename the crates in one mechanical commit. Decide whether folders are renamed too: today the folder name matches the crate name.
+- [ ] Review the features of `bones-engine`: the defaults (now `presentation`, `audio`, `game-core`), and whether a `game` feature should enable all game parts at once.
+- [ ] Publish the tool and its libraries first: `versioning`, `messages`, `build`, `execs`, `develop`. They need neither the kernel nor SDL. Use a pre-release version, because the projects the tool creates cannot build until the engine is published.
+- [ ] Publish the rest. crates.io limits how fast one account adds new crates: ask for a higher limit or spread the first release. Later releases use `cargo publish --workspace`.
+- [ ] Add a CI job that packages every crate, and one that builds a new project from the packaged crates.
+- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones, and `publish = false`. Check [ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md), and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it. The two version lines stay: messages on the ABI line, the rest on the engine line.
+- [ ] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
+
+#### bones-develop
+
+- The app's `Cargo.toml` decides the engine version. The tool reads it and never overrides it.
+- [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags.
+- [ ] Use the built-in templates for the tool's own version; download sources only for an older one.
+- [ ] State which engine versions the tool supports. `doctor` warns outside them and prints the fix.
+- [ ] Make `self-update` run `cargo install bones-engine-develop`.
+- [ ] Decide whether `--submodule` stays for offline work or goes. `--bones-path` stays.
+- [ ] Write a one-line install script for PowerShell and for sh: check for Rust and the other prerequisites, run `cargo install`, then `doctor`. It explains what is missing and installs no system software itself.
+
+Not planned: a launcher for `bones-develop`, a `~/.bones-engine` installation, and a crate that finds bones. Cargo covers all three.
+
+### 2. Portable libraries
+
+#### Definition
+
+**Portable library**: a Rust library with product-independent logic that works the same in an application that runs the bones kernel and in a program that does not, such as a VS Code extension. It reaches the system only through an interface its host implements, so it can be linked natively or compiled to WASM.
+
+#### Why
+
+Some products have a part that cannot run on bones: an extension inside VS Code, or a program on a system bones does not support. That part often needs the same logic as the bones application beside it. Writing the logic again gives two copies that drift apart. Shipping it as a native program needs a build for every platform, and the feature is missing where there is none.
+
+Commits shows both: three bugs that each existed in only one of its products (its ADR-028), and an extension without AI setup on macOS and Linux ARM64.
+
+A portable library shares logic, not bones itself: windows, rendering, and the bus stay in the kernel.
+
+#### Rules
+
+1. It depends on no kernel crate, module, or bus message.
+2. It reaches files, processes, the network, the clock, and the environment only through its host interface. A native implementation may ship with it, but is left out of the WASM build.
+3. Its tests pass natively and as WASM, with the same results.
+4. Its callers only translate: a bones module, a command, or a TypeScript package.
+
+Create one only when a real program without the kernel needs the logic.
+
+#### How it is delivered
+
+One separate crate per library, never part of the kernel crates, so that a program without the kernel can depend on it alone.
+
+| Consumer                          | Gets `bones-ai` through                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| A bones application               | `bones-engine` with the `ai` feature, which re-exports it and adds the module |
+| A Rust program without the kernel | the `bones-engine-ai` crate                                                   |
+| A TypeScript program              | an npm package with the WASM build and generated types                        |
+
+#### Rust to TypeScript
+
+The contract is language-neutral, and only the last step is for TypeScript: a WIT interface describes the library and its host, and `jco` generates the JavaScript and the types. This is a proposal until the trial below succeeds. If it fails, use a small JSON boundary like the one in Commits (`crates/core-wasm`).
+
+There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, which handles asynchronous Git calls.
+
+#### Work
+
+- [ ] Trial: one real `bones-ai` operation through WIT and `jco` in Node. Check package size, Windows paths, folder links, and how long the extension host waits.
+- [ ] Write the ADR and the glossary entry for portable libraries, and update the structure page. The ADR also covers how TypeScript gets the library.
+- [ ] Put the file access of `bones-ai` behind an interface, with the present behaviour as the default. It is spread over about 16 source files.
+- [ ] Handle what is not plain file access: the home folder (`operations/setup.rs`), folder links (`directory_link.rs`), and Windows paths, which Rust does not understand when built for WASM.
+- [ ] Links: proposed as an optional host capability. A host without it reports them as unsupported; copying works everywhere.
+- [ ] Fix the WASM build: `std::os::unix` is used on every non-Windows target.
+- [ ] Generate the TypeScript types from the Rust ones, so they cannot drift.
+- [ ] Run the tests against the WASM build in CI, on Windows and Linux.
+- [ ] Decide the npm package name, and check that it is free.
+- [ ] Use the package in the Commits extension, and delete its three native programs and their CI job.
+
+### 3. Documentation
+
+- [ ] Replace the partly superseded game engine ADRs ([056](adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md), [057](adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [058](adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [060](adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)) and the ADRs that amend them ([061](adr/ADR-061-game-engine-extension-contracts.md), [062](adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [063](adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [064](adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)) with a consolidated set, so each current rule is in one place.
+- [ ] Check the other partial supersessions: [011](adr/ADR-011-native-core-modules.md) and [030](adr/ADR-030-package-structure-follows-consumer-use-cases.md).
+- [ ] Decide where known limits are listed. Today several are only in ADR consequences.
+- [ ] Rewrite the README and the start of the user guide around the main use case above.
+- [ ] Review the user guide page by page: is it correct, findable, and free of repetition? Longest pages first: `area.md`, `gameplay.md`, `game-ui.md`.
+- [ ] Review the developer guide: architecture, design pages, and use cases.
+- [ ] Add a page on using `bones-ai` from TypeScript.
+- [ ] Update the agent plugins with the new names and install steps.
+
+### Not in v7
+
+**Proposed for 6.x**, because Commits needs them and they may not need a breaking change. Commits' `techdebt.md` lists the last three as "To upstream".
+
+| Addition                                                                         | Why                                                                                                        |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Watching that skips ignored folders                                              | Commits' BUG-008: about 20 s on Linux to watch 5,921 folders, of which 834 matter                          |
+| A setting for the web panel data folder                                          | An update probably resets what a page stores (Commits' BUG-017). Reproduce it before designing the setting |
+| Log file and startup error window                                                | Commits has its own in `diagnostics.rs`                                                                    |
+| Release packaging in `bones-develop`: ZIP, checksum manifest, architecture check | Commits has its own in `xtask/src/package.rs`                                                              |
+| Install from a local build                                                       | Commits' `scripts/install.ps1` copies the folder layout of the install module by hand                      |
+
+**No known user:** the kernel as WASM, a native bones process that TypeScript talks to, web VS Code, and prebuilt binaries of `bones-develop`.
+
+### Order
+
+1. Consolidate the game engine ADRs, at any time.
+2. Trial the WIT route, and write the portable library ADR.
+3. Remove the publishing blockers, then rename the crates.
+4. Make `bones-ai` portable, and use it in Commits.
+5. Move `bones-develop` to crates.io versions, and publish the tool and its libraries as a pre-release.
+6. Publish the engine crates, the final tool, and the npm package.
+7. Review the guides last, against the final names.
+
+Names and crate boundaries must be settled before step 5: a published version can be withdrawn from new use, but not replaced.
+
+### Also to decide
+
+- [ ] `feature/label-wrap`: one unmerged commit that wraps game-ui labels. Take it into v7 or drop it?
+
+Completion artifact: the main use case above, both the new project and the existing one, working on clean Windows and Linux machines that have only the documented prerequisites and no bones checkout; and the Commits extension setting up AI tools through the npm package, with no native program inside.
+
 ## Android
 
 bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. There is no Android release of the `bones` executable. An Android user installs apps rather than dropping files into a folder, and since extensions are optional ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)), the binary-plus-extensions model is not one the engine has to offer there. Other ABIs and Play Store signing are out of scope for the first version.
