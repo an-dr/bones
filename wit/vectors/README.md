@@ -4,7 +4,7 @@ Conformance vectors for the [core message wire format](../docs/wire-format.md). 
 
 ## The file
 
-[`vectors.txt`](vectors.txt) is line-oriented on purpose. An implementation checking these may be written in a language whose standard library has no JSON parser, and `bones-messages` — which generates the file — has no dependencies to parse one with either. Splitting a line on spaces is the whole parser.
+[`vectors.txt`](vectors.txt) is line-oriented on purpose. An implementation checking these may be written in a language whose standard library has no JSON parser. Splitting a line on spaces is the whole parser.
 
 Each vector is one line of three space-separated fields:
 
@@ -28,14 +28,12 @@ Encoding alone is not enough. A decoder that ignores trailing bytes or accepts a
 
 The vectors cover every core-owned topic, both branches of the optional sprite in `game-core/entity-op`'s spawn, every tag of every tagged union, and the empty-payload cases. They do not cover malformed input: the four failure modes are described in [wire-format.md](../docs/wire-format.md) and are worth testing against, but a vector file of valid payloads cannot express them.
 
-## Where they come from
+## Adding one
 
-Generated from `bones-messages`, the same code the engine itself encodes with, and checked back against it by `crates/bones-messages/tests/conformance.rs` on every test run. A vector that disagreed with the engine would fail that crate's own suite, so the file cannot quietly go stale — which is the property that makes it safe to trust over the prose.
-
-Regenerating is deliberate, because an encoding change is an ABI break (ADR-029):
+The vectors are part of the contract, not made from an implementation: `bones-messages`, the codec the engine uses, is checked against them like any other. Its tests fail when it encodes a vector to different bytes, or when a vector has no matching message there.
 
 ```sh
-cargo xtask vectors
+cargo wit add-vector input/key-down '{"key": "A"}'
 ```
 
-Run it from anywhere in the repository. Read the resulting diff; it is the list of things you just broke for every extension in existence.
+This works out the bytes from [`wire-format.json`](../wire-format.json) and appends the line. It never changes an existing one: that is an ABI break for every extension in existence (ADR-029).

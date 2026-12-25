@@ -3,7 +3,7 @@
 The two version lines are released independently ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)), so the first step decides which of them this release is. A release publishes source, not binaries ([ADR-046](../adr/ADR-046-releases-publish-source-not-binary-archives.md)).
 
 1. **Decide which line moves.** The engine line is `[workspace.package]`'s `version` in the root `Cargo.toml`. The ABI line is `bones:extension@` in [wit/extension.wit](../../../wit/extension.wit), plus the explicit versions of `bones-messages` and `bones-engine-wit`, which are always equal. They move independently — never bump one to match the other.
-2. **If the ABI moved, regenerate the conformance vectors** — `cargo xtask vectors` — and read the diff. It is the list of things you just broke.
+2. **If the ABI moved, read what changed in `wit/`** since the last `abi-v` tag. A changed or removed line in [vectors.txt](../../../wit/vectors/vectors.txt) is a message you broke; an added one breaks nothing.
 3. **Run `cargo xtask test`.** All gates, both feature sets, green. CI runs it too, on every platform, but a red CI on a release commit is a release you have to redo.
 4. **Update [CHANGELOG.md](../../../CHANGELOG.md)** and commit.
 5. **Tag and push the tag** — `v<version>` for the engine line, `abi-v<version>` for the ABI line.

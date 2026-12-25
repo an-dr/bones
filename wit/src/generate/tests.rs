@@ -44,6 +44,21 @@ fn update_writes_missing_and_edited_files_and_nothing_else() {
 }
 
 #[test]
+fn a_vector_is_appended_once_and_no_line_changes() {
+    let copy = sources();
+    let vectors = || std::fs::read_to_string(copy.path().join(VECTORS)).unwrap();
+    let before = vectors();
+    let line = add_vector(copy.path(), "input/key-down", r#"{"key": "F12"}"#).unwrap();
+    assert_eq!(line, "input/key-down 463132 key=F12");
+    let after = vectors();
+    assert!(after.starts_with(&before));
+    assert_eq!(after.lines().last(), Some(line.as_str()));
+    let again = add_vector(copy.path(), "input/key-down", r#"{"key": "F12"}"#).unwrap_err();
+    assert!(again.contains("already has"), "{again}");
+    assert_eq!(vectors(), after);
+}
+
+#[test]
 fn an_inconsistent_specification_writes_nothing() {
     let copy = sources();
     std::fs::write(copy.path().join(VECTORS), "no/such-topic 00 a=0\n").unwrap();

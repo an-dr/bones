@@ -2599,7 +2599,7 @@
   "closing": [
     {
       "heading": "Conformance",
-      "markdown": "[vectors/](../vectors/README.md) holds machine-readable test vectors: for each topic, a payload as hex and the field values it decodes to. An implementation is conformant when it decodes every vector to the stated values and re-encodes those values to the identical bytes.\n\nThe vectors are generated from `bones-messages` and checked against it by its own test suite, so they cannot drift from the engine. Check against the vectors rather than against this prose — the prose is here to be understood, the vectors to be executed."
+      "markdown": "[vectors/](../vectors/README.md) holds machine-readable test vectors: for each topic, a payload as hex and the field values it decodes to. An implementation is conformant when it decodes every vector to the stated values and re-encodes those values to the identical bytes.\n\nThe test suite of `bones-messages`, the codec the engine uses, checks it against every vector, so the engine cannot drift from them. Check against the vectors rather than against this prose — the prose is here to be understood, the vectors to be executed."
     }
   ]
 }

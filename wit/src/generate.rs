@@ -4,6 +4,7 @@
 //! Before anything is rendered, the specification is checked against itself
 //! and against the conformance vectors.
 
+mod add_vector;
 mod check;
 #[allow(
     missing_docs,
@@ -17,6 +18,8 @@ mod vector;
 use std::path::Path;
 
 pub use model::Spec;
+
+use crate::json::Catalogue;
 
 /// A failure, as a message the developer can act on.
 pub type Result<T = ()> = std::result::Result<T, String>;
@@ -69,6 +72,27 @@ pub fn update(directory: &Path) -> Result<Vec<&'static str>> {
         updated.push(path);
     }
     Ok(updated)
+}
+
+/// Appends a vector for `values`, a JSON object, on `topic` to the vectors in
+/// `directory`, and returns its line. No existing line changes: a vector
+/// that changes is an ABI change (ADR-029).
+pub fn add_vector(directory: &Path, topic: &str, values: &str) -> Result<String> {
+    let spec = load(directory)?;
+    let catalogue = Catalogue::from_spec(&read(&directory.join(SPEC))?)
+        .ok_or_else(|| format!("{SPEC} is not valid JSON"))?;
+    let line = add_vector::line(&spec, &catalogue, topic, values)?;
+    let path = directory.join(VECTORS);
+    let text = read(&path)?;
+    if text.lines().any(|known| known == line) {
+        return Err(format!("{VECTORS} already has this vector: {line}"));
+    }
+    // A Windows checkout may hold CRLF.
+    let end = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let text = format!("{text}{end}{line}{end}");
+    check::check(&spec, &vector::parse(&text))?;
+    std::fs::write(&path, text).map_err(|error| format!("writing {VECTORS}: {error}"))?;
+    Ok(line)
 }
 
 /// The JSON Schema of `wire-format.json`, pretty-printed.

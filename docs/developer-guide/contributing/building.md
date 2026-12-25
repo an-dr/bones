@@ -23,7 +23,6 @@ cargo xtask check-docs <range>     # warn when user-facing code changes but the 
 cargo xtask linux-packages     # the Debian/Ubuntu packages a Linux build needs
 cargo wit update               # rewrite the generated files of wit/ that are out of date
 cargo wit check                # list them instead, and fail if there are any
-cargo xtask vectors            # regenerate the wire format's conformance vectors (an ABI change)
 cargo xtask schemas            # regenerate schemas/ from the types that read each data format
 cargo xtask guide              # refill the user guide's generated tables and code blocks
 ```

@@ -50,7 +50,7 @@ The directory keeps its generated files current by itself, and nothing outside i
 
 `cargo wit` is this repository's alias for the crate's own program; in a copy of the directory alone, run `cargo run --features generate --bin wit -- update`, and `cargo test --all-features`.
 
-Both fail when a field type names nothing, when a list's count is not an earlier `u16` field, or when a vector lists different field names, or a different order, than the specification for its topic. The vectors come from the codec, so the specification cannot fall behind it.
+Both fail when a field type names nothing, when a list's count is not an earlier `u16` field, or when a vector lists different field names, or a different order, than the specification for its topic. The vectors are source too, and `cargo wit add-vector <topic> '<values as JSON>'` appends one ([how](vectors/README.md#adding-one)). The codec of `bones-messages` is tested against them, so it cannot fall behind the specification.
 
 ## The crate
 

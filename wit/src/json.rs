@@ -14,7 +14,7 @@
 
 use serde_json::{json, Map, Value};
 
-mod hex;
+pub(crate) mod hex;
 
 /// The specification, parsed once per use.
 pub struct Catalogue {

@@ -1,24 +1,14 @@
-//! Generates the conformance vectors shipped in `wit/vectors/` and checks the
-//! committed file still matches what this crate actually encodes.
+//! Checks that this crate encodes the conformance vectors of the contract
+//! (`wit/vectors/vectors.txt`) to exactly their bytes.
 //!
-//! The vectors are what a non-Rust implementation tests against
-//! (`wit/docs/wire-format.md`), so the one thing that must never happen is the
-//! shipped file describing an encoding the engine no longer produces. Deriving
-//! the file from `EncodeMessage` rather than writing it by hand makes that
-//! impossible: the bytes in it are, by construction, the bytes on the bus.
-//!
-//! Regenerate after an intentional encoding change:
-//!
-//! ```text
-//! cargo xtask vectors
-//! ```
-//!
-//! That is a deliberate act. An encoding change is an ABI break
-//! (`wit/docs/wire-format.md`, ADR-029), so the diff it produces is meant to be
-//! read, not waved through.
+//! The vectors come first: they are what every implementation of the wire
+//! format is tested against, and this crate is one of them. A new vector is
+//! added there with `cargo wit add-vector`, and its message here; until both
+//! exist, this test fails. An existing vector that no longer matches is an
+//! ABI break (ADR-029), not a line to update.
 
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
 
 use bones_messages::ai::{Request as AiRequest, Result as AiResult};
 use bones_messages::area::{
@@ -86,7 +76,7 @@ use bones_messages::window_manager::{
 };
 use bones_messages::EncodeMessage;
 
-/// One row of the shipped file: what to encode, and the bytes it becomes.
+/// One vector as this crate encodes it.
 struct Vector {
     topic: &'static str,
     fields: String,
@@ -1103,95 +1093,26 @@ fn vectors() -> Vec<Vector> {
     ]
 }
 
-/// The shipped file, rendered.
-///
-/// Deliberately a flat, line-oriented format rather than JSON: an
-/// implementation checking these vectors may be written in a language whose
-/// standard library has no JSON parser, and this crate itself has no
-/// dependencies to parse one with either.
-fn render(vectors: &[Vector]) -> String {
-    let mut out = String::new();
-    out.push_str("# bones core message wire format -- conformance vectors\n");
-    out.push_str(&format!(
-        "# ABI line {}, the version of bones-messages that generated this file\n",
-        env!("CARGO_PKG_VERSION")
-    ));
-    out.push_str("#\n");
-    out.push_str("# Generated from bones-messages. Do not edit by hand: crates/bones-messages/\n");
-    out.push_str("# tests/conformance.rs fails when this file and the encoder disagree.\n");
-    out.push_str("#\n");
-    out.push_str("# One vector per line, three fields separated by a single space:\n");
-    out.push_str("#   <topic-or-endpoint> <payload-as-lowercase-hex> <field>=<value>;...\n");
-    out.push_str("#\n");
-    out.push_str("# A payload of `-` is the empty payload, zero bytes. Byte-slice values are\n");
-    out.push_str("# themselves written as hex. An implementation is conformant when it encodes\n");
-    out.push_str("# each listed value to exactly the listed bytes, and decodes those bytes back\n");
-    out.push_str("# to the listed values.\n");
-    for vector in vectors {
-        out.push('\n');
-        let _ = writeln!(out, "{} {} {}", vector.topic, vector.hex, vector.fields);
-    }
-    out
-}
-
-fn vectors_path() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../wit/vectors/vectors.txt")
-}
-
 #[test]
-fn the_shipped_vectors_match_what_this_crate_encodes() {
-    let rendered = render(&vectors());
-    let path = vectors_path();
+fn this_crate_encodes_exactly_the_vectors_of_the_contract() {
+    let contract: BTreeSet<String> = bones_engine_wit::VECTORS
+        .lines()
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .map(str::to_string)
+        .collect();
+    let encoded: BTreeSet<String> = vectors()
+        .iter()
+        .map(|vector| format!("{} {} {}", vector.topic, vector.hex, vector.fields))
+        .collect();
 
-    if std::env::var_os("BONES_WRITE_VECTORS").is_some() {
-        std::fs::create_dir_all(path.parent().expect("the path has a parent"))
-            .expect("creating wit/vectors");
-        std::fs::write(&path, &rendered).expect("writing the vectors");
-        return;
-    }
-
-    let committed = std::fs::read_to_string(&path).unwrap_or_else(|err| {
-        panic!(
-            "cannot read {}: {err}. Generate it with `cargo xtask vectors`",
-            path.display()
-        )
-    });
-
-    // Compared line by line so a failure names the topic that changed, rather
-    // than printing two eight-kilobyte strings at each other.
-    for (line, (committed, rendered)) in committed.lines().zip(rendered.lines()).enumerate() {
-        assert_eq!(
-            committed,
-            rendered,
-            "wit/vectors/vectors.txt line {} disagrees with this crate's encoding. \
-             If the encoding changed on purpose, that is an ABI break: regenerate with \
-             `cargo xtask vectors` and bump the ABI version.",
-            line + 1
-        );
-    }
-    assert_eq!(
-        committed.lines().count(),
-        rendered.lines().count(),
-        "wit/vectors/vectors.txt has a different number of vectors than this crate produces"
+    let missing: Vec<_> = contract.difference(&encoded).collect();
+    let extra: Vec<_> = encoded.difference(&contract).collect();
+    assert!(
+        missing.is_empty() && extra.is_empty(),
+        "wit/vectors/vectors.txt and this crate disagree.\n\
+         In the contract, but not encoded here (add the message to this file, or fix the \
+         codec): {missing:#?}\n\
+         Encoded here, but not in the contract (add it with `cargo wit add-vector`, or fix \
+         the codec): {extra:#?}"
     );
-}
-
-#[test]
-fn every_vector_is_well_formed() {
-    for vector in vectors() {
-        assert!(
-            !vector.topic.contains(' '),
-            "a topic with a space would break the file's one-line-per-vector format"
-        );
-        assert!(
-            !vector.fields.contains('\n'),
-            "{}: a field list must stay on one line",
-            vector.topic
-        );
-        assert!(
-            vector.hex == "-" || vector.hex.len() % 2 == 0,
-            "{}: hex must be whole bytes",
-            vector.topic
-        );
-    }
 }
