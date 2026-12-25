@@ -310,6 +310,8 @@ dependencies = [
 [[package]]
 name = "pubsub-bus"
 version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "343d4c147c366271c5cc71d00a2c2da1b685257487a90bca9b9312e4b4056aea"
 
 [[package]]
 name = "quote"

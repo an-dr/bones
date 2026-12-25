@@ -8,7 +8,6 @@
 
 use std::path::Path;
 
-use crate::metadata::{cargo_metadata, packages};
 use crate::prereq::{self, Check};
 use crate::process::{cargo, read_output, repo_root, run_step};
 use crate::Result;
@@ -62,15 +61,10 @@ pub fn run() -> Result {
         )?;
     }
 
-    // Deliberately not `cargo fmt --all`: that also formats local path
-    // dependencies, which here means rewriting the vendored pubsub-bus
-    // submodule even though the workspace excludes it.
-    for member in workspace_members(&root)? {
-        run_step(
-            &format!("Checking formatting of {member}"),
-            &mut cargo(&root, &["fmt", "-p", &member, "--", "--check"]),
-        )?;
-    }
+    run_step(
+        "Checking formatting",
+        &mut cargo(&root, &["fmt", "--all", "--", "--check"]),
+    )?;
     run_in_standalone_crates(&root, "Checking formatting", &["fmt", "--", "--check"])?;
 
     run_step(
@@ -137,16 +131,6 @@ fn run_in_standalone_crates(root: &Path, description: &str, args: &[&str]) -> Re
         )?;
     }
     Ok(())
-}
-
-/// The packages the workspace owns, asked of cargo so the list stays
-/// correct when a crate is added.
-fn workspace_members(root: &Path) -> Result<Vec<String>> {
-    let metadata = cargo_metadata(root, &["--no-deps"])?;
-    let members = packages(&metadata)
-        .filter_map(|package| package["name"].as_str().map(str::to_string))
-        .collect();
-    Ok(members)
 }
 
 /// Extensions are opt-in (ADR-040), and only a build without them proves it.

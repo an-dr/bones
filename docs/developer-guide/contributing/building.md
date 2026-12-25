@@ -7,8 +7,6 @@
 
 - **On Linux, the development packages SDL3, audio, and the web panels link against** — X11, Wayland, ALSA, PulseAudio, GTK 3, and webkit2gtk among them. On Debian and Ubuntu, `cargo xtask doctor` checks each one, and `sudo apt-get install $(cargo xtask linux-packages)` installs them all; on other distributions, install the equivalents of the names that command prints.
 
-Clone with `--recurse-submodules`: `vendor/pubsub-bus` is one.
-
 Nothing else. The automation is a Rust program in [xtask/](../../../xtask/), run through a cargo alias, so the toolchain that builds the engine also runs its build scripts.
 
 ## The commands

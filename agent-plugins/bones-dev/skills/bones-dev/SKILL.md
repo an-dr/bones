@@ -65,4 +65,3 @@ bones is built for AI-assisted product development (ADR-044). Read [references/i
 - **SDL's main thread.** SDL owns the thread that first initialised it. A repository test that opens a window uses `sdl_test!`, never a bare `#[test]` ([testing.md](../../../../docs/developer-guide/contributing/testing.md)). `bones-test`'s rendered Apps take turns under one lock and quit SDL between them instead, because product tests cannot use the macro.
 - **Version lines.** The engine line and the ABI line move independently ([docs/developer-guide/contributing/releasing.md](../../../../docs/developer-guide/contributing/releasing.md)). A changed byte in an existing message breaks every extension; prefer a new topic.
 - **ADRs.** An integrated ADR is immutable and is superseded by a new one. An ADR written on the current branch is a draft, and is edited in place.
-- **Formatting.** Format per package. `cargo fmt --all` would also rewrite the vendored `pubsub-bus` submodule.

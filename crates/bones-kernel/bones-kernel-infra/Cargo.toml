@@ -15,7 +15,7 @@ presentation = []
 
 [dependencies]
 bones-messages = { path = "../../bones-messages" }
-pubsub-bus = { path = "../../../vendor/pubsub-bus" }
+pubsub-bus = "3.2.0"
 sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
 
 [dev-dependencies]
