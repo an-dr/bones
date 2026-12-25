@@ -428,7 +428,7 @@ fn whole_numbers_are_written_as_integers() {
 /// the same bytes through `bones.messages`, as the TypeScript codec is checked.
 #[test]
 fn bones_messages_matches_the_conformance_vectors() {
-    const VECTORS: &str = include_str!("../../../../wit/vectors/vectors.txt");
+    use bones_engine_wit::VECTORS;
     let lua = mlua::Lua::new();
     let mut checked = 0;
     for line in VECTORS.lines() {

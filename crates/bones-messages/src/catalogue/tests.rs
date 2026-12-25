@@ -1,7 +1,6 @@
 use super::*;
 
-const SPEC: &str = include_str!("../../../../wit/wire-format.json");
-const VECTORS: &str = include_str!("../../../../wit/vectors/vectors.txt");
+use bones_engine_wit::{VECTORS, WIRE_FORMAT as SPEC};
 
 /// Every topic `wire-format.json` specifies, in order; endpoints are not
 /// topics and are left out.

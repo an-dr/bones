@@ -1,0 +1,22 @@
+[package]
+name = "bones-engine-wit"
+# The ABI version line, shared with bones-messages and independent of the
+# engine's [workspace.package] version (ADR-029).
+version = "3.0.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/an-dr/bones"
+readme = "README.md"
+description = "The contract between the bones engine and its WASM extensions: the WIT package, the wire format of every core message, and bindings for both sides."
+publish = false
+
+[features]
+# Bindings for a Rust extension. Use them through `bones-messages`.
+guest = ["dep:wit-bindgen"]
+# Bindings for an engine that hosts extensions. They expose wasmtime's types,
+# so a wasmtime upgrade is a release of this crate.
+host = ["dep:wasmtime"]
+
+[dependencies]
+wasmtime = { version = "47.0.0", features = ["component-model"], optional = true }
+wit-bindgen = { version = "0.59.0", optional = true }

@@ -14,7 +14,7 @@
 
 use serde_json::{json, Map, Value};
 
-const SPEC_JSON: &str = include_str!("../../../wit/wire-format.json");
+const SPEC_JSON: &str = bones_engine_wit::WIRE_FORMAT;
 
 mod hex;
 

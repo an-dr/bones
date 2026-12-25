@@ -12,6 +12,16 @@ use crate::Result;
 
 const RELEASE_README: &str = include_str!("../templates/README.md");
 
+/// What a guest author outside Rust needs of `wit/`, beside `vectors/`: the
+/// contract, not the crate that ships it to Rust.
+const CONTRACT_FILES: [&str; 5] = [
+    "README.md",
+    "extension.wit",
+    "wire-format.json",
+    "wire-format.md",
+    "wire-format.schema.json",
+];
+
 const USAGE: &str = "usage: cargo xtask dist [--no-archive]";
 
 pub fn run(args: &[String]) -> Result {
@@ -35,9 +45,12 @@ pub fn run(args: &[String]) -> Result {
     let cli = exe_name("bones-develop");
     copy_file(&root.join("target/release").join(&cli), &dist.join(&cli))?;
 
-    // The WIT package supports guests written outside Rust as well.
     println!("==> Copying the extension ABI...");
-    copy_dir(&root.join("wit"), &dist.join("wit"))?;
+    recreate_dir(&dist.join("wit"))?;
+    for name in CONTRACT_FILES {
+        copy_file(&root.join("wit").join(name), &dist.join("wit").join(name))?;
+    }
+    copy_dir(&root.join("wit/vectors"), &dist.join("wit/vectors"))?;
 
     // Product guidance travels with the tool, without the repository.
     println!("==> Copying the agent plugin...");

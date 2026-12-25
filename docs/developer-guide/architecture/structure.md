@@ -71,16 +71,16 @@ They have no module on purpose: their consumers are an application's native code
 
 The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-| Artifact            | Content                                                                                           | Audience                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Application         | Product-owned executable composing `bones-kernel` modules.                                        | Product users.                           |
-| Launcher            | Product-owned stable entry point built from generated source and `bones-execs`' launcher runtime. | Installed product users.                 |
-| Kernel              | `bones-kernel`, the public Rust composition and module API.                                       | Application authors.                     |
-| Executable scaffold | `bones-execs`, editable app and launcher source with one product identity.                        | Application authors and `bones-develop`. |
-| Build mechanics     | `bones-build`, Cargo artifact discovery for native pairs and WASM guests.                         | Developer tools.                         |
-| Guest API           | `bones-messages` with optional Rust `guest` bindings, plus WIT and the wire format.               | WASM guest authors.                      |
-| Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                        | Product developers and agents.           |
-| Test harness        | `bones-test`, a built WASM guest on a headless kernel.                                            | Guest authors.                           |
+| Artifact            | Content                                                                                                 | Audience                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Application         | Product-owned executable composing `bones-kernel` modules.                                              | Product users.                           |
+| Launcher            | Product-owned stable entry point built from generated source and `bones-execs`' launcher runtime.       | Installed product users.                 |
+| Kernel              | `bones-kernel`, the public Rust composition and module API.                                             | Application authors.                     |
+| Executable scaffold | `bones-execs`, editable app and launcher source with one product identity.                              | Application authors and `bones-develop`. |
+| Build mechanics     | `bones-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
+| Guest API           | `bones-messages` with optional Rust `guest` bindings, over `bones-engine-wit`, the WIT and wire format. | WASM guest authors.                      |
+| Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
+| Test harness        | `bones-test`, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
 
 ### How each one is obtained
 
@@ -109,6 +109,7 @@ graph TD
   Develop --> Build["bones-build"]
   Guest["WASM guest"] --> Messages["bones-messages"]
   Kernel --> Messages
+  Messages --> Wit["bones-engine-wit"]
 ```
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
@@ -132,7 +133,7 @@ bones/
 │   ├── bones-test/            headless guest checks
 │   ├── bones-ai/              AI support: skills, servers, and instructions in each tool or folder
 │   └── bones-versioning/      pure version semantics
-├── wit/                       WIT package, wire format, and conformance vectors
+├── wit/                       the contract crate, bones-engine-wit: WIT package, wire format, and conformance vectors
 ├── vendor/pubsub-bus/         tracked bus dependency
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```
