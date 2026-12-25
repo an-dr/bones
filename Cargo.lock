@@ -477,6 +477,7 @@ dependencies = [
 name = "bones-engine-wit"
 version = "3.0.0"
 dependencies = [
+ "serde_json",
  "wasmtime",
  "wit-bindgen 0.59.0",
 ]

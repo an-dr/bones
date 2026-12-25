@@ -573,11 +573,12 @@ Generation fails when a field type names nothing, when a list's count is not an 
 
 This directory is also the crate `bones-engine-wit`, so Rust gets the contract as a dependency instead of a path. Its version is the ABI line.
 
-| Feature   | Provides                                                                      | Used by                                                                       |
-| --------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| always on | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                              |
-| `guest`   | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them |
-| `host`    | wasmtime bindings for an engine that hosts extensions                         | [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md)     |
+| Feature   | Provides                                                                      | Used by                                                                                |
+| --------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| always on | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                                       |
+| `guest`   | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them          |
+| `json`    | an encoder and decoder that follows `wire-format.json`                        | [`bones-messages`](../crates/bones-messages/README.md), which re-exports it, and tools |
+| `host`    | wasmtime bindings for an engine that hosts extensions                         | [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md)              |
 
 The bindings are generated here because the binding macros read `extension.wit` only from inside the crate that calls them. The host bindings expose wasmtime's types, so a wasmtime upgrade is a release of this crate too.
 
