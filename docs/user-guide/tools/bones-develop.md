@@ -26,7 +26,8 @@ cargo test
 
 ```text
 pong/
-├── app/                  editable application and launcher source
+├── app/                  editable application source
+├── launcher/             the program users start; rarely edited
 ├── extension/            optional WASM guest (game, egui, web kinds)
 ├── checks/               optional native checks of that guest
 ├── Cargo.toml            workspace containing app and optional guest packages

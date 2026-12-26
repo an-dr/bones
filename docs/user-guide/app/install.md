@@ -65,7 +65,9 @@ Kernel::new()
 
 ### Write the launcher
 
-The launcher is a few lines around `bones_engine_execs::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/app/src/launcher.rs), and build both executables with matching names.
+`bones-develop new` writes a `launcher/` package beside `app/`, and `bones-develop build` builds both. By hand, the launcher is a few lines around `bones_engine_lib_deployment::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/launcher/src/main.rs), and build both executables with matching names.
+
+Keep the launcher in a package of its own and build it with its own `cargo` command (`cargo build --release -p myapp-launcher`). Built together with the application, it gains the application's archive and network code.
 
 ### Check for and stage an update
 

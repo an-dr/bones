@@ -59,11 +59,11 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 
 ## Application executables
 
-[bones-engine-execs](bones-engine-execs/README.md) generates editable source for one product app and launcher, and holds the launcher's runtime. The app composes `bones-engine`; the launcher links `bones-engine-execs`, never the kernel. [bones-engine-build](bones-engine-build/README.md) builds the two binaries together and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
+`bones-develop new` generates editable source for a product's app and its launcher. The app composes `bones-engine`; the launcher links `bones-engine-lib-deployment`, never the kernel. [bones-engine-build](bones-engine-build/README.md) builds the two and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
 
 ## Developer tools
 
-[bones-develop](../apps/bones-engine-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-engine-messages`, `bones-engine-build`, and `bones-engine-execs`, never on the kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
+[bones-develop](../apps/bones-engine-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-engine-messages` and `bones-engine-build`, never on the kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
 
 ## Building an extension
 

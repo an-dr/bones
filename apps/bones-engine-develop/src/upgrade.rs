@@ -21,10 +21,11 @@ mod tests;
 const USAGE: &str = "usage: bones-develop upgrade <tag>";
 
 /// The manifests that can carry a bones pin.
-const MANIFESTS: [&str; 3] = [
+const MANIFESTS: [&str; 4] = [
     "extension/Cargo.toml",
     "checks/Cargo.toml",
     "app/Cargo.toml",
+    "launcher/Cargo.toml",
 ];
 
 pub fn run(args: &[String]) -> Result {

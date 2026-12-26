@@ -34,7 +34,7 @@ bones is designed for AI-assisted product development ([ADR-044](docs/developer-
 
 An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-Applications built with bones upgrade themselves. `bones-engine-execs` generates editable source for two binaries with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. `bones-engine-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
+Applications built with bones upgrade themselves. `bones-develop new` generates editable source for two programs with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. Both come from the library [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md), which also works without bones. A product can also use the kernel without the launcher or install module.
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ The engine Rust API and the optional guest ABI have independent tags ([ADR-029](
 
 | Line                                                      | What it covers                       | Moves when                              |
 | --------------------------------------------------------- | ------------------------------------ | --------------------------------------- |
-| **engine** — `bones-engine`, `bones-engine-execs`, `bones-engine-build` | the Rust API and application tooling | the library or tooling contract changes |
+| **engine** — `bones-engine`, `bones-engine-build` | the Rust API and application tooling | the library or tooling contract changes |
 | **ABI** — `bones:extension`, `bones-engine-messages`             | the WASM guest contract              | the guest contract changes              |
 
 ```toml

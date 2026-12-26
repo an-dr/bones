@@ -184,7 +184,6 @@ fn build_custom_engine(root: &Path) -> Result {
 /// replacing a running application with a newer copy of itself.
 fn build_self_updating_app(root: &Path) -> Result {
     let dir = root.join("examples/embedding/self-updating-app");
-    let app = dir.join("app");
     let (app_exe, launcher_exe, entry_exe) = (
         exe_name("demo-app"),
         exe_name("demo-launcher"),
@@ -196,7 +195,7 @@ fn build_self_updating_app(root: &Path) -> Result {
     // The newer build first, packaged as the asset the older one will find:
     // a plain zip of a version folder's contents, which extract_version
     // unpacks.
-    let newer = build_demo_app(&app, "1.1.0")?;
+    let newer = build_demo_app(&dir, "1.1.0")?;
     let staging = dist.join("staging");
     create_dir(&staging)?;
     copy_file(&newer.app, &staging.join(&app_exe))?;
@@ -210,7 +209,7 @@ fn build_self_updating_app(root: &Path) -> Result {
     // The installed tree: the launcher at the root under the name users
     // type, and the app inside a version folder -- the layout the launcher
     // walks.
-    let older = build_demo_app(&app, "1.0.0")?;
+    let older = build_demo_app(&dir, "1.0.0")?;
     let installed = dist.join("app/1.0.0");
     create_dir(&installed)?;
     copy_file(&older.app, &installed.join(&app_exe))?;
@@ -247,12 +246,12 @@ fn build_self_updating_app(root: &Path) -> Result {
 }
 
 /// Set as real environment variables rather than left to
-/// app/.cargo/config.toml alone: cargo merges [env] from every ancestor
+/// .cargo/config.toml alone: cargo merges [env] from every ancestor
 /// directory, so a clone inside another cargo project would inherit that
 /// project's values; a real environment variable outranks all of them.
-fn build_demo_app(app: &Path, version: &str) -> Result<bones_engine_build::NativeArtifacts> {
+fn build_demo_app(dir: &Path, version: &str) -> Result<bones_engine_build::NativeArtifacts> {
     println!("==> Building demo-app {version}...");
-    bones_engine_build::NativeBuild::new(app, "demo-app", "demo-launcher")
+    bones_engine_build::NativeBuild::new(dir, "demo-app", "demo-launcher")
         .env("DEMO_APP_VERSION", version)
         .env("UPGRADER_INSTALL_DIR_NAME", ".demo-app")
         .env("UPGRADER_INSTALL_ENV_VAR", "DEMO_APP_INSTALL_DIR")

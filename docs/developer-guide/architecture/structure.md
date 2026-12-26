@@ -74,9 +74,9 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 | Artifact            | Content                                                                                                 | Audience                                 |
 | ------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Application         | Product-owned executable composing `bones-engine` modules.                                              | Product users.                           |
-| Launcher            | Product-owned stable entry point built from generated source and `bones-engine-execs`' launcher runtime.       | Installed product users.                 |
+| Launcher            | Product-owned stable entry point, built from generated source.                                          | Installed product users.                 |
 | Kernel              | `bones-engine`, the public Rust composition and module API.                                             | Application authors.                     |
-| Executable scaffold | `bones-engine-execs`, editable app and launcher source with one product identity.                              | Application authors and `bones-develop`. |
+| Deployment          | `bones-engine-lib-deployment`, the launcher runtime, and installing and updating an application.        | Application authors, and other programs. |
 | Build mechanics     | `bones-engine-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
 | Guest API           | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings.          | WASM guest authors.                      |
 | Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
@@ -103,18 +103,16 @@ bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.
 ```mermaid
 graph TD
   Product["product app"] --> Kernel["bones-engine"]
-  Product --> Execs["bones-engine-execs"]
-  Execs --> Deployment["bones-engine-lib-deployment"]
+  Launcher["product launcher"] --> Deployment["bones-engine-lib-deployment"]
   Kernel --> Deployment
-  Develop["bones-develop"] --> Generator
-  Develop --> Build["bones-engine-build"]
+  Develop["bones-develop"] --> Build["bones-engine-build"]
   Guest["WASM guest"] --> Messages["bones-engine-messages"]
   Kernel --> Messages
 ```
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
-- `bones-engine-build` and `bones-engine-execs` link no kernel crate. The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
+- `bones-engine-build` and the `bones-engine-lib-*` crates link no kernel crate. The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
 - `bones-ai` links no kernel crate, so a program that does not run the kernel can use it ([ADR-065](../adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md)).
 - A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
 - The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
@@ -128,7 +126,6 @@ bones/
 ├── crates/
 │   ├── bones-engine/          public composition API, infrastructure, and optional modules
 │   ├── bones-engine-messages/        the contract: typed messages, WIT package and wire format in wit/, Rust guest bindings
-│   ├── bones-engine-execs/           app and launcher source generator, and the launcher runtime
 │   ├── bones-engine-build/           WASM and native Cargo build helpers
 │   ├── bones-engine-test/            headless guest checks
 │   ├── bones-engine-lib-ai/          AI support: skills, servers, and instructions in each tool or folder

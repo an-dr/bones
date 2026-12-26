@@ -1,0 +1,11 @@
+[package]
+name = "{{name}}-launcher"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Build this package with a cargo command of its own, as `bones-develop build`
+# does. In one command with the app, cargo would compile this library with the
+# app's features, and the launcher would carry the installation code.
+[dependencies]
+{{launcher_dep}}
