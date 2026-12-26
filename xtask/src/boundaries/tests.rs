@@ -45,6 +45,11 @@ fn a_violation_cannot_hide() {
         "use crate::lua::LuaControl;",
         "use crate::support::watch::Watcher;",
         "impl crate::kernel::Part for X {}",
+        "struct S { lua: crate::modules::lua::LuaControl }",
+        "fn f(lua: super::super::lua::LuaControl) {}",
+        "fn f<T: crate::modules::lua::Script>() {}",
+        "fn f() -> S { S { lua: crate::modules::lua::NAME } }",
+        "use crate as engine;",
     ] {
         assert_eq!(found("modules::tray::icon", text).len(), 1, "{text}");
     }
@@ -116,14 +121,39 @@ fn the_kernel_and_the_crate_root_name_everything() {
 
 #[test]
 fn a_library_on_the_engine_is_found() {
-    assert!(depends_on_the_engine(
-        "[dependencies]\nbones-engine = \"7\"\n"
-    ));
-    assert!(depends_on_the_engine("bones-engine.workspace = true\n"));
-    assert!(depends_on_the_engine(
-        "e = { package = \"bones-engine\" }\n"
-    ));
-    assert!(!depends_on_the_engine(
-        "bones-engine-messages.workspace = true\n"
-    ));
+    let metadata = serde_json::json!({ "packages": [
+        { "name": "bones-engine-lib-a", "dependencies": [
+            { "name": "bones-engine", "rename": "engine", "kind": "dev", "target": "cfg(windows)" },
+        ]},
+        { "name": "bones-engine-lib-b", "dependencies": [{ "name": "bones-engine-messages" }] },
+        { "name": "bones-engine-develop", "dependencies": [{ "name": "bones-engine" }] },
+    ]});
+    assert_eq!(libraries_on_the_engine(&metadata), ["bones-engine-lib-a"]);
+}
+
+#[test]
+fn a_file_is_the_module_its_path_says() {
+    for (file, module) in [
+        ("lib.rs", ""),
+        ("modules/tray.rs", "modules::tray"),
+        ("modules/tray/icon.rs", "modules::tray::icon"),
+    ] {
+        assert_eq!(module_of(Path::new(file)).join("::"), module, "{file}");
+    }
+}
+
+#[test]
+fn a_forbidden_name_in_a_file_is_reported_with_its_place() {
+    let root = std::env::temp_dir().join(format!("bones-boundaries-{}", std::process::id()));
+    let tray = root.join(SOURCE).join("modules/tray");
+    std::fs::create_dir_all(&tray).unwrap();
+    std::fs::write(tray.join("icon.rs"), "\nuse crate::modules::lua::Lua;\n").unwrap();
+    let names = forbidden_names(&root);
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(
+        names.unwrap(),
+        [format!(
+            "{SOURCE}/modules/tray/icon.rs:2: `modules::tray` names `crate::modules::lua::Lua`"
+        )]
+    );
 }

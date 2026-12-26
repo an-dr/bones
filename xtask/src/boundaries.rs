@@ -8,6 +8,7 @@
 //! | `support/<name>`      | itself                                       |
 //! | `modules/<name>`      | itself and `infra`                           |
 //! | `modules/game_engine/<part>` | itself, `infra`, and `components`     |
+//! | `modules/game_engine/components` | itself                            |
 //! | `build`               | itself                                       |
 //! | `test`                | itself, `build`, and the crate's public API  |
 //! | the crate root, `kernel` | everything                                |
@@ -21,6 +22,7 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
+use crate::metadata::{cargo_metadata, packages};
 use crate::Result;
 
 const SOURCE: &str = "crates/bones-engine/src";
@@ -31,6 +33,29 @@ const PRIVATE: [&str; 4] = ["infra", "kernel", "modules", "support"];
 
 pub fn check(root: &Path) -> Result {
     println!("==> Checking what each part of bones-engine names...");
+    let named = forbidden_names(root)?;
+    if !named.is_empty() {
+        return Err(format!(
+            "{}\n\nParts of bones-engine stay apart (ADR-067). A module reaches another over the \
+             bus or through a service (ADR-031), only `kernel` joins modules, and `test` uses the \
+             public API.",
+            named.join("\n")
+        ));
+    }
+    let libraries = libraries_on_the_engine(&cargo_metadata(root, &["--no-deps"])?);
+    if !libraries.is_empty() {
+        return Err(format!(
+            "{} depends on bones-engine. A bones-engine-lib-* crate works without the engine \
+             (ADR-067): move what needs the engine into a module of bones-engine.",
+            libraries.join(", ")
+        ));
+    }
+    Ok(())
+}
+
+/// Every name in the engine's source that its part may not use, as
+/// `file:line: what`.
+fn forbidden_names(root: &Path) -> Result<Vec<String>> {
     let source = root.join(SOURCE);
     let mut violations = Vec::new();
     for file in rust_files(&source)? {
@@ -45,15 +70,7 @@ pub fn check(root: &Path) -> Result {
             violations.push(format!("{file}:{line}: {violation}"));
         }
     }
-    violations.extend(libraries_on_the_engine(root)?);
-    if violations.is_empty() {
-        return Ok(());
-    }
-    Err(format!(
-        "{}\n\nParts of bones-engine stay apart: a module talks to another over the bus \
-         (ADR-011), and only `kernel` joins them. Move the code that needs both into `kernel`.",
-        violations.join("\n")
-    ))
+    Ok(violations)
 }
 
 fn rust_files(dir: &Path) -> Result<Vec<PathBuf>> {
@@ -143,28 +160,19 @@ fn may_name(from: &[String], target: &[String]) -> bool {
     }
 }
 
-/// The `bones-engine-lib-*` manifests that depend on `bones-engine`.
-fn libraries_on_the_engine(root: &Path) -> Result<Vec<String>> {
-    let crates = root.join("crates");
-    let mut found = Vec::new();
-    for entry in std::fs::read_dir(&crates).map_err(|e| format!("reading crates/: {e}"))? {
-        let name = entry.map_err(|e| e.to_string())?.file_name();
-        let name = name.to_string_lossy();
-        if !name.starts_with("bones-engine-lib-") {
-            continue;
-        }
-        let manifest = std::fs::read_to_string(crates.join(&*name).join("Cargo.toml"))
-            .map_err(|error| format!("reading {name}/Cargo.toml: {error}"))?;
-        if depends_on_the_engine(&manifest) {
-            found.push(format!("crates/{name}/Cargo.toml depends on bones-engine"));
-        }
-    }
-    Ok(found)
-}
-
-fn depends_on_the_engine(manifest: &str) -> bool {
-    manifest.lines().any(|line| {
-        let key = line.split(['=', '.']).next().unwrap_or_default().trim();
-        key == "bones-engine" || line.contains("package = \"bones-engine\"")
-    })
+/// The `bones-engine-lib-*` packages of `metadata` that depend on
+/// `bones-engine`, for any target and in tests too.
+fn libraries_on_the_engine(metadata: &serde_json::Value) -> Vec<String> {
+    packages(metadata)
+        .filter(|package| {
+            package["dependencies"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|dependency| dependency["name"] == "bones-engine")
+        })
+        .filter_map(|package| package["name"].as_str())
+        .filter(|name| name.starts_with("bones-engine-lib-"))
+        .map(str::to_string)
+        .collect()
 }
