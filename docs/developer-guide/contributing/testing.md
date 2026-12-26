@@ -14,7 +14,9 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 6. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
 7. Builds the documentation with warnings denied.
 
-The list of fixtures and standalone crates lives in [xtask/src/test.rs](../../../xtask/src/test.rs).
+The fixtures are listed in [xtask/src/fixtures.rs](../../../xtask/src/fixtures.rs), and the standalone crates in [xtask/src/standalone.rs](../../../xtask/src/standalone.rs).
+
+To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is steps 2 and 3, and `cargo test -p <crate>` tests one crate. `just test-crate <crate>` is the short form of the last.
 
 ## Can every crate be published?
 

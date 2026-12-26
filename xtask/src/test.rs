@@ -10,90 +10,16 @@ use std::path::Path;
 
 use crate::prereq::{self, Check};
 use crate::process::{cargo, read_output, repo_root, run_step};
-use crate::Result;
-
-/// Crates with a workspace of their own, so every check below runs them
-/// separately, from inside their own directories.
-const STANDALONE_CRATES: [&str; 1] = [
-    // An example, but a wire contract too: it is the only place a custom
-    // message vocabulary is defined, and it compiles without SDL, so checking
-    // it costs seconds.
-    "examples/embedding/custom-engine/messages",
-];
-
-/// Integration tests load these as prebuilt .wasm files by path, so they
-/// must exist before cargo test runs -- a missing one fails the test rather
-/// than skipping it. Each builds to its own
-/// `target/wasm32-wasip2/release/<name>.wasm`.
-const FIXTURES: [&str; 11] = [
-    "examples/extensions/hello-demo",
-    "examples/extensions/keyecho-demo",
-    "examples/extensions/sprite-demo",
-    "examples/extensions/runaway-demo",
-    "examples/extensions/flood-demo",
-    "examples/extensions/audio-demo",
-    "examples/extensions/persistence-demo",
-    // dashboard and metrics back the web-panel tests, which are gated behind
-    // --features web on Windows. Built unconditionally: cheap, and it keeps
-    // the output identical whether or not those tests run.
-    "examples/extensions/dashboard-demo",
-    "examples/extensions/metrics-demo",
-    // The user guide's guest code blocks: built so that one which stops
-    // compiling fails here, and the extension also backs the guide-app test.
-    "examples/guide/extension",
-    "examples/guide/guest",
-];
+use crate::standalone::run_in_standalone_crates;
+use crate::{fixtures, lint, Result};
 
 pub fn run() -> Result {
     // The suite exercises everything, so it needs everything.
     prereq::require(&Check::ALL)?;
     let root = repo_root();
 
-    for fixture in FIXTURES {
-        // Only the .wasm: assembling an example's dist/ would also build the
-        // engine, which the test suite does not need.
-        run_step(
-            &format!("Building fixture '{fixture}'"),
-            &mut cargo(
-                &root.join(fixture),
-                &["build", "--target", "wasm32-wasip2", "--release"],
-            ),
-        )?;
-    }
-
-    run_step(
-        "Checking formatting",
-        &mut cargo(&root, &["fmt", "--all", "--", "--check"]),
-    )?;
-    run_in_standalone_crates(&root, "Checking formatting", &["fmt", "--", "--check"])?;
-
-    run_step(
-        "Linting the workspace",
-        &mut cargo(
-            &root,
-            &[
-                "clippy",
-                "--workspace",
-                "--all-targets",
-                "--all-features",
-                "--",
-                "-D",
-                "warnings",
-            ],
-        ),
-    )?;
-    run_in_standalone_crates(
-        &root,
-        "Linting",
-        &[
-            "clippy",
-            "--all-targets",
-            "--all-features",
-            "--",
-            "-D",
-            "warnings",
-        ],
-    )?;
+    fixtures::build(&root)?;
+    lint::check(&root)?;
 
     // Both feature sets, because they exercise different code: the default
     // build exercises the usual composition, and --all-features is the only
@@ -120,16 +46,6 @@ pub fn run() -> Result {
 
     println!();
     println!("All gates and tests passed.");
-    Ok(())
-}
-
-fn run_in_standalone_crates(root: &Path, description: &str, args: &[&str]) -> Result {
-    for dir in STANDALONE_CRATES {
-        run_step(
-            &format!("{description} ({dir})"),
-            &mut cargo(&root.join(dir), args),
-        )?;
-    }
     Ok(())
 }
 

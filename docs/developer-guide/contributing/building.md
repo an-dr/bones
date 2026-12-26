@@ -15,6 +15,8 @@ Nothing else. The automation is a Rust program in [xtask/](../../../xtask/), run
 cargo xtask doctor          # check every prerequisite and say how to install what is missing
 cargo xtask dist            # developer tool, ABI, and agent guidance into dist/, plus an archive
 cargo xtask test            # fixtures, gates, and every test
+cargo xtask lint            # formatting and lints only
+cargo xtask fixtures        # the .wasm extensions some tests load
 cargo xtask example <name>  # build one example into its own dist/ and say how to run it
 cargo xtask check-commits <range>  # reject commits that credit an AI tool as an author
 cargo xtask check-docs <range>     # warn when user-facing code changes but the user guide does not
@@ -28,6 +30,10 @@ cargo xtask guide              # refill the user guide's generated tables and co
 ```
 
 `cargo xtask dist --no-archive` stops after `dist/`. Product applications select the `web` kernel feature themselves and build their own binaries. `cargo xtask example` with no name lists the examples.
+
+### Short names
+
+With [just](https://just.systems) installed, `just` lists the same commands under names that say what they do: `just test-all`, `just check-code`, or `just build-example hello-demo`. `just update-all` rewrites every generated file. The [justfile](../../../justfile) only forwards to cargo, so just is optional and CI does not use it.
 
 ## Checking prerequisites
 
