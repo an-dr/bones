@@ -238,6 +238,8 @@ bones-develop doctor
 
 Install the `wasm32-wasip2` target with `rustup target add wasm32-wasip2` for a WASM starter. A release's notes give the same command with `--tag`. `bones-develop self-update [--tag <tag>]` reinstalls the tool later.
 
+`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual.
+
 ## Create and run a project
 
 ```sh
@@ -247,7 +249,7 @@ bones-develop dev
 cargo test
 ```
 
-`new` pins the newest release unless `--tag <tag>` selects another. `--submodule [path]` keeps bones in the project; `--bones-path <checkout>` uses a local checkout. The default `app` kind is native. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; `embed` remains an alias for the game starter. All kinds generate an app and launcher.
+`new` pins the newest release unless `--tag <tag>` selects another; while bones 7 has only pre-releases, it pins the newest of those. `--submodule [path]` keeps bones in the project; `--bones-path <checkout>` uses a local checkout. The default `app` kind is native. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; `embed` remains an alias for the game starter. All kinds generate an app and launcher.
 
 ```text
 pong/

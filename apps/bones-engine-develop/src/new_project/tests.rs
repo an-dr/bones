@@ -4,9 +4,9 @@ fn request(kind: Kind) -> Request {
     Request {
         name: "pong".to_string(),
         kind,
-        dependencies: Dependencies::tagged("v3.1.0", "1.3.0"),
+        dependencies: Dependencies::tagged("v7.0.0", "3.1.0"),
         source: None,
-        pin: "v3.1.0".to_string(),
+        pin: "v7.0.0".to_string(),
         created: false,
         vendored: None,
         cli: "C:/tools/bones-develop.exe".to_string(),
@@ -151,26 +151,6 @@ fn the_project_mcp_config_is_the_plugin_server_in_project_form() {
         "C:/x/bones-develop.exe"
     );
     assert_eq!(mcp["mcpServers"]["bones"]["args"][0], "mcp");
-}
-
-#[test]
-fn an_older_tags_bones_cli_command_becomes_this_tool() {
-    let old = r#"{ "mcpServers": { "bones": { "type": "stdio", "command": "bones-cli", "args": ["mcp"] } } }"#;
-    let mcp: serde_json::Value =
-        serde_json::from_str(&project_mcp(old, "C:/x/bones-develop.exe")).unwrap();
-    assert_eq!(
-        mcp["mcpServers"]["bones"]["command"],
-        "C:/x/bones-develop.exe"
-    );
-}
-
-#[test]
-fn the_newest_tag_skips_pre_releases_and_other_names() {
-    let tags = ["v3.1.0", "v3.2.0", "v3.3.0-rc.1", "vci"]
-        .map(String::from)
-        .to_vec();
-    assert_eq!(newest_release(tags).as_deref(), Some("v3.2.0"));
-    assert_eq!(newest_release(vec!["vci".into()]), None);
 }
 
 #[test]

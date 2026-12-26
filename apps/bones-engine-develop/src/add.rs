@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::new_project::newest_tag;
-use crate::{repository, submodule, Result};
+use crate::{repository, submodule, supported, Result};
 
 #[cfg(test)]
 mod tests;
@@ -28,6 +28,7 @@ pub fn run(args: &[String]) -> Result {
         Some(tag) => tag,
         None => newest_tag()?,
     };
+    supported::check_tag(&tag)?;
     let url = repository::url();
     let pin = match &vendored {
         Some(path) => {

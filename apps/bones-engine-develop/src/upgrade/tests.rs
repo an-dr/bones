@@ -4,15 +4,15 @@ use super::*;
 fn engine_and_abi_pins_move_and_other_lines_stay() {
     let manifest = "[dependencies]\n\
         bones-engine-messages = { git = \"https://x\", tag = \"abi-v1.3.0\" }\n\
-        bones-engine = { git = \"https://x\", tag = \"v3.1.0\" }\n\
+        bones-engine = { git = \"https://x\", tag = \"v7.0.0\" }\n\
         other = { git = \"https://y\", branch = \"main\" }\n\
         serde = \"1\"\n";
-    let updated = repin(manifest, "v3.2.0", "1.4.0");
+    let updated = repin(manifest, "v7.1.0", "1.4.0");
     assert_eq!(
         updated,
         "[dependencies]\n\
          bones-engine-messages = { git = \"https://x\", tag = \"abi-v1.4.0\" }\n\
-         bones-engine = { git = \"https://x\", tag = \"v3.2.0\" }\n\
+         bones-engine = { git = \"https://x\", tag = \"v7.1.0\" }\n\
          other = { git = \"https://y\", branch = \"main\" }\n\
          serde = \"1\"\n"
     );
@@ -21,13 +21,13 @@ fn engine_and_abi_pins_move_and_other_lines_stay() {
 #[test]
 fn a_manifest_without_pins_is_unchanged() {
     let manifest = "[package]\nname = \"pong\"\n";
-    assert_eq!(repin(manifest, "v3.2.0", "1.4.0"), manifest);
+    assert_eq!(repin(manifest, "v7.1.0", "1.4.0"), manifest);
 }
 
 #[test]
 fn another_crates_git_tag_is_left_alone() {
     let manifest = "other = { git = \"https://y\", tag = \"v1.0.0\" }\n";
-    assert_eq!(repin(manifest, "v3.2.0", "1.4.0"), manifest);
+    assert_eq!(repin(manifest, "v7.1.0", "1.4.0"), manifest);
 }
 
 #[test]

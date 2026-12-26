@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::dependencies::Dependencies;
 use crate::kind::Kind;
 use crate::source::Source;
-use crate::{home, repository, scaffold, sources, submodule, Result};
+use crate::{home, repository, scaffold, sources, submodule, supported, Result};
 
 const USAGE: &str =
     "usage: bones-develop new <name> [--kind app|game|egui|web|embed] [--tag <tag>] [--submodule [<path>] | --bones-path <checkout>]";
@@ -28,17 +28,6 @@ const GITIGNORE: &str = include_str!("../templates/common/gitignore");
 
 pub fn run(args: &[String]) -> Result {
     let request = Request::parse(args)?;
-    if let Some(source) = &request.source {
-        if !source
-            .template("common/workspace.Cargo.toml", WORKSPACE)
-            .contains("{{members}}")
-        {
-            return Err(format!(
-                "{} predates application-owned executables; use its matching bones-develop release or choose a newer bones tag",
-                request.pin
-            ));
-        }
-    }
     let root = PathBuf::from(&request.name);
     // With --submodule, parsing made the folder to hold the submodule.
     if root.exists() && !request.created {
@@ -154,8 +143,7 @@ pub fn project_mcp(plugin_mcp: &str, cli: &str) -> String {
         .into_iter()
         .flat_map(|s| s.values_mut())
     {
-        // Tags before the rename name the tool bones-cli.
-        if server["command"] == "bones-develop" || server["command"] == "bones-cli" {
+        if server["command"] == "bones-develop" {
             server["command"] = serde_json::json!(cli);
         }
     }
@@ -218,6 +206,9 @@ impl Request {
                 _ => return Err(USAGE.to_string()),
             }
         }
+        if let Some(tag) = &tag {
+            supported::check_tag(tag)?;
+        }
         let mut created = false;
         let vendored_path = vendored.clone();
         let (dependencies, source, pin) = match (checkout, tag) {
@@ -266,6 +257,7 @@ impl Request {
                 (Dependencies::tagged(&tag, &abi), source, tag)
             }
         };
+        source.check_supported()?;
         let cli = std::env::current_exe()
             .map(|exe| strip_verbatim(&exe).to_string_lossy().replace('\\', "/"))
             .unwrap_or_else(|_| "bones-develop".to_string());
@@ -329,23 +321,16 @@ fn excluding(workspace: &str, vendored: Option<&str>) -> String {
 "
 }
 
-/// The repository's newest release tag: a pre-release such as `v3.2.0-rc.1`
-/// is taken only when named with `--tag`.
+/// The repository's newest release this tool works with.
 pub fn newest_tag() -> Result<String> {
-    newest_release(sources::remote_tags()?)
-        .ok_or_else(|| format!("{} has no v* release tags; pass --tag", repository::url()))
-}
-
-/// The last of `tags`, sorted oldest first, that is a plain `vX.Y.Z`.
-fn newest_release(tags: Vec<String>) -> Option<String> {
-    tags.into_iter().rev().find(|tag| {
-        let parts: Vec<_> = tag.trim_start_matches('v').split('.').collect();
-        tag.starts_with('v')
-            && parts.len() == 3
-            && parts
-                .iter()
-                .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
-    })
+    supported::newest(&sources::remote_tags()?)
+        .cloned()
+        .ok_or_else(|| {
+            format!(
+                "{} has no release this bones-develop works with; pass --tag",
+                repository::url()
+            )
+        })
 }
 
 /// Whether `name` is a valid package name that is also a valid extension

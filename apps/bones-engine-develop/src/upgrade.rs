@@ -13,7 +13,7 @@ use std::path::Path;
 use crate::new_project::{agents_md, project_mcp, PLUGIN_MCP, PLUGIN_MCP_PATH, RULES, RULES_PATH};
 use crate::project::Project;
 use crate::source::Source;
-use crate::{home, repository, sources, submodule, Result};
+use crate::{home, repository, sources, submodule, supported, Result};
 
 #[cfg(test)]
 mod tests;
@@ -32,6 +32,7 @@ pub fn run(args: &[String]) -> Result {
     let [tag] = args else {
         return Err(USAGE.into());
     };
+    supported::check_tag(tag)?;
     let project = Project::find()?;
     if let Some(checkout) = project.engine_checkout() {
         // A submodule has a .git file; any other checkout is the user's own.

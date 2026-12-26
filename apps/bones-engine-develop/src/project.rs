@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use crate::Result;
+use crate::source::Source;
+use crate::{supported, Result};
 
 /// A project `bones-develop new` laid out with an `app/` package.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,10 +12,31 @@ pub struct Project {
 }
 
 impl Project {
-    /// The project containing the current directory.
+    /// The project containing the current directory, when its engine is one
+    /// this tool works with.
     pub fn find() -> Result<Self> {
+        let project = Self::locate()?;
+        project.check_supported()?;
+        Ok(project)
+    }
+
+    /// The project containing the current directory, whatever its engine.
+    pub fn locate() -> Result<Self> {
         let start = std::env::current_dir().map_err(|error| error.to_string())?;
         Self::find_from(&start)
+    }
+
+    /// Fails when the project is built on an engine that is too old.
+    pub fn check_supported(&self) -> Result {
+        // The engine's crate had this name in every release before 7.0.
+        if read(&self.root.join("app/Cargo.toml"))?.contains("bones-kernel") {
+            return Err(supported::too_old("this project's engine"));
+        }
+        match (self.engine_checkout(), self.pinned_engine()) {
+            (Some(checkout), _) => Source::at(&checkout).check_supported(),
+            (None, Some(tag)) => supported::check_tag(&tag),
+            (None, None) => Ok(()),
+        }
     }
 
     /// The nearest directory at or above `start` that holds a workspace and
@@ -39,11 +61,6 @@ impl Project {
         Ok(Self { root, name })
     }
 
-    /// Whether the project runs its own native binary (`embed`).
-    pub fn has_app(&self) -> bool {
-        self.root.join("app/Cargo.toml").is_file()
-    }
-
     /// Whether this product has a WASM guest crate to build and hot-reload.
     pub fn has_guest(&self) -> bool {
         self.root.join("extension/Cargo.toml").is_file()
@@ -57,8 +74,6 @@ impl Project {
         Some(manifest[start..end].to_string())
     }
 
-    /// Where the engine loads the extension from: the project's
-    /// `bones.toml` names `.bones/extensions`.
     /// The engine tag (`v...`) the project's manifests pin, if they pin one
     /// rather than a local checkout.
     pub fn pinned_engine(&self) -> Option<String> {
@@ -97,6 +112,7 @@ impl Project {
             })
     }
 
+    /// Where the application loads the extension from.
     pub fn installed_wasm(&self) -> PathBuf {
         self.root
             .join(".bones/extensions")
@@ -131,9 +147,6 @@ impl Project {
     /// Builds the extension and both native executables for distribution.
     pub fn build_product(&self) -> Result<bones_engine::build::NativeArtifacts> {
         let extension = self.build()?;
-        if !self.has_app() {
-            return Err("this stock-engine project has no app/ package; migrate it to an application-owned executable first".into());
-        }
         let built = bones_engine::build::NativeBuild::new(
             &self.root,
             format!("{}-app", self.name),

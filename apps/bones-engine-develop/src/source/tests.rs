@@ -22,6 +22,20 @@ fn the_abi_is_the_messages_version() {
 }
 
 #[test]
+fn a_checkout_of_an_older_engine_is_refused() {
+    let root = checkout("supported");
+    let source = Source::at(&root);
+    assert!(source.check_supported().is_err(), "no version to read");
+    let engine = |version: &str| {
+        let manifest = format!("[workspace.package]\nversion = \"{version}\"\n");
+        std::fs::write(root.join("Cargo.toml"), manifest).unwrap();
+        source.check_supported()
+    };
+    assert_eq!(engine("7.0.0-pre.1"), Ok(()));
+    assert!(engine("6.3.0").is_err());
+}
+
+#[test]
 fn files_come_from_the_checkout_with_the_compiled_copy_as_fallback() {
     let root = checkout("read");
     let source = Source::at(&root);
@@ -31,13 +45,10 @@ fn files_come_from_the_checkout_with_the_compiled_copy_as_fallback() {
 }
 
 #[test]
-fn templates_are_found_under_the_old_crate_name_too() {
+fn templates_come_from_the_tools_folder_in_the_checkout() {
     let root = checkout("templates");
     let source = Source::at(&root);
     assert_eq!(source.template("game/lib.rs", "compiled"), "compiled");
-    std::fs::create_dir_all(root.join("crates/bones-cli/templates/game")).unwrap();
-    std::fs::write(root.join("crates/bones-cli/templates/game/lib.rs"), "old").unwrap();
-    assert_eq!(source.template("game/lib.rs", "compiled"), "old");
     std::fs::create_dir_all(root.join("apps/bones-engine-develop/templates/game")).unwrap();
     std::fs::write(
         root.join("apps/bones-engine-develop/templates/game/lib.rs"),

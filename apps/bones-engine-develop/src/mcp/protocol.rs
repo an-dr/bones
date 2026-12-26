@@ -22,7 +22,7 @@ pub fn answer(line: &str, tools: &mut Tools) -> Option<Value> {
         "initialize" => json!({
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": {} },
-            "serverInfo": { "name": "bones", "version": versions::ENGINE },
+            "serverInfo": { "name": "bones", "version": versions::TOOL },
             "instructions": "Drives a running bones engine through its devtools channel. \
                 Call `topics` to see the message contract, `launch` to start the project's \
                 engine, then publish input, step frames, and read messages, frame, logs, \

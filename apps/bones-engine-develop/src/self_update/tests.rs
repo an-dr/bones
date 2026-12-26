@@ -10,11 +10,11 @@ fn install_arguments_name_the_repository_and_an_optional_tag() {
             "https://x",
             "--locked",
             "--force",
-            "bones-develop"
+            "bones-engine-develop"
         ]
     );
     assert_eq!(
-        install_args("https://x", Some("v3.2.0")),
+        install_args("https://x", Some("develop-v1.0.0")),
         [
             "install",
             "--git",
@@ -22,8 +22,8 @@ fn install_arguments_name_the_repository_and_an_optional_tag() {
             "--locked",
             "--force",
             "--tag",
-            "v3.2.0",
-            "bones-develop"
+            "develop-v1.0.0",
+            "bones-engine-develop"
         ]
     );
 }

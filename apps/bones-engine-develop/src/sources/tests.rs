@@ -24,13 +24,6 @@ fn tags_cannot_escape_the_source_cache() {
 }
 
 #[test]
-fn versions_sort_numerically() {
-    let mut tags = vec!["v3.10.0", "v3.9.1", "v3.9.0", "v10.0.0"];
-    tags.sort_by_key(|tag| version_key(tag));
-    assert_eq!(tags, ["v3.9.0", "v3.9.1", "v3.10.0", "v10.0.0"]);
-}
-
-#[test]
 fn a_tag_is_cloned_once_and_reused() {
     let repo = tempfile::tempdir().unwrap();
     git(repo.path(), &["init", "--quiet"]);
