@@ -7,6 +7,7 @@
 //! | `infra`               | itself                                       |
 //! | `support/<name>`      | itself                                       |
 //! | `modules/<name>`      | itself and `infra`                           |
+//! | `modules/game_engine/<part>` | itself, `infra`, and `components`     |
 //! | `build`               | itself                                       |
 //! | `test`                | itself, `build`, and the crate's public API  |
 //! | the crate root, `kernel` | everything                                |
@@ -105,10 +106,19 @@ fn violations_in(module: &[String], text: &str) -> Result<Vec<(usize, String)>> 
 /// rules treat as one.
 fn part_of(module: &[String]) -> &[String] {
     let depth = match module.first().map(String::as_str) {
+        // The game engine's own tests belong to its composition, not to a part.
+        Some("modules") if module.get(2).is_some_and(|name| name == "tests") => 2,
+        Some("modules") if module.starts_with(&game_engine()) => 3,
         Some("modules" | "support") => 2,
         _ => 1,
     };
     &module[..depth.min(module.len())]
+}
+
+/// The one module with parts of its own, which are apart as modules are: they
+/// share only the `components` contract (ADR-059).
+fn game_engine() -> [String; 2] {
+    ["modules", "game_engine"].map(String::from)
 }
 
 fn may_name(from: &[String], target: &[String]) -> bool {
@@ -119,6 +129,13 @@ fn may_name(from: &[String], target: &[String]) -> bool {
     let first = target.first().map(String::as_str);
     match part.first().map(String::as_str) {
         Some("modules") if part.len() == 2 => first == Some("infra"),
+        Some("modules") if part.len() == 3 => {
+            let components = [&game_engine()[..], &["components".to_string()]].concat();
+            match part[2].as_str() {
+                "components" => false,
+                _ => first == Some("infra") || target.starts_with(&components),
+            }
+        }
         Some("test") => first.is_some_and(|name| !PRIVATE.contains(&name)),
         Some("infra" | "build") => false,
         Some("support") if part.len() == 2 => false,

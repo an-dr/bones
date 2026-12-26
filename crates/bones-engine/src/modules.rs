@@ -7,6 +7,8 @@ pub(crate) mod ai;
 pub(crate) mod audio;
 #[cfg(feature = "devtools")]
 pub(crate) mod devtools;
+#[cfg(feature = "game-core")]
+pub(crate) mod game_engine;
 #[cfg(feature = "install")]
 pub(crate) mod install;
 #[cfg(feature = "lua")]
