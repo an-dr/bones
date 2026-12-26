@@ -21,7 +21,7 @@ pub(crate) fn check(
         return Ok(None);
     };
     let manifest = fetch_manifest(fetch, &url)?;
-    let order = bones_engine_versioning::compare_versions(&manifest.version, current)
+    let order = bones_engine_lib_deployment::versions::compare_versions(&manifest.version, current)
         .map_err(|error| format!("invalid release or current version: {error}"))?;
     Ok((order == std::cmp::Ordering::Greater).then_some(manifest))
 }

@@ -1,0 +1,14 @@
+[package]
+name = "bones-engine-lib-deployment"
+# Its own version line, tagged `lib-deployment-v*` (ADR-067).
+version = "1.0.0-pre.1"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Ship a desktop application that upgrades itself: a small launcher that starts the newest version folder."
+
+[dependencies]
+semver = "1.0.28"
+
+[dev-dependencies]
+tempfile = "3.20"

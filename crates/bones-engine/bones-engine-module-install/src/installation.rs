@@ -45,7 +45,7 @@ pub(crate) fn is_version_folder(identity: &AppIdentity, dir: &std::path::Path) -
     let Some(name) = dir.file_name().and_then(|n| n.to_str()) else {
         return false;
     };
-    if bones_engine_versioning::parse_folder_name(name).is_none() {
+    if bones_engine_lib_deployment::versions::parse_folder_name(name).is_none() {
         return false;
     }
     dir.parent()

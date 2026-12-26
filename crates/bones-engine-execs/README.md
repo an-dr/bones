@@ -10,7 +10,7 @@ The kernel dependency line must enable `install` and `presentation`. The launche
 
 ## Launcher runtime
 
-`bones_engine_execs::launcher` is what a generated launcher runs. Its only bones dependency is [bones-engine-versioning](../bones-engine-versioning/README.md); it links no kernel, archive handling, or HTTP client. The launcher calls `run(app_exe, install_dir, args)` with its own directory as the installation root.
+`bones_engine_execs::launcher` is what a generated launcher runs. Its only bones dependency is [bones-engine-lib-deployment](../bones-engine-lib-deployment/src/lib.rs); it links no kernel, archive handling, or HTTP client. The launcher calls `run(app_exe, install_dir, args)` with its own directory as the installation root.
 
 The launcher forwards application arguments unchanged. Its one selection flag, `--previous`, launches the second-newest installed version and forwards the remaining arguments. It never deletes a version. Application help, version reporting, installation, and rollback belong to the application. `report_error` writes a failure to standard error, or on Windows to the console the launcher was started from, since a release launcher has none of its own.
 
