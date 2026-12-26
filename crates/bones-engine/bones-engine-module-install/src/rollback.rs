@@ -1,4 +1,4 @@
-use crate::install::remove_version_dir;
+use crate::placement::remove_version_dir;
 use crate::{current_version_dir, previous_version_dir};
 use std::path::Path;
 

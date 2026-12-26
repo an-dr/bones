@@ -5,7 +5,7 @@ use base64::Engine;
 
 use super::*;
 #[cfg(unix)]
-use crate::install::mark_executables;
+use crate::placement::mark_executables;
 use crate::{current_version_dir, previous_version_dir, remove_version_dir, PLATFORM};
 
 /// Serves fixed responses, so the flow runs without a network.
