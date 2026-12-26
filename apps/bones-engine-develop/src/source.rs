@@ -9,13 +9,10 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::Result;
+use crate::{supported, Result};
 
-/// Where the tool's templates have lived, newest first.
-const TEMPLATE_DIRS: [&str; 2] = [
-    "apps/bones-engine-develop/templates",
-    "crates/bones-cli/templates",
-];
+/// Where a checkout has the tool's templates.
+const TEMPLATES: &str = "apps/bones-engine-develop/templates";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Source {
@@ -36,15 +33,26 @@ impl Source {
 
     /// A template, by its path under `templates/`, or `fallback`.
     pub fn template(&self, relative: &str, fallback: &str) -> String {
-        TEMPLATE_DIRS
-            .iter()
-            .find_map(|dir| std::fs::read_to_string(self.root.join(dir).join(relative)).ok())
-            .unwrap_or_else(|| fallback.to_string())
+        self.read(&format!("{TEMPLATES}/{relative}"), fallback)
+    }
+
+    /// Fails when the checkout's engine is one this tool does not work with.
+    pub fn check_supported(&self) -> Result {
+        // The workspace's version is the engine line.
+        let version = self.version_in("Cargo.toml")?;
+        let version = semver::Version::parse(&version)
+            .map_err(|error| format!("{}: version {version}: {error}", self.root.display()))?;
+        supported::check(&version)
     }
 
     /// The ABI line the checkout implements: `bones-engine-messages`' version.
     pub fn abi(&self) -> Result<String> {
-        let path = self.root.join("crates/bones-engine-messages/Cargo.toml");
+        self.version_in("crates/bones-engine-messages/Cargo.toml")
+    }
+
+    /// The first `version = "…"` line of a manifest in the checkout.
+    fn version_in(&self, manifest: &str) -> Result<String> {
+        let path = self.root.join(manifest);
         let manifest = std::fs::read_to_string(&path)
             .map_err(|error| format!("reading {}: {error}", path.display()))?;
         manifest

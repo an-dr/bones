@@ -47,7 +47,7 @@ pub fn source(home: &Path, url: &str, tag: &str) -> Result<PathBuf> {
     Ok(dir)
 }
 
-/// The repository's `v*` tags, oldest first by numeric version.
+/// The repository's `v*` tags.
 pub fn remote_tags() -> Result<Vec<String>> {
     let url = repository::url();
     let output = Command::new("git")
@@ -60,15 +60,13 @@ pub fn remote_tags() -> Result<Vec<String>> {
             String::from_utf8_lossy(&output.stderr).trim()
         ));
     }
-    let mut tags: Vec<String> = String::from_utf8_lossy(&output.stdout)
+    Ok(String::from_utf8_lossy(&output.stdout)
         .lines()
         .filter_map(|line| {
             line.split_once("refs/tags/")
                 .map(|(_, tag)| tag.to_string())
         })
-        .collect();
-    tags.sort_by_key(|tag| version_key(tag));
-    Ok(tags)
+        .collect())
 }
 
 fn check_tag(tag: &str) -> Result {
@@ -83,13 +81,6 @@ fn check_tag(tag: &str) -> Result {
     } else {
         Err(format!("{tag:?} is not a tag name"))
     }
-}
-
-fn version_key(tag: &str) -> Vec<u64> {
-    tag.trim_start_matches('v')
-        .split(['.', '-'])
-        .map_while(|part| part.parse().ok())
-        .collect()
 }
 
 #[cfg(test)]

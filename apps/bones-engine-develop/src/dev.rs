@@ -18,9 +18,6 @@ const POLL: Duration = Duration::from_millis(300);
 pub fn run(args: &[String]) -> Result {
     let port = parse(args)?;
     let project = Project::find()?;
-    if !project.has_app() {
-        return Err("this stock-engine project has no app/ package; follow docs/user-guide/tools/migrate-to-app-executables.md".into());
-    }
     project.build()?;
     let mut child = start(&project, &port, Output::Terminal, Window::Visible)?;
     let client = DevtoolsClient {
@@ -119,9 +116,6 @@ pub enum Window {
 
 /// Starts the product application with its devtools channel open.
 pub fn start(project: &Project, port: &str, output: Output, window: Window) -> Result<Child> {
-    if !project.has_app() {
-        return Err("this stock-engine project has no app/ package; follow docs/user-guide/tools/migrate-to-app-executables.md".into());
-    }
     ensure_port_free(port)?;
     let mut command = Command::new("cargo");
     command

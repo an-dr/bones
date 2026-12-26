@@ -4,7 +4,7 @@
 Install the tools of this release, then follow the [bones-develop manual]({manual}):
 
 ```sh
-cargo install --git https://github.com/an-dr/bones --tag {tag} bones-develop
+cargo install --git https://github.com/an-dr/bones --tag {tag} bones-engine-develop
 bones-develop new my-game   # a project pinned to {tag}
 ```
 

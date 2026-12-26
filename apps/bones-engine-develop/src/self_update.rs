@@ -41,7 +41,7 @@ fn install_args<'a>(url: &'a str, tag: Option<&'a str>) -> Vec<&'a str> {
     if let Some(tag) = tag {
         args.extend(["--tag", tag]);
     }
-    args.push("bones-develop");
+    args.push("bones-engine-develop");
     args
 }
 

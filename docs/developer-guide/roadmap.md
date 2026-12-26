@@ -63,9 +63,9 @@ Not published: `xtask`, the examples, and the guide crates.
 
 - The app's `Cargo.toml` decides the engine version. The tool reads it and never overrides it.
 - [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags.
-- [ ] Make `new` and `add` choose the newest supported engine, and a pre-release when there is no stable one. They choose the newest stable tag today, which is 6.3.0.
+- [x] Make `new` and `add` choose the newest supported engine, and a pre-release when there is no stable one.
 - [ ] Use the built-in templates for the tool's own version; download sources only for an older one.
-- [ ] Support engine 7.0 and newer only. For an older project every command stops and links to the repository; `doctor` reports it.
+- [x] Support engine 7.0 and newer only. For an older project every command stops and links to the repository; `doctor` reports it.
 - [ ] Make `self-update` run `cargo install bones-engine-develop`.
 - [ ] Decide whether `--submodule` stays for offline work or goes. `--bones-path` stays.
 - [ ] Write a one-line install script for PowerShell and for sh: check for Rust and the other prerequisites, run `cargo install`, then `doctor`. It explains what is missing and installs no system software itself.

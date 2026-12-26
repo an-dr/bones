@@ -53,6 +53,24 @@ fn the_engine_tag_comes_from_the_checks_manifest_not_the_abi_pin() {
 }
 
 #[test]
+fn a_project_on_an_older_engine_is_refused() {
+    let root = scratch("older-engine");
+    let project = Project::find_from(&root).unwrap();
+    let app = |dependency: &str| {
+        let manifest = format!("[package]\nname = \"pong-game-app\"\n\n{dependency}\n");
+        std::fs::write(root.join("app/Cargo.toml"), manifest).unwrap();
+        project.check_supported()
+    };
+    assert_eq!(
+        app("bones-engine = { git = \"x\", tag = \"v7.0.0-pre.1\" }"),
+        Ok(())
+    );
+    assert!(app("bones-engine = { git = \"x\", tag = \"v6.3.0\" }").is_err());
+    assert!(app("bones-kernel = { path = \"../bones/crates/bones-kernel\" }").is_err());
+    std::fs::remove_dir_all(root).ok();
+}
+
+#[test]
 fn a_native_only_project_needs_no_extension_package() {
     let root = scratch("native-only");
     std::fs::remove_dir_all(root.join("extension")).unwrap();

@@ -10,7 +10,7 @@ use crate::Result;
 
 pub fn run() -> Result {
     let mut problems = 0;
-    let project = Project::find().ok();
+    let project = Project::locate().ok();
     let mut report = |ok: bool, what: &str, fix: &str| match ok {
         true => println!("ok    {what}"),
         false => {
@@ -44,6 +44,12 @@ pub fn run() -> Result {
             "      project {} at {}",
             project.name,
             project.root.display()
+        );
+        let supported = project.check_supported();
+        report(
+            supported.is_ok(),
+            "an engine this bones-develop works with",
+            &supported.err().unwrap_or_default(),
         );
         match (project.engine_checkout(), project.pinned_engine()) {
             (Some(checkout), _) => println!(

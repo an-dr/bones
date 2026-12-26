@@ -23,6 +23,7 @@ mod self_update;
 mod source;
 mod sources;
 mod submodule;
+mod supported;
 mod upgrade;
 mod versions;
 
@@ -37,7 +38,7 @@ usage: bones-develop <command>
 commands:
   new <name> [--kind app|game|egui|web|embed] [--tag <tag>] [--submodule [<path>] | --bones-path <checkout>]
                  write a project that builds and passes its checks, pinned to the newest
-                 v* tag unless told otherwise; --submodule vendors bones at that tag (./bones)
+                 release unless told otherwise; --submodule vendors bones at that tag (./bones)
   add [--tag <tag>] [--submodule [<path>]]
                  make the program in this crate an embedder: bones-engine pinned to a tag
   doctor         check this machine and project, and say how to fix what is missing
@@ -78,7 +79,7 @@ fn main() -> ExitCode {
         Some("screenshot") => screenshot::run(rest),
         Some("mcp") => mcp::run(),
         Some("--version") => {
-            println!("bones-develop {} (ABI {})", versions::ENGINE, versions::ABI);
+            println!("bones-develop {} (ABI {})", versions::TOOL, versions::ABI);
             Ok(())
         }
         _ => {
