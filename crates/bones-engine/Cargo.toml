@@ -87,28 +87,27 @@ test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 [dependencies]
 bones-engine-kernel-infra.workspace = true
 bones-engine-messages.workspace = true
-anyhow = "1"
-bones-engine-module-renderer = { workspace = true, optional = true }
-bones-engine-module-ui = { workspace = true, optional = true }
-bones-engine-module-web = { workspace = true, features = ["wry-backend"], optional = true }
-bones-engine-module-os = { workspace = true, optional = true }
-bones-engine-module-audio = { workspace = true, optional = true }
 bones-engine-module-game-engine = { workspace = true, optional = true }
-bones-engine-module-single-instance = { workspace = true, optional = true }
-bones-engine-module-install = { workspace = true, optional = true }
-bones-engine-lib-ai = { workspace = true, optional = true }
 bones-engine-module-ai = { workspace = true, optional = true }
-bones-engine-module-window-manager = { workspace = true, optional = true }
+bones-engine-module-audio = { workspace = true, optional = true }
 bones-engine-module-devtools = { workspace = true, optional = true }
-bones-engine-module-wasm = { workspace = true, optional = true }
+bones-engine-module-install = { workspace = true, optional = true }
 bones-engine-module-lua = { workspace = true, optional = true }
-# Finds the user's folders and shells (`launch`).
+bones-engine-module-os = { workspace = true, optional = true }
+bones-engine-module-renderer = { workspace = true, optional = true }
+bones-engine-module-single-instance = { workspace = true, optional = true }
+bones-engine-module-ui = { workspace = true, optional = true }
+bones-engine-module-wasm = { workspace = true, optional = true }
+bones-engine-module-web = { workspace = true, features = ["wry-backend"], optional = true }
+bones-engine-module-window-manager = { workspace = true, optional = true }
+bones-engine-lib-ai = { workspace = true, optional = true }
+anyhow = "1"
+# The user's folders, and the desktop settings the native look reads (ADR-049).
 dirs = { version = "6.0.0", optional = true }
 notify = { version = "8.2", optional = true }
-# Decodes the tray icon, and a screenshot whose pixels a test reads.
 png = { version = "0.18", optional = true }
 sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
-# SDL's tray handles are main-thread only, and a module must be `Send`.
+# SDL's handles are main-thread only, and a module must be `Send`.
 send_wrapper = { version = "0.6.0", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }

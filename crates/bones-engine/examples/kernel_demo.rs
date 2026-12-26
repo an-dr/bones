@@ -1,6 +1,6 @@
 //! A tick loop over native test endpoints, showing topic routing and FIFO
 //! delivery order (ADR-009).
-//! Run with: cargo run -p runner --example kernel_demo
+//! Run with: cargo run -p bones-engine --example kernel_demo
 
 use bones_engine::bus::{Bus, Envelope, Handler};
 use bones_engine::logging::Logger;
