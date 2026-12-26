@@ -19,7 +19,7 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                       |
 | A message's fields and their encoding                                             | [wit/wire-format.json](../../wit/README.md), rendered as `docs/wire-format.md`                    |
-| The API of a library a product depends on directly                                | that crate's README: `bones-kernel`, `bones-messages`, `bones-test`, `bones-execs`, `bones-build` |
+| The API of a library a product depends on directly                                | that crate's README: `bones-engine`, `bones-engine-messages`, `bones-engine-test`, `bones-engine-execs`, `bones-engine-build` |
 | What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                |
 | What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                  |
 | What the parts are and where the boundaries fall                                  | [architecture/](architecture/index.md)                                                            |
@@ -27,7 +27,7 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 | Why a lasting architectural choice was made                                       | an [ADR](adr/index.md)                                                                            |
 | Why one piece of code is written the way it is                                    | a doc comment beside it                                                                           |
 
-A module reached through `bones-kernel`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page shows its fields, defaults, and topics, and the crate README links to it.
+A module reached through `bones-engine`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page shows its fields, defaults, and topics, and the crate README links to it.
 
 ## Written by hand or generated
 
@@ -90,14 +90,14 @@ docs/user-guide/game-engine/
 
 The one exception is the repository's root `README.md`, whose images are in `docs/README/` so the root stays clean. There is no shared media folder: an image that two pages show belongs to one of them, and the other links to that page.
 
-Capture images from the running engine (`bones-develop screenshot`, or `bones-test`'s rendered `App`), so they can be taken again when the look changes.
+Capture images from the running engine (`bones-develop screenshot`, or `bones-engine-test`'s rendered `App`), so they can be taken again when the look changes.
 
 ## Checks
 
 - Every relative link resolves, and every image sits beside the page that shows it.
 - Markdown follows one paragraph per line, sentence-case headings, and fenced code with a language.
 - A change users can see updates its user guide page in the same change.
-- The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-kernel` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
+- The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-engine` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
 - CI warns when commits change user-facing code — the kernel and its modules, the message types, the test harness, `bones-develop`, the wire format — but no user guide page (`cargo xtask check-docs <range>`). It is a warning because a refactor changes code without changing what users do.
 - `cargo xtask guide` refills the generated blocks; the workspace tests fail while one is stale. `cargo xtask test` builds the snippet crates, so a code block that stops compiling fails it.
 - `cargo xtask plugin-docs` regenerates the `bones-user` plugin's copy of the user guide, one reference per topic. The workspace tests fail while a copy is stale or a guide page belongs to no topic in `xtask/src/plugin_docs.rs`.

@@ -1,8 +1,8 @@
 use std::cell::Cell;
 
-use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 thread_local! {
     static COUNTER: Cell<u32> = const { Cell::new(0) };
@@ -56,4 +56,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

@@ -10,7 +10,7 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 2. Checks formatting with `cargo fmt --all`.
 3. Runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 4. Runs the tests **twice**, with default features and with `--all-features`. Only the second compiles and exercises the optional wry web panels.
-5. Tests `bones-kernel` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).
+5. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).
 6. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
 7. Builds the documentation with warnings denied.
 

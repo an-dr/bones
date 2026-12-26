@@ -1,10 +1,10 @@
 //! docs/user-guide/game-engine/states.md
 
-use bones_messages::guest::bus;
+use bones_engine_messages::guest::bus;
 
 fn flow() {
     // guide: flow
-    use bones_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+    use bones_engine_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
     bus::publish(&Reset {
         pauses: PAUSE_WORLD,

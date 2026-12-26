@@ -2,7 +2,7 @@
 
 Levels written as data. An area is a folder holding `area.json`, a Tiled map, sprites, and sounds; the area module reads it and builds the world: the map, the entities and their behaviours, the camera, the music, the doors, the pickups. It also keeps what must outlive a level: saved flags and save slots.
 
-**Kernel feature:** `area` (`area-scripts` for Lua scripts) · **Builder:** `GameEngine::new().areas(Areas::new("areas"))` · **Example:** [`platformer`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json), [`slots.rs`](../../../crates/bones-kernel/examples/slots.rs)
+**Kernel feature:** `area` (`area-scripts` for Lua scripts) · **Builder:** `GameEngine::new().areas(Areas::new("areas"))` · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
 
 ## The idea
 
@@ -25,10 +25,10 @@ Your code talks to a loaded area through a small, versioned API of messages: it 
 
 ## Try it
 
-The platformer example's `hills` area is complete and short. Run it, then open [`hills/area.json`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json) beside it:
+The platformer example's `hills` area is complete and short. Run it, then open [`hills/area.json`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json) beside it:
 
 ```sh
-cargo run -p bones-kernel --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features area,game-input,devtools
 ```
 
 Now make a change and see it. Add a second hill by placing the existing prefab again in `entities`:
@@ -139,7 +139,7 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 <!-- generated: snippet examples/guide/guest/src/area.rs#slots -->
 
 ```rust
-use bones_messages::area::{LoadSlot, SaveSlot};
+use bones_engine_messages::area::{LoadSlot, SaveSlot};
 
 bus::publish(&SaveSlot {
     slot: 1,
@@ -150,7 +150,7 @@ bus::publish(&LoadSlot { slot: 1 });
 
 <!-- /generated -->
 
-`area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a two-slot menu in about a hundred lines.
+`area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a two-slot menu in about a hundred lines.
 
 Only the components a prefab lists are saved: the rest is tuning that lives in `area.json`, and saving it would freeze old numbers into every save.
 
@@ -464,4 +464,4 @@ A direct send to `area` answers the areas as a JSON list of `{name, title, descr
 ## Go deeper
 
 - Decisions: [ADR-058](../../developer-guide/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (prefab composition), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (save slots).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/area/README.md) — working on the area module, and its sprite-sheet reader.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/area/README.md) — working on the area module, and its sprite-sheet reader.

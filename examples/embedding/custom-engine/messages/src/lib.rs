@@ -9,7 +9,7 @@
 //! Two things make it work, and both are deliberate properties of the engine
 //! rather than luck:
 //!
-//! - `bones-messages` has **no dependencies**, so it compiles for the native
+//! - `bones-engine-messages` has **no dependencies**, so it compiles for the native
 //!   host and for `wasm32-wasip2`. This crate depends on it for the codec and
 //!   inherits that, which is why the same types can be linked into a native
 //!   module and into a WASM guest.
@@ -21,7 +21,7 @@
 //! A guest in another language would reimplement these two types from that
 //! document. Nothing here is Rust-only except the convenience.
 
-use bones_messages::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
+use bones_engine_messages::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 
 /// The bus endpoint the native module registers under, and the target of the
 /// direct `send` that carries [`FactsRequest`].

@@ -2,20 +2,20 @@
 
 Test a built extension in an ordinary `cargo test`, without a window: load the real `.wasm`, send it input, step frames, and check what it published, down to the draw commands of each frame. When the pixels matter, take a screenshot from an offscreen window.
 
-**Crate:** [`bones-test`](../../../crates/bones-test/README.md) · **Example:** the `checks/` crate of any `bones-develop new --kind game` project
+**Crate:** [`bones-engine-test`](../../../crates/bones-engine-test/README.md) · **Example:** the `checks/` crate of any `bones-develop new --kind game` project
 
 ## The idea
 
 An extension never draws pixels or touches the machine: everything it does is a message. So a test that records its messages sees everything it did, and its picture is plain data that a test compares as text.
 
-`bones-test` runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog, budgets, and permissions. Frames step at a fixed 1/60 s, so every run sees the same thing.
+`bones-engine-test` runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog, budgets, and permissions. Frames step at a fixed 1/60 s, so every run sees the same thing.
 
 An extension and its tests live in two crates side by side, because one crate cannot be both a `wasm32-wasip2` library and a native test:
 
 ```text
 pong/
 ├── extension/   the cdylib built for wasm32-wasip2
-└── checks/      native tests that depend on bones-test
+└── checks/      native tests that depend on bones-engine-test
 ```
 
 ## Try it
@@ -23,13 +23,13 @@ pong/
 <!-- generated: snippet examples/guide/app/src/testing.rs#test -->
 
 ```rust
-use bones_test::messages::gfx::DrawRect;
-use bones_test::messages::input::KeyDown;
-use bones_test::App;
+use bones_engine_test::messages::gfx::DrawRect;
+use bones_engine_test::messages::input::KeyDown;
+use bones_engine_test::App;
 
 #[test]
 fn the_rectangle_moves_right() {
-    let wasm = bones_test::build("../extension").unwrap(); // cargo build for wasm32-wasip2
+    let wasm = bones_engine_test::build("../extension").unwrap(); // cargo build for wasm32-wasip2
     let mut app = App::load(&wasm).unwrap();
 
     app.step(1);
@@ -73,7 +73,7 @@ Each `App` gets its own empty save folder. To test that state survives a restart
 
 ## Reference
 
-The calls, in the order a test uses them, are listed in [the crate's README](../../../crates/bones-test/README.md#public-shape): `build`, `App::load`, `App::with_kernel`, `send`, `send_raw`, `request`, `step`, `published`, `messages`, `clear`, `frame_text`, `is_running`, `logs`, `Stub`.
+The calls, in the order a test uses them, are listed in [the crate's README](../../../crates/bones-engine-test/README.md#public-shape): `build`, `App::load`, `App::with_kernel`, `send`, `send_raw`, `request`, `step`, `published`, `messages`, `clear`, `frame_text`, `is_running`, `logs`, `Stub`.
 
 ## Limits
 

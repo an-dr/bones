@@ -157,7 +157,7 @@ jobs:
         working-directory: examples/extensions/ts-demo
         run: npm run build
       - name: Through the extension host
-        run: cargo test -p bones-test --test typescript_guest -- --ignored
+        run: cargo test -p bones-engine-test --test typescript_guest -- --ignored
 
   # Build the developer tool bundle and an application-owned executable pair
   # on every supported platform. A release remains source-only.

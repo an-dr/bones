@@ -38,7 +38,7 @@ The application fixes who it is and where its releases come from when it builds 
 <!-- generated: snippet examples/guide/app/src/install.rs#compose -->
 
 ```rust
-use bones_kernel::install::{AppIdentity, InstallConfig, ReleaseSource};
+use bones_engine::install::{AppIdentity, InstallConfig, ReleaseSource};
 
 const IDENTITY: AppIdentity = AppIdentity {
     install_dir_name: ".myapp",           // under the user's home
@@ -65,7 +65,7 @@ Kernel::new()
 
 ### Write the launcher
 
-The launcher is a few lines around `bones_execs::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/app/src/launcher.rs), and build both executables with matching names.
+The launcher is a few lines around `bones_engine_execs::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/app/src/launcher.rs), and build both executables with matching names.
 
 ### Check for and stage an update
 
@@ -74,7 +74,7 @@ Publish `install/request` with an action and your own id; the answer comes back 
 <!-- generated: snippet examples/guide/guest/src/install.rs#request -->
 
 ```rust
-use bones_messages::install::{Action, Request};
+use bones_engine_messages::install::{Action, Request};
 
 bus::publish(&Request {
     request_id: 1,
@@ -147,4 +147,4 @@ The same operations are methods on `InstallModule` for trusted startup code: `in
 
 - [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
 - Decisions: [ADR-033](../../developer-guide/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-054](../../developer-guide/adr/ADR-054-installation-is-one-optional-module.md).
-- [The crate](../../../crates/bones-kernel/bones-module-install/README.md) — working on the module.
+- [The crate](../../../crates/bones-engine/bones-engine-module-install/README.md) — working on the module.

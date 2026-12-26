@@ -2,7 +2,7 @@
 
 What entities *do*. A **behaviour** is a small piece of logic that runs for one entity every frame — chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name; the built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own register the same way.
 
-**Kernel feature:** `gameplay` · **Builder:** `GameEngine::new().gameplay()`, or `.areas(...)`, which adds it · **Example:** [`platformer`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json)
+**Kernel feature:** `gameplay` · **Builder:** `GameEngine::new().gameplay()`, or `.areas(...)`, which adds it · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json)
 
 ## The idea
 
@@ -41,7 +41,7 @@ Enemies go for **targets**: entities your game declares with `gameplay/target`, 
 
 ## Try it
 
-Make a coin that fades in once and then bobs forever, with no code. In the platformer's [`hills/area.json`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json), add a prefab:
+Make a coin that fades in once and then bobs forever, with no code. In the platformer's [`hills/area.json`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json), add a prefab:
 
 ```json
 "coin": {
@@ -58,7 +58,7 @@ Make a coin that fades in once and then bobs forever, with no code. In the platf
 and place it in `entities`: `{"prefab": "coin", "at": [140, 110]}`. Run the example:
 
 ```sh
-cargo run -p bones-kernel --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features area,game-input,devtools
 ```
 
 The coin above the ledge fades in over half a second, then floats up and down. Two tween entries ran side by side; `yoyo` made every second pass run backwards. Now add `"timer": {"name": "sparkle", "after": 2, "repeat": true}` to its components: every two seconds it announces `timer.sparkle` on `game/event`, ready for your code or a state machine to react.
@@ -136,7 +136,7 @@ A behaviour is a Rust type that implements `Behaviour`. This one, from a real ga
 <!-- generated: snippet examples/guide/app/src/gameplay.rs#dash -->
 
 ```rust
-use bones_kernel::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
+use bones_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
 pub struct Dash {
@@ -327,4 +327,4 @@ A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, hea
 ## Go deeper
 
 - Decisions: [ADR-057](../../developer-guide/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (the behaviour contract), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (state machines and tweens), [ADR-063](../../developer-guide/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md) (the character controller).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.

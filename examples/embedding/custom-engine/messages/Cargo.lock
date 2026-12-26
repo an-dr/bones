@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "bones-messages"
+name = "bones-engine-messages"
 version = "3.0.0"
 
 [[package]]
 name = "host-facts-messages"
 version = "0.0.0"
 dependencies = [
- "bones-messages",
+ "bones-engine-messages",
 ]

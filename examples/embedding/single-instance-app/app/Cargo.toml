@@ -7,6 +7,6 @@ edition = "2021"
 publish = false
 
 # One dependency: the claim, the handoff and the module all arrive through
-# `bones-kernel`'s `instance` feature.
+# `bones-engine`'s `instance` feature.
 [dependencies]
-bones-kernel = { path = "../../../../crates/bones-kernel", features = ["instance"] }
+bones-engine = { path = "../../../../crates/bones-engine", features = ["instance"] }

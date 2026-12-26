@@ -1,6 +1,6 @@
 ---
 name: bones
-description: Build, run, test, and debug an application or a game on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-kernel, or the user mentions bones, bones-develop, or the bones game engine.
+description: Build, run, test, and debug an application or a game on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-engine, or the user mentions bones, bones-develop, or the bones game engine.
 ---
 
 # bones
@@ -16,8 +16,8 @@ The references hold the bones user guide, split by topic. Read the one your task
 | The model: application, kernel, modules, bus, frame; the words; `bones-develop`                                                               | [references/start.md](references/start.md)             |
 | Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md)                 |
 | A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector        | [references/game-engine.md](references/game-engine.md) |
-| A WASM extension or a Lua guest, permissions, the `bones-messages` library                                                                    | [references/extensions.md](references/extensions.md)   |
-| Headless checks with `bones-test`, and the devtools routes                                                                                    | [references/testing.md](references/testing.md)         |
+| A WASM extension or a Lua guest, permissions, the `bones-engine-messages` library                                                                    | [references/extensions.md](references/extensions.md)   |
+| Headless checks with `bones-engine-test`, and the devtools routes                                                                                    | [references/testing.md](references/testing.md)         |
 | Teaching the users' AI agents to work with the product                                                                                        | [references/ai.md](references/ai.md)                   |
 | Every core topic's fields and encoding                                                                                                        | [references/wire-format.md](references/wire-format.md) |
 
@@ -35,7 +35,7 @@ For native behavior, edit `app/src/app.rs` and add a focused check in the app pa
 
 1. Look up the messages you need with the MCP `topics` tool, or in `wit/wire-format.json`. Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
-3. Add or extend a check in `checks/tests/` with `bones_test::App`:
+3. Add or extend a check in `checks/tests/` with `bones_engine_test::App`:
    - `app.send(&message).step(frames)` drives it;
    - `app.published::<T>()` and `app.frame_text()` show what it did;
    - `app.logs()` holds the engine's diagnostics.
@@ -56,7 +56,7 @@ Compose `.game_engine(GameEngine::new()...)` in `app/src/app.rs`, adding only th
 
 Every frame the interface should show, publish one `ui/spec`: a `Root` (`Window` for a floating panel, `Screen` for the whole window with `Panel` containers) over a tree of `Node`s. Never draw widgets yourself.
 
-- Widgets are `bones_messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
+- Widgets are `bones_engine_messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
 - Events come back as `ui/clicked`, `ui/changed`, `ui/selected`, `ui/toggled`, `ui/value`, `ui/submitted`, `ui/dropped`, `ui/appeared`, `ui/reached-end`, and `ui/key`, each naming the widget id you gave.
 - Long lists: a `Scroll` with an id reports `ui/reached-end` to load more; a `Gallery` of `Tile`s draws only what is on screen, and each tile reports `ui/appeared` once, the moment to load its image.
 - Pages: a `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`; bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
@@ -91,7 +91,7 @@ Without MCP, `bones-develop dev` runs the same engine with the devtools channel 
 
 - `bones-develop screenshot --press Space --frames 60 --out shot.png` saves a frame with no window on screen. Open the PNG to judge a layout, or commit it as a documentation image.
 - Web panels are child windows, so only a window capture shows them: `bones-develop screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"` on an engine `launch`ed without `offscreen`.
-- In a check, enable `bones-test`'s `render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
+- In a check, enable `bones-engine-test`'s `render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
 
 ## When something is wrong
 

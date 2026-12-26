@@ -5,7 +5,7 @@ Working code you can build and run. Each proves one engine capability end to end
 Two groups show guest behavior and native application composition:
 
 - [extensions/](extensions/) — WASM components loaded by a repository example host.
-- [embedding/](embedding/) — applications that link `bones-kernel` and choose their own modules.
+- [embedding/](embedding/) — applications that link `bones-engine` and choose their own modules.
 
 The user guide's own code blocks are compiled in [guide/](guide/README.md).
 
@@ -51,7 +51,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 Build it with `cargo build --target wasm32-wasip2 --release` (after `rustup target add wasm32-wasip2` once), and copy `target/wasm32-wasip2/release/my_extension.wasm` into the application's configured extension folder. The file's stem is the extension's bus name, so choose one no native module uses.

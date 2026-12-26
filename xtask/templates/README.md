@@ -19,6 +19,6 @@ The new project owns an editable app executable and a launcher. `bones-develop b
 - `wit/` — WIT package, wire format, and conformance vectors for WASM guests in any language.
 - `LICENSE` and `THIRD-PARTY-NOTICES.txt` — licences for this tool bundle.
 
-Rust WASM guests use `bones-messages` with its `guest` feature. A product can also compose Lua guests or native modules in `app/src/app.rs`.
+Rust WASM guests use `bones-engine-messages` with its `guest` feature. A product can also compose Lua guests or native modules in `app/src/app.rs`.
 
 Source: https://github.com/an-dr/bones

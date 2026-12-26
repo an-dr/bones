@@ -95,4 +95,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why the inspector is an opt-in part that costs a release build nothing.
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/inspector/README.md) — working on the inspector.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/inspector/README.md) — working on the inspector.

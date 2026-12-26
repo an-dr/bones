@@ -29,7 +29,7 @@ Ask for a file from a Rust extension, then pick its reply out of the broadcast:
 <!-- generated: snippet examples/guide/guest/src/os.rs#ask -->
 
 ```rust
-use bones_messages::os::{Action, Reply, Request};
+use bones_engine_messages::os::{Action, Reply, Request};
 
 bus::subscribe::<Reply>();
 bus::publish(&Request {
@@ -102,4 +102,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 - [Design: desktop capabilities](../../developer-guide/design/os.md) — correlation, outstanding work, the backend seam.
 - Decisions: [ADR-034](../../developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
-- [The crate](../../../crates/bones-kernel/bones-module-os/README.md) — working on the module.
+- [The crate](../../../crates/bones-engine/bones-engine-module-os/README.md) — working on the module.

@@ -19,7 +19,7 @@ Open an area out of black, and throw sparks where an enemy fell:
 <!-- generated: snippet examples/guide/guest/src/effects.rs#built-in -->
 
 ```rust
-use bones_messages::effects::{Fade, Particles};
+use bones_engine_messages::effects::{Fade, Particles};
 
 // Black at once, then fade it out over half a second.
 bus::publish(&Fade {
@@ -65,8 +65,8 @@ An effect implements `Effect`: `start` reads its parameters, `tick` advances it 
 <!-- generated: snippet examples/guide/app/src/effects.rs#flash -->
 
 ```rust
-use bones_kernel::effects::{DrawList, Effect};
-use bones_kernel::messages::gfx::DrawRect;
+use bones_engine::effects::{DrawList, Effect};
+use bones_engine::messages::gfx::DrawRect;
 
 #[derive(Default)]
 pub struct Flash {
@@ -121,7 +121,7 @@ let engine = GameEngine::new()
 <!-- generated: snippet examples/guide/guest/src/effects.rs#play -->
 
 ```rust
-use bones_messages::effects::Play;
+use bones_engine_messages::effects::Play;
 
 bus::publish(&Play {
     name: "flash",
@@ -172,4 +172,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (fades and particles), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (registered effects).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/effects/README.md) — working on effects.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/effects/README.md) — working on effects.

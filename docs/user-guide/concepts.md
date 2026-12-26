@@ -4,14 +4,14 @@ The handful of ideas every other page of this guide relies on. Read this once; i
 
 ## Your application owns the program
 
-bones is not a program you configure. It is a library, `bones-kernel`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
+bones is not a program you configure. It is a library, `bones-engine`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
 
 <!-- generated: snippet examples/guide/app/src/concepts.rs#main -->
 
 ```rust
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn main() -> bones_kernel::Result<()> {
+fn main() -> bones_engine::Result<()> {
     Kernel::new()
         .window("My app", 800, 600) // a window, with the renderer that draws into it
         .ui() // the widget layer
@@ -28,7 +28,7 @@ fn main() -> bones_kernel::Result<()> {
 The kernel is two layers:
 
 - **Infrastructure** that is always there: the message bus, the window and input platform, logging, saved state, and the frame loop.
-- **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-kernel` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
+- **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-engine` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
 
 You can write modules of your own: a type that implements `Module` joins the kernel exactly like a built-in one, through `.module(...)`.
 
@@ -51,7 +51,7 @@ A message has two shapes:
 
 What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
 
-Messages the engine defines are **typed**: the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+Messages the engine defines are **typed**: the types are in the `bones-engine-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
 
 The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
 
@@ -79,8 +79,8 @@ bones has two public surfaces and versions them separately:
 
 | Line       | Tags             | Covers                                                                          |
 | ---------- | ---------------- | ------------------------------------------------------------------------------- |
-| **engine** | `v<version>`     | `bones-kernel` and the tools: what your application links                       |
-| **ABI**    | `abi-v<version>` | `bones-messages` and the extension contract: what an extension is built against |
+| **engine** | `v<version>`     | `bones-engine` and the tools: what your application links                       |
+| **ABI**    | `abi-v<version>` | `bones-engine-messages` and the extension contract: what an extension is built against |
 
 An engine upgrade does not break your extensions unless the ABI line moved too.
 

@@ -80,4 +80,4 @@ The recording keeps the last 500 envelopes; the frame tick is kept once a second
 ## Go deeper
 
 - [bones-develop](bones-develop.md) — `dev`, `screenshot`, and `mcp` use this channel.
-- [The crate](../../../crates/bones-kernel/bones-module-devtools/README.md) — how screenshots are captured on each platform, and working on the module.
+- [The crate](../../../crates/bones-engine/bones-engine-module-devtools/README.md) — how screenshots are captured on each platform, and working on the module.

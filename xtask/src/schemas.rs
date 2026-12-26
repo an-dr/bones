@@ -10,8 +10,8 @@ use crate::Result;
 
 /// The crates that own a schema, and the file each writes.
 pub const SCHEMAS: [(&str, &str); 2] = [
-    ("bones-game-engine-area", "schemas/area.schema.json"),
-    ("bones-game-engine-ui", "schemas/game-ui.schema.json"),
+    ("bones-engine-game-area", "schemas/area.schema.json"),
+    ("bones-engine-game-ui", "schemas/game-ui.schema.json"),
 ];
 
 pub fn run(args: &[String]) -> Result {

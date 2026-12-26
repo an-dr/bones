@@ -1,15 +1,15 @@
 //! docs/user-guide/game-engine/game-ui.md
 
-use bones_messages::game_ui::{Set, Value};
-use bones_messages::guest::bus;
-use bones_messages::DecodeMessage;
+use bones_engine_messages::game_ui::{Set, Value};
+use bones_engine_messages::guest::bus;
+use bones_engine_messages::DecodeMessage;
 
 const MY_NAME: &str = "session";
 const PAUSE: &str = r#"{"root": {"type": "button", "text": "Resume", "action": "resume"}}"#;
 
 fn show(payload: &[u8]) {
     // guide: show
-    use bones_messages::game_ui::{Action, Set, Show, Value};
+    use bones_engine_messages::game_ui::{Action, Set, Show, Value};
 
     bus::subscribe::<Action>();
     bus::publish(&Show {

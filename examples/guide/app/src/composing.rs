@@ -1,10 +1,10 @@
 //! docs/user-guide/app/composing.md
 
-use bones_kernel::logging::Logger;
-use bones_kernel::tray::Tray;
-use bones_kernel::Kernel;
+use bones_engine::logging::Logger;
+use bones_engine::tray::Tray;
+use bones_engine::Kernel;
 
-fn notes(logger: Logger, icon: Vec<u8>) -> bones_kernel::Result<()> {
+fn notes(logger: Logger, icon: Vec<u8>) -> bones_engine::Result<()> {
     // guide: chain
     Kernel::new()
         .window("Notes", 900, 600) // a window and the renderer that draws into it
@@ -18,8 +18,8 @@ fn notes(logger: Logger, icon: Vec<u8>) -> bones_kernel::Result<()> {
 
 mod hello {
     // guide: hello
-    fn main() -> bones_kernel::Result<()> {
-        bones_kernel::Kernel::new()
+    fn main() -> bones_engine::Result<()> {
+        bones_engine::Kernel::new()
             .window("Hello", 800, 600)
             .ui()
             .run()
@@ -31,10 +31,10 @@ mod module {
     const MENU: &str = r#"{"root": {"type": "button", "text": "Close", "action": "close"}}"#;
 
     // guide: module
-    use bones_kernel::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-    use bones_kernel::messages::actions::Pressed;
-    use bones_kernel::messages::game_ui::Show;
-    use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
+    use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+    use bones_engine::messages::actions::Pressed;
+    use bones_engine::messages::game_ui::Show;
+    use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 
     const NAME: &str = "menu";
 
@@ -82,7 +82,7 @@ mod module {
     }
     // guide: end
 
-    fn register() -> bones_kernel::Kernel {
-        bones_kernel::Kernel::new().module(Menu::default())
+    fn register() -> bones_engine::Kernel {
+        bones_engine::Kernel::new().module(Menu::default())
     }
 }

@@ -39,8 +39,8 @@ Press H to outline every collider. The heart of it is one spawn and a velocity e
 <!-- generated: snippet examples/guide/guest/src/game_core.rs#spawn -->
 
 ```rust
-use bones_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
-use bones_messages::guest::bus;
+use bones_engine_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
+use bones_engine_messages::guest::bus;
 
 // A 32 x 32 red box that physics pushes around.
 bus::publish(&EntityOpMessage(EntityOp::Spawn {
@@ -195,4 +195,4 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 
 - [Design: game core](../../developer-guide/design/game-core.md) — what it guarantees, multi-world physics, pausing.
 - Decisions: [ADR-019](../../developer-guide/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-021](../../developer-guide/adr/ADR-021-physics-backend-abstraction-split-rapier2d-out-of-game-core-add-a-retro-backend.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/core/README.md) — working on game-core.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/core/README.md) — working on game-core.

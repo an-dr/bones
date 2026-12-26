@@ -1,10 +1,10 @@
 use std::cell::{Cell, RefCell};
 
-use bones_messages::guest::bindings::bones::extension::host_api::{
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{
     log, request_exit, send, subscribe, Level,
 };
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::web::{
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::web::{
     ClosePanel, Command, OpenPanel, PageMessage, PanelClosed, PanelFailed, PanelOpened,
     PanelSource, SendJson,
 };
@@ -161,4 +161,4 @@ fn send_web(command: Command<'_>) -> bool {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

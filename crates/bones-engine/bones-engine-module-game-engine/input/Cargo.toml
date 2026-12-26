@@ -1,0 +1,13 @@
+[package]
+name = "bones-engine-game-input"
+description = "Input actions: keys, gamepad buttons, and stick directions bound to named actions, with rebinding. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

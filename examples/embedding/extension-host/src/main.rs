@@ -30,10 +30,10 @@ fn main() {
 fn run() -> Result<(), String> {
     let config = Config::load(paths::config_path())?;
 
-    let mut engine = bones_kernel::Kernel::new()
+    let mut engine = bones_engine::Kernel::new()
         .logger(logger())
         .extensions_dir(paths::config_relative(&config.extensions_dir))
-        .extension_budget(bones_kernel::bus::BudgetLimits {
+        .extension_budget(bones_engine::bus::BudgetLimits {
             max_inbound: config.extension_max_inbound,
             max_publishes: config.extension_max_publishes,
         })
@@ -66,22 +66,22 @@ fn run() -> Result<(), String> {
         }
     }
     if config.audio {
-        engine = engine.module(bones_kernel::audio::Audio::new());
+        engine = engine.module(bones_engine::audio::Audio::new());
     }
     if config.game_core {
-        engine = engine.module(bones_kernel::game_core::GameCore::new());
+        engine = engine.module(bones_engine::game_core::GameCore::new());
     }
     // For screenshots where there is no display, or none should be used.
     engine = engine.offscreen_from_env(OFFSCREEN_ENV_VAR);
     // Off unless the variable names a port. When it does, devtools also
     // becomes the extension controller, so its routes can reload extensions.
     engine = engine.devtools_from_env(DEVTOOLS_ENV_VAR);
-    if bones_kernel::devtools::Devtools::requested(DEVTOOLS_ENV_VAR) {
+    if bones_engine::devtools::Devtools::requested(DEVTOOLS_ENV_VAR) {
         engine = engine.extension_controller("devtools");
     }
     for (name, patterns) in config.deny {
         engine =
-            engine.extension_permissions(name, bones_kernel::wasm::Permissions::deny(patterns));
+            engine.extension_permissions(name, bones_engine::wasm::Permissions::deny(patterns));
     }
     if config.persistence_read_only {
         engine = engine.read_only_persistence();
@@ -93,8 +93,8 @@ fn run() -> Result<(), String> {
 /// JSON lines when `BONES_LOG_FORMAT=json`, for a tool to parse; plain text
 /// otherwise. Lines below `BONES_LOG_LEVEL` (default `info`) are dropped,
 /// which keeps the runner's per-tick debug line out of the way.
-fn logger() -> bones_kernel::logging::Logger {
-    use bones_kernel::logging::{JsonSink, Level, LevelFilter, LogSink, Logger, StdoutSink};
+fn logger() -> bones_engine::logging::Logger {
+    use bones_engine::logging::{JsonSink, Level, LevelFilter, LogSink, Logger, StdoutSink};
     use std::sync::Arc;
     let sink: Arc<dyn LogSink> = match std::env::var(LOG_FORMAT_ENV_VAR).as_deref() {
         Ok("json") => Arc::new(JsonSink),

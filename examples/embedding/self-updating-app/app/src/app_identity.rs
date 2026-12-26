@@ -1,4 +1,4 @@
-use bones_kernel::install::AppIdentity;
+use bones_engine::install::AppIdentity;
 
 pub fn app_identity() -> AppIdentity {
     AppIdentity {
