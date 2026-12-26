@@ -1986,7 +1986,7 @@ Published by the os module: the answer to an `os/request`, naming who asked and 
 
 ## `install/*`
 
-Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-054). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
+Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
 
 ### `install/request`
 
@@ -2028,7 +2028,7 @@ Published by the install module: how one request ended, with its id.
 
 ## `ai/*`
 
-Letting the user's AI agents work with the application: installing the instructions it ships (ADR-065). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
+Letting the user's AI agents work with the application: installing the instructions it ships (ADR-069). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
 
 ### `ai/request`
 

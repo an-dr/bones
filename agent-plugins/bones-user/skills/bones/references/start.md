@@ -67,6 +67,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 | [Testing an extension](tools/testing.md)                                  | headless tests of the real `.wasm`, frame snapshots, screenshots |
 | [Devtools](tools/devtools.md)                                             | drive a running application from outside, for checks and agents  |
 | [bones-develop](tools/bones-develop.md)                                   | `dev`, `build`, `screenshot`, `upgrade`, `mcp`                   |
+| [Move from bones 6 to bones 7](tools/migrate-to-7.md)                     | new package names, the launcher package, fewer default features  |
 | [Migrate to application executables](tools/migrate-to-app-executables.md) | move an older stock-engine project to an application             |
 
 ## Work with AI agents
@@ -238,7 +239,7 @@ bones-develop doctor
 
 Install the `wasm32-wasip2` target with `rustup target add wasm32-wasip2` for a WASM starter. A release's notes give the same command with `--tag`. `bones-develop self-update [--tag <tag>]` reinstalls the tool later.
 
-`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual.
+`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual. [Move from bones 6 to bones 7](migrate-to-7.md) brings such a project up to date.
 
 ## Create and run a project
 
@@ -289,16 +290,89 @@ The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends 
 `BONES_REPOSITORY` selects a mirror, fork, or local source repository. A product built with `--submodule` keeps its own source commit and can build offline after its dependencies are cached.
 
 
+# docs/user-guide/tools/migrate-to-7.md
+
+# Move from bones 6 to bones 7
+
+Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Messages, extension files, and saved data keep working, and an extension built for bones 6 loads in bones 7 without a rebuild.
+
+`bones-develop` 1.0 works with bones 7 only, and `bones-develop upgrade` cannot cross this step. Do it by hand once; `upgrade` works again afterwards. A project without an `app/` folder is older still: follow [Migrate to application executables](migrate-to-app-executables.md) instead.
+
+## 1. Make a project to copy from
+
+```sh
+cargo install --git https://github.com/an-dr/bones bones-engine-develop
+bones-develop new reference --kind game   # or app, egui, web: what your project is
+```
+
+Run this outside your project. The result has the dependency lines, with matching engine and ABI tags, and the `launcher/` package used below.
+
+## 2. Change the dependencies
+
+| In bones 6                          | In bones 7                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `bones-kernel`                      | `bones-engine`                                                                           |
+| `bones-messages`                    | `bones-engine-messages`                                                                  |
+| `bones-test`                        | `bones-engine` with `default-features = false, features = ["test"]`, in the tests' crate |
+| `bones-test` with `render`          | the same, with `test-render`                                                             |
+| `bones-build`                       | `bones-engine` with `default-features = false, features = ["build"]`                     |
+| `bones-execs`, `bones-versioning`   | `bones-engine-lib-deployment`                                                            |
+| `bones-ai`                          | `bones-engine-lib-ai`                                                                    |
+| any other, such as `bones-module-*` | `bones-engine` with the module's feature                                                 |
+
+- **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
+- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v3.1…`). Copy both from the reference project.
+- **A submodule** keeps working: check out the engine tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. Bones has no submodules of its own any more.
+
+## 3. Give the launcher its own package
+
+Bones 6 built the launcher as a second program of `app/`. It is now a package, so it carries none of the application's features:
+
+1. Move `app/src/launcher.rs` to `launcher/src/main.rs`.
+2. Copy `launcher/Cargo.toml` from the reference project and put your project's name in it. The package name stays `<name>-launcher`.
+3. Remove both `[[bin]]` sections and the `bones-execs` dependency from `app/Cargo.toml`.
+4. Add `"launcher"` to `members` in the root `Cargo.toml`.
+
+`bones-develop build` builds the two with separate commands. In a build script of your own, do the same.
+
+## 4. Rename in the source
+
+| In bones 6                                              | In bones 7                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| `bones_kernel::`                                        | `bones_engine::`                                               |
+| `bones_messages::`                                      | `bones_engine_messages::`                                      |
+| `bones_test::App`, `bones_test::build`                  | `bones_engine::test::App`, `bones_engine::test::build`         |
+| `bones_test::messages::`                                | `bones_engine::messages::`                                     |
+| `bones_build::`                                         | `bones_engine::build::`                                        |
+| `bones_execs::launcher::`                               | `bones_engine_lib_deployment::launcher::`                      |
+| `bones_ai::`                                            | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine |
+| `InstallModule::new(config).install()`, `.rollback()` … | `Installation::new(config).install()`, `.rollback()` …         |
+
+`Installation`, in `bones_engine::install`, does the work that needs no running kernel. `.install(config)` on the builder is unchanged.
+
+A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
+
+## 5. Check
+
+```sh
+cargo test
+bones-develop doctor
+bones-develop dev
+```
+
+Then run `bones-develop upgrade <tag>` with the tag you pinned: it changes no pin and refreshes `AGENTS.md` and `.mcp.json`.
+
+
 # docs/user-guide/tools/migrate-to-app-executables.md
 
 # Migrate a stock-engine project
 
 Projects created before applications owned their executables have `extension/` and `checks/`, but no `app/`. The current `bones-develop` expects an application package and a launcher package. Migration is manual so it never rewrites product code.
 
-1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate) and the same bones tag or checkout as the existing project.
-2. Copy its `app/` and `launcher/` packages into the existing project. Add `"app"` and `"launcher"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets.
+1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate). It pins the newest bones 7.
+2. Copy its `app/` and `launcher/` packages into the existing project. Add `"app"` and `"launcher"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets, and replace the bones dependencies of the first two with those of the temporary project: `bones-engine-messages` with its `guest` feature, and `bones-engine` with `test`. [Move from bones 6 to bones 7](migrate-to-7.md) lists the renamed paths in their source.
 3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.install(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
 4. In `app/src/main.rs`, set the product's installation identity and release source. The generated default supports local `--install` and `--rollback`, and has no remote release feed.
 5. Run `cargo test`, `bones-develop build`, and `bones-develop dev`. `build` places the app, launcher, and extension in `dist/`; run the app there with `--install` to install that build.
 
-The generated packages are `<name>-app` and `<name>-launcher`. A project whose `app/` package holds both executables moves `app/src/launcher.rs` to `launcher/src/main.rs` and gives it the generated `launcher/Cargo.toml`. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.
+The generated packages are `<name>-app` and `<name>-launcher`. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.

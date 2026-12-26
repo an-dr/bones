@@ -16,8 +16,8 @@ The references hold the bones user guide, split by topic. Read the one your task
 | The model: application, kernel, modules, bus, frame; the words; `bones-develop`                                                               | [references/start.md](references/start.md)             |
 | Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md)                 |
 | A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector        | [references/game-engine.md](references/game-engine.md) |
-| A WASM extension or a Lua guest, permissions, the `bones-engine-messages` library                                                                    | [references/extensions.md](references/extensions.md)   |
-| Headless checks with `bones-engine-test`, and the devtools routes                                                                                    | [references/testing.md](references/testing.md)         |
+| A WASM extension or a Lua guest, permissions, the `bones-engine-messages` library                                                             | [references/extensions.md](references/extensions.md)   |
+| Headless checks with `bones_engine::test`, and the devtools routes                                                                            | [references/testing.md](references/testing.md)         |
 | Teaching the users' AI agents to work with the product                                                                                        | [references/ai.md](references/ai.md)                   |
 | Every core topic's fields and encoding                                                                                                        | [references/wire-format.md](references/wire-format.md) |
 
@@ -26,7 +26,7 @@ Each page in them has the same shape: the idea, a runnable example, task recipes
 ## Start or find the project
 
 - No project yet: `bones-develop new <name>` for a native app, or add `--kind game|egui|web` for a WASM starter, then work inside it.
-- Existing project: `app/` contains the product executable and launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
+- Existing project: `app/` holds the product executable and `launcher/` its launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
 - Toolchain trouble: `bones-develop doctor` names what is missing and the command that fixes it.
 
 ## Change something
@@ -35,7 +35,7 @@ For native behavior, edit `app/src/app.rs` and add a focused check in the app pa
 
 1. Look up the messages you need with the MCP `topics` tool, or in `wit/wire-format.json`. Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
-3. Add or extend a check in `checks/tests/` with `bones_engine_test::App`:
+3. Add or extend a check in `checks/tests/` with `bones_engine::test::App`:
    - `app.send(&message).step(frames)` drives it;
    - `app.published::<T>()` and `app.frame_text()` show what it did;
    - `app.logs()` holds the engine's diagnostics.
@@ -91,14 +91,14 @@ Without MCP, `bones-develop dev` runs the same engine with the devtools channel 
 
 - `bones-develop screenshot --press Space --frames 60 --out shot.png` saves a frame with no window on screen. Open the PNG to judge a layout, or commit it as a documentation image.
 - Web panels are child windows, so only a window capture shows them: `bones-develop screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"` on an engine `launch`ed without `offscreen`.
-- In a check, enable `bones-engine-test`'s `render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
+- In a check, enable `bones-engine`'s `test-render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
 
 ## When something is wrong
 
-| Symptom                         | Look at                                                                                            |
-| ------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                                 |
-| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                               |
-| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                             |
+| Symptom                         | Look at                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                                |
+| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                              |
+| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                            |
 | A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/docs/wire-format.md` |
-| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine              |
+| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine             |
