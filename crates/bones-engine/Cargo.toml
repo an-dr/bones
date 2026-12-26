@@ -7,13 +7,26 @@ license.workspace = true
 repository.workspace = true
 
 [features]
-default = ["presentation", "audio", "game-core"]
+default = ["presentation"]
 presentation = ["bones-engine-kernel-infra/platform", "bones-engine-kernel-infra/presentation", "dep:bones-engine-module-renderer", "dep:bones-engine-module-ui"]
 web = ["presentation", "dep:bones-engine-module-web"]
 # Off by default: it pulls in a TLS stack and native dialogs, which an
 # embedder shipping a headless or game-only build has no use for.
 os = ["dep:bones-engine-module-os"]
 audio = ["dep:bones-engine-module-audio"]
+# All 2D game engine parts plus audio; leaves `area-scripts` opt-in so it
+# does not pull in the Lua host unless requested.
+game = [
+    "game-core",
+    "game-ui",
+    "game-input",
+    "game-effects",
+    "game-states",
+    "game-inspector",
+    "gameplay",
+    "area",
+    "audio",
+]
 # The game engine (ADR-059): the 2D simulation, plus the parts below.
 game-core = ["dep:bones-engine-module-game-engine"]
 # Game screens as data, drawn above the gfx scene; needs a window.

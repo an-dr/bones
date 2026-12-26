@@ -2,7 +2,7 @@
 
 A 2D game engine you compose from parts: a simulation, input actions, behaviours, areas written as data, effects, game screens, a state stack, and an inspector. Most of a game is data — an `area.json` and a key table — and the rest is your code reacting to messages.
 
-**Kernel features:** one per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
+**Kernel features:** `game` (all parts below plus `audio`, without `area-scripts`) or one feature per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
 
 ## The idea
 

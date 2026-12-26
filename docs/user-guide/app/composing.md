@@ -158,14 +158,15 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `audio`                                                                                                                   | sound                                                                      |
 | `os`                                                                                                                      | desktop capabilities for extensions                                        |
 | `wasm`, `lua`                                                                                                             | the extension hosts                                                        |
-| `game-core`, `game-ui`, `gameplay`, `area`, `area-scripts`, `game-input`, `game-effects`, `game-states`, `game-inspector` | the game engine parts                                                      |
+| `game`                                                                                                                    | all 2D game engine parts plus `audio` (leaves `area-scripts` opt-in)       |
+| `game-core`, `game-ui`, `gameplay`, `area`, `area-scripts`, `game-input`, `game-effects`, `game-states`, `game-inspector` | individual game engine parts                                               |
 | `tray`, `window-manager`                                                                                                  | the tray icon; the desktop's windows                                       |
 | `instance`, `install`, `install-download`                                                                                 | single instance; installation and updates                                  |
 | `ai`                                                                                                                      | [AI support](../ai/setup.md) and agents' progress                          |
 | `devtools`                                                                                                                | the local control channel                                                  |
 | `launch`, `watch`, `consent`                                                                                              | libraries: start programs, watch folders, ask the user what a guest may do |
 
-`presentation`, `audio`, and `game-core` are on by default; the rest are off. `--no-default-features` builds a headless kernel.
+Only `presentation` is on by default; the rest are off. `--no-default-features` builds a headless kernel.
 
 ## Go deeper
 

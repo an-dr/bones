@@ -14,6 +14,6 @@ web = ["bones-engine/web"]
 # An example application that hosts extensions: that is its whole job. The
 # extension examples run on it; bones ships no stock executable (ADR-055).
 # devtools: the loopback channel, inert unless BONES_DEVTOOLS_PORT is set.
-bones-engine = { path = "../../../crates/bones-engine", features = ["wasm", "devtools"] }
+bones-engine = { path = "../../../crates/bones-engine", features = ["wasm", "devtools", "audio", "game-core"] }
 serde = { version = "1.0.228", features = ["derive"] }
 toml = "1.1.2"
