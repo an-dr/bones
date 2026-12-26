@@ -1,14 +1,19 @@
 # crates
 
-The crates bones publishes. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/adr/ADR-067-bones-is-published-as-five-crates.md)).
+The crates bones publishes: three main ones and optional libraries. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)).
 
-| Crate                                                                | Holds                                                                                          | Release tag         |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------- |
-| [bones-engine](bones-engine/README.md)                               | The engine: kernel, modules, game engine, and the `build` and `test` features                  | `v*`                |
-| [bones-engine-messages](bones-engine-messages/README.md)             | The contract a guest is written against: WIT, wire format, typed messages, Rust guest bindings | `abi-v*`            |
-| [bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) | The launcher, version folders, and installing and updating an application                      | `lib-deployment-v*` |
-| [bones-engine-lib-ai](bones-engine-lib-ai/README.md)                 | A product's skills in the user's AI tools, and the `bones-ai` command                          | `lib-ai-v*`         |
-| [bones-engine-develop](../apps/bones-engine-develop/README.md)       | The `bones-develop` command, in `apps/`                                                        | `develop-v*`        |
+| Crate                                                          | Holds                                                                                          | Release tag  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------ |
+| [bones-engine](bones-engine/README.md)                         | The engine: kernel, modules, game engine, and the `build` and `test` features                  | `v*`         |
+| [bones-engine-messages](bones-engine-messages/README.md)       | The contract a guest is written against: WIT, wire format, typed messages, Rust guest bindings | `abi-v*`     |
+| [bones-engine-develop](../apps/bones-engine-develop/README.md) | The `bones-develop` command, in `apps/`                                                        | `develop-v*` |
+
+Optional libraries, which work without the engine:
+
+| Library                                                              | Holds                                                                     | Release tag         |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------- |
+| [bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) | The launcher, version folders, and installing and updating an application | `lib-deployment-v*` |
+| [bones-engine-lib-ai](bones-engine-lib-ai/README.md)                 | A product's skills in the user's AI tools, and the `bones-ai` command     | `lib-ai-v*`         |
 
 ## The engine
 

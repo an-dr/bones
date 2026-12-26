@@ -76,17 +76,22 @@ cargo xtask dist --no-archive
 
 The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-packages` lists development packages. [Build instructions](docs/developer-guide/contributing/building.md) and [test gates](docs/developer-guide/contributing/testing.md) cover the repository workflow.
 
-## Five crates
+## Three crates and optional libraries
 
-An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-067](docs/developer-guide/adr/ADR-067-bones-is-published-as-five-crates.md)). Each crate is released on a version line of its own:
+bones is three main crates: the engine, the messages for extensions, and the developer tool. An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-067](docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). Each crate is released on a version line of its own:
 
-| Crate                                                                         | What it is                                                             | Tags                |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------- |
-| [`bones-engine`](crates/bones-engine/README.md)                               | the engine line: kernel, modules, game engine, and the test harness    | `v*`                |
-| [`bones-engine-messages`](crates/bones-engine-messages/README.md)             | the ABI line: the contract of WASM guests, moving only when it changes | `abi-v*`            |
-| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates; works without the engine      | `lib-deployment-v*` |
-| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | AI tool setup and the `bones-ai` command; works without the engine     | `lib-ai-v*`         |
-| [`bones-engine-develop`](apps/bones-engine-develop/README.md)                 | the `bones-develop` command, for engine 7.0 and newer                  | `develop-v*`        |
+| Crate                                                             | What it is                                                             | Tags         |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------ |
+| [`bones-engine`](crates/bones-engine/README.md)                   | the engine line: kernel, modules, game engine, and the test harness    | `v*`         |
+| [`bones-engine-messages`](crates/bones-engine-messages/README.md) | the ABI line: the contract of WASM guests, moving only when it changes | `abi-v*`     |
+| [`bones-engine-develop`](apps/bones-engine-develop/README.md)     | the `bones-develop` command, for engine 7.0 and newer                  | `develop-v*` |
+
+The libraries are optional and work without the engine. The engine's `install` and `ai` features use them:
+
+| Library                                                                       | What it is                               | Tags                |
+| ----------------------------------------------------------------------------- | ---------------------------------------- | ------------------- |
+| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates  | `lib-deployment-v*` |
+| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | AI tool setup and the `bones-ai` command | `lib-ai-v*`         |
 
 An engine upgrade does not break a guest unless the ABI line moved too. A Rust guest depends on:
 

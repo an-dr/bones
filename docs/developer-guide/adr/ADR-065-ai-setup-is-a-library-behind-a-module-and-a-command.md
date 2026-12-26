@@ -1,5 +1,7 @@
 # ADR-065: AI setup is a library behind a module and a command
 
+Superseded by [ADR-069](ADR-069-ai-setup-is-an-optional-library.md).
+
 ## Problem
 
 An application whose users work with AI agents has to place skills in each agent's own folder, register MCP servers in each agent's own configuration, keep copies current, and undo all of it. None of this depends on the product, and every product that writes it alone finds the same traps: an overwritten local edit, a skill left under its old name, a removed file that was the user's.

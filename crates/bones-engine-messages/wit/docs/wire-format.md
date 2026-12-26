@@ -2021,7 +2021,7 @@ Published by the install module: how one request ended, with its id.
 
 ## `ai/*`
 
-Letting the user's AI agents work with the application: installing the instructions it ships (ADR-065). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
+Letting the user's AI agents work with the application: installing the instructions it ships (ADR-069). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
 
 ### `ai/request`
 

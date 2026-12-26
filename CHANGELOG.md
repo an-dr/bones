@@ -1,11 +1,11 @@
 # Changelog
 
-Each published crate has its own version line (ADR-029, ADR-067), so each entry says which one it belongs to:
+bones is three main crates and optional libraries (ADR-067). Each has its own version line, so each entry says which one it belongs to:
 
 - **engine** — `bones-engine`, tagged `v<version>`. What an application links.
 - **ABI** — `bones:extension` and `bones-engine-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
 - **develop** — `bones-engine-develop`, tagged `develop-v<version>`. The `bones-develop` command.
-- **lib-deployment** and **lib-ai** — `bones-engine-lib-deployment` and `bones-engine-lib-ai`, tagged `lib-deployment-v<version>` and `lib-ai-v<version>`. Libraries that work without the engine.
+- **lib-deployment** and **lib-ai** — `bones-engine-lib-deployment` and `bones-engine-lib-ai`, tagged `lib-deployment-v<version>` and `lib-ai-v<version>`. Optional libraries that work without the engine.
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library. Through engine 6.3.0, the engine line covered the developer tool and both libraries as well.
 
@@ -58,7 +58,7 @@ The contract itself is unchanged since 3.0.0: an extension needs no rebuild.
 
 ### Changed
 
-- **`bones-ai` is the crate `bones-engine-lib-ai`, with its own version.** The command stays `bones-ai`.
+- **`bones-ai` is the crate `bones-engine-lib-ai`, an optional library with its own version** (ADR-069). The command stays `bones-ai`.
 
 ## ABI 3.1.0-pre.1 - 2026-12-26
 

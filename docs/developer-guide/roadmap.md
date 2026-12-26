@@ -35,9 +35,9 @@ bones-engine = { version = "7", features = ["web", "install"] }
 
 ### 1. bones on crates.io
 
-#### Five crates
+#### Three main crates and optional libraries
 
-An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](adr/ADR-067-bones-is-published-as-five-crates.md)). The launcher and installation are one library ([ADR-068](adr/ADR-068-deployment-is-a-library.md)).
+An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). The launcher and installation are one library ([ADR-068](adr/ADR-068-deployment-is-a-library.md)), and AI setup another ([ADR-069](adr/ADR-069-ai-setup-is-an-optional-library.md)).
 
 | Crate                         | Version line  | First version | For                                                                                |
 | ----------------------------- | ------------- | ------------- | ---------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ An application adds `bones-engine` and turns on the modules it needs as features
 | `bones-engine-lib-ai`         | its own       | `1.0.0-pre.1` | setting up AI tools, with the `bones-ai` command                                   |
 | `bones-engine-lib-deployment` | its own       | `1.0.0-pre.1` | the launcher, version folders, install, update, rollback, and desktop registration |
 
-A `bones-engine-lib-*` crate works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
+The first three are the main crates. A `bones-engine-lib-*` crate is an optional library: it works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
 
 Not published: `xtask`, the examples, and the guide crates.
 
@@ -55,7 +55,7 @@ Not published: `xtask`, the examples, and the guide crates.
 
 - [x] Merge the internal crates into `bones-engine`. A test in `cargo xtask test` rejects imports between modules, and every feature is compiled alone. Measure rebuild time after the first module, before merging the rest.
 - [ ] Release the ABI line before any engine release (Git tag or crates.io). The log message for a payload that does not decode links to the wire format page at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
-- [ ] Publish the five crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.
+- [ ] Publish the crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.
 - [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it.
 - [x] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
 
@@ -162,7 +162,7 @@ After the documentation and before the final 7.0.0, because a published version 
 
 ### Order
 
-1. Bring the workspace down to five crates and publish them as pre-releases.
+1. Bring the workspace down to three main crates and two libraries, and publish them as pre-releases.
 2. Move `bones-develop` to crates.io versions.
 3. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
 4. Consolidate the game engine ADRs, at any time.
