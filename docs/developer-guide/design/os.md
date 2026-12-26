@@ -46,4 +46,4 @@ The four capabilities are grouped because each needs the host, not because they 
 
 ## Where the detail lives
 
-Message field layouts are in [wit/docs/wire-format.md](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Implementation notes belong beside the code in [bones-engine-module-os](../../../crates/bones-engine/bones-engine-module-os/README.md).
+Message field layouts are in [wit/docs/wire-format.md](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Implementation notes belong beside the code in [the `os` module](../../../crates/bones-engine/src/modules/os/README.md).

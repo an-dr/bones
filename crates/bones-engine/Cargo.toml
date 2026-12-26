@@ -12,8 +12,8 @@ presentation = ["bones-engine-kernel-infra/platform", "bones-engine-kernel-infra
 web = ["presentation", "dep:bones-engine-module-web"]
 # Off by default: it pulls in a TLS stack and native dialogs, which an
 # embedder shipping a headless or game-only build has no use for.
-os = ["dep:bones-engine-module-os"]
-audio = ["dep:bones-engine-module-audio"]
+os = ["dep:arboard", "dep:base64", "dep:native-tls", "dep:open", "dep:rfd", "dep:ureq"]
+audio = ["dep:kira"]
 # All 2D game engine parts plus audio; leaves `area-scripts` opt-in so it
 # does not pull in the Lua host unless requested.
 game = [
@@ -50,11 +50,11 @@ area-scripts = ["area", "lua", "bones-engine-module-game-engine/area-lua"]
 # an application chooses to be -- single-instance, registered with the
 # desktop, self-updating, or drivable from development tools -- not something an engine
 # is by default.
-instance = ["dep:bones-engine-module-single-instance"]
-install = ["dep:bones-engine-module-install"]
-install-download = ["install", "bones-engine-module-install/download"]
+instance = ["dep:libc", "dep:windows"]
+install = ["dep:bones-engine-lib-deployment"]
+install-download = ["install", "bones-engine-lib-deployment/download"]
 # Letting the user's AI agents work with the application (ADR-065).
-ai = ["dep:bones-engine-lib-ai", "dep:bones-engine-module-ai"]
+ai = ["dep:bones-engine-lib-ai"]
 # A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.
 tray = ["presentation", "dep:png", "dep:sdl3", "dep:send_wrapper"]
 # The desktop's windows, hotkeys, overlays, and menus on the bus, for guests
@@ -88,30 +88,50 @@ test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 bones-engine-kernel-infra.workspace = true
 bones-engine-messages.workspace = true
 bones-engine-module-game-engine = { workspace = true, optional = true }
-bones-engine-module-ai = { workspace = true, optional = true }
-bones-engine-module-audio = { workspace = true, optional = true }
 bones-engine-module-devtools = { workspace = true, optional = true }
-bones-engine-module-install = { workspace = true, optional = true }
 bones-engine-module-lua = { workspace = true, optional = true }
-bones-engine-module-os = { workspace = true, optional = true }
 bones-engine-module-renderer = { workspace = true, optional = true }
-bones-engine-module-single-instance = { workspace = true, optional = true }
 bones-engine-module-ui = { workspace = true, optional = true }
 bones-engine-module-wasm = { workspace = true, optional = true }
 bones-engine-module-web = { workspace = true, features = ["wry-backend"], optional = true }
 bones-engine-module-window-manager = { workspace = true, optional = true }
 bones-engine-lib-ai = { workspace = true, optional = true }
+bones-engine-lib-deployment = { workspace = true, features = ["install"], optional = true }
 anyhow = "1"
+# The clipboard, for the ui module and for guests through the os module.
+arboard = { version = "3.6", optional = true }
+base64 = { version = "0.22", optional = true }
 # The user's folders, and the desktop settings the native look reads (ADR-049).
 dirs = { version = "6.0.0", optional = true }
+kira = { version = "0.10", optional = true }
+native-tls = { version = "0.2", optional = true }
 notify = { version = "8.2", optional = true }
+open = { version = "5.3", optional = true }
 png = { version = "0.18", optional = true }
+rfd = { version = "0.15", optional = true }
 sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
 # SDL's handles are main-thread only, and a module must be `Send`.
 send_wrapper = { version = "0.6.0", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 toml = { version = "0.8", optional = true }
+ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# The named pipe and lock of a single instance.
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+], optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "0.2", optional = true }
 
 [[example]]
 name = "platformer"
@@ -128,6 +148,10 @@ required-features = ["game-ui", "devtools"]
 [[example]]
 name = "slots"
 required-features = ["area", "game-input", "game-ui", "devtools"]
+
+[[test]]
+name = "engine"
+required-features = ["audio", "presentation", "wasm"]
 
 [[test]]
 name = "harness_extensions"
@@ -154,4 +178,7 @@ tempfile = "3.20"
 # main thread; SDL refuses to init anywhere else unless this is set. Reaches
 # bones-engine-kernel-infra's platform module through this crate's own default features.
 sdl3 = { version = "0.18.4", features = ["build-from-source-static", "test-mode"] }
-bones-engine-module-audio.workspace = true
+# Update archives and signatures for the install tests.
+base64 = "0.22"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }

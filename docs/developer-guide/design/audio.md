@@ -41,4 +41,4 @@ Audio is compiled in by default but registered only when the composition asks fo
 
 ## Where the detail lives
 
-Message field layouts are in [wit/docs/wire-format.md](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Implementation notes — the backend, the amplitude conversion, how caching works — belong beside the code in [bones-engine-module-audio](../../../crates/bones-engine/bones-engine-module-audio/README.md).
+Message field layouts are in [wit/docs/wire-format.md](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Implementation notes — the backend, the amplitude conversion, how caching works — belong beside the code in [the `audio` module](../../../crates/bones-engine/src/modules/audio/README.md).

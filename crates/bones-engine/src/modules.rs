@@ -2,21 +2,21 @@
 //! infrastructure; none names another module (ADR-011).
 
 #[cfg(feature = "ai")]
-pub(crate) use bones_engine_module_ai as ai;
+pub(crate) mod ai;
 #[cfg(feature = "audio")]
-pub(crate) use bones_engine_module_audio as audio;
+pub(crate) mod audio;
 #[cfg(feature = "devtools")]
 pub(crate) use bones_engine_module_devtools as devtools;
+#[cfg(feature = "install")]
+pub(crate) mod install;
 #[cfg(feature = "lua")]
 pub(crate) use bones_engine_module_lua as lua;
 #[cfg(feature = "os")]
-pub(crate) use bones_engine_module_os as os;
+pub(crate) mod os;
 #[cfg(feature = "presentation")]
 pub(crate) use bones_engine_module_renderer as renderer;
 #[cfg(feature = "instance")]
-pub(crate) use bones_engine_module_single_instance as single_instance;
-#[cfg(feature = "install")]
-pub(crate) use bones_module_lifecycle as install;
+pub(crate) mod single_instance;
 #[cfg(feature = "tray")]
 pub(crate) mod tray;
 #[cfg(feature = "presentation")]
