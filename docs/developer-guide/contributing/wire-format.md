@@ -49,4 +49,4 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 - **`values`** names what each value of an enumerated `u8` field means.
 - **Every Markdown string**, such as `description`, `meaning`, and `notes`, is rendered into `wit/docs/wire-format.md` as written, so a link in one is relative to `wit/docs/`.
 
-After changing `wit/extension.wit`, run `cargo xtask copies` so `bones-engine-module-wasm`'s checked copy stays current.
+After changing `wit/extension.wit`, run `cargo xtask copies` so the `wasm` module's checked copy stays current.

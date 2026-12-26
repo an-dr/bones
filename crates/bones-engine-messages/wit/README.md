@@ -24,7 +24,7 @@ For editing the specification, adding vectors, and regenerating these files in t
 
 This folder is part of the crate [`bones-engine-messages`](../README.md), which gives Rust the contract as a dependency instead of a path: the typed messages, the text of `wire-format.json` and `vectors.txt`, and the guest bindings. That crate implements the wire format; `wire-format.json` is its specification, not a description of it, and the vectors hold the two together.
 
-Host-side `wasmtime` bindings are generated in [`bones-engine-module-wasm`](../../bones-engine/bones-engine-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
+Host-side `wasmtime` bindings are generated in [the `wasm` module](../../bones-engine/src/modules/wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
 
 ## Obtaining it
 

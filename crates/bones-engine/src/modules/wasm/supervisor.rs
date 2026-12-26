@@ -6,20 +6,20 @@ mod owned_command;
 mod quarantine_message;
 mod tracked_extension;
 
-use bones_engine_kernel_infra::exit::ExitRequest;
+use crate::infra::exit::ExitRequest;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::host::{DisplayInfo, ExtensionTimeouts};
-use crate::lifecycle;
-use crate::lifecycle::Event;
-use bones_engine_kernel_infra::bus::{BudgetLimits, Bus, Registry};
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::{BudgetLimits, Bus, Registry};
+use crate::infra::logging::Logger;
+use crate::modules::wasm::host::{DisplayInfo, ExtensionTimeouts};
+use crate::modules::wasm::lifecycle;
+use crate::modules::wasm::lifecycle::Event;
 
-use crate::loading::{attach_extension, read_file_mtime, ENGINE_SENDER};
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::infra::permissions::Permissions;
+use crate::modules::wasm::loading::{attach_extension, read_file_mtime, ENGINE_SENDER};
 use quarantine_message::quarantine_message;
 
 pub use owned_command::OwnedCommand;

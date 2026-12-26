@@ -12,7 +12,7 @@ The message bus (ADR-003, ADR-009, ADR-013): pub/sub over hierarchical topics wi
 
 Publish only enqueues; delivery happens on `dispatch()`, deferred so a handler can safely publish in response to what it just received (ADR-015).
 
-`EndpointBudget` supplies ADR-007's per-frame inbound and publish allowances for untrusted endpoints. A bounded adapter drops matching deliveries over its allowance; the extension host in `bones-engine-module-wasm` applies the same object before guest publishes. `Bus::begin_frame` resets every registered allowance while cumulative `DropCounters` and the violation flag remain observable; this crate's own `Runner::step` calls it at the authoritative frame boundary.
+`EndpointBudget` supplies ADR-007's per-frame inbound and publish allowances for untrusted endpoints. A bounded adapter drops matching deliveries over its allowance; the extension host in the `wasm` module applies the same object before guest publishes. `Bus::begin_frame` resets every registered allowance while cumulative `DropCounters` and the violation flag remain observable; this crate's own `Runner::step` calls it at the authoritative frame boundary.
 
 Direct send (ADR-010) addresses endpoints by name, separately from topic pub/sub: `Respond` is implemented by anything answerable via direct send, and `Registry::call(from, to, payload)` invokes `to` synchronously and returns its reply — a `to` already in the current call chain fails immediately with `SendError::Cycle` rather than deadlocking. `ModuleRegistration` attaches a native `Module` to both message paths at runtime and owns its shutdown/unregistration, supporting temporary compositions without rebuilding the engine.
 
@@ -53,7 +53,7 @@ Bus endpoints any part may call, native or WASM, so they stay here rather than i
 - **`exit`** — `ExitRequest`, a shared flag any module sets to ask for orderly shutdown; the kernel checks it once per frame.
 - **`display`** — `DisplayInfo`, the display's fullscreen modes and desktop resolution, queried once before any window hand-off.
 
-Extensions are hosted by [`bones-engine-module-wasm`](../bones-engine-module-wasm/README.md), an opt-in module built on this crate. Nothing here depends on a WASM runtime.
+Extensions are hosted by [the `wasm` module](../src/modules/wasm/README.md), an opt-in module built on this crate. Nothing here depends on a WASM runtime.
 
 ## runner
 

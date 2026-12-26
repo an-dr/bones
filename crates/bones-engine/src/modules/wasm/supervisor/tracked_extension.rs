@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use bones_engine_kernel_infra::bus::{Endpoint, EndpointBudget};
+use crate::infra::bus::{Endpoint, EndpointBudget};
 
-use crate::loading::SharedHost;
+use crate::modules::wasm::loading::SharedHost;
 
 pub struct TrackedExtension {
     pub name: String,

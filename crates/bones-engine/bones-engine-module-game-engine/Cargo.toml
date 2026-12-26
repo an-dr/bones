@@ -15,8 +15,6 @@ inspector = ["dep:bones-engine-game-inspector"]
 effects = ["dep:bones-engine-game-effects"]
 gameplay = ["dep:bones-engine-game-gameplay"]
 area = ["gameplay", "dep:bones-engine-game-area"]
-# Each area's optional `init.lua`, run by the Lua host.
-area-lua = ["area", "bones-engine-game-area/lua"]
 
 [dependencies]
 bones-engine-kernel-infra.workspace = true

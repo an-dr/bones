@@ -142,4 +142,4 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
 - [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-wasm/README.md) — working on the host.
+- [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.

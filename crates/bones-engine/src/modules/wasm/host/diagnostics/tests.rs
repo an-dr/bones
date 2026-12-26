@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use bones_engine_kernel_infra::bus::{Endpoint, Envelope};
-use bones_engine_kernel_infra::logging::{Level, RecordingSink};
+use crate::infra::bus::{Endpoint, Envelope};
+use crate::infra::logging::{Level, RecordingSink};
 use bones_engine_messages::gfx::Clear;
 use bones_engine_messages::{EncodeMessage, Message};
 

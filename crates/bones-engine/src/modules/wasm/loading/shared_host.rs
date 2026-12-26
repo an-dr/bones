@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use crate::host::Host;
-use bones_engine_kernel_infra::bus::{Envelope, Handler, Respond};
+use crate::infra::bus::{Envelope, Handler, Respond};
+use crate::modules::wasm::host::Host;
 
 /// One extension `Host`, shared between its `Bus` registration (pub/sub
 /// delivery), its `Registry` registration (direct send, ADR-010), and the

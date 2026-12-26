@@ -2,21 +2,19 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::bus::{
-    BudgetLimits, Bus, Envelope, Handler, Module, ModuleContext, Registry,
-};
-use bones_engine_kernel_infra::display::DisplayInfo;
-use bones_engine_kernel_infra::exit::ExitRequest;
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::{BudgetLimits, Bus, Envelope, Handler, Module, ModuleContext, Registry};
+use crate::infra::display::DisplayInfo;
+use crate::infra::exit::ExitRequest;
+use crate::infra::logging::Logger;
 use bones_engine_messages::extension_control::Command;
 
-use crate::host::{new_engine, ExtensionTimeouts};
-use crate::lifecycle::{self, Event};
-use crate::loading::{
+use crate::infra::permissions::Permissions;
+use crate::modules::wasm::host::{new_engine, ExtensionTimeouts};
+use crate::modules::wasm::lifecycle::{self, Event};
+use crate::modules::wasm::loading::{
     attach_extension, derive_extension_name, find_wasm_files, read_file_mtime, ENGINE_SENDER,
 };
-use crate::supervisor::{OwnedCommand, Supervisor, TrackedExtension};
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::modules::wasm::supervisor::{OwnedCommand, Supervisor, TrackedExtension};
 
 /// The bus endpoint the module answers on: runtime commands arrive here on
 /// `core/extensions/*`. Guests address runtime commands to this name.

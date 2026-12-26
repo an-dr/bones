@@ -45,7 +45,7 @@ gameplay = ["game-core", "bones-engine-module-game-engine/gameplay"]
 # Areas as data: a map, placed entities with gameplay behaviours (ADR-058).
 area = ["gameplay", "bones-engine-module-game-engine/area"]
 # Each area's optional `init.lua`, run by the Lua host.
-area-scripts = ["area", "lua", "bones-engine-module-game-engine/area-lua"]
+area-scripts = ["area", "lua"]
 # The application-shell set: each off by default, because each is something
 # an application chooses to be -- single-instance, registered with the
 # desktop, self-updating, or drivable from development tools -- not something an engine
@@ -79,9 +79,9 @@ watch = ["dep:notify"]
 consent = ["dep:serde", "dep:serde_json", "dep:toml"]
 # Off by default (ADR-040): the extension host and the WASM runtime it brings.
 # An application with no extensions leaves it off and links no wasmtime.
-wasm = ["dep:bones-engine-module-wasm"]
+wasm = ["dep:wasmtime", "dep:wasmtime-wasi"]
 # Off by default (ADR-051): the Lua guest host and the Luau engine it builds.
-lua = ["dep:bones-engine-module-lua"]
+lua = ["bones-engine-messages/json", "dep:mlua", "dep:serde_json"]
 # For build scripts and development tools: builds an application and its
 # extensions with Cargo (ADR-043). An application does not need it.
 build = ["dep:serde_json"]
@@ -97,10 +97,8 @@ test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 bones-engine-kernel-infra.workspace = true
 bones-engine-messages.workspace = true
 bones-engine-module-game-engine = { workspace = true, optional = true }
-bones-engine-module-lua = { workspace = true, optional = true }
 bones-engine-module-renderer = { workspace = true, optional = true }
 bones-engine-module-ui = { workspace = true, optional = true }
-bones-engine-module-wasm = { workspace = true, optional = true }
 bones-engine-module-web = { workspace = true, features = ["wry-backend"], optional = true }
 bones-engine-lib-ai = { workspace = true, optional = true }
 bones-engine-lib-deployment = { workspace = true, features = ["install"], optional = true }
@@ -111,6 +109,9 @@ base64 = { version = "0.22", optional = true }
 # The user's folders, and the desktop settings the native look reads (ADR-049).
 dirs = { version = "6.0.0", optional = true }
 kira = { version = "0.10", optional = true }
+# Luau: no file, process, or network library, and an interrupt callback the
+# watchdog stops a runaway script with (ADR-051).
+mlua = { version = "0.10", features = ["luau", "send", "serialize"], optional = true }
 native-tls = { version = "0.2", optional = true }
 notify = { version = "8.2", optional = true }
 open = { version = "5.3", optional = true }
@@ -123,6 +124,8 @@ serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 toml = { version = "0.8", optional = true }
 ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"], optional = true }
+wasmtime = { version = "47.0.0", features = ["component-model"], optional = true }
+wasmtime-wasi = { version = "47.0.0", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 # The named pipe and lock of a single instance.

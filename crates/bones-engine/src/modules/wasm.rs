@@ -17,12 +17,12 @@
 
 mod contract;
 
-mod wasm;
+mod wasm_module;
 
 pub mod host;
 pub mod lifecycle;
 pub mod loading;
 pub mod supervisor;
 
-pub use bones_engine_kernel_infra::permissions::Permissions;
-pub use wasm::Wasm;
+pub use crate::infra::permissions::Permissions;
+pub use wasm_module::Wasm;

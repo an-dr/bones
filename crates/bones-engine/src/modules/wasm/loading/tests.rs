@@ -3,7 +3,7 @@ use super::*;
 // Built by `cargo xtask test`, or alone by `cargo xtask example hello-demo`.
 const HELLO_DIR: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../examples/extensions/hello-demo/target/wasm32-wasip2/release"
+    "/../../examples/extensions/hello-demo/target/wasm32-wasip2/release"
 );
 
 #[test]

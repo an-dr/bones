@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use bones_engine_kernel_infra::bus::Bus;
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::Bus;
+use crate::infra::logging::Logger;
 use bones_engine_messages::catalogue;
 
 /// Reports the mistakes one extension makes without faulting
