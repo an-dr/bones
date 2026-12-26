@@ -60,6 +60,11 @@ jobs:
   test:
     name: Test (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
+    # Several test binaries that hold the whole engine link at once, and with
+    # full debug information the Linux ARM64 runner was killed doing it. Line
+    # tables keep file and line in a backtrace.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
     strategy:
       fail-fast: false
       matrix:
