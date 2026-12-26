@@ -9,7 +9,7 @@ That distinction is enforced by the dependency graph rather than by convention. 
 - Root — `Kernel`, `BuiltKernel`, `Runner`, `read_tick_dt`, and the `Error`/`Result` pair the fallible calls return.
 - `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-040).
 - `window_manager` (with `window-manager`) — `WindowManager`, the window management module, and `native_backend`; compose it with `.module(...)` (ADR-053).
-- `ai` (with `ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also brings everything in [bones-ai](../bones-ai/README.md) (ADR-065).
+- `ai` (with `ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also brings everything in [bones-ai](../bones-engine-lib-ai/README.md) (ADR-065).
 - `tray` (with `tray`) — `Tray`, the tray icon module; compose it with `.module(...)` after `.window(...)` (ADR-052).
 - `lua` (with `lua`) — `LuaHost`, the Lua side of the extension subsystem, and `LuaControl`; compose it with `.module(...)` (ADR-051).
 - `exit`, `display` — `ExitRequest` and `DisplayInfo`, the `exit-request` and `display-info` services.

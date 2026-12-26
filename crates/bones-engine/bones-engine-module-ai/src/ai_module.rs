@@ -1,7 +1,7 @@
 use std::sync::mpsc::{sync_channel, SyncSender, TrySendError};
 
-use bones_engine_ai::{Response, Setup};
 use bones_engine_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_engine_lib_ai::{Response, Setup};
 use bones_engine_messages::ai::{Request, ENDPOINT};
 use bones_engine_messages::{DecodeMessage, Message};
 

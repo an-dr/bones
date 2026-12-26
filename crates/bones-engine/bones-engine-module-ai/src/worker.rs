@@ -1,7 +1,7 @@
 use std::sync::mpsc::Receiver;
 
-use bones_engine_ai::{Response, Setup};
 use bones_engine_kernel_infra::bus::{Bus, Envelope};
+use bones_engine_lib_ai::{Response, Setup};
 use bones_engine_messages::ai::{Result as AiResult, ENDPOINT};
 use bones_engine_messages::{EncodeMessage, Message};
 

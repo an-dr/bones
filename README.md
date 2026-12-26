@@ -24,7 +24,7 @@ Your application can teach its users' AI agents to work with it, and an AI agent
 | **Instructions for agents**                                         | permanent or temporary sections in `AGENTS.md` and `CLAUDE.md`, without disturbing the rest of the file           |
 | **Health check**                                                    | finds broken links, invalid skills, and leftovers, each with its fix                                              |
 
-The [`bones-ai`](crates/bones-engine-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
+The [`bones-ai`](crates/bones-engine-lib-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
 
 ### Building with an AI agent
 

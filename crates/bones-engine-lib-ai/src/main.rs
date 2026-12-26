@@ -8,7 +8,7 @@ use std::io::Read;
 use std::process::ExitCode;
 
 use arguments::{Arguments, SectionCommand};
-use bones_engine_ai::{remove_section, set_section, Response, Section};
+use bones_engine_lib_ai::{remove_section, set_section, Response, Section};
 
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
@@ -47,7 +47,7 @@ fn exit_code(success: bool) -> ExitCode {
     }
 }
 
-fn edit(command: SectionCommand) -> Result<bones_engine_ai::Action, String> {
+fn edit(command: SectionCommand) -> Result<bones_engine_lib_ai::Action, String> {
     let edited = match command {
         SectionCommand::Remove { file, id } => remove_section(&file, &id),
         SectionCommand::Set { file, id, lifetime } => {

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bones-engine", "crates/bones-engine/bones-engine-kernel-infra", "crates/bones-engine/bones-engine-module-ai", "crates/bones-engine/bones-engine-module-renderer", "crates/bones-engine/bones-engine-module-ui", "crates/bones-engine/bones-engine-module-game-engine", "crates/bones-engine/bones-engine-module-game-engine/ui", "crates/bones-engine/bones-engine-module-game-engine/input", "crates/bones-engine/bones-engine-module-game-engine/effects", "crates/bones-engine/bones-engine-module-game-engine/gameplay", "crates/bones-engine/bones-engine-module-game-engine/area", "crates/bones-engine/bones-engine-module-game-engine/states", "crates/bones-engine/bones-engine-module-game-engine/inspector", "crates/bones-engine/bones-engine-module-audio", "crates/bones-engine/bones-engine-module-game-engine/core", "crates/bones-engine/bones-engine-module-web", "crates/bones-engine/bones-engine-module-os", "crates/bones-engine/bones-engine-module-single-instance", "crates/bones-engine/bones-engine-module-install", "crates/bones-engine/bones-engine-module-devtools", "crates/bones-engine/bones-engine-module-wasm", "crates/bones-engine/bones-engine-module-lua", "crates/bones-engine/bones-engine-module-tray", "crates/bones-engine/bones-engine-module-window-manager", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-versioning", "crates/bones-engine-ai", "crates/bones-engine-build", "crates/bones-engine-execs", "crates/bones-engine-test", "apps/bones-engine-develop", "crates/bones-engine/bones-engine-kernel-launch", "crates/bones-engine/bones-engine-kernel-watch", "crates/bones-engine/bones-engine-kernel-consent", "crates/bones-engine-messages", "xtask"]
+members = ["crates/bones-engine", "crates/bones-engine/bones-engine-kernel-infra", "crates/bones-engine/bones-engine-module-ai", "crates/bones-engine/bones-engine-module-renderer", "crates/bones-engine/bones-engine-module-ui", "crates/bones-engine/bones-engine-module-game-engine", "crates/bones-engine/bones-engine-module-game-engine/ui", "crates/bones-engine/bones-engine-module-game-engine/input", "crates/bones-engine/bones-engine-module-game-engine/effects", "crates/bones-engine/bones-engine-module-game-engine/gameplay", "crates/bones-engine/bones-engine-module-game-engine/area", "crates/bones-engine/bones-engine-module-game-engine/states", "crates/bones-engine/bones-engine-module-game-engine/inspector", "crates/bones-engine/bones-engine-module-audio", "crates/bones-engine/bones-engine-module-game-engine/core", "crates/bones-engine/bones-engine-module-web", "crates/bones-engine/bones-engine-module-os", "crates/bones-engine/bones-engine-module-single-instance", "crates/bones-engine/bones-engine-module-install", "crates/bones-engine/bones-engine-module-devtools", "crates/bones-engine/bones-engine-module-wasm", "crates/bones-engine/bones-engine-module-lua", "crates/bones-engine/bones-engine-module-tray", "crates/bones-engine/bones-engine-module-window-manager", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-versioning", "crates/bones-engine-lib-ai", "crates/bones-engine-build", "crates/bones-engine-execs", "crates/bones-engine-test", "apps/bones-engine-develop", "crates/bones-engine/bones-engine-kernel-launch", "crates/bones-engine/bones-engine-kernel-watch", "crates/bones-engine/bones-engine-kernel-consent", "crates/bones-engine-messages", "xtask"]
 
 # The engine version line: every member below moves together, and one number
 # is what an embedder pins. The ABI line -- crates/bones-engine-messages -- is
@@ -38,7 +38,6 @@ repository = "https://github.com/an-dr/bones"
 # two releases is not tested. Change these versions with the engine version
 # above; cargo refuses to build when one is missed.
 [workspace.dependencies]
-bones-engine-ai = { path = "crates/bones-engine-ai", version = "=7.0.0-pre.1" }
 bones-engine-build = { path = "crates/bones-engine-build", version = "=7.0.0-pre.1" }
 bones-engine-execs = { path = "crates/bones-engine-execs", version = "=7.0.0-pre.1" }
 bones-engine-game-area = { path = "crates/bones-engine/bones-engine-module-game-engine/area", version = "=7.0.0-pre.1" }
@@ -70,6 +69,10 @@ bones-engine-module-wasm = { path = "crates/bones-engine/bones-engine-module-was
 bones-engine-module-web = { path = "crates/bones-engine/bones-engine-module-web", version = "=7.0.0-pre.1" }
 bones-engine-module-window-manager = { path = "crates/bones-engine/bones-engine-module-window-manager", version = "=7.0.0-pre.1" }
 bones-engine-versioning = { path = "crates/bones-engine-versioning", version = "=7.0.0-pre.1" }
+
+# The libraries that work without the engine, each on its own version line
+# (ADR-067).
+bones-engine-lib-ai = { path = "crates/bones-engine-lib-ai", version = "=1.0.0-pre.1" }
 
 # The ABI line moves on its own (ADR-029). A pre-release is pinned exactly; a
 # release accepts any compatible ABI version.

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use bones_engine_ai::{Lifetime, Method, Plugin, Request, Setup, Target};
+use bones_engine_lib_ai::{Lifetime, Method, Plugin, Request, Setup, Target};
 
 pub const USAGE: &str = "\
 Usage: bones-ai <command> [options]

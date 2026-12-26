@@ -130,7 +130,7 @@ bones/
 │   ├── bones-engine-execs/           app and launcher source generator, and the launcher runtime
 │   ├── bones-engine-build/           WASM and native Cargo build helpers
 │   ├── bones-engine-test/            headless guest checks
-│   ├── bones-ai/              AI support: skills, servers, and instructions in each tool or folder
+│   ├── bones-engine-lib-ai/          AI support: skills, servers, and instructions in each tool or folder
 │   └── bones-engine-versioning/      pure version semantics
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```

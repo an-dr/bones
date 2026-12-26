@@ -1,4 +1,4 @@
-# bones-ai
+# bones-engine-lib-ai
 
 Lets a user's AI agents work with a product: installs the skills and MCP servers it ships in their AI tools ([ADR-065](../../docs/developer-guide/adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md)). A plain library and the `bones-ai` command: no kernel, bus, or window. The [user guide page](../../docs/user-guide/ai/setup.md) describes the operations and their JSON.
 

@@ -2,10 +2,10 @@ use std::path::Path;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::{Duration, Instant};
 
-use bones_engine_ai::Setup;
 use bones_engine_kernel_infra::bus::{
     Bus, Envelope, ModuleRegistration, Registry, ServiceRegistry,
 };
+use bones_engine_lib_ai::Setup;
 use bones_engine_messages::ai::{Request, Result as AiResult};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 use serde_json::Value;

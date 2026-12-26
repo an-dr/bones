@@ -281,7 +281,7 @@ pub mod window_manager {
 /// `.module(...)`, and ask over `ai/request`.
 #[cfg(feature = "ai")]
 pub mod ai {
-    pub use bones_engine_ai::*;
+    pub use bones_engine_lib_ai::*;
     pub use bones_engine_module_ai::{AiModule, Workspace};
 }
 
