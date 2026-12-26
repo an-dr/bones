@@ -13,11 +13,21 @@ use bones_engine_messages::install::{Action, Outcome, Request, Result as Install
 use bones_engine_messages::persistence::Save;
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::{InstallConfig, InstallModule};
+use crate::{AppIdentity, InstallConfig, InstallModule};
 
 /// The install location is read from one process-wide variable, so the tests
 /// that set it take turns.
 static INSTALL_DIR_LOCK: Mutex<()> = Mutex::new(());
+
+/// Neutral identity: these tests install nothing real.
+fn host_identity() -> AppIdentity {
+    AppIdentity {
+        install_dir_name: ".bones-app",
+        install_env_var: "BONES_APP_INSTALL_DIR",
+        launcher_stem: "bones-app",
+        app_stem: "bones-app-bin",
+    }
+}
 
 const MANIFEST_URL: &str = "https://example.test/app.json";
 const ARCHIVE_URL: &str = "https://example.test/app-2.0.0.zip";
@@ -95,7 +105,7 @@ fn harness(fetch: Arc<StubFetch>, current: &str, state_dir: Option<&std::path::P
     });
     let mut module = InstallModule::new(
         InstallConfig::new(
-            crate::host_identity(),
+            host_identity(),
             ReleaseSource::Url(MANIFEST_URL.into()),
             current,
         )
@@ -199,7 +209,7 @@ fn a_failed_fetch_is_reported_rather_than_dropped() {
 fn staging_puts_the_release_in_its_own_version_folder() {
     let _lock = INSTALL_DIR_LOCK.lock().unwrap();
     let install = tempfile::tempdir().unwrap();
-    std::env::set_var(crate::host_identity().install_env_var, install.path());
+    std::env::set_var(host_identity().install_env_var, install.path());
     let mut harness = harness(release("2.0.0", Duration::ZERO), "1.0.0", None);
 
     let (payload, _) = harness.ask(3, Action::Stage);
@@ -218,7 +228,7 @@ fn staging_puts_the_release_in_its_own_version_folder() {
 fn a_run_outside_an_install_reports_no_previous_version_and_records_none() {
     let _lock = INSTALL_DIR_LOCK.lock().unwrap();
     let elsewhere = tempfile::tempdir().unwrap();
-    std::env::set_var(crate::host_identity().install_env_var, elsewhere.path());
+    std::env::set_var(host_identity().install_env_var, elsewhere.path());
     let state = tempfile::tempdir().unwrap();
     let mut harness = harness(
         release("1.0.0", Duration::ZERO),
@@ -246,7 +256,7 @@ fn an_installed_run_reports_the_version_that_ran_before_it() {
     // is made the install location.
     let running = std::env::current_exe().unwrap();
     let install_dir = running.parent().unwrap().parent().unwrap();
-    std::env::set_var(crate::host_identity().install_env_var, install_dir);
+    std::env::set_var(host_identity().install_env_var, install_dir);
     let state = tempfile::tempdir().unwrap();
     let mut harness = harness(
         release("1.0.0", Duration::ZERO),
@@ -285,7 +295,7 @@ fn an_installed_run_reads_the_previous_upgrader_state() {
     let _lock = INSTALL_DIR_LOCK.lock().unwrap();
     let running = std::env::current_exe().unwrap();
     let install_dir = running.parent().unwrap().parent().unwrap();
-    std::env::set_var(crate::host_identity().install_env_var, install_dir);
+    std::env::set_var(host_identity().install_env_var, install_dir);
     let state = tempfile::tempdir().unwrap();
     std::fs::write(state.path().join("upgrader.bin"), b"1.0.0").unwrap();
     let mut harness = harness(
@@ -309,42 +319,11 @@ fn an_installed_run_reads_the_previous_upgrader_state() {
     );
 }
 
-#[test]
-fn uninstall_removes_only_a_recognized_installation() {
-    let scratch = tempfile::tempdir().unwrap();
-    let directory = scratch.path().join("app");
-    std::fs::create_dir_all(directory.join("1.0.0")).unwrap();
-    std::fs::write(directory.join("1.0.0").join("app.exe"), b"app").unwrap();
-    let identity = crate::AppIdentity {
-        install_dir_name: ".unused",
-        install_env_var: "BONES_UNINSTALL_TEST_DIR",
-        launcher_stem: "safe-launcher",
-        app_stem: "app",
-    };
-    std::env::set_var(identity.install_env_var, &directory);
-    let module = InstallModule::new(InstallConfig::new(
-        identity,
-        ReleaseSource::Url(String::new()),
-        "1.0.0",
-    ));
-
-    assert!(module
-        .uninstall()
-        .unwrap_err()
-        .contains("not an installation"));
-    assert!(directory.join("1.0.0").exists());
-    std::fs::write(directory.join(identity.launcher_exe()), b"launcher").unwrap();
-    assert_eq!(module.uninstall(), Ok(true));
-    assert!(!directory.exists());
-    assert_eq!(module.uninstall(), Ok(false));
-    std::env::remove_var(identity.install_env_var);
-}
-
 #[cfg(not(feature = "download"))]
 #[test]
 fn release_check_without_a_transport_explains_the_missing_feature() {
     let mut module = InstallModule::new(InstallConfig::new(
-        crate::host_identity(),
+        host_identity(),
         ReleaseSource::Url(MANIFEST_URL.into()),
         "1.0.0",
     ));

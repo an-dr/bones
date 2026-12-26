@@ -1,5 +1,5 @@
-use crate::placement::remove_version_dir;
-use crate::{current_version_dir, previous_version_dir};
+use crate::install::placement::remove_version_dir;
+use crate::install::{current_version_dir, previous_version_dir};
 use std::path::Path;
 
 /// Drops the newest version folder so the previous one becomes current.

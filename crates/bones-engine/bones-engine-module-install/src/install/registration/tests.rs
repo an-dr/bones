@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use super::windows_verbs::{shortcut_name, verbs};
-use crate::Integration;
+use crate::install::Integration;
 
 const ICON: &[u8] = b"\x89PNG not really";
 
@@ -57,9 +57,9 @@ fn windows_shortcut_is_named_after_the_application() {
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
-    use crate::registration::linux::{desktop_entry, escape_string, quote_exec_argument};
-    use crate::registration::Locations;
-    use crate::registration::*;
+    use crate::install::registration::linux::{desktop_entry, escape_string, quote_exec_argument};
+    use crate::install::registration::Locations;
+    use crate::install::registration::*;
 
     fn scratch() -> (tempfile::TempDir, Locations) {
         let dir = tempfile::tempdir().unwrap();
@@ -75,8 +75,11 @@ mod linux {
     fn autostart_writes_a_hidden_entry_with_the_arguments_and_removes_it() {
         let (dir, locations) = scratch();
         let app = integration("/home/user/.sample/app/sample");
-        assert!(!crate::registration::is_autostart(&app, &locations));
-        crate::registration::set_autostart(&app, &locations, Some(&["--minimized"])).unwrap();
+        assert!(!crate::install::registration::is_autostart(
+            &app, &locations
+        ));
+        crate::install::registration::set_autostart(&app, &locations, Some(&["--minimized"]))
+            .unwrap();
         let entry =
             std::fs::read_to_string(dir.path().join("config/autostart/sample.desktop")).unwrap();
         assert!(entry.contains(
@@ -87,9 +90,11 @@ mod linux {
             "NoDisplay=true
 "
         ));
-        assert!(crate::registration::is_autostart(&app, &locations));
-        crate::registration::set_autostart(&app, &locations, None).unwrap();
-        assert!(!crate::registration::is_autostart(&app, &locations));
+        assert!(crate::install::registration::is_autostart(&app, &locations));
+        crate::install::registration::set_autostart(&app, &locations, None).unwrap();
+        assert!(!crate::install::registration::is_autostart(
+            &app, &locations
+        ));
     }
 
     #[test]
@@ -135,11 +140,15 @@ mod linux {
     fn register_writes_the_entry_and_icon() {
         let (dir, locations) = scratch();
         let app = integration("/opt/sample/sample");
-        assert!(!crate::registration::is_registered(&app, &locations));
+        assert!(!crate::install::registration::is_registered(
+            &app, &locations
+        ));
 
-        crate::registration::register(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
 
-        assert!(crate::registration::is_registered(&app, &locations));
+        assert!(crate::install::registration::is_registered(
+            &app, &locations
+        ));
         assert_eq!(
             std::fs::read(dir.path().join("icons/hicolor/256x256/apps/sample.png")).unwrap(),
             ICON
@@ -153,10 +162,12 @@ mod linux {
     fn register_twice_leaves_one_registration() {
         let (dir, locations) = scratch();
         let app = integration("/opt/sample/sample");
-        crate::registration::register(&app, &locations).unwrap();
-        crate::registration::register(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
 
-        assert!(crate::registration::is_registered(&app, &locations));
+        assert!(crate::install::registration::is_registered(
+            &app, &locations
+        ));
         assert_eq!(
             std::fs::read_dir(dir.path().join("applications"))
                 .unwrap()
@@ -169,12 +180,14 @@ mod linux {
     fn unregister_removes_everything_and_is_idempotent() {
         let (dir, locations) = scratch();
         let app = integration("/opt/sample/sample");
-        crate::registration::register(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
 
-        crate::registration::unregister(&app, &locations).unwrap();
-        crate::registration::unregister(&app, &locations).unwrap();
+        crate::install::registration::unregister(&app, &locations).unwrap();
+        crate::install::registration::unregister(&app, &locations).unwrap();
 
-        assert!(!crate::registration::is_registered(&app, &locations));
+        assert!(!crate::install::registration::is_registered(
+            &app, &locations
+        ));
         assert!(!dir.path().join("applications/sample.desktop").exists());
         assert!(!dir
             .path()
@@ -186,15 +199,21 @@ mod linux {
     fn a_partial_or_stale_registration_is_not_registered_and_register_repairs_it() {
         let (dir, locations) = scratch();
         let app = integration("/opt/sample/sample");
-        crate::registration::register(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
 
         std::fs::remove_file(dir.path().join("icons/hicolor/256x256/apps/sample.png")).unwrap();
-        assert!(!crate::registration::is_registered(&app, &locations));
-        crate::registration::register(&app, &locations).unwrap();
-        assert!(crate::registration::is_registered(&app, &locations));
+        assert!(!crate::install::registration::is_registered(
+            &app, &locations
+        ));
+        crate::install::registration::register(&app, &locations).unwrap();
+        assert!(crate::install::registration::is_registered(
+            &app, &locations
+        ));
 
         let moved = integration("/elsewhere/sample");
-        assert!(!crate::registration::is_registered(&moved, &locations));
+        assert!(!crate::install::registration::is_registered(
+            &moved, &locations
+        ));
     }
 
     #[test]
@@ -205,8 +224,8 @@ mod linux {
         std::fs::write(&executable, b"binary").unwrap();
         let app = integration(executable.to_str().unwrap());
 
-        crate::registration::register(&app, &locations).unwrap();
-        crate::registration::unregister(&app, &locations).unwrap();
+        crate::install::registration::register(&app, &locations).unwrap();
+        crate::install::registration::unregister(&app, &locations).unwrap();
 
         assert_eq!(std::fs::read(&executable).unwrap(), b"binary");
     }
@@ -215,7 +234,7 @@ mod linux {
 #[cfg(windows)]
 mod windows {
     use super::*;
-    use crate::registration::Locations;
+    use crate::install::registration::Locations;
 
     /// A scratch classes key and folders, removed again when dropped, so the
     /// test never touches the real context menu, Start Menu, or desktop.
@@ -242,8 +261,8 @@ mod windows {
 
     impl Drop for Scratch {
         fn drop(&mut self) {
-            let _ = crate::registration::windows::delete_tree(&self.locations.classes_key);
-            let _ = crate::registration::windows::delete_tree(&self.locations.run_key);
+            let _ = crate::install::registration::windows::delete_tree(&self.locations.classes_key);
+            let _ = crate::install::registration::windows::delete_tree(&self.locations.run_key);
         }
     }
 
@@ -258,39 +277,55 @@ mod windows {
     fn autostart_writes_the_quoted_command_and_removes_it() {
         let scratch = Scratch::new("autostart");
         let app = app(&scratch);
-        assert!(!crate::registration::is_autostart(&app, &scratch.locations));
-        crate::registration::set_autostart(&app, &scratch.locations, Some(&["--minimized", "a b"]))
-            .unwrap();
-        assert!(crate::registration::is_autostart(&app, &scratch.locations));
+        assert!(!crate::install::registration::is_autostart(
+            &app,
+            &scratch.locations
+        ));
+        crate::install::registration::set_autostart(
+            &app,
+            &scratch.locations,
+            Some(&["--minimized", "a b"]),
+        )
+        .unwrap();
+        assert!(crate::install::registration::is_autostart(
+            &app,
+            &scratch.locations
+        ));
         let command =
-            crate::registration::windows::autostart_command(&app, &["--minimized", "a b"]);
+            crate::install::registration::windows::autostart_command(&app, &["--minimized", "a b"]);
         assert!(
             command.ends_with("sample.exe\" --minimized \"a b\""),
             "{command}"
         );
-        crate::registration::set_autostart(&app, &scratch.locations, None).unwrap();
-        assert!(!crate::registration::is_autostart(&app, &scratch.locations));
-        crate::registration::set_autostart(&app, &scratch.locations, None).unwrap();
+        crate::install::registration::set_autostart(&app, &scratch.locations, None).unwrap();
+        assert!(!crate::install::registration::is_autostart(
+            &app,
+            &scratch.locations
+        ));
+        crate::install::registration::set_autostart(&app, &scratch.locations, None).unwrap();
     }
 
     #[test]
     fn register_writes_verbs_and_shortcuts_and_unregister_removes_them() {
         let scratch = Scratch::new("roundtrip");
         let app = app(&scratch);
-        assert!(!crate::registration::is_registered(
+        assert!(!crate::install::registration::is_registered(
             &app,
             &scratch.locations
         ));
 
-        crate::registration::register(&app, &scratch.locations).unwrap();
-        crate::registration::register(&app, &scratch.locations).unwrap();
-        assert!(crate::registration::is_registered(&app, &scratch.locations));
+        crate::install::registration::register(&app, &scratch.locations).unwrap();
+        crate::install::registration::register(&app, &scratch.locations).unwrap();
+        assert!(crate::install::registration::is_registered(
+            &app,
+            &scratch.locations
+        ));
         assert!(scratch.locations.start_menu.join("Sample.lnk").is_file());
         assert!(scratch.locations.desktop.join("Sample.lnk").is_file());
 
-        crate::registration::unregister(&app, &scratch.locations).unwrap();
-        crate::registration::unregister(&app, &scratch.locations).unwrap();
-        assert!(!crate::registration::is_registered(
+        crate::install::registration::unregister(&app, &scratch.locations).unwrap();
+        crate::install::registration::unregister(&app, &scratch.locations).unwrap();
+        assert!(!crate::install::registration::is_registered(
             &app,
             &scratch.locations
         ));
@@ -302,14 +337,17 @@ mod windows {
     fn a_missing_shortcut_is_not_registered_and_register_repairs_it() {
         let scratch = Scratch::new("repair");
         let app = app(&scratch);
-        crate::registration::register(&app, &scratch.locations).unwrap();
+        crate::install::registration::register(&app, &scratch.locations).unwrap();
 
         std::fs::remove_file(scratch.locations.desktop.join("Sample.lnk")).unwrap();
-        assert!(!crate::registration::is_registered(
+        assert!(!crate::install::registration::is_registered(
             &app,
             &scratch.locations
         ));
-        crate::registration::register(&app, &scratch.locations).unwrap();
-        assert!(crate::registration::is_registered(&app, &scratch.locations));
+        crate::install::registration::register(&app, &scratch.locations).unwrap();
+        assert!(crate::install::registration::is_registered(
+            &app,
+            &scratch.locations
+        ));
     }
 }

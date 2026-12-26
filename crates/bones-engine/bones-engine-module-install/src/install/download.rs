@@ -1,4 +1,4 @@
-use crate::{parse_manifest, verify_checksum, Fetch, Manifest};
+use crate::install::{parse_manifest, verify_checksum, Fetch, Manifest};
 use base64::Engine;
 
 /// Splits a [`Fetch::fetch_url`] body into its content type and decoded bytes.

@@ -1,6 +1,6 @@
 //! Product-owned application composition. Edit this to add native modules.
 
-use bones_engine::install::{InstallConfig, InstallModule, ReleaseSource};
+use bones_engine::install::{InstallConfig, Installation, ReleaseSource};
 use bones_engine::Kernel;
 
 pub fn run(config: InstallConfig) -> Result<(), String> {
@@ -12,7 +12,7 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
         .to_path_buf();
     let bundled_extensions = bundle.join("extensions");
     let (extensions, saves) = if bundled_extensions.is_dir() {
-        let data = InstallModule::new(InstallConfig::new(
+        let data = Installation::new(InstallConfig::new(
             config.identity,
             ReleaseSource::Url(String::new()),
             env!("CARGO_PKG_VERSION"),

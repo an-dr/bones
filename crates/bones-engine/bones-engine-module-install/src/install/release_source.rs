@@ -20,8 +20,11 @@ pub enum ReleaseSource {
     /// `<app>-<platform>.json` manifest per platform (see the README's
     /// release convention).
     GitHub {
+        /// The account or organization.
         owner: String,
+        /// The repository.
         repo: String,
+        /// The name the manifest assets start with.
         app: String,
     },
     /// An explicit manifest URL, typically a user's override.

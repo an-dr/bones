@@ -108,7 +108,7 @@ With `ReleaseSource::GitHub`, the manifest is the latest release's `myapp-<platf
 
 ### Roll back
 
-Start the previous version with `myapp --previous`, and let its application remove the broken newest one with `InstallModule::rollback`. Two versions are kept.
+Start the previous version with `myapp --previous`, and let its application remove the broken newest one with `Installation::rollback`. Two versions are kept.
 
 ## Reference
 
@@ -136,7 +136,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 <!-- /generated -->
 
-The same operations are methods on `InstallModule` for trusted startup code: `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
+Startup code that runs before the kernel uses the same operations as methods of `install::Installation`, made from the same `InstallConfig`: `check`, `stage`, `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
 
 ## Limits
 
@@ -146,5 +146,5 @@ The same operations are methods on `InstallModule` for trusted startup code: `in
 ## Go deeper
 
 - [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
-- Decisions: [ADR-033](../../developer-guide/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-054](../../developer-guide/adr/ADR-054-installation-is-one-optional-module.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-install/README.md) — working on the module.
+- Decisions: [ADR-033](../../developer-guide/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-068](../../developer-guide/adr/ADR-068-deployment-is-a-library.md).
+- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.

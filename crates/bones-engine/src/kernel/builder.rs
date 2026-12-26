@@ -436,7 +436,7 @@ impl Kernel {
     }
 
     /// Installs, updates, and registers the composition-fixed application
-    /// over `install/*` (ADR-054). A guest chooses only the action.
+    /// over `install/*` (ADR-068). A guest chooses only the action.
     #[cfg(feature = "install")]
     #[allow(unused_mut)] // app_id is only present with presentation.
     pub fn install(mut self, config: bones_module_lifecycle::InstallConfig) -> Self {

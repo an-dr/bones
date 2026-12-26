@@ -1,10 +1,10 @@
 //! Product-owned native application composition.
 
-use bones_engine::install::{InstallConfig, InstallModule, ReleaseSource};
+use bones_engine::install::{InstallConfig, Installation, ReleaseSource};
 use bones_engine::Kernel;
 
 pub fn run(config: InstallConfig) -> Result<(), String> {
-    let saves = InstallModule::new(InstallConfig::new(
+    let saves = Installation::new(InstallConfig::new(
         config.identity,
         ReleaseSource::Url(String::new()),
         env!("CARGO_PKG_VERSION"),

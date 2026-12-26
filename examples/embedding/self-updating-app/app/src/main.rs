@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bones_engine::bus::Envelope;
-use bones_engine::install::{Fetch, InstallConfig, InstallModule, ReleaseSource};
+use bones_engine::install::{Fetch, InstallConfig, Installation, ReleaseSource};
 use bones_engine::install::{Integration, Locations};
 use bones_engine::messages::install::{Action, Outcome, Request, Result as InstallResult};
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
@@ -234,8 +234,8 @@ fn registration() -> Result<(Integration<'static>, Locations), String> {
     ))
 }
 
-fn install_module() -> InstallModule {
-    InstallModule::new(InstallConfig::new(
+fn install_module() -> Installation {
+    Installation::new(InstallConfig::new(
         app_identity(),
         ReleaseSource::Url(String::new()),
         VERSION,

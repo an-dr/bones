@@ -1,4 +1,4 @@
-use crate::AppIdentity;
+use crate::install::AppIdentity;
 
 /// Where a permanent install lives: `COMMITS_INSTALL_DIR` if set (tests),
 /// otherwise `~/.myapp/app`. Compared against the running process's own
@@ -45,7 +45,7 @@ pub(crate) fn is_version_folder(identity: &AppIdentity, dir: &std::path::Path) -
     let Some(name) = dir.file_name().and_then(|n| n.to_str()) else {
         return false;
     };
-    if bones_engine_lib_deployment::versions::parse_folder_name(name).is_none() {
+    if crate::versions::parse_folder_name(name).is_none() {
         return false;
     }
     dir.parent()

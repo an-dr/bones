@@ -2,7 +2,7 @@
 
 mod app;
 
-use bones_engine::install::{AppIdentity, InstallConfig, InstallModule, ReleaseSource};
+use bones_engine::install::{AppIdentity, InstallConfig, Installation, ReleaseSource};
 
 fn identity() -> AppIdentity {
     AppIdentity {
@@ -25,10 +25,10 @@ fn install_config() -> InstallConfig {
 
 fn main() {
     let result = match std::env::args().nth(1).as_deref() {
-        Some("--install") => InstallModule::new(install_config())
+        Some("--install") => Installation::new(install_config())
             .install()
             .map(|_| ()),
-        Some("--rollback") => InstallModule::new(install_config())
+        Some("--rollback") => Installation::new(install_config())
             .rollback()
             .map(|_| ()),
         Some("--version") => {

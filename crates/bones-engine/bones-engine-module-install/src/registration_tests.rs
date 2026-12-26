@@ -2,14 +2,15 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::{Integration, Locations};
 use bones_engine_kernel_infra::bus::{
     Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry,
 };
 use bones_engine_messages::install::{Action, Outcome, Request, Result as InstallResult};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::{InstallConfig, InstallModule, ReleaseSource};
+use crate::{
+    AppIdentity, InstallConfig, InstallModule, Installation, Integration, Locations, ReleaseSource,
+};
 
 /// Scratch locations, so nothing reaches the real desktop. On Windows the
 /// classes key is a scratch registry key, removed again on drop.
@@ -61,11 +62,11 @@ impl Scratch {
 #[cfg(windows)]
 impl Drop for Scratch {
     fn drop(&mut self) {
-        let unregister = Integration {
+        let application = Integration {
             executable: PathBuf::new(),
             ..integration(Path::new(""))
         };
-        let _ = super::unregister(&unregister, &self.locations());
+        let _ = crate::unregister(&application, &self.locations());
     }
 }
 
@@ -82,15 +83,18 @@ fn integration(executable: &Path) -> Integration<'static> {
 }
 
 fn module(integration: Integration<'static>, locations: Option<Locations>) -> InstallModule {
-    InstallModule::new(
-        InstallConfig::new(
-            crate::host_identity(),
-            ReleaseSource::Url("https://example.test/manifest.json".into()),
-            "1.0.0",
-        )
-        .integration(integration),
+    let config = InstallConfig::new(
+        AppIdentity {
+            install_dir_name: ".bones-app",
+            install_env_var: "BONES_APP_INSTALL_DIR",
+            launcher_stem: "bones-app",
+            app_stem: "bones-app-bin",
+        },
+        ReleaseSource::Url("https://example.test/manifest.json".into()),
+        "1.0.0",
     )
-    .with_locations(locations)
+    .integration(integration);
+    InstallModule::new(Installation::new(config).with_locations(locations))
 }
 
 /// Sends each action in turn over a real bus and collects the outcomes.
@@ -195,33 +199,4 @@ fn answers_every_request_even_without_locations() {
     let results = run(module, &[Action::RegistrationStatus]);
 
     assert!(results[0].1.as_ref().unwrap_err().contains("not available"));
-}
-
-#[test]
-fn the_crate_api_does_the_same_directly() {
-    let scratch = Scratch::new("direct");
-    let app = integration(&scratch.installed());
-    let locations = scratch.locations();
-
-    super::register(&app, &locations).unwrap();
-    assert!(super::is_registered(&app, &locations));
-    super::unregister(&app, &locations).unwrap();
-    assert!(!super::is_registered(&app, &locations));
-}
-
-#[test]
-fn registering_without_an_open_label_removes_an_earlier_folder_action() {
-    let scratch = Scratch::new("no-open");
-    let with_action = integration(&scratch.installed());
-    let without_action = Integration {
-        open_label: None,
-        ..with_action.clone()
-    };
-    let locations = scratch.locations();
-
-    super::register(&with_action, &locations).unwrap();
-    assert!(!super::is_registered(&without_action, &locations));
-    super::register(&without_action, &locations).unwrap();
-    assert!(super::is_registered(&without_action, &locations));
-    assert!(!super::is_registered(&with_action, &locations));
 }

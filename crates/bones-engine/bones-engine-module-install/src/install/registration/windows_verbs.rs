@@ -5,7 +5,7 @@
 
 #![cfg_attr(not(windows), allow(dead_code))]
 
-use crate::Integration;
+use crate::install::Integration;
 
 /// One classic shell verb: a key under the classes key, its values, and the
 /// command its `command` subkey runs.

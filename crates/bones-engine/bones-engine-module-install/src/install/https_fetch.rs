@@ -1,7 +1,7 @@
 use std::io::Read;
 use std::time::Duration;
 
-use crate::Fetch;
+use crate::install::Fetch;
 use base64::Engine;
 
 /// A release archive is tens of megabytes; this leaves generous room while

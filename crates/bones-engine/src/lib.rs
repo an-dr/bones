@@ -293,17 +293,12 @@ pub mod tray {
     pub use bones_engine_module_tray::Tray;
 }
 
-/// Application installation (ADR-054): placement, registration, updates,
-/// rollback, and the functions a startup step calls without a kernel.
+/// Application installation (ADR-068): `bones-engine-lib-deployment`, whose
+/// `Installation` a startup step uses without a kernel, and the module that
+/// serves it over `install/*`.
 #[cfg(feature = "install")]
 pub mod install {
-    #[cfg(feature = "install-download")]
-    pub use bones_module_lifecycle::HttpsFetch;
-    pub use bones_module_lifecycle::{
-        is_autostart, is_registered, register, set_autostart, unregister, AppIdentity,
-        CompanionOutcome, CompanionPolicy, Fetch, InstallConfig, InstallModule, Integration,
-        Locations, ReleaseSource,
-    };
+    pub use bones_module_lifecycle::*;
 }
 
 /// What a guest may do, asked of the user: the capabilities a guest manifest

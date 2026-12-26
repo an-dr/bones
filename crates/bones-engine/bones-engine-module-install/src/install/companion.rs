@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::{
+use crate::install::{
     current_version_dir, default_install_dir, extract_version, install_fresh,
     placement::mark_executables, verify_checksum, AppIdentity,
 };
@@ -39,13 +39,13 @@ pub(crate) fn install_companion(
     expected_sha256: Option<&str>,
     policy: Policy,
 ) -> Result<Outcome, String> {
-    let candidate = bones_engine_lib_deployment::versions::Version::parse(version)
+    let candidate = crate::versions::Version::parse(version)
         .map_err(|error| format!("invalid companion version: {error}"))?;
     let install_dir = default_install_dir(identity)
         .ok_or_else(|| String::from("could not resolve the companion's install directory"))?;
     let present = install_dir.join(identity.launcher_exe()).is_file();
     let installed = current_version_dir(&install_dir).and_then(|dir| {
-        bones_engine_lib_deployment::versions::parse_folder_name(dir.file_name()?.to_str()?)
+        crate::versions::parse_folder_name(dir.file_name()?.to_str()?)
             .map(|version| version.to_string())
     });
 
@@ -58,9 +58,8 @@ pub(crate) fn install_companion(
             }
             Policy::IfNewer => {
                 if let Some(installed) = &installed {
-                    let installed_version =
-                        bones_engine_lib_deployment::versions::Version::parse(installed)
-                            .map_err(|error| error.to_string())?;
+                    let installed_version = crate::versions::Version::parse(installed)
+                        .map_err(|error| error.to_string())?;
                     if candidate.cmp_precedence(&installed_version) != std::cmp::Ordering::Greater {
                         return Ok(Outcome::Skipped {
                             reason: format!("installed {installed} is not older than {version}"),
