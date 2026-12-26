@@ -12,6 +12,8 @@ const LAUNCHER: &str = include_str!("../templates/scaffold/launcher.rs");
 ///   its features, and `bones-engine-lib-deployment` without any.
 /// - `app_source` is `app/src/app.rs`, which defines
 ///   `pub fn run(config: InstallConfig) -> Result<(), String>`.
+/// - `template` returns a template by its path under `templates/`, given the
+///   copy compiled into this tool, as `Source::template` does.
 /// - One name drives both executables and the install identity, so the two
 ///   agree without a configuration file. It must pass [`is_valid_name`].
 pub fn files(
@@ -19,21 +21,31 @@ pub fn files(
     kernel: &str,
     launcher: &str,
     app_source: String,
+    template: impl Fn(&str, &str) -> String,
 ) -> Vec<(&'static str, String)> {
     let install_env = format!("{}_INSTALL_DIR", name.replace('-', "_").to_uppercase());
-    let fill = |template: &str| {
-        template
+    let fill = |path: &str, compiled: &str| {
+        template(path, compiled)
             .replace("{{install_env}}", &install_env)
             .replace("{{kernel_dep}}", kernel)
             .replace("{{launcher_dep}}", launcher)
             .replace("{{name}}", name)
     };
     vec![
-        ("app/Cargo.toml", fill(APP_MANIFEST)),
-        ("app/src/main.rs", fill(MAIN)),
+        (
+            "app/Cargo.toml",
+            fill("scaffold/app.Cargo.toml", APP_MANIFEST),
+        ),
+        ("app/src/main.rs", fill("scaffold/main.rs", MAIN)),
         ("app/src/app.rs", app_source),
-        ("launcher/Cargo.toml", fill(LAUNCHER_MANIFEST)),
-        ("launcher/src/main.rs", fill(LAUNCHER)),
+        (
+            "launcher/Cargo.toml",
+            fill("scaffold/launcher.Cargo.toml", LAUNCHER_MANIFEST),
+        ),
+        (
+            "launcher/src/main.rs",
+            fill("scaffold/launcher.rs", LAUNCHER),
+        ),
     ]
 }
 

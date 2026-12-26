@@ -36,15 +36,7 @@ pub fn run(args: &[String]) -> Result {
             root.display()
         ));
     }
-    for (path, contents) in files(&request) {
-        let path = root.join(path);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|error| format!("creating {}: {error}", parent.display()))?;
-        }
-        std::fs::write(&path, contents)
-            .map_err(|error| format!("writing {}: {error}", path.display()))?;
-    }
+    or_remove(&root, write_files(&root, files(&request)))?;
     println!(
         "Created {} ({:?}, {}).",
         root.display(),
@@ -58,15 +50,36 @@ pub fn run(args: &[String]) -> Result {
     Ok(())
 }
 
+/// `result`, removing the project folder this command created when it failed.
+fn or_remove<T>(root: &Path, result: Result<T>) -> Result<T> {
+    if result.is_err() {
+        // The failure is what the user needs; a folder that cannot be removed
+        // is named by the next run.
+        let _ = std::fs::remove_dir_all(root);
+    }
+    result
+}
+
+fn write_files(root: &Path, files: Vec<(&'static str, String)>) -> Result {
+    for (path, contents) in files {
+        let path = root.join(path);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|error| format!("creating {}: {error}", parent.display()))?;
+        }
+        std::fs::write(&path, contents)
+            .map_err(|error| format!("writing {}: {error}", path.display()))?;
+    }
+    Ok(())
+}
+
 /// Every file of the project, relative to its root, with placeholders filled.
 fn files(request: &Request) -> Vec<(&'static str, String)> {
-    let template = |(path, compiled): (&str, &str)| {
-        let text = match &request.source {
-            Some(source) => source.template(path, compiled),
-            None => compiled.to_string(),
-        };
-        request.fill(&text)
+    let from_source = |path: &str, compiled: &str| match &request.source {
+        Some(source) => source.template(path, compiled),
+        None => compiled.to_string(),
     };
+    let template = |(path, compiled): (&str, &str)| request.fill(&from_source(path, compiled));
     let plugin = |path: &str, compiled: &str| match &request.source {
         Some(source) => source.read(path, compiled),
         None => compiled.to_string(),
@@ -117,6 +130,7 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
         &kernel,
         &request.dependencies.launcher,
         app,
+        from_source,
     ));
     files
 }
@@ -232,8 +246,9 @@ impl Request {
                 std::fs::create_dir_all(&root)
                     .map_err(|error| format!("creating {}: {error}", root.display()))?;
                 created = true;
-                submodule::ensure_repository(&root)?;
-                let checkout = submodule::add(&root, &path, &repository::url(), &tag)?;
+                let vendored = submodule::ensure_repository(&root)
+                    .and_then(|()| submodule::add(&root, &path, &repository::url(), &tag));
+                let checkout = or_remove(&root, vendored)?;
                 // Path dependencies resolve from each crate's folder, one below the root.
                 (
                     Dependencies::local(&Path::new("..").join(&path)),

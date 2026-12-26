@@ -21,6 +21,9 @@ const USAGE: &str = "usage: bones-develop add [--tag <tag>] [--submodule [<path>
 
 pub fn run(args: &[String]) -> Result {
     let (tag, vendored) = parse_options(args)?;
+    if let Some(tag) = &tag {
+        supported::check_tag(tag)?;
+    }
     if !Path::new("Cargo.toml").is_file() {
         return Err("no Cargo.toml here; run bones-develop add in your program's crate, or bones-develop new for a new project".into());
     }
@@ -28,7 +31,6 @@ pub fn run(args: &[String]) -> Result {
         Some(tag) => tag,
         None => newest_tag()?,
     };
-    supported::check_tag(&tag)?;
     let url = repository::url();
     let pin = match &vendored {
         Some(path) => {

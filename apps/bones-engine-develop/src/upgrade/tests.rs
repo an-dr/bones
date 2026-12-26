@@ -1,6 +1,12 @@
 use super::*;
 
 #[test]
+fn an_older_tag_is_refused() {
+    let error = run(&["v6.3.0".to_string()]).unwrap_err();
+    assert!(error.contains("older than 7.0"), "{error}");
+}
+
+#[test]
 fn engine_and_abi_pins_move_and_other_lines_stay() {
     let manifest = "[dependencies]\n\
         bones-engine-messages = { git = \"https://x\", tag = \"abi-v1.3.0\" }\n\

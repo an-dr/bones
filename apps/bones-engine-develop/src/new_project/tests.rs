@@ -14,6 +14,40 @@ fn request(kind: Kind) -> Request {
 }
 
 #[test]
+fn an_older_tag_is_refused() {
+    let args = ["pong", "--tag", "v6.3.0"].map(String::from);
+    let error = Request::parse(&args).err().unwrap();
+    assert!(error.contains("older than 7.0"), "{error}");
+}
+
+#[test]
+fn a_failure_removes_the_folder_this_command_created() {
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path().join("pong");
+    // A file where the second one needs a folder.
+    let files = vec![("app", String::new()), ("app/Cargo.toml", String::new())];
+    assert!(or_remove(&root, write_files(&root, files)).is_err());
+    assert!(!root.exists());
+}
+
+#[test]
+fn an_upgrade_moves_every_pin_a_new_project_has() {
+    for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
+        let project = tempfile::tempdir().unwrap();
+        let files = files(&request(kind));
+        write_files(project.path(), files.clone()).unwrap();
+        crate::upgrade::repin_manifests(project.path(), "v7.1.0", "3.2.0").unwrap();
+        for (path, before) in files {
+            let after = std::fs::read_to_string(project.path().join(path)).unwrap();
+            let moved = before
+                .replace("tag = \"v7.0.0\"", "tag = \"v7.1.0\"")
+                .replace("tag = \"abi-v3.1.0\"", "tag = \"abi-v3.2.0\"");
+            assert_eq!(after, moved, "{kind:?} {path}");
+        }
+    }
+}
+
+#[test]
 fn every_placeholder_is_filled_in_every_kind() {
     for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
         for (path, contents) in files(&request(kind)) {

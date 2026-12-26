@@ -1,6 +1,12 @@
 use super::*;
 
 #[test]
+fn an_older_tag_is_refused() {
+    let error = run(&["--tag".to_string(), "v6.3.0".to_string()]).unwrap_err();
+    assert!(error.contains("older than 7.0"), "{error}");
+}
+
+#[test]
 fn options_come_in_any_order_and_the_submodule_path_is_optional() {
     let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     assert_eq!(parse_options(&args(&[])).unwrap(), (None, None));
