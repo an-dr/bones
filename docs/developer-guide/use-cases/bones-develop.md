@@ -58,7 +58,7 @@
 ### UC-DEV-05: Add bones to an existing Rust program
 
 - **Actor**: application developer.
-- **Goal**: use `bones-kernel` in an existing executable.
+- **Goal**: use `bones-engine` in an existing executable.
 - **Flow**: add a pinned kernel dependency, then compose it in the program's `main`.
 - **Success**: the program builds and controls its own modules and identity.
 

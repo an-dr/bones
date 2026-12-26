@@ -1,0 +1,12 @@
+[package]
+name = "bones-engine-module-audio"
+description = "Sound effects and music for a bones application, played from messages on the bus. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true
+kira = "0.10"

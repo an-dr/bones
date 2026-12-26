@@ -32,7 +32,7 @@ The vectors cover every core-owned topic, both branches of the optional sprite i
 
 ## Adding one
 
-The vectors are part of the contract, not made from an implementation: `bones-messages`, the codec the engine uses, is checked against them like any other. Its tests fail when it encodes a vector to different bytes, or when a vector has no matching message there.
+The vectors are part of the contract, not made from an implementation: `bones-engine-messages`, the codec the engine uses, is checked against them like any other. Its tests fail when it encodes a vector to different bytes, or when a vector has no matching message there.
 
 ```sh
 cargo wit add-vector input/key-down '{"key": "F12"}'

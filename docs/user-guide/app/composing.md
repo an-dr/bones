@@ -2,13 +2,13 @@
 
 Your application's `main` builds a `Kernel`, picks the modules it needs, and runs it. This page covers that builder and how to write a module of your own, which is how most application code joins the bus.
 
-**Crate:** `bones-kernel` · **Builder:** `Kernel::new()` · **Examples:** [examples/embedding/](../../../examples/README.md)
+**Crate:** `bones-engine` · **Builder:** `Kernel::new()` · **Examples:** [examples/embedding/](../../../examples/README.md)
 
 ## The idea
 
 Building a kernel is two decisions, and they are independent:
 
-- **Compile it in** — a Cargo feature of `bones-kernel`, such as `web` or `game-ui`. Only what you enable is built and linked.
+- **Compile it in** — a Cargo feature of `bones-engine`, such as `web` or `game-ui`. Only what you enable is built and linked.
 - **Register it** — a builder call, such as `.web()`. A module compiled in but never registered costs nothing at run time.
 
 The builder calls read like a description of the program:
@@ -34,8 +34,8 @@ Order matters in one way: modules draw in the order they are registered and are 
 <!-- generated: snippet examples/guide/app/src/composing.rs#hello -->
 
 ```rust
-fn main() -> bones_kernel::Result<()> {
-    bones_kernel::Kernel::new()
+fn main() -> bones_engine::Result<()> {
+    bones_engine::Kernel::new()
         .window("Hello", 800, 600)
         .ui()
         .run()
@@ -50,15 +50,15 @@ Then add your own module (below) and publish a widget tree from it ([widget UI](
 
 ### Write your own module
 
-A module is a type that implements `Module` (its name and setup) and `Handler` (what it does with each message). This one opens a menu when the `menu` action is pressed, trimmed from the [slots example](../../../crates/bones-kernel/examples/slots.rs):
+A module is a type that implements `Module` (its name and setup) and `Handler` (what it does with each message). This one opens a menu when the `menu` action is pressed, trimmed from the [slots example](../../../crates/bones-engine/examples/slots.rs):
 
 <!-- generated: snippet examples/guide/app/src/composing.rs#module -->
 
 ```rust
-use bones_kernel::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-use bones_kernel::messages::actions::Pressed;
-use bones_kernel::messages::game_ui::Show;
-use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_engine::messages::actions::Pressed;
+use bones_engine::messages::game_ui::Show;
+use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 
 const NAME: &str = "menu";
 
@@ -169,6 +169,6 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 
 ## Go deeper
 
-- [bones-kernel](../../../crates/bones-kernel/README.md) — the crate's public API, module by module.
+- [bones-engine](../../../crates/bones-engine/README.md) — the crate's public API, module by module.
 - [Design: modules](../../developer-guide/design/modules.md) — the module contract, frame phases, and services.
 - [examples/embedding/custom-engine](../../../examples/embedding/custom-engine/README.md) — a composition that names every type an application needs.

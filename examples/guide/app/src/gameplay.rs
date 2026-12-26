@@ -1,10 +1,10 @@
 //! docs/user-guide/game-engine/gameplay.md, and the inspector page's
 //! `inspect`.
 
-use bones_kernel::game_engine::GameEngine;
+use bones_engine::game_engine::GameEngine;
 
 // guide: dash
-use bones_kernel::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
+use bones_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
 pub struct Dash {

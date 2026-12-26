@@ -1,0 +1,13 @@
+[package]
+name = "bones-engine-game-effects"
+description = "Screen fades and world-space particle bursts, drawn as gfx batches. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }

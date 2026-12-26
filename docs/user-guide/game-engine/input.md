@@ -2,7 +2,7 @@
 
 Named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
 
-**Kernel feature:** `game-input` · **Builder:** `GameEngine::new().actions(InputActions::new(table)?)` · **Example:** [`platformer.rs`](../../../crates/bones-kernel/examples/platformer.rs)
+**Kernel feature:** `game-input` · **Builder:** `GameEngine::new().actions(InputActions::new(table)?)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
 
 ## The idea
 
@@ -55,7 +55,7 @@ let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
 Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
 
 ```sh
-cargo run -p bones-kernel --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features area,game-input,devtools
 ```
 
 ## How to
@@ -68,7 +68,7 @@ Subscribe to `actions/pressed`, `actions/released`, and `actions/axis` from the 
 
 ```rust
 fn handle(&mut self, envelope: &Envelope) {
-    use bones_kernel::messages::actions::Pressed;
+    use bones_engine::messages::actions::Pressed;
 
     if envelope.topic == Pressed::TOPIC
         && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
@@ -110,7 +110,7 @@ let actions = InputActions::new(BINDINGS)?
 
 <!-- /generated -->
 
-`pad:<n>` is the nth gamepad in the order they connected, so you never handle platform gamepad ids. A player without `bindings` of its own uses the shared table. In the game engine, an entity with the component `"controls": 2` is driven by player 2. Run `cargo run -p bones-kernel --example platformer --features area,game-input,devtools -- duo` with two gamepads to see it.
+`pad:<n>` is the nth gamepad in the order they connected, so you never handle platform gamepad ids. A player without `bindings` of its own uses the shared table. In the game engine, an entity with the component `"controls": 2` is driven by player 2. Run `cargo run -p bones-engine --example platformer --features area,game-input,devtools -- duo` with two gamepads to see it.
 
 ## Reference
 
@@ -160,4 +160,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (input actions), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (two-way actions and local players).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.

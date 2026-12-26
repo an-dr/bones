@@ -12,7 +12,7 @@ The extension ABI — the one contract between the native core and every WASM ex
 
 [`wire-format.json`](wire-format.json) declares **the bytes those calls carry** on core-owned topics: the primitive encodings, the framing rules, and every topic and endpoint with its payload. It is structured data, so tools read it directly. [`docs/wire-format.md`](docs/wire-format.md) is the same specification rendered for people, [`typescript/`](typescript/wire.ts) is a codec for TypeScript guests with its message types made from it, and machine-readable [conformance vectors](vectors/README.md) sit beside them.
 
-The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
+The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-engine-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
 
 ## The specification as data
 
@@ -27,19 +27,19 @@ This directory is also the crate `bones-engine-wit`, so Rust gets the contract a
 | Feature    | Provides                                                                      | Used by                                                                                |
 | ---------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | always on  | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                                       |
-| `guest`    | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them          |
-| `json`     | an encoder and decoder that follows `wire-format.json`                        | [`bones-messages`](../crates/bones-messages/README.md), which re-exports it, and tools |
+| `guest`    | bindings for a Rust extension                                                 | [`bones-engine-messages`](../crates/bones-engine-messages/README.md), which re-exports them          |
+| `json`     | an encoder and decoder that follows `wire-format.json`                        | [`bones-engine-messages`](../crates/bones-engine-messages/README.md), which re-exports it, and tools |
 | `generate` | what makes the generated files, and the `wit` program                         | this directory, and `cargo xtask guide`, which reads the specification through it      |
 
-Host-side `wasmtime` bindings are generated in [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
+Host-side `wasmtime` bindings are generated in [`bones-engine-module-wasm`](../crates/bones-engine/bones-engine-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
 
-The typed Rust *implementation* of the wire format does not belong here — it lives in [`bones-messages`](../crates/bones-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
+The typed Rust *implementation* of the wire format does not belong here — it lives in [`bones-engine-messages`](../crates/bones-engine-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
 
 ## Obtaining it
 
 Extension authors outside this repository need `extension.wit` to build against, whatever language they write in.
 
-- **Rust** — do not fetch it at all. Depend on `bones-messages` with its `guest` feature, which carries this package and its bindings.
+- **Rust** — do not fetch it at all. Depend on `bones-engine-messages` with its `guest` feature, which carries this package and its bindings.
 - **Any other language** — take the `wit/` directory from a distribution built by `cargo xtask dist`, which copies the contract without the crate around it, or from the repository at the revision you are targeting. You need `extension.wit` to generate bindings, `docs/wire-format.md` to build payloads (or `wire-format.json` to generate a codec), and `vectors/` to check that you built them correctly. [examples/extensions/ts-demo](../examples/extensions/ts-demo/README.md) is a worked TypeScript guest built on `typescript/`.
 
 Pin what you took. Record the `bones:extension@<version>` line from `extension.wit`'s first line alongside your own sources, and re-check it when you update the engine.
@@ -63,4 +63,4 @@ implementation was not found in the linker
 
 Structural changes are caught the same way even without a version bump, so a forgotten bump fails safe rather than silently mismatching. One exception is worth knowing: a component that imports nothing at all is version-agnostic, because unused imports are stripped before the check applies.
 
-The practical consequence is that a bump costs every extension in existence, so prefer adding a topic and a typed message in `bones-messages` — that needs no ABI change at all.
+The practical consequence is that a bump costs every extension in existence, so prefer adding a topic and a typed message in `bones-engine-messages` — that needs no ABI change at all.

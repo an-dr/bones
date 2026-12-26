@@ -1,10 +1,10 @@
 //! docs/user-guide/app/install.md
 
-use bones_messages::guest::bus;
+use bones_engine_messages::guest::bus;
 
 fn update() {
     // guide: request
-    use bones_messages::install::{Action, Request};
+    use bones_engine_messages::install::{Action, Request};
 
     bus::publish(&Request {
         request_id: 1,

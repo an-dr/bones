@@ -24,35 +24,35 @@ Your application can teach its users' AI agents to work with it, and an AI agent
 | **Instructions for agents**                                         | permanent or temporary sections in `AGENTS.md` and `CLAUDE.md`, without disturbing the rest of the file           |
 | **Health check**                                                    | finds broken links, invalid skills, and leftovers, each with its fix                                              |
 
-The [`bones-ai`](crates/bones-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
+The [`bones-ai`](crates/bones-engine-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
 
 ### Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-test](crates/bones-test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-engine-test](crates/bones-engine-test/README.md) runs a WASM extension headless and records draw commands as text.
 
 ## What bones is
 
-An application owns its executable and composes `bones-kernel` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-Applications built with bones upgrade themselves. `bones-execs` generates editable source for two binaries with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. `bones-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
+Applications built with bones upgrade themselves. `bones-engine-execs` generates editable source for two binaries with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. `bones-engine-build` builds both binaries and returns the paths Cargo produced. A product can also use the kernel without the launcher or install module.
 
 ```mermaid
 flowchart LR
-  app["product app"] --> kernel["bones-kernel"]
+  app["product app"] --> kernel["bones-engine"]
   app --> launcher["product launcher"]
   kernel --> bus(("message bus"))
   bus <--> native["native modules"]
   bus <--> guests["optional WASM / Lua guests"]
 ```
 
-The shared [wire format](wit/README.md) describes every core topic. Rust WASM guests use `bones-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
+The shared [wire format](wit/README.md) describes every core topic. Rust WASM guests use `bones-engine-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
 
 ## How to use bones
 
 Install the tools and create a project:
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-develop
+cargo install --git https://github.com/an-dr/bones bones-engine-develop
 bones-develop new my-app
 cd my-app
 bones-develop dev
@@ -61,7 +61,7 @@ cargo test
 
 The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop dev` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/user-guide/tools/bones-develop.md) and [migration guide](docs/user-guide/tools/migrate-to-app-executables.md).
 
-For an existing Rust application, `bones-develop add` adds a pinned `bones-kernel` dependency. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
+For an existing Rust application, `bones-develop add` adds a pinned `bones-engine` dependency. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
 
 ## Developer tools
 
@@ -82,12 +82,12 @@ The engine Rust API and the optional guest ABI have independent tags ([ADR-029](
 
 | Line                                                      | What it covers                       | Moves when                              |
 | --------------------------------------------------------- | ------------------------------------ | --------------------------------------- |
-| **engine** — `bones-kernel`, `bones-execs`, `bones-build` | the Rust API and application tooling | the library or tooling contract changes |
-| **ABI** — `bones:extension`, `bones-messages`             | the WASM guest contract              | the guest contract changes              |
+| **engine** — `bones-engine`, `bones-engine-execs`, `bones-engine-build` | the Rust API and application tooling | the library or tooling contract changes |
+| **ABI** — `bones:extension`, `bones-engine-messages`             | the WASM guest contract              | the guest contract changes              |
 
 ```toml
 [dependencies]
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what has moved.

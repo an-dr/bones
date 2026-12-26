@@ -36,25 +36,25 @@ bones-engine = { version = "7", features = ["web", "install"] }
 
 #### One crate for users, many underneath
 
-`bones-engine` is the umbrella crate. It re-exports every module behind a feature, as `bones-kernel` does today. Cargo builds only what the enabled features need, so the umbrella does not mean building everything.
+`bones-engine` is the umbrella crate. It re-exports every module behind a feature, as `bones-engine` does today. Cargo builds only what the enabled features need, so the umbrella does not mean building everything.
 
 The crates underneath stay separate ([ADR-030](adr/ADR-030-package-structure-follows-consumer-use-cases.md)): a disabled module never compiles, and modules cannot depend on each other. crates.io requires each of them to be published, but users do not name them.
 
 #### Crates
 
-Naming rule: `bones-` becomes `bones-engine-`, and `bones-game-engine-` becomes `bones-engine-game-`. `bones-kernel` becomes `bones-engine`.
+Naming rule: `bones-` becomes `bones-engine-`, and `bones-game-engine-` becomes `bones-engine-game-`. `bones-engine` becomes `bones-engine`.
 
 **Used directly (7):**
 
 | Published name          | Today            | For                                                   |
 | ----------------------- | ---------------- | ----------------------------------------------------- |
-| `bones-engine`          | `bones-kernel`   | every application                                     |
+| `bones-engine`          | `bones-engine`   | every application                                     |
 | `bones-engine-develop`  | `bones-develop`  | the developer tool; its command stays `bones-develop` |
-| `bones-engine-messages` | `bones-messages` | authors of WASM extensions                            |
+| `bones-engine-messages` | `bones-engine-messages` | authors of WASM extensions                            |
 | `bones-engine-ai`       | `bones-ai`       | programs that do not run the kernel                   |
-| `bones-engine-test`     | `bones-test`     | tests of an extension                                 |
-| `bones-engine-build`    | `bones-build`    | a product's own build tasks                           |
-| `bones-engine-execs`    | `bones-execs`    | the generated launcher                                |
+| `bones-engine-test`     | `bones-engine-test`     | tests of an extension                                 |
+| `bones-engine-build`    | `bones-engine-build`    | a product's own build tasks                           |
+| `bones-engine-execs`    | `bones-engine-execs`    | the generated launcher                                |
 
 **Internal (29):** published, with "Internal part of bones-engine; depend on that instead" in the description.
 
@@ -224,7 +224,7 @@ Completion artifact: CI running an advisory and licence scan on every push, the 
 
 ## Message rustdoc checked against the specification
 
-`bones-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
+`bones-engine-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
 
 Completion artifact: a test that fails when a message field's rustdoc and its `wire-format.md` meaning disagree, or rustdoc generated from the catalogue.
 

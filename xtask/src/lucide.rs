@@ -3,7 +3,7 @@
 //!
 //! - Copies `font/lucide.ttf` and the licence beside the ui module, which
 //!   embeds the font as a fallback so icons render inside any text.
-//! - Regenerates `bones-messages`' `ui::icons`: one constant per icon,
+//! - Regenerates `bones-engine-messages`' `ui::icons`: one constant per icon,
 //!   holding its glyph, and a by-name table for trees that name icons.
 //!
 //! Get the package with `npm pack lucide-static` and unpack the tarball;
@@ -33,13 +33,13 @@ pub fn run(args: &[String]) -> Result {
         .map_err(|e| format!("font/codepoints.json: {e}"))?;
 
     let root = repo_root();
-    let assets = root.join("crates/bones-kernel/bones-module-ui/assets");
+    let assets = root.join("crates/bones-engine/bones-engine-module-ui/assets");
     std::fs::create_dir_all(&assets).map_err(|e| e.to_string())?;
     std::fs::write(assets.join("lucide.ttf"), read("font/lucide.ttf")?)
         .map_err(|e| e.to_string())?;
     std::fs::write(assets.join("LICENSE-lucide"), read("LICENSE")?).map_err(|e| e.to_string())?;
 
-    let icons = root.join("crates/bones-messages/src/ui/icons.rs");
+    let icons = root.join("crates/bones-engine-messages/src/ui/icons.rs");
     std::fs::write(&icons, generate(&version, &codepoints)).map_err(|e| e.to_string())?;
     println!(
         "Lucide {version}: {} icons; wrote the font, its licence, and {}.",

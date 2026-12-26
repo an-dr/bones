@@ -1,8 +1,8 @@
 //! docs/user-guide/game-engine/states.md
 
-use bones_kernel::bus::{Envelope, Handler};
-use bones_kernel::messages::states::Changed;
-use bones_kernel::messages::{DecodeMessage, Message};
+use bones_engine::bus::{Envelope, Handler};
+use bones_engine::messages::states::Changed;
+use bones_engine::messages::{DecodeMessage, Message};
 
 struct PauseMenu;
 

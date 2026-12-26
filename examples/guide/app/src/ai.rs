@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn main(install_dir: PathBuf, opened: PathBuf) -> bones_kernel::Result<()> {
+fn main(install_dir: PathBuf, opened: PathBuf) -> bones_engine::Result<()> {
     // guide: compose
-    use bones_kernel::ai::{AiModule, Setup};
+    use bones_engine::ai::{AiModule, Setup};
 
     let module = AiModule::new(Setup::new().plugin(install_dir.join("plugins/my-app")));
     let workspace = module.workspace(); // keep this handle
@@ -19,9 +19,9 @@ fn main(install_dir: PathBuf, opened: PathBuf) -> bones_kernel::Result<()> {
     Ok(())
 }
 
-fn announce(root: &Path) -> Result<(), bones_kernel::ai::Error> {
+fn announce(root: &Path) -> Result<(), bones_engine::ai::Error> {
     // guide: section
-    use bones_kernel::ai::{remove_section, set_section, Lifetime, Section};
+    use bones_engine::ai::{remove_section, set_section, Lifetime, Section};
 
     let section = Section {
         id: "my-app-review".into(),

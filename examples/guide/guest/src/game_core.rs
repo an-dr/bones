@@ -1,12 +1,12 @@
 //! docs/user-guide/game-engine/game-core.md
 
-use bones_messages::game_core::{EntityOp, EntityOpMessage};
-use bones_messages::guest::bus;
+use bones_engine_messages::game_core::{EntityOp, EntityOpMessage};
+use bones_engine_messages::guest::bus;
 
 fn spawn() {
     // guide: spawn
-    use bones_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
-    use bones_messages::guest::bus;
+    use bones_engine_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
+    use bones_engine_messages::guest::bus;
 
     // A 32 x 32 red box that physics pushes around.
     bus::publish(&EntityOpMessage(EntityOp::Spawn {

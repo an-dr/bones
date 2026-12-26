@@ -126,7 +126,7 @@ function shutdown() end
 <!-- generated: snippet examples/guide/app/src/lua.rs#host -->
 
 ```rust
-use bones_kernel::lua::LuaHost;
+use bones_engine::lua::LuaHost;
 
 let lua = LuaHost::new(logger.clone()).guests_dir("guests");
 Kernel::new().module(lua).run()?;
@@ -206,7 +206,7 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 <!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
 
 ```rust
-use bones_kernel::lua::Permissions;
+use bones_engine::lua::Permissions;
 
 let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
@@ -215,7 +215,7 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-To let the user decide what a guest may do, pair it with `bones_kernel::consent`, which turns the user's answers into that deny-list.
+To let the user decide what a guest may do, pair it with `bones_engine::consent`, which turns the user's answers into that deny-list.
 
 ## Reference
 
@@ -249,7 +249,7 @@ To let the user decide what a guest may do, pair it with `bones_kernel::consent`
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
 - Decisions: [ADR-051](../../developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
-- [The crate](../../../crates/bones-kernel/bones-module-lua/README.md) — working on the host.
+- [The crate](../../../crates/bones-engine/bones-engine-module-lua/README.md) — working on the host.
 
 
 # docs/user-guide/extensions/wasm.md
@@ -258,7 +258,7 @@ To let the user decide what a guest may do, pair it with `bones_kernel::consent`
 
 Product code compiled to a WebAssembly component and loaded by the application: sandboxed, hot-reloaded when the file changes, and written in Rust, TypeScript, or any language that targets the component model.
 
-**Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-messages`](../../../crates/bones-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
+**Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-engine-messages`](../../../crates/bones-engine-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
 
 ## The idea
 
@@ -281,8 +281,8 @@ Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the runni
 <!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
 
 ```rust
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 struct Extension;
 
@@ -302,7 +302,7 @@ impl Guest for Extension {
     fn shutdown() {}
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 ```
 
 <!-- /generated -->
@@ -322,7 +322,7 @@ Always pass the target: plain `cargo build` quietly builds a native library inst
 
 ### Read and send typed messages
 
-`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
+`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
 
 ### Answer a direct send
 
@@ -349,7 +349,7 @@ The folder is scanned recursively; each `.wasm` is one extension named by its fi
 <!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
 
 ```rust
-use bones_kernel::wasm::Permissions;
+use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
@@ -398,7 +398,7 @@ The exact signatures are in [`wit/extension.wit`](../../../wit/extension.wit), a
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
 - [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
-- [The crate](../../../crates/bones-kernel/bones-module-wasm/README.md) — working on the host.
+- [The crate](../../../crates/bones-engine/bones-engine-module-wasm/README.md) — working on the host.
 
 
 # docs/user-guide/extensions/web-app.md
@@ -451,9 +451,9 @@ The page never touches the bus directly: everything crosses through the owning e
 - **Optional feature:** on an engine built without the web feature, the direct open command returns `UnknownEndpoint` — this dashboard logs the failure instead of silently losing the request.
 
 
-# crates/bones-messages/README.md
+# crates/bones-engine-messages/README.md
 
-# bones-messages
+# bones-engine-messages
 
 Typed core-defined bus messages shared by native engine components and Rust WASM guests. Each exact topic has a message type implementing the common `Message`, `EncodeMessage`, and `DecodeMessage` interfaces. Decoding uses one structured `DecodeError` and may borrow strings or large byte fields from the payload.
 
@@ -464,12 +464,12 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 Enable `guest` to get the WIT guest bindings from [`bones-engine-wit`](../../wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 ```rust
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::tick::Tick;
 
 struct Extension;
 
@@ -480,7 +480,7 @@ impl Guest for Extension {
     fn on_message(_: String, _: String, _: Vec<u8>) -> Option<Vec<u8>> { None }
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 ```
 
 The raw host imports are in `guest::bindings::bones::extension::host_api`; guests in other languages generate bindings from [`wit/extension.wit`](../../wit/extension.wit).
@@ -510,7 +510,7 @@ With the `json` feature, `json::Catalogue` encodes and decodes every core topic 
 Web commands use direct send rather than broadcast topics. Encode a `web::Command`, send it to `web::ENDPOINT`, and treat `UnknownEndpoint` as the optional module being unavailable. Panel ids are local to the sender:
 
 ```rust
-use bones_messages::web::{Command, OpenPanel, PanelSource, ENDPOINT};
+use bones_engine_messages::web::{Command, OpenPanel, PanelSource, ENDPOINT};
 
 let request = Command::Open(OpenPanel {
     panel: "status",
@@ -539,7 +539,7 @@ The extension ABI — the one contract between the native core and every WASM ex
 
 [`wire-format.json`](wire-format.json) declares **the bytes those calls carry** on core-owned topics: the primitive encodings, the framing rules, and every topic and endpoint with its payload. It is structured data, so tools read it directly. [`docs/wire-format.md`](docs/wire-format.md) is the same specification rendered for people, [`typescript/`](typescript/wire.ts) is a codec for TypeScript guests with its message types made from it, and machine-readable [conformance vectors](vectors/README.md) sit beside them.
 
-The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
+The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-engine-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
 
 ## The specification as data
 
@@ -554,19 +554,19 @@ This directory is also the crate `bones-engine-wit`, so Rust gets the contract a
 | Feature    | Provides                                                                      | Used by                                                                                |
 | ---------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | always on  | `WIRE_FORMAT` and `VECTORS`, the text of `wire-format.json` and `vectors.txt` | tests of a codec                                                                       |
-| `guest`    | bindings for a Rust extension                                                 | [`bones-messages`](../crates/bones-messages/README.md), which re-exports them          |
-| `json`     | an encoder and decoder that follows `wire-format.json`                        | [`bones-messages`](../crates/bones-messages/README.md), which re-exports it, and tools |
+| `guest`    | bindings for a Rust extension                                                 | [`bones-engine-messages`](../crates/bones-engine-messages/README.md), which re-exports them          |
+| `json`     | an encoder and decoder that follows `wire-format.json`                        | [`bones-engine-messages`](../crates/bones-engine-messages/README.md), which re-exports it, and tools |
 | `generate` | what makes the generated files, and the `wit` program                         | this directory, and `cargo xtask guide`, which reads the specification through it      |
 
-Host-side `wasmtime` bindings are generated in [`bones-module-wasm`](../crates/bones-kernel/bones-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
+Host-side `wasmtime` bindings are generated in [`bones-engine-module-wasm`](../crates/bones-engine/bones-engine-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
 
-The typed Rust *implementation* of the wire format does not belong here — it lives in [`bones-messages`](../crates/bones-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
+The typed Rust *implementation* of the wire format does not belong here — it lives in [`bones-engine-messages`](../crates/bones-engine-messages/README.md), so the host and Rust guests share one codec. `wire-format.json` is the specification that crate implements, not a description of it; the vectors are what hold the two together.
 
 ## Obtaining it
 
 Extension authors outside this repository need `extension.wit` to build against, whatever language they write in.
 
-- **Rust** — do not fetch it at all. Depend on `bones-messages` with its `guest` feature, which carries this package and its bindings.
+- **Rust** — do not fetch it at all. Depend on `bones-engine-messages` with its `guest` feature, which carries this package and its bindings.
 - **Any other language** — take the `wit/` directory from a distribution built by `cargo xtask dist`, which copies the contract without the crate around it, or from the repository at the revision you are targeting. You need `extension.wit` to generate bindings, `docs/wire-format.md` to build payloads (or `wire-format.json` to generate a codec), and `vectors/` to check that you built them correctly. [examples/extensions/ts-demo](../examples/extensions/ts-demo/README.md) is a worked TypeScript guest built on `typescript/`.
 
 Pin what you took. Record the `bones:extension@<version>` line from `extension.wit`'s first line alongside your own sources, and re-check it when you update the engine.
@@ -590,4 +590,4 @@ implementation was not found in the linker
 
 Structural changes are caught the same way even without a version bump, so a forgotten bump fails safe rather than silently mismatching. One exception is worth knowing: a component that imports nothing at all is version-agnostic, because unused imports are stripped before the check applies.
 
-The practical consequence is that a bump costs every extension in existence, so prefer adding a topic and a typed message in `bones-messages` — that needs no ABI change at all.
+The practical consequence is that a bump costs every extension in existence, so prefer adding a topic and a typed message in `bones-engine-messages` — that needs no ABI change at all.

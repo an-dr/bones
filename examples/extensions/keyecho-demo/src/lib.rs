@@ -1,6 +1,6 @@
-use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::input::{
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::input::{
     GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected, KeyDown, MouseDown,
     MouseUp, MouseWheel,
 };
@@ -72,4 +72,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

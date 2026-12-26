@@ -28,7 +28,7 @@ Drive a whole game's flow with four messages from the controller:
 <!-- generated: snippet examples/guide/guest/src/states.rs#flow -->
 
 ```rust
-use bones_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+use bones_engine_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
 bus::publish(&Reset {
     pauses: PAUSE_WORLD,
@@ -105,4 +105,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/states/README.md) — working on the state stack.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/states/README.md) — working on the state stack.

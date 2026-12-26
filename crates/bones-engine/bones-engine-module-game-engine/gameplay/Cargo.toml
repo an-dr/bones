@@ -1,0 +1,14 @@
+[package]
+name = "bones-engine-game-gameplay"
+description = "Reusable gameplay behaviours (health, rewards, chasing, melee) attached to game-core entities by configuration. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-game-components.workspace = true
+bones-engine-messages.workspace = true
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

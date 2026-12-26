@@ -39,7 +39,7 @@ fn main() -> ExitCode {
 fn add_vector(topic: &str, values: &str) -> Result {
     let line = generate::add_vector(generate::directory(), topic, values)?;
     println!("Added to wit/vectors/vectors.txt:\n{line}");
-    println!("Add the same message to crates/bones-messages/tests/conformance.rs.");
+    println!("Add the same message to crates/bones-engine-messages/tests/conformance.rs.");
     Ok(())
 }
 

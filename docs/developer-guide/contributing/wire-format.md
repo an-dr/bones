@@ -23,7 +23,7 @@ Everything else in `wit/` — `extension.wit`, `wire-format.json`, `vectors/vect
 
 `cargo wit` is this repository's alias in `.cargo/config.toml`. In a standalone copy of `wit/` without the workspace, run `cargo run --features generate --bin wit -- update` (or `check` / `add-vector`) and `cargo test --all-features`. Running bare `cargo test` inside `wit/` without `--all-features` runs zero tests because the codec and generator tests are feature-gated.
 
-`wit/`'s own checks verify that every field type resolves, every list count is an earlier `u16`, and every vector's field names and order match the specification, and they round-trip non-list vectors through the JSON codec. List values in `vectors.txt` are checked by `bones-messages` only (`cargo test -p bones-messages --all-features`).
+`wit/`'s own checks verify that every field type resolves, every list count is an earlier `u16`, and every vector's field names and order match the specification, and they round-trip non-list vectors through the JSON codec. List values in `vectors.txt` are checked by `bones-engine-messages` only (`cargo test -p bones-engine-messages --all-features`).
 
 ## Editing `wire-format.json`
 
@@ -49,4 +49,4 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 - **`values`** names what each value of an enumerated `u8` field means.
 - **Every Markdown string**, such as `description`, `meaning`, and `notes`, is rendered into `wit/docs/wire-format.md` as written, so a link in one is relative to `wit/docs/`.
 
-After changing `wit/extension.wit`, run `cargo xtask copies` so `bones-module-wasm`'s checked copy stays current.
+After changing `wit/extension.wit`, run `cargo xtask copies` so `bones-engine-module-wasm`'s checked copy stays current.

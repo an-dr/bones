@@ -1,6 +1,6 @@
 //! What the user guide must name, checked by the workspace tests: every
 //! core topic and endpoint in `wit/wire-format.json`, and every
-//! `bones-kernel` feature.
+//! `bones-engine` feature.
 //!
 //! - A name counts when a guide page writes it in backticks, or writes its
 //!   last segment in backticks on a page that also names its prefix, as a
@@ -39,10 +39,10 @@ pub fn wire_names(root: &Path) -> Vec<String> {
     names
 }
 
-/// The features `crates/bones-kernel/Cargo.toml` declares, `default` aside.
+/// The features `crates/bones-engine/Cargo.toml` declares, `default` aside.
 pub fn kernel_features(root: &Path) -> Vec<String> {
-    let manifest = std::fs::read_to_string(root.join("crates/bones-kernel/Cargo.toml"))
-        .unwrap_or_else(|error| panic!("reading the bones-kernel manifest: {error}"));
+    let manifest = std::fs::read_to_string(root.join("crates/bones-engine/Cargo.toml"))
+        .unwrap_or_else(|error| panic!("reading the bones-engine manifest: {error}"));
     manifest
         .lines()
         .skip_while(|line| line.trim() != "[features]")

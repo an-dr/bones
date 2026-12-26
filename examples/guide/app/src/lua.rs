@@ -1,11 +1,11 @@
 //! docs/user-guide/extensions/lua.md
 
-use bones_kernel::logging::Logger;
-use bones_kernel::Kernel;
+use bones_engine::logging::Logger;
+use bones_engine::Kernel;
 
-fn host(logger: Logger) -> bones_kernel::Result<()> {
+fn host(logger: Logger) -> bones_engine::Result<()> {
     // guide: host
-    use bones_kernel::lua::LuaHost;
+    use bones_engine::lua::LuaHost;
 
     let lua = LuaHost::new(logger.clone()).guests_dir("guests");
     Kernel::new().module(lua).run()?;
@@ -14,7 +14,7 @@ fn host(logger: Logger) -> bones_kernel::Result<()> {
 }
 
 fn reload(logger: Logger) {
-    use bones_kernel::lua::LuaHost;
+    use bones_engine::lua::LuaHost;
 
     // guide: reload
     let lua = LuaHost::new(logger.clone()).guests_dir("guests");
@@ -24,11 +24,11 @@ fn reload(logger: Logger) {
     // guide: end
 }
 
-fn permissions(logger: Logger) -> bones_kernel::lua::LuaHost {
-    use bones_kernel::lua::LuaHost;
+fn permissions(logger: Logger) -> bones_engine::lua::LuaHost {
+    use bones_engine::lua::LuaHost;
 
     // guide: permissions
-    use bones_kernel::lua::Permissions;
+    use bones_engine::lua::Permissions;
 
     let lua = LuaHost::new(logger.clone())
         .guests_dir("guests")

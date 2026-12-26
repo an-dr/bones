@@ -2,7 +2,7 @@
 
 Product code compiled to a WebAssembly component and loaded by the application: sandboxed, hot-reloaded when the file changes, and written in Rust, TypeScript, or any language that targets the component model.
 
-**Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-messages`](../../../crates/bones-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
+**Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-engine-messages`](../../../crates/bones-engine-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
 
 ## The idea
 
@@ -25,8 +25,8 @@ Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the runni
 <!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
 
 ```rust
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 struct Extension;
 
@@ -46,7 +46,7 @@ impl Guest for Extension {
     fn shutdown() {}
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 ```
 
 <!-- /generated -->
@@ -66,7 +66,7 @@ Always pass the target: plain `cargo build` quietly builds a native library inst
 
 ### Read and send typed messages
 
-`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
+`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
 
 ### Answer a direct send
 
@@ -93,7 +93,7 @@ The folder is scanned recursively; each `.wasm` is one extension named by its fi
 <!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
 
 ```rust
-use bones_kernel::wasm::Permissions;
+use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
@@ -142,4 +142,4 @@ The exact signatures are in [`wit/extension.wit`](../../../wit/extension.wit), a
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
 - [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
-- [The crate](../../../crates/bones-kernel/bones-module-wasm/README.md) — working on the host.
+- [The crate](../../../crates/bones-engine/bones-engine-module-wasm/README.md) — working on the host.

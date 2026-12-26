@@ -1,6 +1,6 @@
-use bones_messages::guest::bindings::bones::extension::host_api::{log, publish, Level};
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, publish, Level};
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 const PUBLISHES_PER_TICK: u32 = 64;
 
@@ -25,4 +25,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

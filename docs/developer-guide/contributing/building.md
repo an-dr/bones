@@ -3,7 +3,7 @@
 ## What you need
 
 - A **Rust toolchain**, plus the `wasm32-wasip2` target for extensions: `rustup target add wasm32-wasip2`.
-- **A C compiler and CMake.** `crates/bones-kernel/bones-kernel-infra` builds SDL3 from source. Any compiler works — MSVC, clang, clang-cl, gcc; nothing here is MSVC-specific. Ninja is used when present.
+- **A C compiler and CMake.** `crates/bones-engine/bones-engine-kernel-infra` builds SDL3 from source. Any compiler works — MSVC, clang, clang-cl, gcc; nothing here is MSVC-specific. Ninja is used when present.
 
 - **On Linux, the development packages SDL3, audio, and the web panels link against** — X11, Wayland, ALSA, PulseAudio, GTK 3, and webkit2gtk among them. On Debian and Ubuntu, `cargo xtask doctor` checks each one, and `sudo apt-get install $(cargo xtask linux-packages)` installs them all; on other distributions, install the equivalents of the names that command prints.
 
@@ -41,6 +41,6 @@ Every command checks what it needs before it starts and stops at the first missi
 
 ## Prefer xtask over bare cargo
 
-For anything touching `crates/bones-kernel/bones-kernel-infra`, use xtask. It configures the compiler and the cmake generator for the cargo it runs — preferring a compiler already on `PATH`, and on Windows falling back to loading MSVC through `vcvarsall.bat`. A bare `cargo build` on a machine with no generator configured fails deep inside SDL's cmake with an error that does not point at the cause.
+For anything touching `crates/bones-engine/bones-engine-kernel-infra`, use xtask. It configures the compiler and the cmake generator for the cargo it runs — preferring a compiler already on `PATH`, and on Windows falling back to loading MSVC through `vcvarsall.bat`. A bare `cargo build` on a machine with no generator configured fails deep inside SDL's cmake with an error that does not point at the cause.
 
 Testing, and the traps specific to it, are in [testing.md](testing.md).

@@ -4,7 +4,7 @@ The repository's build automation, run as `cargo xtask <command>` through the al
 
 - `check-commits <git-log-args>` fails when a commit in the range credits an AI tool as an author; CI runs it on every push and pull request.
 - `check-packages` packs every crate meant for crates.io and compiles each from its archive, with default and with all features, and for an extension. It uploads nothing; CI runs it on Linux.
-- `copies` refreshes the agent plugin files that `bones-develop` ships, `apps/bones-develop/templates/plugin/`. Edit the original in `agent-plugins/bones-user/`. It also gives every crate for crates.io its copy of the root `LICENSE`.
+- `copies` refreshes the agent plugin files that `bones-develop` ships, `apps/bones-engine-develop/templates/plugin/`. Edit the original in `agent-plugins/bones-user/`. It also gives every crate for crates.io its copy of the root `LICENSE`.
 - `doctor` checks every prerequisite and reports what is missing with where to install it.
 - `test` builds the extension fixtures and runs every gate and the whole test matrix.
 - `lint` and `fixtures` run two parts of `test` alone: the formatting and lint gates, and building the fixtures.

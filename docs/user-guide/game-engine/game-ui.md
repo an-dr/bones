@@ -2,7 +2,7 @@
 
 Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
 
-**Kernel feature:** `game-ui` · **Builder:** `GameEngine::new().ui()` · **Examples:** [`settings.rs`](../../../crates/bones-kernel/examples/settings.rs), [`quests.rs`](../../../crates/bones-kernel/examples/quests.rs), [`slots.rs`](../../../crates/bones-kernel/examples/slots.rs)
+**Kernel feature:** `game-ui` · **Builder:** `GameEngine::new().ui()` · **Examples:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [`quests.rs`](../../../crates/bones-engine/examples/quests.rs), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
 
 ## The idea
 
@@ -28,7 +28,7 @@ game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool
 The settings example is a sound settings screen with three sliders:
 
 ```sh
-cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
+cargo run -p bones-engine --example settings --features audio,game-ui,devtools
 ```
 
 Arrow keys move between the sliders, left and right change them, and the volumes persist to the next run. The document is the whole look:
@@ -55,7 +55,7 @@ The code does three things: it shows the document, it sets each slider's value w
 <!-- generated: snippet examples/guide/guest/src/game_ui.rs#show -->
 
 ```rust
-use bones_messages::game_ui::{Action, Set, Show, Value};
+use bones_engine_messages::game_ui::{Action, Set, Show, Value};
 
 bus::subscribe::<Action>();
 bus::publish(&Show {
@@ -125,7 +125,7 @@ Put it in a `scroll` with a height when it can grow past the screen.
 
 ### Let the player type
 
-An `input` node edits a value; confirming sends `action:typed text`. The [quests example](../../../crates/bones-kernel/examples/quests.rs) has a name entry:
+An `input` node edits a value; confirming sends `action:typed text`. The [quests example](../../../crates/bones-engine/examples/quests.rs) has a name entry:
 
 ```json
 {"type": "input", "value": "player.name", "text": "Your name", "max": 16, "action": "name"}
@@ -150,7 +150,7 @@ A minimap or a radial gauge is a `Widget`: it measures itself and draws with fil
 <!-- generated: snippet examples/guide/app/src/game_ui.rs#gauge -->
 
 ```rust
-use bones_kernel::game_ui::{Canvas, Rect, Widget};
+use bones_engine::game_ui::{Canvas, Rect, Widget};
 
 struct Gauge;
 
@@ -190,7 +190,7 @@ Every shown screen's layout is published as text on `game-ui/frame`, one line pe
 <!-- generated: snippet examples/guide/app/src/game_ui.rs#test -->
 
 ```rust
-use bones_kernel::game_ui::Ui;
+use bones_engine::game_ui::Ui;
 
 #[test]
 fn the_pause_menu_focuses_resume() {
@@ -223,7 +223,7 @@ fn the_pause_menu_focuses_resume() {
 
 <!-- /generated -->
 
-[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_game_engine_ui::schema_json()` returns the same.
+[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine_game_ui::schema_json()` returns the same.
 
 #### Transition
 
@@ -326,4 +326,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decisions: [ADR-056](../../developer-guide/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.

@@ -1,5 +1,5 @@
 //! Prepares the environment for building SDL3 from source through cmake,
-//! which `bones-kernel-infra` does. The settings go into xtask's own
+//! which `bones-engine-kernel-infra` does. The settings go into xtask's own
 //! environment, so every cargo it starts inherits them.
 
 use std::env;

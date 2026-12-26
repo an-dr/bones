@@ -1,0 +1,15 @@
+[package]
+name = "bones-engine-execs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Generate editable application and launcher source for a bones product, and run its launcher."
+
+[dependencies]
+bones-engine-versioning.workspace = true
+
+[dev-dependencies]
+bones-engine-build.workspace = true
+tempfile = "3.20"

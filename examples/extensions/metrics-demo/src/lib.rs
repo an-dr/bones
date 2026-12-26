@@ -1,8 +1,8 @@
 use std::cell::{Cell, RefCell};
 
-use bones_messages::guest::bindings::bones::extension::host_api::{log, publish, Level};
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, publish, Level};
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 const UPDATE_TOPIC: &str = "metrics/updated";
 const UPDATE_INTERVAL: f32 = 0.5;
@@ -76,4 +76,4 @@ fn publish_update(value: u32) {
     publish(UPDATE_TOPIC, payload.to_string().as_bytes());
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

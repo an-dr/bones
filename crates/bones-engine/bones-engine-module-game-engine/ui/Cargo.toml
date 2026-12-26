@@ -1,0 +1,17 @@
+[package]
+name = "bones-engine-game-ui"
+description = "Game screens as data: documents, bindings, flexbox layout, focus, and drawing above the gfx scene. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra = { workspace = true, features = ["presentation"] }
+bones-engine-messages.workspace = true
+fontdue = "0.9"
+png = "0.18"
+schemars = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+taffy = "0.16"

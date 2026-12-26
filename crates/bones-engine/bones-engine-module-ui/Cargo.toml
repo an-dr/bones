@@ -1,0 +1,22 @@
+[package]
+name = "bones-engine-module-ui"
+description = "Widget UI for a bones application: widget trees sent on the bus, drawn with egui, with interaction events sent back. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Clipboard and opening links: egui asks, the ui module does it, as the os
+# module does for extensions (same versions, so one copy is built).
+arboard = "3.6"
+bones-engine-kernel-infra = { workspace = true, features = ["platform", "presentation"] }
+bones-engine-messages.workspace = true
+# The native look reads the desktop's settings (ADR-049).
+dirs = "6"
+egui = "0.32"
+open = "5.3"
+sdl3 = { version = "0.18.4", features = ["build-from-source-static", "unsafe_textures"] }
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"

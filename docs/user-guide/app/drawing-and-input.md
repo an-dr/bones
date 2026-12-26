@@ -24,10 +24,10 @@ A rectangle that follows the arrow keys, in a WASM extension:
 ```rust
 use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 
-use bones_messages::gfx::{Clear, DrawRect, DrawText, TextAlign};
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::input::KeyDown;
-use bones_messages::tick::Tick;
+use bones_engine_messages::gfx::{Clear, DrawRect, DrawText, TextAlign};
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::input::KeyDown;
+use bones_engine_messages::tick::Tick;
 
 static X: AtomicI32 = AtomicI32::new(100);
 
@@ -84,7 +84,7 @@ impl Guest for Extension {
     fn shutdown() {}
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 ```
 
 <!-- /generated -->
@@ -190,4 +190,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — batches, layers, capture, and input routing.
 - Decisions: [ADR-002](../../developer-guide/adr/ADR-002-engine-owned-rendering.md), [ADR-008](../../developer-guide/adr/ADR-008-layered-input-focus.md).
-- [The renderer crate](../../../crates/bones-kernel/bones-module-renderer/README.md) — working on the renderer.
+- [The renderer crate](../../../crates/bones-engine/bones-engine-module-renderer/README.md) — working on the renderer.

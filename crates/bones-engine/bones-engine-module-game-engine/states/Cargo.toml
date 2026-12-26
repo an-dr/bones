@@ -1,0 +1,11 @@
+[package]
+name = "bones-engine-game-states"
+description = "The game's state stack: menu, play, pause, and cutscene states with enter and exit hooks, and what each pauses. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true

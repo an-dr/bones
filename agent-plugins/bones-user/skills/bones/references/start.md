@@ -80,7 +80,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 - [Glossary](glossary.md) — the words the rest of the documentation assumes.
 - [Wire format](../../wit/docs/wire-format.md) — every core topic's fields.
 - [Extension contract](../../wit/extension.wit) — the WIT world extensions implement.
-- [bones-messages](../../crates/bones-messages/README.md) and [bones-test](../../crates/bones-test/README.md) — the libraries a product depends on directly.
+- [bones-engine-messages](../../crates/bones-engine-messages/README.md) and [bones-engine-test](../../crates/bones-engine-test/README.md) — the libraries a product depends on directly.
 
 
 # docs/user-guide/concepts.md
@@ -91,14 +91,14 @@ The handful of ideas every other page of this guide relies on. Read this once; i
 
 ## Your application owns the program
 
-bones is not a program you configure. It is a library, `bones-kernel`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
+bones is not a program you configure. It is a library, `bones-engine`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
 
 <!-- generated: snippet examples/guide/app/src/concepts.rs#main -->
 
 ```rust
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn main() -> bones_kernel::Result<()> {
+fn main() -> bones_engine::Result<()> {
     Kernel::new()
         .window("My app", 800, 600) // a window, with the renderer that draws into it
         .ui() // the widget layer
@@ -115,7 +115,7 @@ fn main() -> bones_kernel::Result<()> {
 The kernel is two layers:
 
 - **Infrastructure** that is always there: the message bus, the window and input platform, logging, saved state, and the frame loop.
-- **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-kernel` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
+- **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-engine` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
 
 You can write modules of your own: a type that implements `Module` joins the kernel exactly like a built-in one, through `.module(...)`.
 
@@ -138,7 +138,7 @@ A message has two shapes:
 
 What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
 
-Messages the engine defines are **typed**: the types are in the `bones-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+Messages the engine defines are **typed**: the types are in the `bones-engine-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
 
 The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
 
@@ -166,8 +166,8 @@ bones has two public surfaces and versions them separately:
 
 | Line       | Tags             | Covers                                                                          |
 | ---------- | ---------------- | ------------------------------------------------------------------------------- |
-| **engine** | `v<version>`     | `bones-kernel` and the tools: what your application links                       |
-| **ABI**    | `abi-v<version>` | `bones-messages` and the extension contract: what an extension is built against |
+| **engine** | `v<version>`     | `bones-engine` and the tools: what your application links                       |
+| **ABI**    | `abi-v<version>` | `bones-engine-messages` and the extension contract: what an extension is built against |
 
 An engine upgrade does not break your extensions unless the ABI line moved too.
 
@@ -184,13 +184,13 @@ An engine upgrade does not break your extensions unless the ABI line moved too.
 
 ## Application and kernel
 
-**Application** — a product-owned native executable. It composes `bones-kernel` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
+**Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
 
-**Kernel** — the assembled system an application builds with `bones_kernel::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-kernel` is the public Rust composition API.
+**Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
 
-**Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-kernel` composition root selects modules on top of it.
+**Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-engine` composition root selects modules on top of it.
 
 **Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, install, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
 
@@ -206,11 +206,11 @@ An engine upgrade does not break your extensions unless the ABI line moved too.
 
 **Extension** — product behavior loaded at run time by the extension subsystem: a WASM extension is a `.wasm` component, a Lua extension is Luau source in a folder. It reaches native capabilities only through allowed bus messages, never by linking host crates, and can be reloaded while the application runs. A product can use bones without any extension.
 
-**Guest library** — Rust code compiled into a WASM guest. `bones-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
+**Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-module-wasm` generates host bindings from it; `bones-messages::guest` generates Rust guest bindings.
+[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-engine-module-wasm` generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
 ## Presentation
 
@@ -232,7 +232,7 @@ Game menus, HUDs, and similar UI behavior belong to the application or its guest
 Install Rust, Git, a C compiler, and CMake. On Linux, install the packages listed by `cargo xtask linux-packages` in the bones repository. Then run:
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-develop
+cargo install --git https://github.com/an-dr/bones bones-engine-develop
 bones-develop doctor
 ```
 
@@ -259,11 +259,11 @@ pong/
 └── .mcp.json             bones-develop MCP server configuration
 ```
 
-The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-kernel` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
+The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-engine` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
 
 `bones-develop dev [--devtools <port>]` runs the app with devtools on port 8642 by default. It rebuilds and restarts the app when its Rust source changes. In a guest starter, it also rebuilds and hot-reloads the guest on its edits. `cargo test` runs the project's tests, including the headless guest checks when present.
 
-`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-build` provides the shared Cargo artifact discovery used by this command.
+`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-engine-build` provides the shared Cargo artifact discovery used by this command.
 
 Existing projects with only a stock engine and extensions follow the [manual migration guide](migrate-to-app-executables.md). `bones-develop` does not rewrite their product logic automatically.
 
@@ -274,14 +274,14 @@ Existing projects with only a stock engine and extensions follow the [manual mig
 | `doctor`                                                                     | Checks the machine and product prerequisites and names fixes.                               |
 | `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]` | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
 | `upgrade <tag>`                                                              | Moves release pins or a submodule and refreshes the product's agent files.                  |
-| `add [--tag <tag>]`                                                          | Adds a `bones-kernel` dependency to an existing Rust crate.                                 |
+| `add [--tag <tag>]`                                                          | Adds a `bones-engine` dependency to an existing Rust crate.                                 |
 | `mcp`                                                                        | Serves the devtools channel to an AI agent over stdio.                                      |
 
 The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 
 ## Release pins
 
-The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends on `bones-messages` with its `guest` feature at an ABI tag (`abi-v*`). `bones-develop upgrade <tag>` moves both pins together. A local checkout or submodule uses path dependencies instead.
+The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends on `bones-engine-messages` with its `guest` feature at an ABI tag (`abi-v*`). `bones-develop upgrade <tag>` moves both pins together. A local checkout or submodule uses path dependencies instead.
 
 `BONES_REPOSITORY` selects a mirror, fork, or local source repository. A product built with `--submodule` keeps its own source commit and can build offline after its dependencies are cached.
 
@@ -294,8 +294,8 @@ Projects created before applications owned their executables have `extension/` a
 
 1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate) and the same bones tag or checkout as the existing project.
 2. Copy its `app/` package into the existing project. Add `"app"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets.
-3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.install(config)` for a WASM product; add `.web()` for web panels. The package's `bones-kernel` features must match the modules it composes.
+3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.install(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
 4. In `app/src/main.rs`, set the product's installation identity and release source. The generated default supports local `--install` and `--rollback`, and has no remote release feed.
 5. Run `cargo test`, `bones-develop build`, and `bones-develop dev`. `build` places the app, launcher, and extension in `dist/`; run the app there with `--install` to install that build.
 
-The generated Cargo package is `<name>-app` with `<name>-app` and `<name>-launcher` binary targets. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-messages` with its `guest` feature in place of `bones-wasm-sdk`.
+The generated Cargo package is `<name>-app` with `<name>-app` and `<name>-launcher` binary targets. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.

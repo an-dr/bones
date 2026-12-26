@@ -13,7 +13,7 @@ The two guides share one vocabulary, kept in the [glossary](user-guide/glossary.
 
 - [README](../README.md) — what bones is, prerequisites, and the quickstart. Its images are in [README/](README/).
 - [examples/](../examples/README.md) — runnable programs; the user guide's pages build on them.
-- Crate READMEs — what working on that crate needs. A library a product depends on directly, such as [bones-messages](../crates/bones-messages/README.md) or [bones-test](../crates/bones-test/README.md), also keeps its API reference there.
+- Crate READMEs — what working on that crate needs. A library a product depends on directly, such as [bones-engine-messages](../crates/bones-engine-messages/README.md) or [bones-engine-test](../crates/bones-engine-test/README.md), also keeps its API reference there.
 - [agent-plugins/](../agent-plugins/README.md) — the same two audiences for AI agents: `bones-user` for building on bones, `bones-dev` for changing it.
 - [CONTRIBUTING](../CONTRIBUTING.md) — how to build, test, and land a change.
 

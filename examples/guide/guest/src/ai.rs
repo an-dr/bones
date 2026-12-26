@@ -1,13 +1,13 @@
 //! docs/user-guide/ai/setup.md
 
-use bones_messages::guest::bus;
-use bones_messages::DecodeMessage;
+use bones_engine_messages::guest::bus;
+use bones_engine_messages::DecodeMessage;
 
 const MY_NAME: &str = "settings";
 
 fn install(payload: &[u8]) {
     // guide: install
-    use bones_messages::ai::{Request, Result as AiResult};
+    use bones_engine_messages::ai::{Request, Result as AiResult};
 
     bus::subscribe::<AiResult>();
     bus::publish(&Request {
