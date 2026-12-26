@@ -8,6 +8,7 @@
 
 mod archive;
 mod bench;
+mod check_packages;
 mod commits;
 mod copies;
 mod dist;
@@ -40,6 +41,8 @@ commands:
   bench           prepare and score an agent benchmark task (tests/agent/README.md)
   check-commits   fail if a commit in a git log range credits an AI tool as an author
   check-docs      warn if a git log range changes user-facing code but not the user guide
+  check-packages  compile every crate from the archive crates.io would get;
+                  uploads nothing
   copies          refresh the licence and agent plugin files that crates ship
   doctor          check every prerequisite and say how to install what is missing
   dist            bundle bones-develop, the guest ABI, and product guidance
@@ -59,6 +62,7 @@ fn main() -> ExitCode {
         Some("bench") => bench::run(&args[1..]),
         Some("check-commits") => commits::run(&args[1..]),
         Some("check-docs") => docs_check::run(&args[1..]),
+        Some("check-packages") => check_packages::run(&args[1..]),
         Some("copies") => copies::run(&args[1..]),
         Some("doctor") => prereq::run_doctor(),
         Some("dist") => dist::run(&args[1..]),

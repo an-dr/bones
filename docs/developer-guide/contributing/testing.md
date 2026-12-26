@@ -16,6 +16,12 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 
 The list of fixtures and standalone crates lives in [xtask/src/test.rs](../../../xtask/src/test.rs).
 
+## Can every crate be published?
+
+`cargo xtask check-packages` packs each crate meant for crates.io and compiles it from its archive. It fails on what the workspace hides: a file read from outside the crate's folder, a dependency without a version, or a feature that only a neighbour enables. CI runs it on Linux x64. It uploads nothing and is not part of `cargo xtask test`, because it compiles every crate again.
+
+A new crate needs an entry with its version under `[workspace.dependencies]` in the root `Cargo.toml`, a description, and its copy of the licence, which `cargo xtask copies` writes. One that is not for crates.io says `publish = false` instead.
+
 ## The SDL main-thread trap
 
 Some tests open a real SDL window or drive a wry panel. **Declare those with the `sdl_test!` macro, never a bare `#[test]`.**

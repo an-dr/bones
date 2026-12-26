@@ -100,6 +100,32 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a cargo xtask test
 
+  # Every crate meant for crates.io, compiled from the archive it would get.
+  # One platform: what an archive contains does not depend on it.
+  packages:
+    name: Packages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: wasm32-wasip2
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: packages
+      - name: Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $(cargo xtask linux-packages)
+      - name: Every crate compiles from its archive
+        run: cargo xtask check-packages
+
   # A guest that is not Rust: the TypeScript codec against the
   # conformance vectors, then the built component through the real extension
   # host. Linux x64 only, because jco's componentizer ships no prebuilt
@@ -137,7 +163,7 @@ jobs:
   # on every supported platform. A release remains source-only.
   build:
     name: Build (${{ matrix.name }})
-    needs: test
+    needs: [test, packages]
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false

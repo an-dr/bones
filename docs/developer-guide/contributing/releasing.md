@@ -4,7 +4,7 @@ The two version lines are released independently ([ADR-029](../adr/ADR-029-the-t
 
 1. **Decide which line moves.** The engine line is `[workspace.package]`'s `version` in the root `Cargo.toml`, repeated as `=<version>` for every engine crate under `[workspace.dependencies]` there; cargo refuses to build when one is missed. The ABI line is `bones:extension@` in [wit/extension.wit](../../../wit/extension.wit), plus the explicit versions of `bones-messages` and `bones-engine-wit`, which are always equal, their entries under `[workspace.dependencies]`, and the exact version in `bones-module-wasm`'s `Cargo.toml`. They move independently — never bump one to match the other.
 2. **If the ABI moved, read what changed in `wit/`** since the last `abi-v` tag. A changed or removed line in [vectors.txt](../../../wit/vectors/vectors.txt) is a message you broke; an added one breaks nothing.
-3. **Run `cargo xtask test`.** All gates, both feature sets, green. CI runs it too, on every platform, but a red CI on a release commit is a release you have to redo.
+3. **Run `cargo xtask test`** and `cargo xtask check-packages`. All gates, both feature sets, green, and every crate compiling from its archive. CI runs both too, the tests on every platform, but a red CI on a release commit is a release you have to redo.
 4. **Update [CHANGELOG.md](../../../CHANGELOG.md)** and commit.
 5. **Tag and push the tag** — `v<version>` for the engine line, `abi-v<version>` for the ABI line.
 
