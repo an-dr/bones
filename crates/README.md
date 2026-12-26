@@ -33,7 +33,7 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 | [bones-engine-module-web](bones-engine/bones-engine-module-web/README.md)                            | wry panels and the bus/page JSON bridge                                                                                                           |
 | [bones-engine-module-os](bones-engine/bones-engine-module-os/README.md)                              | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
 | [bones-engine-module-single-instance](bones-engine/bones-engine-module-single-instance/README.md)    | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
-| [bones-engine-module-install](bones-engine/bones-engine-module-install/README.md)                    | Installation, desktop registration, autostart, and self-update over `install/*`; HTTPS download is optional                                       |
+| [bones-engine-module-install](bones-engine/bones-engine-module-install/README.md)                    | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                      |
 | [bones-engine-module-devtools](bones-engine/bones-engine-module-devtools/README.md)                  | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
 | [bones-engine-module-wasm](bones-engine/bones-engine-module-wasm/README.md)                          | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
 
@@ -49,9 +49,9 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 | [bones-engine-kernel-watch](bones-engine/bones-engine-kernel-watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                                      |
 | [bones-engine-kernel-consent](bones-engine/bones-engine-kernel-consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature                              |
 
-## Self-update
+## Deployment
 
-A product's launcher selects and starts an installed version through `bones_engine_execs::launcher`, which depends only on [bones-engine-versioning](bones-engine-versioning/README.md), the pure version semantics. The optional install module owns placement, registration, and updates (ADR-054).
+[bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) is how an application installs and updates itself: the launcher runtime and version folders by default, and placement, updates, rollback, and desktop registration behind its `install` feature (ADR-068). It links no kernel crate; `bones-engine-module-install` puts it on the bus.
 
 ## AI setup
 

@@ -1,0 +1,8 @@
+demo
+1.4.0/demo-app
+1.4.0/demo-launcher
+1.5.0-rc.1/demo-app
+1.5.0-rc.1/demo-launcher
+1.5.0~3f2a9c1b/demo-app
+1.5.0~3f2a9c1b/demo-launcher
+saves/settings.json

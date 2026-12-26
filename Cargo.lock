@@ -654,8 +654,16 @@ dependencies = [
 name = "bones-engine-lib-deployment"
 version = "1.0.0-pre.1"
 dependencies = [
+ "base64",
+ "dirs",
+ "native-tls",
  "semver",
+ "serde_json",
+ "sha2",
  "tempfile",
+ "ureq",
+ "windows 0.61.3",
+ "zip",
 ]
 
 [[package]]
@@ -722,13 +730,8 @@ dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-lib-deployment",
  "bones-engine-messages",
- "dirs",
- "native-tls",
- "serde_json",
  "sha2",
  "tempfile",
- "ureq",
- "windows 0.61.3",
  "zip",
 ]
 

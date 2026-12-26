@@ -5,10 +5,37 @@ version = "1.0.0-pre.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Ship a desktop application that upgrades itself: a small launcher that starts the newest version folder."
+readme = "README.md"
+description = "Ship a desktop application that upgrades itself: a small launcher, version folders, installation, updates, rollback, and desktop registration."
+
+# Windows asks for elevation when an executable is named like an installer, so
+# no feature, test, or binary target here may give its name to a file.
+[features]
+# The launcher and the version folders.
+default = []
+# Placing, staging, and rolling back versions, and desktop registration.
+install = ["dep:base64", "dep:dirs", "dep:serde_json", "dep:sha2", "dep:windows", "dep:zip"]
+# Downloading releases over HTTPS.
+download = ["install", "dep:native-tls", "dep:ureq"]
 
 [dependencies]
 semver = "1.0.28"
+base64 = { version = "0.22", optional = true }
+dirs = { version = "6.0.0", optional = true }
+native-tls = { version = "0.2", optional = true }
+serde_json = { version = "1.0", optional = true }
+sha2 = { version = "0.10", optional = true }
+ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"], optional = true }
+zip = { version = "2", default-features = false, features = ["deflate"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", optional = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_Security",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+] }
 
 [dev-dependencies]
 tempfile = "3.20"
