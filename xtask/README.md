@@ -3,6 +3,7 @@
 The repository's build automation, run as `cargo xtask <command>` through the alias in [.cargo/config.toml](../.cargo/config.toml). Written in Rust, so the toolchain that builds the engine is the only thing the build needs, on every platform.
 
 - `check-commits <git-log-args>` fails when a commit in the range credits an AI tool as an author; CI runs it on every push and pull request.
+- `check-packages` packs every crate meant for crates.io and compiles each from its archive, with default and with all features, and for an extension. It uploads nothing; CI runs it on Linux.
 - `copies` refreshes the agent plugin files that `bones-develop` ships, `apps/bones-develop/templates/plugin/`. Edit the original in `agent-plugins/bones-user/`. It also gives every crate for crates.io its copy of the root `LICENSE`.
 - `doctor` checks every prerequisite and reports what is missing with where to install it.
 - `test` builds the extension fixtures and runs every gate and the whole test matrix.
@@ -16,7 +17,7 @@ Each command checks its prerequisites before doing any work and stops at the fir
 - `prereq.rs` — the checks and their install hints.
 - `native.rs` — the compiler and cmake generator setup SDL3's source build needs.
 - `process.rs` — running cargo and probing `PATH`.
-- `commits.rs`, `copies.rs`, `dist.rs`, `example.rs`, `test.rs` — one file per command; `example.rs` holds the example table.
+- `check_packages.rs`, `commits.rs`, `copies.rs`, `dist.rs`, `example.rs`, `test.rs` — one file per command; `example.rs` holds the example table.
 - `metadata.rs` — versions and facts read from cargo and `wit/`, never repeated.
 - `archive.rs`, `files.rs`, `reuse_archive.rs` — zip, checksum, and copy steps the packaging commands share.
 - `templates/` — the sample `bones.toml` and release README that `dist` ships.

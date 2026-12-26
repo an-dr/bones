@@ -18,6 +18,7 @@ cargo xtask test            # fixtures, gates, and every test
 cargo xtask example <name>  # build one example into its own dist/ and say how to run it
 cargo xtask check-commits <range>  # reject commits that credit an AI tool as an author
 cargo xtask check-docs <range>     # warn when user-facing code changes but the user guide does not
+cargo xtask check-packages     # compile every crate from the archive crates.io would get
 cargo xtask linux-packages     # the Debian/Ubuntu packages a Linux build needs
 cargo wit update               # rewrite the generated files of wit/ that are out of date
 cargo wit check                # list them instead, and fail if there are any
