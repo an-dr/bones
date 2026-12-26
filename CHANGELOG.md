@@ -370,7 +370,7 @@ Not in this release: serving an `Html` panel while the frame thread is busy. Mea
 - `bones-messages::desktop`: `Request` and `Result` on `desktop/*`.
 - `bones-messages::upgrader`: `Request` and `Result` on `upgrader/*`.
 
-All three are specified in [wit/wire-format.md](wit/wire-format.md) and carry conformance vectors.
+All three are specified in [wit/wire-format.md](crates/bones-engine-messages/wit/docs/wire-format.md) and carry conformance vectors.
 
 ## engine 1.1.1
 
@@ -410,7 +410,7 @@ First tagged release. Both lines start at 1.0.0 (ADR-029) because the interfaces
 
 ### The extension ABI
 
-- [wit/extension.wit](wit/extension.wit) defines the calls; [wit/wire-format.md](wit/wire-format.md) defines the bytes those calls carry on core-owned topics, with machine-readable [conformance vectors](wit/vectors/README.md) generated from the engine's own encoder. An extension author outside Rust no longer has to read Rust source to build a payload.
+- [wit/extension.wit](crates/bones-engine-messages/wit/extension.wit) defines the calls; [wit/wire-format.md](crates/bones-engine-messages/wit/docs/wire-format.md) defines the bytes those calls carry on core-owned topics, with machine-readable [conformance vectors](crates/bones-engine-messages/wit/vectors/README.md) generated from the engine's own encoder. An extension author outside Rust no longer has to read Rust source to build a payload.
 - A distribution ships the whole `wit/` directory beside the binary that implements it.
 - Version enforcement is not advisory: wasmtime refuses to instantiate a component whose imported interface version differs from the host's.
 

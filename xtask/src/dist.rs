@@ -5,7 +5,9 @@ use std::path::Path;
 
 use crate::archive::{sha256_hex, write_zip};
 use crate::files::{copy_dir, copy_file, exe_name, recreate_dir, write_file};
-use crate::metadata::{abi_version, cargo_metadata, host_triple, package_version, packages};
+use crate::metadata::{
+    abi_version, cargo_metadata, host_triple, package_version, packages, CONTRACT,
+};
 use crate::prereq::{self, Check};
 use crate::process::{cargo, repo_root, run_step};
 use crate::Result;
@@ -55,10 +57,16 @@ pub fn run(args: &[String]) -> Result {
     println!("==> Copying the extension ABI...");
     recreate_dir(&dist.join("wit"))?;
     for name in CONTRACT_FILES {
-        copy_file(&root.join("wit").join(name), &dist.join("wit").join(name))?;
+        copy_file(
+            &root.join(CONTRACT).join(name),
+            &dist.join("wit").join(name),
+        )?;
     }
     for name in CONTRACT_FOLDERS {
-        copy_dir(&root.join("wit").join(name), &dist.join("wit").join(name))?;
+        copy_dir(
+            &root.join(CONTRACT).join(name),
+            &dist.join("wit").join(name),
+        )?;
     }
 
     // Product guidance travels with the tool, without the repository.
@@ -216,7 +224,7 @@ mod tests {
 
     #[test]
     fn every_wit_entry_is_copied_or_named_crate_only() {
-        let wit = repo_root().join("wit");
+        let wit = repo_root().join(CONTRACT);
         let entries =
             std::fs::read_dir(&wit).unwrap_or_else(|err| panic!("{}: {err}", wit.display()));
         for entry in entries {

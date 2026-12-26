@@ -36,7 +36,10 @@ fn tests_readmes_examples_and_tools_are_not_user_facing() {
 #[test]
 fn the_wire_format_is_user_facing() {
     assert_eq!(
-        unexplained_changes(&["wit/wire-format.json", "wit/wire-format.json"]),
-        ["wit/wire-format.json"]
+        unexplained_changes(&[
+            "crates/bones-engine-messages/wit/wire-format.json",
+            "crates/bones-engine-messages/wit/wire-format.json"
+        ]),
+        ["crates/bones-engine-messages/wit/wire-format.json"]
     );
 }

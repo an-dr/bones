@@ -29,7 +29,7 @@ const CHECKED_COPIES: [(&str, &str); 3] = [
         "apps/bones-engine-develop/templates/plugin/mcp.json",
     ),
     (
-        "wit/extension.wit",
+        "crates/bones-engine-messages/wit/extension.wit",
         "crates/bones-engine/bones-engine-module-wasm/wit/extension.wit",
     ),
 ];

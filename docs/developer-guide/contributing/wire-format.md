@@ -1,6 +1,6 @@
 # Maintaining the wire format
 
-How maintainers of bones itself edit `wit/wire-format.json`, add conformance vectors, and regenerate the derived contract files ([ADR-066](../adr/ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md)). For what a guest author needs to use the contract, see [wit/README.md](../../../wit/README.md).
+How maintainers of bones itself edit `wit/wire-format.json`, add conformance vectors, and regenerate the derived contract files ([ADR-066](../adr/ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md)). For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
 
 ## Source and generated files
 

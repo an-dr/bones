@@ -5,7 +5,7 @@ The extension host, as an opt-in native module ([ADR-040](../../../docs/develope
 **Using it:** [WASM extensions](../../../docs/user-guide/extensions/wasm.md) in the user guide: writing, hosting, and permitting extensions.
 
 - Behaviour — the contract, the state machine, faults, hot reload, and runtime activation: [docs/developer-guide/design/extensions.md](../../../docs/developer-guide/design/extensions.md).
-- The contract it hosts: [wit/extension.wit](../../../wit/extension.wit).
+- The contract it hosts: [wit/extension.wit](../../bones-engine-messages/wit/extension.wit).
 
 ## What it owns
 

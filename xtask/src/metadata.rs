@@ -58,9 +58,12 @@ pub fn package_version(root: &Path, name: &str) -> Result<String> {
     version.ok_or_else(|| format!("could not read the {name} package version"))
 }
 
-/// The `bones:extension` ABI version declared in wit/extension.wit.
+/// The extension contract: the WIT package, the wire format, and its vectors.
+pub const CONTRACT: &str = "crates/bones-engine-messages/wit";
+
+/// The `bones:extension` ABI version declared in `extension.wit`.
 pub fn abi_version(root: &Path) -> Result<String> {
-    let wit = root.join("wit/extension.wit");
+    let wit = root.join(CONTRACT).join("extension.wit");
     let text = fs::read_to_string(&wit)
         .map_err(|err| format!("could not read {}: {err}", wit.display()))?;
     text.lines()

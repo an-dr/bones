@@ -58,7 +58,7 @@ pub const TOPICS: [Topic; 7] = [
         sources: &[
             "docs/user-guide/extensions/",
             "crates/bones-engine-messages/README.md",
-            "wit/README.md",
+            "crates/bones-engine-messages/wit/README.md",
         ],
     },
     Topic {
@@ -78,7 +78,7 @@ pub const TOPICS: [Topic; 7] = [
     Topic {
         file: "wire-format.md",
         title: "every core topic's fields and encoding",
-        sources: &["wit/docs/wire-format.md"],
+        sources: &["crates/bones-engine-messages/wit/docs/wire-format.md"],
     },
 ];
 
