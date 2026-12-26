@@ -7,10 +7,15 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 default:
     @just --list
 
-# Run every gate and test, as CI does.
+# Run the Rust test suite and gates (CI also runs check-packages and test-ts-codec).
 [group('test')]
 test-all:
     cargo xtask test
+
+# Test the TypeScript codec against the conformance vectors.
+[group('test')]
+test-ts-codec:
+    npm --prefix examples/extensions/ts-demo test
 
 # Check the formatting, and the code with clippy.
 [group('test')]
@@ -106,7 +111,7 @@ update-guide:
 update-plugin-docs:
     cargo xtask plugin-docs
 
-# Update the licence and agent plugin files that crates ship.
+# Update the licence, extension.wit, and agent plugin files that crates ship.
 [group('update')]
 update-shipped-copies:
     cargo xtask copies

@@ -404,6 +404,10 @@ fn edit_distance(a: &str, b: &str) -> usize {
 }
 /// The rendered wire format this crate was built with, on the web: a program
 /// that got bones from a registry has no copy of the page.
+///
+/// `abi-v3.0.0` was tagged before `wit/docs/wire-format.md` existed, so any
+/// engine release that ships this link must follow a new `abi-v*` release
+/// (see `docs/developer-guide/contributing/releasing.md`).
 const LAYOUTS: &str = concat!(
     "https://github.com/an-dr/bones/blob/abi-v",
     env!("CARGO_PKG_VERSION"),

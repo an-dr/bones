@@ -6,8 +6,6 @@ use crate::prereq::{self, Check};
 use crate::process::{cargo, repo_root, run_step};
 use crate::Result;
 
-const GUEST_TARGET: &str = "wasm32-wasip2";
-
 /// Integration tests load these as prebuilt .wasm files by path, so they
 /// must exist before cargo test runs -- a missing one fails the test rather
 /// than skipping it. Each builds to its own
@@ -35,7 +33,7 @@ pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {
         return Err("usage: cargo xtask fixtures".to_string());
     }
-    prereq::require(&[Check::Rustup, Check::RustTarget(GUEST_TARGET)])?;
+    prereq::require(&[Check::Rustup, Check::RustTarget(bones_build::TARGET)])?;
     build(&repo_root())
 }
 
@@ -47,7 +45,7 @@ pub fn build(root: &Path) -> Result {
             &format!("Building fixture '{fixture}'"),
             &mut cargo(
                 &root.join(fixture),
-                &["build", "--target", GUEST_TARGET, "--release"],
+                &["build", "--target", bones_build::TARGET, "--release"],
             ),
         )?;
     }
