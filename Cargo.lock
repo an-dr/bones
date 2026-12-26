@@ -6727,6 +6727,7 @@ version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine",
  "bones-engine-messages",
+ "proc-macro2",
  "serde_json",
  "sha2",
  "zip",

@@ -8,6 +8,7 @@
 
 mod archive;
 mod bench;
+mod boundaries;
 mod check_packages;
 mod commits;
 mod copies;

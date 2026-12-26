@@ -8,15 +8,17 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 
 1. Builds the `.wasm` fixtures the integration tests load by path.
 2. Checks formatting with `cargo fmt --all`.
-3. Runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
-4. Runs the tests **twice**, with default features and with `--all-features`. Only the second compiles and exercises the optional wry web panels.
-5. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).
-6. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
-7. Builds the documentation with warnings denied.
+3. Checks what each part of `bones-engine` names, and that no `bones-engine-lib-*` crate depends on it ([xtask/src/boundaries.rs](../../../xtask/src/boundaries.rs)). Rust does not keep sibling modules apart, so this reads the source.
+4. Runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
+5. Runs the tests **twice**, with default features and with `--all-features`. Only the second compiles and exercises the optional wry web panels.
+6. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).
+7. Compiles `bones-engine` with each of its features alone, because a build with many features hides a part that needs one it does not name.
+8. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
+9. Builds the documentation with warnings denied.
 
 The fixtures are listed in [xtask/src/fixtures.rs](../../../xtask/src/fixtures.rs), and the standalone crates in [xtask/src/standalone.rs](../../../xtask/src/standalone.rs).
 
-To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is steps 2 and 3, and `cargo test -p <crate>` tests one crate. `just test-crate <crate>` is the short form of the last.
+To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is steps 2 to 4, and `cargo test -p <crate>` tests one crate. `just test-crate <crate>` is the short form of the last.
 
 ## Can every crate be published?
 

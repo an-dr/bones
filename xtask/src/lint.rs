@@ -1,8 +1,9 @@
-//! `cargo xtask lint`: the formatting and lint gates of `cargo xtask test`,
+//! `cargo xtask lint`: the formatting, boundary, and lint gates of `cargo xtask test`,
 //! alone.
 
 use std::path::Path;
 
+use crate::boundaries;
 use crate::prereq::{self, Check};
 use crate::process::{cargo, repo_root, run_step};
 use crate::standalone::run_in_standalone_crates;
@@ -25,6 +26,7 @@ pub fn check(root: &Path) -> Result {
         &mut cargo(root, &["fmt", "--all", "--", "--check"]),
     )?;
     run_in_standalone_crates(root, "Checking formatting", &["fmt", "--", "--check"])?;
+    boundaries::check(root)?;
 
     run_step(
         "Linting the workspace",
