@@ -481,7 +481,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "wasmtime",
  "wit-bindgen 0.59.0",
 ]
 
@@ -668,7 +667,6 @@ version = "3.0.0"
 dependencies = [
  "bones-engine-wit",
  "serde_json",
- "wit-bindgen 0.59.0",
 ]
 
 [[package]]
@@ -817,7 +815,6 @@ dependencies = [
 name = "bones-module-wasm"
 version = "6.3.0"
 dependencies = [
- "bones-engine-wit",
  "bones-kernel-infra",
  "bones-messages",
  "wasmtime",

@@ -71,6 +71,8 @@ bones-module-web = { path = "crates/bones-kernel/bones-module-web", version = "=
 bones-module-window-manager = { path = "crates/bones-kernel/bones-module-window-manager", version = "=6.3.0" }
 bones-versioning = { path = "crates/bones-versioning", version = "=6.3.0" }
 
-# The ABI line moves on its own, so any compatible version will do.
-bones-engine-wit = { path = "wit", version = "3.0.0" }
+# The ABI line moves on its own. `bones-messages` and `bones-engine-wit` are
+# released together with the same version, so `bones-engine-wit` is pinned
+# exactly while `bones-messages` accepts any compatible ABI version.
+bones-engine-wit = { path = "wit", version = "=3.0.0" }
 bones-messages = { path = "crates/bones-messages", version = "3.0.0" }

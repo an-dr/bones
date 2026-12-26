@@ -2,6 +2,8 @@
 //! a published crate holds only its own folder.
 //!
 //! - `bones-develop` ships two files of the `bones-user` agent plugin.
+//! - `bones-module-wasm` compiles its host bindings from a copy of
+//!   `wit/extension.wit`.
 //! - Every crate for crates.io ships the licence text. Cargo can take it from
 //!   the root through `license-file`, but then warns on every build that
 //!   `license` is set as well.
@@ -11,13 +13,13 @@
 
 use std::path::Path;
 
-use crate::files::copy_file;
+use crate::files::{copy_file, create_dir};
 use crate::metadata::publishable;
 use crate::process::repo_root;
 use crate::Result;
 
-/// The agent plugin's files and their copies, relative to the repository root.
-const PLUGIN_FILES: [(&str, &str); 2] = [
+/// Files copied into publishable crates, relative to the repository root.
+const CHECKED_COPIES: [(&str, &str); 3] = [
     (
         "agent-plugins/bones-user/skills/bones/references/rules.md",
         "apps/bones-develop/templates/plugin/rules.md",
@@ -25,6 +27,10 @@ const PLUGIN_FILES: [(&str, &str); 2] = [
     (
         "agent-plugins/bones-user/mcp.json",
         "apps/bones-develop/templates/plugin/mcp.json",
+    ),
+    (
+        "wit/extension.wit",
+        "crates/bones-kernel/bones-module-wasm/wit/extension.wit",
     ),
 ];
 
@@ -35,7 +41,11 @@ pub fn run(args: &[String]) -> Result {
     let root = repo_root();
     let stale = stale(&root)?;
     for (original, copy) in &stale {
-        copy_file(&root.join(original), &root.join(copy))?;
+        let target = root.join(copy);
+        if let Some(parent) = target.parent() {
+            create_dir(parent)?;
+        }
+        copy_file(&root.join(original), &target)?;
         println!("Written {copy}.");
     }
     println!("{} file(s) copied.", stale.len());
@@ -44,11 +54,11 @@ pub fn run(args: &[String]) -> Result {
 
 /// Every original and its copy, relative to the repository root.
 fn copies(root: &Path) -> Result<Vec<(String, String)>> {
-    let plugin = PLUGIN_FILES.map(|(original, copy)| (original.to_string(), copy.to_string()));
+    let checked = CHECKED_COPIES.map(|(original, copy)| (original.to_string(), copy.to_string()));
     let licences = publishable(root)?
         .into_iter()
         .map(|(dir, _)| ("LICENSE".to_string(), format!("{dir}/LICENSE")));
-    Ok(plugin.into_iter().chain(licences).collect())
+    Ok(checked.into_iter().chain(licences).collect())
 }
 
 /// The copies that are missing or differ from their original.

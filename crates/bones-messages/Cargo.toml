@@ -12,14 +12,13 @@ description = "Typed core messages and payload codecs for the bones engine bus, 
 
 [features]
 # The bindings and typed bus helpers of a Rust WASM extension.
-guest = ["dep:bones-engine-wit", "bones-engine-wit/guest", "dep:wit-bindgen"]
+guest = ["dep:bones-engine-wit", "bones-engine-wit/guest"]
 # The wire format as JSON fields (`json::Catalogue`), for tools and guest hosts
 # whose guests read tables. Off by default: the typed messages need nothing.
 json = ["dep:bones-engine-wit", "bones-engine-wit/json"]
 
 [dependencies]
 bones-engine-wit = { workspace = true, optional = true }
-wit-bindgen = { version = "0.59.0", optional = true }
 
 [dev-dependencies]
 # The specification and its vectors, which the tests check the codec against.
