@@ -97,4 +97,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-053](../../developer-guide/adr/ADR-053-window-management-is-mechanism-in-a-module.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-window-manager/README.md) — working on the module and its backends.
+- [The module](../../../crates/bones-engine/src/modules/window_manager/README.md) — working on the module and its backends.

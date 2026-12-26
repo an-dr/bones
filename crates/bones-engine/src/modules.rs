@@ -6,7 +6,7 @@ pub(crate) mod ai;
 #[cfg(feature = "audio")]
 pub(crate) mod audio;
 #[cfg(feature = "devtools")]
-pub(crate) use bones_engine_module_devtools as devtools;
+pub(crate) mod devtools;
 #[cfg(feature = "install")]
 pub(crate) mod install;
 #[cfg(feature = "lua")]
@@ -26,4 +26,4 @@ pub(crate) use bones_engine_module_wasm as wasm;
 #[cfg(feature = "web")]
 pub(crate) use bones_engine_module_web as web;
 #[cfg(feature = "window-manager")]
-pub(crate) use bones_engine_module_window_manager as window_manager;
+pub(crate) mod window_manager;

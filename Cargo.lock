@@ -453,14 +453,13 @@ dependencies = [
  "bones-engine-lib-ai",
  "bones-engine-lib-deployment",
  "bones-engine-messages",
- "bones-engine-module-devtools",
  "bones-engine-module-game-engine",
  "bones-engine-module-lua",
  "bones-engine-module-renderer",
  "bones-engine-module-ui",
  "bones-engine-module-wasm",
  "bones-engine-module-web",
- "bones-engine-module-window-manager",
+ "cosmic-protocols",
  "dirs",
  "kira",
  "libc",
@@ -477,7 +476,12 @@ dependencies = [
  "tempfile",
  "toml 0.8.2",
  "ureq",
+ "wayland-client",
+ "wayland-protocols",
  "windows 0.61.3",
+ "windows-sys 0.61.2",
+ "x11rb",
+ "zbus",
  "zip",
 ]
 
@@ -642,15 +646,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-engine-module-devtools"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "serde_json",
-]
-
-[[package]]
 name = "bones-engine-module-game-engine"
 version = "7.0.0-pre.1"
 dependencies = [
@@ -729,21 +724,6 @@ dependencies = [
  "send_wrapper",
  "serde_json",
  "wry",
-]
-
-[[package]]
-name = "bones-engine-module-window-manager"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "cosmic-protocols",
- "serde_json",
- "wayland-client",
- "wayland-protocols",
- "windows-sys 0.61.2",
- "x11rb",
- "zbus",
 ]
 
 [[package]]
