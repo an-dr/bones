@@ -7,7 +7,7 @@ use crate::repository;
 pub struct Dependencies {
     /// For the extension: `bones-engine-messages` with its guest bindings.
     pub guest: String,
-    /// For the checks: `bones-engine-test`.
+    /// For the checks: `bones-engine` with its `test` feature, headless.
     pub test: String,
     /// For the application's native executable: `bones-engine`.
     pub kernel: String,
@@ -23,7 +23,9 @@ impl Dependencies {
         let repository = repository::url();
         Self {
             guest: format!("bones-engine-messages = {{ git = \"{repository}\", {abi}, features = [\"guest\"] }}"),
-            test: format!("bones-engine-test = {{ git = \"{repository}\", {engine} }}"),
+            test: format!(
+                "bones-engine = {{ git = \"{repository}\", {engine}, default-features = false, features = [\"test\"] }}"
+            ),
             kernel: format!(
                 "bones-engine = {{ git = \"{repository}\", {engine}, features = [\"wasm\", \"devtools\", \"install\"] }}"
             ),
@@ -45,8 +47,8 @@ impl Dependencies {
                 path("crates/bones-engine-messages")
             ),
             test: format!(
-                "bones-engine-test = {{ path = \"{}\" }}",
-                path("crates/bones-engine-test")
+                "bones-engine = {{ path = \"{}\", default-features = false, features = [\"test\"] }}",
+                path("crates/bones-engine")
             ),
             kernel: format!(
                 "bones-engine = {{ path = \"{}\", features = [\"wasm\", \"devtools\", \"install\"] }}",

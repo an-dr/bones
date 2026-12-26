@@ -118,7 +118,7 @@ impl Check {
     fn verify(self) -> std::result::Result<(), Missing> {
         let present = match self {
             Check::Rustup => is_on_path("rustup"),
-            Check::RustTarget(target) => bones_engine_build::target_installed(target),
+            Check::RustTarget(target) => bones_engine::build::target_installed(target),
             Check::CargoComponent { subcommand, .. } => {
                 read_output(&mut cargo(&repo_root(), &[subcommand, "--version"])).is_some()
             }

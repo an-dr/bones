@@ -80,7 +80,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 - [Glossary](glossary.md) — the words the rest of the documentation assumes.
 - [Wire format](../../crates/bones-engine-messages/wit/docs/wire-format.md) — every core topic's fields.
 - [Extension contract](../../crates/bones-engine-messages/wit/extension.wit) — the WIT world extensions implement.
-- [bones-engine-messages](../../crates/bones-engine-messages/README.md) and [bones-engine-test](../../crates/bones-engine-test/README.md) — the libraries a product depends on directly.
+- [bones-engine-messages](../../crates/bones-engine-messages/README.md) and [bones-engine](../../crates/bones-engine/README.md), with its [`test` feature](../../crates/bones-engine/src/test/README.md) — the libraries a product depends on directly.
 
 
 # docs/user-guide/concepts.md
@@ -264,7 +264,7 @@ The app's `main.rs` holds installation identity and commands. `app.rs` composes 
 
 `bones-develop dev [--devtools <port>]` runs the app with devtools on port 8642 by default. It rebuilds and restarts the app when its Rust source changes. In a guest starter, it also rebuilds and hot-reloads the guest on its edits. `cargo test` runs the project's tests, including the headless guest checks when present.
 
-`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-engine-build` provides the shared Cargo artifact discovery used by this command.
+`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-engine`'s `build` feature provides the shared Cargo artifact discovery used by this command.
 
 Existing projects with only a stock engine and extensions follow the [manual migration guide](migrate-to-app-executables.md). `bones-develop` does not rewrite their product logic automatically.
 

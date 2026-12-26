@@ -447,10 +447,7 @@ name = "bones-engine"
 version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
- "bones-engine-kernel-consent",
  "bones-engine-kernel-infra",
- "bones-engine-kernel-launch",
- "bones-engine-kernel-watch",
  "bones-engine-lib-ai",
  "bones-engine-messages",
  "bones-engine-module-ai",
@@ -462,29 +459,26 @@ dependencies = [
  "bones-engine-module-os",
  "bones-engine-module-renderer",
  "bones-engine-module-single-instance",
- "bones-engine-module-tray",
  "bones-engine-module-ui",
  "bones-engine-module-wasm",
  "bones-engine-module-web",
  "bones-engine-module-window-manager",
+ "dirs",
+ "notify",
+ "png",
  "sdl3",
+ "send_wrapper",
  "serde",
  "serde_json",
  "tempfile",
-]
-
-[[package]]
-name = "bones-engine-build"
-version = "7.0.0-pre.1"
-dependencies = [
- "serde_json",
+ "toml 0.8.2",
 ]
 
 [[package]]
 name = "bones-engine-develop"
 version = "7.0.0-pre.1"
 dependencies = [
- "bones-engine-build",
+ "bones-engine",
  "bones-engine-messages",
  "serde_json",
  "tempfile",
@@ -498,7 +492,7 @@ dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
  "bones-engine-module-lua",
- "png 0.18.1",
+ "png",
  "schemars",
  "serde",
  "serde_json",
@@ -584,22 +578,11 @@ dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
  "fontdue",
- "png 0.18.1",
+ "png",
  "schemars",
  "serde",
  "serde_json",
  "taffy",
-]
-
-[[package]]
-name = "bones-engine-kernel-consent"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-messages",
- "serde",
- "serde_json",
- "tempfile",
- "toml 0.8.2",
 ]
 
 [[package]]
@@ -609,22 +592,6 @@ dependencies = [
  "bones-engine-messages",
  "pubsub-bus",
  "sdl3",
-]
-
-[[package]]
-name = "bones-engine-kernel-launch"
-version = "7.0.0-pre.1"
-dependencies = [
- "dirs",
- "tempfile",
-]
-
-[[package]]
-name = "bones-engine-kernel-watch"
-version = "7.0.0-pre.1"
-dependencies = [
- "notify",
- "tempfile",
 ]
 
 [[package]]
@@ -759,7 +726,7 @@ dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
  "epaint_default_fonts",
- "png 0.18.1",
+ "png",
  "raw-window-handle",
  "sdl3",
  "send_wrapper",
@@ -776,17 +743,6 @@ dependencies = [
  "libc",
  "tempfile",
  "windows 0.61.3",
-]
-
-[[package]]
-name = "bones-engine-module-tray"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "png 0.17.16",
- "sdl3",
- "send_wrapper",
 ]
 
 [[package]]
@@ -840,17 +796,6 @@ dependencies = [
  "windows-sys 0.61.2",
  "x11rb",
  "zbus",
-]
-
-[[package]]
-name = "bones-engine-test"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine",
- "bones-engine-build",
- "bones-engine-messages",
- "png 0.18.1",
- "sdl3",
 ]
 
 [[package]]
@@ -2365,7 +2310,6 @@ name = "guide-app"
 version = "0.0.0"
 dependencies = [
  "bones-engine",
- "bones-engine-test",
  "serde",
  "serde_json",
 ]
@@ -2596,7 +2540,7 @@ dependencies = [
  "byteorder-lite",
  "moxcms",
  "num-traits",
- "png 0.18.1",
+ "png",
  "tiff",
 ]
 
@@ -3753,19 +3697,6 @@ name = "pkg-config"
 version = "0.3.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
-
-[[package]]
-name = "png"
-version = "0.17.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82151a2fc869e011c153adc57cf2789ccb8d9906ce52c0b39a6b5697749d7526"
-dependencies = [
- "bitflags 1.3.2",
- "crc32fast",
- "fdeflate",
- "flate2",
- "miniz_oxide",
-]
 
 [[package]]
 name = "png"
@@ -6794,7 +6725,7 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 name = "xtask"
 version = "7.0.0-pre.1"
 dependencies = [
- "bones-engine-build",
+ "bones-engine",
  "bones-engine-messages",
  "serde_json",
  "sha2",

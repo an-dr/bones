@@ -95,4 +95,4 @@ The icon is a PNG of any size; the platform scales it.
 ## Go deeper
 
 - Decision: [ADR-052](../../developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-tray/README.md) — working on the tray module.
+- [The crate](../../../crates/bones-engine/src/modules/tray/README.md) — working on the tray module.

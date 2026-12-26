@@ -19,7 +19,7 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                       |
 | A message's fields and their encoding                                             | [wit/wire-format.json](../../crates/bones-engine-messages/wit/README.md), rendered as `docs/wire-format.md`                    |
-| The API of a library a product depends on directly                                | that crate's README: `bones-engine`, `bones-engine-messages`, `bones-engine-test`, `bones-engine-build`, `bones-engine-lib-ai`, `bones-engine-lib-deployment` |
+| The API of a library a product depends on directly                                | that crate's README: `bones-engine`, `bones-engine-messages`, `bones-engine-lib-ai`, `bones-engine-lib-deployment` |
 | What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                |
 | What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                  |
 | What the parts are and where the boundaries fall                                  | [architecture/](architecture/index.md)                                                            |
@@ -90,7 +90,7 @@ docs/user-guide/game-engine/
 
 The one exception is the repository's root `README.md`, whose images are in `docs/README/` so the root stays clean. There is no shared media folder: an image that two pages show belongs to one of them, and the other links to that page.
 
-Capture images from the running engine (`bones-develop screenshot`, or `bones-engine-test`'s rendered `App`), so they can be taken again when the look changes.
+Capture images from the running engine (`bones-develop screenshot`, or the `test-render` feature's rendered `App`), so they can be taken again when the look changes.
 
 ## Checks
 

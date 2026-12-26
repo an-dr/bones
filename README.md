@@ -28,7 +28,7 @@ The [`bones-ai`](crates/bones-engine-lib-ai/README.md) command does the same for
 
 ### Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-engine-test](crates/bones-engine-test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-engine-test](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
 
 ## What bones is
 
@@ -82,7 +82,7 @@ The engine Rust API and the optional guest ABI have independent tags ([ADR-029](
 
 | Line                                                      | What it covers                       | Moves when                              |
 | --------------------------------------------------------- | ------------------------------------ | --------------------------------------- |
-| **engine** — `bones-engine`, `bones-engine-build` | the Rust API and application tooling | the library or tooling contract changes |
+| **engine** — `bones-engine` | the Rust API and application tooling | the library or tooling contract changes |
 | **ABI** — `bones:extension`, `bones-engine-messages`             | the WASM guest contract              | the guest contract changes              |
 
 ```toml

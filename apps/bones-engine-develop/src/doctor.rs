@@ -27,9 +27,9 @@ pub fn run() -> Result {
     );
     if project.as_ref().is_some_and(Project::has_guest) {
         report(
-            bones_engine_build::target_installed(bones_engine_build::TARGET),
+            bones_engine::build::target_installed(bones_engine::build::TARGET),
             "the wasm32-wasip2 target",
-            bones_engine_build::INSTALL_TARGET,
+            bones_engine::build::INSTALL_TARGET,
         );
     }
 

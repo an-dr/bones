@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 # Builds extensions and finds their .wasm (ADR-043).
-bones-engine-build.workspace = true
+bones-engine = { workspace = true, features = ["build"] }
 # Reads the wire format specification for the user guide's topic tables.
 bones-engine-messages = { workspace = true, features = ["generate"] }
 serde_json = "1.0"

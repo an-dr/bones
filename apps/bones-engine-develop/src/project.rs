@@ -84,9 +84,7 @@ impl Project {
                     let start = line.find("path = \"")? + "path = \"".len();
                     let end = line[start..].find('"')? + start;
                     let crate_dir = &line[start..end];
-                    let checkout = crate_dir
-                        .strip_suffix("/crates/bones-engine-test")
-                        .or_else(|| crate_dir.strip_suffix("/crates/bones-engine"))?;
+                    let checkout = crate_dir.strip_suffix("/crates/bones-engine")?;
                     let dir = manifest_path.parent()?.join(checkout).canonicalize().ok()?;
                     // Windows' canonical form has a verbatim prefix that reads badly.
                     let text = dir.to_string_lossy();
@@ -111,7 +109,7 @@ impl Project {
         if !self.has_guest() {
             return Ok(None);
         }
-        let built = bones_engine_build::Build::new(&self.root)
+        let built = bones_engine::build::Build::new(&self.root)
             .package(&self.name)
             .show_diagnostics()
             .run()?;
@@ -131,12 +129,12 @@ impl Project {
     }
 
     /// Builds the extension and both native executables for distribution.
-    pub fn build_product(&self) -> Result<bones_engine_build::NativeArtifacts> {
+    pub fn build_product(&self) -> Result<bones_engine::build::NativeArtifacts> {
         let extension = self.build()?;
         if !self.has_app() {
             return Err("this stock-engine project has no app/ package; migrate it to an application-owned executable first".into());
         }
-        let built = bones_engine_build::NativeBuild::new(
+        let built = bones_engine::build::NativeBuild::new(
             &self.root,
             format!("{}-app", self.name),
             format!("{}-launcher", self.name),
@@ -167,7 +165,7 @@ impl Project {
                 &dist.join("extensions").join(extension.file_name().unwrap()),
             )?;
         }
-        Ok(bones_engine_build::NativeArtifacts { app, launcher })
+        Ok(bones_engine::build::NativeArtifacts { app, launcher })
     }
 }
 
