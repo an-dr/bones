@@ -20,6 +20,8 @@ pub mod game;
 pub mod game_core;
 pub mod game_ui;
 pub mod gameplay;
+#[cfg(feature = "generate")]
+pub mod generate;
 pub mod gfx;
 #[cfg(feature = "guest")]
 pub mod guest;
@@ -27,6 +29,8 @@ pub mod input;
 pub mod inspector;
 pub mod install;
 pub mod instance;
+#[cfg(feature = "json")]
+pub mod json;
 pub mod lifecycle;
 pub mod os;
 pub mod persistence;
@@ -42,13 +46,14 @@ pub mod window_manager;
 /// The ABI line's version (ADR-029): what an extension is built against.
 pub const ABI_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests;
+/// `wit/wire-format.json`: every core topic and endpoint, with its payload
+/// (ADR-041).
+pub const WIRE_FORMAT: &str = include_str!("../wit/wire-format.json");
 
-/// The wire format as JSON fields, for tools and for guest hosts whose guests
-/// read tables.
-#[cfg(feature = "json")]
-pub use bones_engine_wit::json;
+/// `wit/vectors/vectors.txt`: sample messages with their exact bytes, which an
+/// implementation of the wire format tests itself against.
+pub const VECTORS: &str = include_str!("../wit/vectors/vectors.txt");
+
 pub use codec::{DecodeError, EncodeError, Reader, Writer};
 
 /// Identifies the exact bus topic belonging to a typed message.

@@ -31,7 +31,7 @@ pub fn run(args: &[String]) -> Result {
     pack(&root, "with default features", &names, &[])?;
     pack(&root, "with all features", &names, &["--all-features"])?;
     // What a Rust extension uses, for the target it is built for.
-    let guest = ["bones-engine-wit", "bones-engine-messages"].map(str::to_string);
+    let guest = ["bones-engine-messages".to_string()];
     let features = ["--features", "bones-engine-messages/guest"];
     pack(
         &root,
@@ -66,14 +66,14 @@ fn pack(root: &Path, how: &str, names: &[String], extra: &[&str]) -> Result {
     )
 }
 
-/// `wit/` is meant to be used without the rest of the repository, so its
+/// The contract is meant to be used without the rest of the repository, so its
 /// tests must pass in the unpacked archive as well.
 fn check_contract_alone(root: &Path) -> Result {
-    let version = package_version(root, "bones-engine-wit")?;
+    let version = package_version(root, "bones-engine-messages")?;
     let target = root.join("target");
-    let unpacked = target.join(format!("package/bones-engine-wit-{version}"));
+    let unpacked = target.join(format!("package/bones-engine-messages-{version}"));
     run_step(
-        "Testing bones-engine-wit in its unpacked archive",
-        cargo(&unpacked, &["test", "--features", "generate"]).env("CARGO_TARGET_DIR", &target),
+        "Testing bones-engine-messages in its unpacked archive",
+        cargo(&unpacked, &["test", "--all-features"]).env("CARGO_TARGET_DIR", &target),
     )
 }

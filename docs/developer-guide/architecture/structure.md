@@ -23,7 +23,7 @@ All feature-flagged and individually optional; embedders may add their own.
 
 | Module         | Responsibility                                                                                                                                                                                                                                                                                                          | Uses (kernel infrastructure + services)                                                                                             |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| wasm           | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020)                                                                                     | bus; `registry` service; contract (`wit/`)                                                                                          |
+| wasm           | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020)                                                                                     | bus; `registry` service; contract (`bones-engine-messages`)                                                                                          |
 | lua            | The Lua guest host (ADR-051): guests as folders of Luau source, each on its own bus endpoint, with the wasm host's lifecycle, watchdog, quarantine, hot reload, and deny-lists                                                                                                                                          | bus                                                                                                                                 |
 | renderer       | Executes gfx batches, presents; provides `draw-target`                                                                                                                                                                                                                                                                  | bus; `window-surface` service                                                                                                       |
 | ui             | egui integration: widget specs → draw data, events back                                                                                                                                                                                                                                                                 | bus; `draw-target` service                                                                                                          |
@@ -78,7 +78,7 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 | Kernel              | `bones-engine`, the public Rust composition and module API.                                             | Application authors.                     |
 | Executable scaffold | `bones-engine-execs`, editable app and launcher source with one product identity.                              | Application authors and `bones-develop`. |
 | Build mechanics     | `bones-engine-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
-| Guest API           | `bones-engine-messages` with optional Rust `guest` bindings, over `bones-engine-wit`, the WIT and wire format. | WASM guest authors.                      |
+| Guest API           | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings.          | WASM guest authors.                      |
 | Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
 | Test harness        | `bones-engine-test`, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
 
@@ -109,7 +109,6 @@ graph TD
   Develop --> Build["bones-engine-build"]
   Guest["WASM guest"] --> Messages["bones-engine-messages"]
   Kernel --> Messages
-  Messages --> Wit["bones-engine-wit"]
 ```
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
@@ -127,13 +126,12 @@ bones/
 │   └── bones-develop/         the one shipped binary: product creation, build, dev loop, and MCP tools
 ├── crates/
 │   ├── bones-engine/          public composition API, infrastructure, and optional modules
-│   ├── bones-engine-messages/        shared message vocabulary and optional Rust guest bindings
+│   ├── bones-engine-messages/        the contract: typed messages, WIT package and wire format in wit/, Rust guest bindings
 │   ├── bones-engine-execs/           app and launcher source generator, and the launcher runtime
 │   ├── bones-engine-build/           WASM and native Cargo build helpers
 │   ├── bones-engine-test/            headless guest checks
 │   ├── bones-ai/              AI support: skills, servers, and instructions in each tool or folder
 │   └── bones-engine-versioning/      pure version semantics
-├── wit/                       the contract crate, bones-engine-wit: WIT package, wire format, and conformance vectors
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```
 

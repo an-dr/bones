@@ -3,7 +3,7 @@
 
 use std::process::ExitCode;
 
-use bones_engine_wit::generate::{self, Result};
+use bones_engine_messages::generate::{self, Result};
 
 const USAGE: &str = "\
 usage: cargo wit <command>

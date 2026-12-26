@@ -652,10 +652,13 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-messages"
-version = "3.1.0-pre.1"
+version = "3.1.0-pre.2"
 dependencies = [
- "bones-engine-wit",
+ "schemars",
+ "serde",
  "serde_json",
+ "tempfile",
+ "wit-bindgen 0.59.0",
 ]
 
 [[package]]
@@ -727,7 +730,6 @@ version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
- "bones-engine-wit",
  "mlua",
  "serde_json",
  "tempfile",
@@ -855,17 +857,6 @@ name = "bones-engine-versioning"
 version = "7.0.0-pre.1"
 dependencies = [
  "semver",
-]
-
-[[package]]
-name = "bones-engine-wit"
-version = "3.1.0-pre.1"
-dependencies = [
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
- "wit-bindgen 0.59.0",
 ]
 
 [[package]]
@@ -6810,7 +6801,7 @@ name = "xtask"
 version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
- "bones-engine-wit",
+ "bones-engine-messages",
  "serde_json",
  "sha2",
  "zip",

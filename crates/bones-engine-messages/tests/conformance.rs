@@ -1095,7 +1095,7 @@ fn vectors() -> Vec<Vector> {
 
 #[test]
 fn this_crate_encodes_exactly_the_vectors_of_the_contract() {
-    let contract: BTreeSet<String> = bones_engine_wit::VECTORS
+    let contract: BTreeSet<String> = bones_engine_messages::VECTORS
         .lines()
         .filter(|line| !line.is_empty() && !line.starts_with('#'))
         .map(str::to_string)

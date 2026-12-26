@@ -1,6 +1,6 @@
 use super::*;
 
-use bones_engine_wit::{VECTORS, WIRE_FORMAT as SPEC};
+use crate::{VECTORS, WIRE_FORMAT as SPEC};
 
 /// Every topic `wire-format.json` specifies, in order; endpoints are not
 /// topics and are left out.

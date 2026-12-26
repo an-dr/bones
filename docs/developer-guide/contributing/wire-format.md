@@ -1,6 +1,6 @@
 # Maintaining the wire format
 
-How maintainers of bones itself edit `wit/wire-format.json`, add conformance vectors, and regenerate the derived contract files ([ADR-066](../adr/ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md)). For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
+How maintainers of bones itself edit `wire-format.json`, add conformance vectors, and regenerate the derived contract files (ADR-041, ADR-067). They are in `crates/bones-engine-messages/wit/`, called `wit/` here. For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
 
 ## Source and generated files
 
@@ -10,7 +10,7 @@ Three files under `wit/` are generated and never edited by hand:
 - `wit/wire-format.schema.json` — JSON Schema derived from the Rust types that read `wire-format.json`
 - `wit/typescript/messages.ts` — TypeScript message encoders and decoders
 
-Everything else in `wit/` — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, `typescript/wire.ts`, and the crate's own Rust source — is source.
+Everything else in `wit/` — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
 
 ## Commands
 
@@ -19,11 +19,11 @@ Everything else in `wit/` — `extension.wit`, `wire-format.json`, `vectors/vect
 | `cargo wit update`                                     | rewrites every generated file that is out of date, and names it            |
 | `cargo wit check`                                      | changes nothing; lists the files that are out of date, and fails           |
 | `cargo wit add-vector <topic> '<values as JSON>'`      | encodes values from `wire-format.json` and appends a line to `vectors.txt` |
-| `cargo test --all-features` inside `wit/`              | checks generated files for staleness and tests the JSON codec and vectors  |
+| `cargo test -p bones-engine-messages --all-features`   | checks generated files for staleness and tests both codecs and the vectors |
 
-`cargo wit` is this repository's alias in `.cargo/config.toml`. In a standalone copy of `wit/` without the workspace, run `cargo run --features generate --bin wit -- update` (or `check` / `add-vector`) and `cargo test --all-features`. Running bare `cargo test` inside `wit/` without `--all-features` runs zero tests because the codec and generator tests are feature-gated.
+`cargo wit` is this repository's alias in `.cargo/config.toml`. In a standalone copy of the crate, run `cargo run --features generate --bin wit -- update` (or `check` / `add-vector`) and `cargo test --all-features`. Without `--all-features`, the tests of the JSON codec and the generator do not run.
 
-`wit/`'s own checks verify that every field type resolves, every list count is an earlier `u16`, and every vector's field names and order match the specification, and they round-trip non-list vectors through the JSON codec. List values in `vectors.txt` are checked by `bones-engine-messages` only (`cargo test -p bones-engine-messages --all-features`).
+`cargo wit` itself verifies that every field type resolves, every list count is an earlier `u16`, and every vector's field names and order match the specification, and the tests round-trip non-list vectors through the JSON codec. List values in `vectors.txt` are checked by the typed messages only (`tests/conformance.rs`).
 
 ## Editing `wire-format.json`
 

@@ -4,7 +4,18 @@
 //! the message types do not compile these bindings.
 
 /// The raw bindings, generated from `wit/extension.wit`.
-pub use bones_engine_wit::guest as bindings;
+///
+/// The host's `wasmtime` bindings are generated with the engine, so a
+/// `wasmtime` upgrade never moves the ABI line.
+#[allow(missing_docs)]
+pub mod bindings {
+    wit_bindgen::generate!({
+        path: "wit/extension.wit",
+        world: "extension",
+        pub_export_macro: true,
+        default_bindings_module: "bones_engine_messages::guest::bindings",
+    });
+}
 
 /// The lifecycle trait implemented by a Rust WASM extension.
 pub use bindings::exports::bones::extension::extension_api::Guest;
