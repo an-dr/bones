@@ -13,6 +13,7 @@ mod fetch;
 mod https_fetch;
 mod identity;
 mod install_module;
+mod installation;
 mod location;
 mod manifest;
 mod placement;
@@ -28,6 +29,7 @@ pub use fetch::Fetch;
 pub use https_fetch::HttpsFetch;
 pub use identity::AppIdentity;
 pub use install_module::InstallModule;
+pub use installation::Installation;
 pub use registration::{
     is_autostart, is_registered, register, set_autostart, unregister, Integration, Locations,
 };
