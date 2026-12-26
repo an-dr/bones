@@ -6,7 +6,7 @@
     "workflow": {
       "schemaVersion": 1,
       "flow": "Spec",
-      "phase": "COMMIT",
+      "phase": "VERIFY",
       "baseBranch": "v7",
       "baseCommit": "5aa1c9be0482c24e3d59027967e1f9ac3747091b",
       "featureBranch": "feature/crate-publishing",
@@ -21,8 +21,8 @@
         ],
         "outOfScope": "Updating bones-develop to emit crates.io dependencies, adding the packaged-project CI job, writing the distribution ADR, portable bones-ai/npm, and final 7.0.0/3.1.0 release."
       },
-      "currentIncrementId": "8502886ed350431f8eb01bd185e2f7ed",
-      "commitBaseline": "5796b3653daf58db83b1ffcc72586df3c3739ebb",
+      "currentIncrementId": "3625c3d9d8534289867226de940fb556",
+      "commitBaseline": null,
       "increments": [
         {
           "id": "35af96efc2e5484594632d45eeaba953",
@@ -41,14 +41,14 @@
         {
           "id": "8502886ed350431f8eb01bd185e2f7ed",
           "number": 3,
-          "status": "verified",
+          "status": "completed",
           "scope": "release",
           "description": "Bump versions to 7.0.0-pre.1 and 3.1.0-pre.1, update CHANGELOG.md, and verify test and check-packages"
         },
         {
           "id": "3625c3d9d8534289867226de940fb556",
           "number": 4,
-          "status": "planned",
+          "status": "in_progress",
           "scope": "release",
           "description": "Tag abi-v3.1.0-pre.1 and publish the 36 crates to crates.io in dependency order"
         }
@@ -328,12 +328,36 @@
           "at": "2026-12-26T15:22:56.9450980Z",
           "action": "add-note",
           "detail": "Notebook #3 (result)."
+        },
+        {
+          "at": "2026-12-26T15:23:01.4982460Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-26T15:23:02.7369210Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-26T15:24:23.7202670Z",
+          "action": "add-note",
+          "detail": "Notebook #4 (result)."
+        },
+        {
+          "at": "2026-12-26T15:24:24.8903380Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's next."
         }
       ],
       "handoff": {
         "files": [
           "https://github.com/an-dr/bones/pull/42",
           ".tmp-ai-gen/other/2026-12-26_15-13-crate-publishing-design.html"
+        ],
+        "next": [
+          "Publish remaining 31 crates via cargo publish --workspace --no-verify after 15:30:39 GMT (or after crates.io rate-limit increase)",
+          "Run full branch summary and handover on PR #42"
         ]
       },
       "notebook": [
@@ -354,6 +378,12 @@
           "at": "2026-12-26T15:22:56.9443160Z",
           "kind": "result",
           "text": "Increment 3 verified: cargo xtask check-packages passed for all 36 crates at 7.0.0-pre.1 and 3.1.0-pre.1 (default, all-features, wasm32-wasip2 guest, and 27 unpacked bones-engine-wit tests)."
+        },
+        {
+          "number": 4,
+          "at": "2026-12-26T15:24:23.7202670Z",
+          "kind": "result",
+          "text": "Tagged abi-v3.1.0-pre.1 on 7370f92 and published 5/36 crates to crates.io (bones-engine-ai, bones-engine-build, bones-engine-game-components, bones-engine-kernel-launch, bones-engine-kernel-watch at 7.0.0-pre.1). Hit crates.io 429 new-crate rate limit (retry after 2026-12-26 15:30:39 GMT); 31 crates remain."
         }
       ],
       "plan": [
@@ -378,18 +408,18 @@
         {
           "name": "release: Bump versions to 7.0.0-pre.1 and 3.1.0-pre.1, update CHANGELOG.md, and verify test and check-packages",
           "incrementId": "8502886ed350431f8eb01bd185e2f7ed",
-          "state": "current"
+          "state": "done"
         },
         {
           "name": "release: Tag abi-v3.1.0-pre.1 and publish the 36 crates to crates.io in dependency order",
           "incrementId": "3625c3d9d8534289867226de940fb556",
-          "state": "next"
+          "state": "current"
         }
       ],
       "presented": false,
       "finishedAt": null,
       "createdAt": "2026-12-26T14:08:35.4775190Z",
-      "updatedAt": "2026-12-26T15:22:56.9450980Z"
+      "updatedAt": "2026-12-26T15:24:24.8903380Z"
     }
   },
   "items": [
@@ -412,7 +442,7 @@
         {
           "name": "Build",
           "state": "current",
-          "status": "Commit"
+          "status": "Review"
         },
         {
           "name": "Approval",
@@ -427,7 +457,7 @@
     {
       "kind": "progress",
       "label": "Build iterations",
-      "done": 2,
+      "done": 3,
       "total": 4,
       "text": "release"
     },
@@ -450,6 +480,14 @@
     {
       "label": "Answered",
       "text": "Should we run cargo publish to crates.io and push the abi-v3.1.0-pre.1 / v7.0.0-pre.1 tags in this flow, or stop after dry-run verification? → Tag abi-v3.1.0-pre.1 and run cargo publish for the crates once verified (pausing if crates.io rate-limits new crates)"
+    },
+    {
+      "label": "Next",
+      "text": "Publish remaining 31 crates via cargo publish --workspace --no-verify after 15:30:39 GMT (or after crates.io rate-limit increase)"
+    },
+    {
+      "label": "Next",
+      "text": "Run full branch summary and handover on PR #42"
     },
     {
       "label": "Approved",
@@ -476,6 +514,26 @@
       "text": "result: Increment 3 verified: cargo xtask check-packages passed for all 36 crates at 7.0.0-pre.1 and 3.1.0-pre.1 (default, all-features, wasm32-wasip2 guest, and 27 unpacked bones-engine-wit tests)."
     },
     {
+      "label": "Notebook",
+      "text": "result: Tagged abi-v3.1.0-pre.1 on 7370f92 and published 5/36 crates to crates.io (bones-engine-ai, bones-engine-build, bones-engine-game-components, bones-engine-kernel-launch, bones-engine-kernel-watch at 7.0.0-pre.1). Hit crates.io 429 new-crate rate limit (retry after 2026-12-26 15:30:39 GMT); 31 crates remain."
+    },
+    {
+      "label": "Recent",
+      "text": "15:24 UTC Updated the handoff's next."
+    },
+    {
+      "label": "Recent",
+      "text": "15:24 UTC Notebook #4 (result)."
+    },
+    {
+      "label": "Recent",
+      "text": "15:23 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:23 UTC Advanced from COMMIT to BUILD."
+    },
+    {
       "label": "Recent",
       "text": "15:22 UTC Notebook #3 (result)."
     },
@@ -490,22 +548,6 @@
     {
       "label": "Recent",
       "text": "15:11 UTC Advanced from COMMIT to BUILD."
-    },
-    {
-      "label": "Recent",
-      "text": "15:11 UTC Notebook #2 (result)."
-    },
-    {
-      "label": "Recent",
-      "text": "15:11 UTC Advanced from VERIFY to COMMIT."
-    },
-    {
-      "label": "Recent",
-      "text": "15:08 UTC Advanced from BUILD to VERIFY."
-    },
-    {
-      "label": "Recent",
-      "text": "15:08 UTC Advanced from COMMIT to BUILD."
     }
   ]
 }
