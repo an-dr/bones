@@ -12,6 +12,8 @@ publish = false
 bones-engine = { workspace = true, features = ["build"] }
 # Reads the wire format specification for the user guide's topic tables.
 bones-engine-messages = { workspace = true, features = ["generate"] }
+# Reads the paths each part of bones-engine names (boundaries.rs).
+proc-macro2 = { version = "1", features = ["span-locations"] }
 serde_json = "1.0"
 sha2 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }

@@ -33,6 +33,7 @@ pub fn run() -> Result {
         &mut cargo(&root, &["test", "--workspace", "--all-features"]),
     )?;
     check_kernel_without_wasm(&root)?;
+    check_each_feature_alone(&root)?;
     run_in_standalone_crates(&root, "Running tests", &["test", "--all-features"])?;
 
     run_step(
@@ -69,9 +70,54 @@ fn check_kernel_without_wasm(root: &Path) -> Result {
     if tree.lines().any(|line| line.contains("wasmtime ")) {
         return Err(
             "bones-engine depends on wasmtime without the wasm feature; \
-             only bones-engine-module-wasm may (ADR-040)"
+             only that feature may bring it (ADR-040)"
                 .to_string(),
         );
     }
     Ok(())
+}
+
+/// Compiles `bones-engine` with one feature at a time, because the builds
+/// above turn on many at once and so hide a part that needs a feature it does
+/// not name.
+fn check_each_feature_alone(root: &Path) -> Result {
+    for feature in features(&root.join("crates/bones-engine/Cargo.toml"))? {
+        run_step(
+            &format!("Checking bones-engine with only `{feature}`"),
+            &mut cargo(
+                root,
+                &[
+                    "clippy",
+                    "-p",
+                    "bones-engine",
+                    "--no-default-features",
+                    "--features",
+                    &feature,
+                    "--",
+                    "-D",
+                    "warnings",
+                ],
+            ),
+        )?;
+    }
+    Ok(())
+}
+
+/// The names in a manifest's `[features]` table, `default` aside.
+fn features(manifest: &Path) -> Result<Vec<String>> {
+    let text = std::fs::read_to_string(manifest)
+        .map_err(|error| format!("reading {}: {error}", manifest.display()))?;
+    let names: Vec<String> = text
+        .lines()
+        .skip_while(|line| line.trim() != "[features]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter_map(|line| line.split_once(" = "))
+        .map(|(name, _)| name.trim().to_string())
+        .filter(|name| name != "default" && !name.starts_with('#'))
+        .collect();
+    if names.is_empty() {
+        return Err(format!("{} names no features", manifest.display()));
+    }
+    Ok(names)
 }
