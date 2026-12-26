@@ -42,7 +42,7 @@ pub fn run(args: &[String]) -> Result {
                 checkout.display()
             ));
         }
-        submodule::checkout_tag(&checkout, tag)?;
+        submodule::move_to(&checkout, tag)?;
         let changed = update(&project.root, &Source::at(&checkout), &cli())?;
         println!(
             "Moved the submodule {} to {tag}{}. Commit the submodule change.",
@@ -55,17 +55,9 @@ pub fn run(args: &[String]) -> Result {
         return Err("the project pins no bones tag and has no bones checkout to move".into());
     }
     let source = Source::at(&sources::source(&home::home()?, &repository::url(), tag)?);
+    source.check_supported()?;
     let abi = source.abi()?;
-    for relative in MANIFESTS {
-        let path = project.root.join(relative);
-        let Ok(manifest) = std::fs::read_to_string(&path) else {
-            continue;
-        };
-        let updated = repin(&manifest, tag, &abi);
-        if updated != manifest {
-            write(&path, &updated)?;
-        }
-    }
+    repin_manifests(&project.root, tag, &abi)?;
     let changed = update(&project.root, &source, &cli())?;
     println!(
         "Pinned {tag} (ABI {abi}){}. The next dev builds its engine.",
@@ -89,11 +81,27 @@ fn agent_note(changed: &[&str]) -> String {
     }
 }
 
+/// Moves the bones pins in every manifest of the project at `root`.
+pub fn repin_manifests(root: &Path, tag: &str, abi: &str) -> Result {
+    for relative in MANIFESTS {
+        let path = root.join(relative);
+        let Ok(manifest) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        let updated = repin(&manifest, tag, abi);
+        if updated != manifest {
+            write(&path, &updated)?;
+        }
+    }
+    Ok(())
+}
+
 /// `manifest` with every bones crate's git `tag = "..."` pin moved: `abi-v*` to `abi`,
 /// any other to `tag`. Lines without a git pin are kept as they are.
 fn repin(manifest: &str, tag: &str, abi: &str) -> String {
     let mut lines: Vec<String> = Vec::new();
-    for line in manifest.lines() {
+    // Splitting at `\n` alone keeps each line's own `\r`.
+    for line in manifest.split('\n') {
         // Only bones' own crates: another git dependency keeps its tag.
         let bones = line.trim_start().starts_with("bones-") && line.contains("git = ");
         let pinned = bones.then(|| line.find("tag = \"")).flatten();
@@ -117,11 +125,7 @@ fn repin(manifest: &str, tag: &str, abi: &str) -> String {
             &line[start + length..]
         ));
     }
-    let mut text = lines.join("\n");
-    if manifest.ends_with('\n') {
-        text.push('\n');
-    }
-    text
+    lines.join("\n")
 }
 
 fn write(path: &Path, text: &str) -> Result {
