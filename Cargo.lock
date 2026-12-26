@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
  "bones-engine-ai",
@@ -475,7 +475,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-ai"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "dirs",
  "junction",
@@ -488,14 +488,14 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-build"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "bones-engine-develop"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
  "bones-engine-execs",
@@ -506,7 +506,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-execs"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
  "bones-engine-versioning",
@@ -515,7 +515,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-area"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-game-components",
  "bones-engine-kernel-infra",
@@ -530,7 +530,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-components"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -538,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-core"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-game-components",
  "bones-engine-kernel-infra",
@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-effects"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -563,7 +563,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-gameplay"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-game-components",
  "bones-engine-kernel-infra",
@@ -574,7 +574,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-input"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -584,7 +584,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-inspector"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-game-components",
  "bones-engine-kernel-infra",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-states"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -602,7 +602,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-game-ui"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -616,7 +616,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-kernel-consent"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-messages",
  "serde",
@@ -627,7 +627,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-kernel-infra"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-messages",
  "pubsub-bus",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-kernel-launch"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "dirs",
  "tempfile",
@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-kernel-watch"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "notify",
  "tempfile",
@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-messages"
-version = "3.0.0"
+version = "3.1.0-pre.1"
 dependencies = [
  "bones-engine-wit",
  "serde_json",
@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-ai"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-ai",
  "bones-engine-kernel-infra",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-audio"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -680,7 +680,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-devtools"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-game-engine"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-game-area",
  "bones-engine-game-core",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-install"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "base64",
  "bones-engine-kernel-infra",
@@ -723,7 +723,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-lua"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -735,7 +735,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-os"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "arboard",
  "base64",
@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-renderer"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "ab_glyph",
  "bones-engine-kernel-infra",
@@ -766,7 +766,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-single-instance"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -777,7 +777,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-tray"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-ui"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "arboard",
  "bones-engine-kernel-infra",
@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-wasm"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -812,7 +812,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-web"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -826,7 +826,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-module-window-manager"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-kernel-infra",
  "bones-engine-messages",
@@ -841,7 +841,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-test"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine",
  "bones-engine-build",
@@ -852,14 +852,14 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-versioning"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "semver",
 ]
 
 [[package]]
 name = "bones-engine-wit"
-version = "3.0.0"
+version = "3.1.0-pre.1"
 dependencies = [
  "schemars",
  "serde",
@@ -1820,7 +1820,7 @@ checksum = "af9673d8203fcb076b19dfd17e38b3d4ae9f44959416ea532ce72415a6020365"
 
 [[package]]
 name = "extension-host"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine",
  "serde",
@@ -6807,7 +6807,7 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 
 [[package]]
 name = "xtask"
-version = "6.3.0"
+version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
  "bones-engine-wit",

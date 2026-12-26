@@ -2,29 +2,38 @@
 
 Two independent version lines (ADR-029), so each entry says which one it belongs to:
 
-- **engine** — `bones` and `bones-kernel`, tagged `v<version>`. What an embedder links.
-- **ABI** — `bones:extension`, `bones-engine-wit`, and `bones-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
+- **engine** — `bones-engine` and its tools, tagged `v<version>`. What an embedder links.
+- **ABI** — `bones:extension`, `bones-engine-wit`, and `bones-engine-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library.
 
-## Unreleased
+## engine 7.0.0-pre.1 - 2026-12-26
 
 ### Changed
 
-- **The crates are ready for crates.io.** Dependencies between them carry versions, engine crates pin each other exactly, and each crate has a description and the licence text. None is uploaded yet; keep pinning a Git tag.
+- **Renamed all engine crates to `bones-engine-*` for crates.io.** `bones-kernel` is now `bones-engine`, `bones-game-engine-*` are `bones-engine-game-*`, and every other crate carries the `bones-engine-` prefix; the `bones-develop` and `bones-ai` CLI binary names are unchanged.
+- **Trimmed `bones-engine` default features.** Only `presentation` is enabled by default; `audio` and `game-core` are now opt-in.
+- **The crates are ready for crates.io.** Dependencies between them carry versions, engine crates pin each other exactly, and each crate has a description and the licence text.
 - **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
 
-### Changed (ABI)
+### Added
 
+- **`game` umbrella feature on `bones-engine`** enables all 2D game engine parts plus `audio` (`area-scripts` stays opt-in).
+
+## ABI 3.1.0-pre.1 - 2026-12-26
+
+### Changed
+
+- **`bones-messages` is now `bones-engine-messages`.**
 - **`wit/` generates its own files.** `cargo wit update` and `cargo wit check` replace `cargo xtask wire-format`; in a copy of `wit/` alone, run `cargo run --features generate --bin wit -- update`.
 - **`wit/wire-format.md` is now `wit/docs/wire-format.md`.** When a core payload does not decode, the log links to that page on the web, at the ABI version the program was built with.
 
-### Added (ABI)
+### Added
 
-- **`cargo wit add-vector <topic> '<values as JSON>'`** appends a conformance vector with its bytes worked out from `wire-format.json`. The vectors are now part of the contract and `bones-messages` is tested against them; `cargo xtask vectors`, which wrote them from its codec, is gone.
+- **`cargo wit add-vector <topic> '<values as JSON>'`** appends a conformance vector with its bytes worked out from `wire-format.json`. The vectors are now part of the contract and `bones-engine-messages` is tested against them; `cargo xtask vectors`, which wrote them from its codec, is gone.
 - **The TypeScript message codec is part of the contract.** `wit/typescript/` holds what was in `examples/extensions/ts-demo/src/`, and `cargo xtask dist` ships it. `cargo wit update` replaces `cargo xtask ts-codec`.
-- **`bones-engine-wit`, the extension contract as a crate.** `wit/` holds the WIT package, the wire format, and the vectors as before, and is now also the crate that gives Rust their text and the guest bindings. `bones-messages` re-exports the guest bindings at the same path, so an extension changes nothing.
-- **`bones_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
+- **`bones-engine-wit`, the extension contract as a crate.** `wit/` holds the WIT package, the wire format, and the vectors as before, and is now also the crate that gives Rust their text and the guest bindings. `bones-engine-messages` re-exports the guest bindings at the same path, so an extension changes nothing.
+- **`bones_engine_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
 
 ## engine 6.3.0 - 2026-12-17
 
