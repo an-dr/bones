@@ -6,8 +6,4 @@ pub enum BackendEvent {
         panel: String,
         json: String,
     },
-    Closed {
-        owner: String,
-        panel: String,
-    },
 }

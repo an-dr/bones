@@ -249,7 +249,7 @@ To let the user decide what a guest may do, pair it with `bones_engine::consent`
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
 - Decisions: [ADR-051](../../developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-lua/README.md) — working on the host.
+- [The module](../../../crates/bones-engine/src/modules/lua/README.md) — working on the host.
 
 
 # docs/user-guide/extensions/wasm.md
@@ -398,7 +398,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
 - [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-wasm/README.md) — working on the host.
+- [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.
 
 
 # docs/user-guide/extensions/web-app.md
@@ -555,7 +555,7 @@ For editing the specification, adding vectors, and regenerating these files in t
 
 This folder is part of the crate [`bones-engine-messages`](../README.md), which gives Rust the contract as a dependency instead of a path: the typed messages, the text of `wire-format.json` and `vectors.txt`, and the guest bindings. That crate implements the wire format; `wire-format.json` is its specification, not a description of it, and the vectors hold the two together.
 
-Host-side `wasmtime` bindings are generated in [`bones-engine-module-wasm`](../../bones-engine/bones-engine-module-wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
+Host-side `wasmtime` bindings are generated in [the `wasm` module](../../bones-engine/src/modules/wasm/README.md) from a checked copy of `extension.wit`, so a `wasmtime` upgrade stays on the engine line and never moves the ABI line.
 
 ## Obtaining it
 

@@ -24,6 +24,6 @@ pub(crate) mod ui;
 #[cfg(feature = "wasm")]
 pub(crate) mod wasm;
 #[cfg(feature = "web")]
-pub(crate) use bones_engine_module_web as web;
+pub(crate) mod web;
 #[cfg(feature = "window-manager")]
 pub(crate) mod window_manager;

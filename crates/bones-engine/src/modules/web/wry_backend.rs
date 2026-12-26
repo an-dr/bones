@@ -6,7 +6,7 @@ use send_wrapper::SendWrapper;
 use wry::dpi::{PhysicalPosition, PhysicalSize};
 use wry::{Rect, WebView, WebViewBuilder};
 
-use crate::{Backend, BackendEvent};
+use crate::modules::web::{Backend, BackendEvent};
 
 mod page_source;
 mod parent_handle;

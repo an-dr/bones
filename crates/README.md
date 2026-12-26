@@ -20,9 +20,9 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 
 | Crate                                                                                  | Responsibility                                                                                                                                    |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [bones-engine-module-renderer](bones-engine/bones-engine-module-renderer/README.md)                  | Executes `gfx/*` draw batches, presents                                                                                                           |
-| [bones-engine-module-ui](bones-engine/bones-engine-module-ui/README.md)                              | egui: widget specs in, draw data and events out                                                                                                   |
-| [bones-engine-module-audio](bones-engine/bones-engine-module-audio/README.md)                        | `audio/*` music and effects, backed by kira                                                                                                       |
+| [renderer](bones-engine/src/modules/renderer/README.md)                  | Executes `gfx/*` draw batches, presents                                                                                                           |
+| [ui](bones-engine/src/modules/ui/README.md)                              | egui: widget specs in, draw data and events out                                                                                                   |
+| [audio](bones-engine/src/modules/audio/README.md)                        | `audio/*` music and effects, backed by kira                                                                                                       |
 | [bones-engine-module-game-engine](bones-engine/bones-engine-module-game-engine/README.md)            | The game engine: registers the six parts below together (ADR-059)                                                                                 |
 | [bones-engine-game-core](bones-engine/bones-engine-module-game-engine/core/README.md)         | ECS, collision, tilemaps, sprite animation                                                                                                        |
 | [bones-engine-game-input](bones-engine/bones-engine-module-game-engine/input/README.md)       | Input actions: keys, buttons, and sticks bound to named actions, rebindable                                                                       |
@@ -30,20 +30,20 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 | [bones-engine-game-ui](bones-engine/bones-engine-module-game-engine/ui/README.md)             | Game screens as data: menus, HUDs, dialogs, images                                                                                                |
 | [bones-engine-game-gameplay](bones-engine/bones-engine-module-game-engine/gameplay/README.md) | Gameplay behaviours by configuration: health, rewards, chase, melee, ranged, patrol, flee, pathfinding                                            |
 | [bones-engine-game-area](bones-engine/bones-engine-module-game-engine/area/README.md)         | Areas as data: map, prefabs, sounds, triggers, pickups, spawners, saved flags, optional Lua script                                                |
-| [bones-engine-module-web](bones-engine/bones-engine-module-web/README.md)                            | wry panels and the bus/page JSON bridge                                                                                                           |
-| [bones-engine-module-os](bones-engine/bones-engine-module-os/README.md)                              | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
-| [bones-engine-module-single-instance](bones-engine/bones-engine-module-single-instance/README.md)    | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
-| [bones-engine-module-install](bones-engine/bones-engine-module-install/README.md)                    | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                      |
-| [bones-engine-module-devtools](bones-engine/bones-engine-module-devtools/README.md)                  | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
-| [bones-engine-module-wasm](bones-engine/bones-engine-module-wasm/README.md)                          | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| [web](bones-engine/src/modules/web/README.md)                            | wry panels and the bus/page JSON bridge                                                                                                           |
+| [os](bones-engine/src/modules/os/README.md)                              | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
+| [single-instance](bones-engine/src/modules/single_instance/README.md)    | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
+| [install](bones-engine/src/modules/install/README.md)                    | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                      |
+| [devtools](bones-engine/src/modules/devtools/README.md)                  | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
+| [wasm](bones-engine/src/modules/wasm/README.md)                          | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
 
 ### Kernel libraries — plain Rust, no bus
 
 | Crate                                                                             | Responsibility                                                                                                                                |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| [bones-engine-module-lua](bones-engine/bones-engine-module-lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature         |
-| [bones-engine-module-window-manager](bones-engine/bones-engine-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature                               |
-| [bones-engine-module-ai](bones-engine/bones-engine-module-ai/README.md)                         | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the kernel's `ai` feature |
+| [lua](bones-engine/src/modules/lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature         |
+| [window-manager](bones-engine/src/modules/window_manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature                               |
+| [ai](bones-engine/src/modules/ai/README.md)                         | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the kernel's `ai` feature |
 | [tray](bones-engine/src/modules/tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                                                    |
 | [launch](bones-engine/src/support/launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                                                |
 | [watch](bones-engine/src/support/watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                                      |
@@ -51,11 +51,11 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 
 ## Deployment
 
-[bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) is how an application installs and updates itself: the launcher runtime and version folders by default, and placement, updates, rollback, and desktop registration behind its `install` feature (ADR-068). It links no kernel crate; `bones-engine-module-install` puts it on the bus.
+[bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) is how an application installs and updates itself: the launcher runtime and version folders by default, and placement, updates, rollback, and desktop registration behind its `install` feature (ADR-068). It links no kernel crate; the `install` module puts it on the bus.
 
 ## AI setup
 
-[bones-ai](bones-engine-lib-ai/README.md) places a product's skills in the user's AI coding tools or in one folder, keeps the copies current, and removes them (ADR-065). It is a library and the `bones-ai` command, and links no kernel crate; `bones-engine-module-ai` puts it on the bus.
+[bones-ai](bones-engine-lib-ai/README.md) places a product's skills in the user's AI coding tools or in one folder, keeps the copies current, and removes them (ADR-065). It is a library and the `bones-ai` command, and links no kernel crate; the `ai` module puts it on the bus.
 
 ## Application executables
 
