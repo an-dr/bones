@@ -1,6 +1,6 @@
 # Changing the wire format
 
-`wit/wire-format.json` is the specification of every core topic and endpoint (ADR-041). The conformance vectors beside it are sample messages with their exact bytes, and `bones-messages` implements it: its tests fail until its codec produces every vector.
+`wit/wire-format.json` is the specification of every core topic and endpoint (ADR-066). The conformance vectors beside it are sample messages with their exact bytes, and `bones-messages` implements it: its tests fail until its codec produces every vector.
 
 ## First, decide whether the ABI line moves
 
