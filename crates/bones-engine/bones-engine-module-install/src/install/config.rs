@@ -1,9 +1,8 @@
 use std::sync::Arc;
 
-use crate::{AppIdentity, Fetch, Integration, ReleaseSource};
+use crate::install::{AppIdentity, Fetch, Integration, ReleaseSource};
 
-/// What the upgrade module updates from, fixed when the engine is
-/// composed.
+/// What an installation is made of, fixed when the application is composed.
 pub struct InstallConfig {
     /// Installation identity supplied by the application.
     pub identity: AppIdentity,
@@ -14,7 +13,7 @@ pub struct InstallConfig {
     /// The running application's version, compared against the manifest and
     /// recorded for "updated to X".
     pub current_version: String,
-    /// What downloads manifests and archives. `None` uses [`crate::HttpsFetch`];
+    /// What downloads manifests and archives. `None` uses [`crate::install::HttpsFetch`];
     /// a test or an embedder with its own transport passes one.
     pub fetch: Option<Arc<dyn Fetch + Send + Sync>>,
     /// What this application registers with the desktop, when requested.

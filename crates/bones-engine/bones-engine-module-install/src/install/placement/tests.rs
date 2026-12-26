@@ -6,11 +6,14 @@ fn a_version_is_selectable_only_after_its_build_finishes() {
     let dir = tempfile::tempdir().unwrap();
     let published = publish_version(dir.path(), "2.0.0", "hash", |scratch| {
         fs::write(scratch.join("app.exe"), b"ready").unwrap();
-        assert!(crate::current_version_dir(dir.path()).is_none());
+        assert!(crate::install::current_version_dir(dir.path()).is_none());
         Ok(())
     })
     .unwrap();
-    assert_eq!(crate::current_version_dir(dir.path()), Some(published));
+    assert_eq!(
+        crate::install::current_version_dir(dir.path()),
+        Some(published)
+    );
 }
 
 #[test]
@@ -23,7 +26,7 @@ fn a_failed_build_leaves_the_previous_version_and_no_candidate() {
     });
     assert_eq!(result.unwrap_err(), "build failed");
     assert_eq!(
-        crate::current_version_dir(dir.path()),
+        crate::install::current_version_dir(dir.path()),
         Some(dir.path().join("1.0.0"))
     );
     assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
@@ -75,11 +78,9 @@ fn repeated_prereleases_preserve_their_complete_version() {
         .unwrap()
         .starts_with("1.2.3-rc.1+build.7~"));
     assert_eq!(
-        bones_engine_lib_deployment::versions::parse_folder_name(
-            second.file_name().unwrap().to_str().unwrap()
-        )
-        .unwrap()
-        .to_string(),
+        crate::versions::parse_folder_name(second.file_name().unwrap().to_str().unwrap())
+            .unwrap()
+            .to_string(),
         version
     );
 }

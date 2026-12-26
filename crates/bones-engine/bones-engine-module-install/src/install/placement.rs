@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
-use crate::AppIdentity;
-use bones_engine_lib_deployment::folders::ordered_version_dirs;
+use crate::folders::ordered_version_dirs;
+use crate::install::AppIdentity;
 
 /// Keep the newest two versions, plus a running version when it is older.
 const KEEP_VERSIONS: usize = 2;
@@ -231,7 +231,7 @@ pub(crate) fn refresh_launcher_from_running_exe(identity: &AppIdentity) -> Resul
     let Some(version_dir) = exe.parent() else {
         return Ok(false);
     };
-    if !crate::is_version_folder(identity, version_dir) {
+    if !crate::install::is_version_folder(identity, version_dir) {
         return Ok(false);
     }
     let Some(install_dir) = version_dir.parent() else {
@@ -296,13 +296,12 @@ fn prune_old_versions(install_dir: &Path) -> Result<(), String> {
 /// content being installed) disambiguates it, so two different builds
 /// reporting the same version never collide on one folder.
 fn version_folder_name(install_dir: &Path, version: &str, hash: &str) -> Result<String, String> {
-    let parsed = bones_engine_lib_deployment::versions::Version::parse(version)
-        .map_err(|error| error.to_string())?;
+    let parsed = crate::versions::Version::parse(version).map_err(|error| error.to_string())?;
     if !install_dir.join(version).exists() {
         return Ok(version.to_string());
     }
     let format = |instance: &str| {
-        bones_engine_lib_deployment::versions::format_folder_name(&parsed, instance)
+        crate::versions::format_folder_name(&parsed, instance)
             .ok_or_else(|| format!("invalid installation instance: {instance}"))
     };
     let mut name = format(hash)?;
@@ -323,7 +322,7 @@ fn publish_version(
 ) -> Result<PathBuf, String> {
     use std::sync::atomic::{AtomicU64, Ordering};
     static NEXT_SCRATCH: AtomicU64 = AtomicU64::new(0);
-    if bones_engine_lib_deployment::versions::Version::parse(version).is_err() {
+    if crate::versions::Version::parse(version).is_err() {
         return Err(format!("invalid release version: {version}"));
     }
     fs::create_dir_all(install_dir).map_err(|error| error.to_string())?;

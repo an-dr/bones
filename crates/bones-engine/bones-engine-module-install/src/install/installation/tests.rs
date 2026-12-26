@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::*;
-use crate::{is_registered, register, unregister};
+use crate::install::{is_registered, register, unregister};
 
 /// Scratch locations, so nothing reaches the real desktop. On Windows the
 /// classes key is a scratch registry key, removed again on drop.

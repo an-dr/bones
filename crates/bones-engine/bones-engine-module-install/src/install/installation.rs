@@ -69,7 +69,7 @@ impl Installation {
     /// Reports the newest installed SemVer version, excluding its installation instance.
     pub fn installed_version(&self) -> Option<String> {
         let path = super::current_version_dir(&self.install_dir()?)?;
-        bones_engine_lib_deployment::versions::parse_folder_name(path.file_name()?.to_str()?)
+        crate::versions::parse_folder_name(path.file_name()?.to_str()?)
             .map(|version| version.to_string())
     }
 

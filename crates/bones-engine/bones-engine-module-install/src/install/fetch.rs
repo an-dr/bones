@@ -21,6 +21,6 @@ pub(crate) struct UnavailableFetch;
 #[cfg(not(feature = "download"))]
 impl Fetch for UnavailableFetch {
     fn fetch_url(&self, _url: &str) -> Result<Option<String>, String> {
-        Err("release downloads require the install-download feature or a custom Fetch".into())
+        Err("release downloads need the `download` feature of bones-engine-lib-deployment (`install-download` in bones-engine) or a custom Fetch".into())
     }
 }

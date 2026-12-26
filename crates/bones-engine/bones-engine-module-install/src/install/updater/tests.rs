@@ -5,8 +5,8 @@ use base64::Engine;
 
 use super::*;
 #[cfg(unix)]
-use crate::placement::mark_executables;
-use crate::{current_version_dir, previous_version_dir, remove_version_dir, PLATFORM};
+use crate::install::placement::mark_executables;
+use crate::install::{current_version_dir, previous_version_dir, remove_version_dir, PLATFORM};
 
 /// Serves fixed responses, so the flow runs without a network.
 struct StubFetch(HashMap<String, Vec<u8>>);

@@ -1,5 +1,5 @@
-use crate::location::shared_or_exe_relative_from;
-use crate::{
+use crate::install::location::shared_or_exe_relative_from;
+use crate::install::{
     download_asset_verified, fetch_manifest, is_installed_version_dir, is_newer, parse_manifest,
     shared_or_exe_relative, verify_checksum, AppIdentity, Fetch, Manifest,
 };

@@ -1,4 +1,4 @@
-/// When [`crate::InstallModule::install_companion`] installs.
+/// When [`crate::install::Installation::install_companion`] installs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Policy {
     /// Only when the companion is not installed. An existing install is
