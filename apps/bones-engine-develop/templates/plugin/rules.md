@@ -7,8 +7,8 @@ This product owns an application executable and launcher built on bones. Its opt
 - `bones-develop new <name>` starts a native app and launcher. `--kind game|egui|web` adds a WASM starter and headless checks; `embed` is an alias for the game starter.
 - `bones-develop dev` runs the application, restarts it when app source changes, and hot-reloads a guest when its source changes.
 - `bones-develop build` packages the app, launcher, and optional extension in `dist/`.
-- `cargo test` runs the project's tests. With a guest, `checks/` uses `bones-engine-test`; `App::request(payload)` makes a direct send to the guest and returns its reply.
-- `bones-develop screenshot --press <key> --frames <n> --out <file>.png` runs the application offscreen and saves what it draws. With a guest, `bones-engine-test`'s `App::rendered` and `screenshot()` do the same inside a check, and `pixel(x, y)` reads the result.
+- `cargo test` runs the project's tests. With a guest, `checks/` uses `bones_engine::test`; `App::request(payload)` makes a direct send to the guest and returns its reply.
+- `bones-develop screenshot --press <key> --frames <n> --out <file>.png` runs the application offscreen and saves what it draws. With a guest, `bones-engine`'s `test-render` feature gives `App::rendered` and `screenshot()`, which do the same inside a check, and `pixel(x, y)` reads the result.
 - `bones-develop doctor` names anything missing on the machine and how to fix it.
 - The `bones` MCP server (`bones-develop mcp`, registered by `.mcp.json`) lets you launch the engine, send input, step frames, and read messages, logs, the frame as text, and a screenshot.
 
@@ -16,7 +16,7 @@ A change is done when `cargo test` passes and includes a meaningful check for th
 
 ## Rules
 
-Edit `app/src/app.rs` to compose native modules and choose whether to enable the WASM- and Lua-based extension subsystem. The generated `app/src/main.rs` owns installation identity and release configuration; `app/src/launcher.rs` is the stable entry point. The rules below apply when the product has a WASM guest in `extension/`.
+Edit `app/src/app.rs` to compose native modules and choose whether to enable the WASM- and Lua-based extension subsystem. The generated `app/src/main.rs` owns installation identity and release configuration; `launcher/` is the stable entry point. The rules below apply when the product has a WASM guest in `extension/`.
 
 1. **Look the contract up.** Every core topic and its payload are in `wit/wire-format.json` (the MCP `topics` tool). The prose is in `wit/docs/wire-format.md`. Do not guess a topic name or a field order.
 2. **Use the typed calls.** `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode(&topic, &payload)` take the topic from the type. Use the raw `publish` and `subscribe` imports only for your own topics or a prefix pattern such as `web/*`. The Rust structs group some wire fields: `r`, `g`, `b`, `a` are one `color: (u8, u8, u8, u8)`, `align` is a `TextAlign`, and string fields borrow as `&str`. `bus::load_state` and `bus::read_file` return `Result<Vec<u8>, SendError>`.
