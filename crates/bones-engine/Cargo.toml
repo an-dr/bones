@@ -45,10 +45,12 @@ game = [
 ]
 # The game engine (ADR-059): the 2D simulation, plus the parts below.
 game-core = [
-    "dep:bones-engine-game-components",
-    "dep:bones-engine-game-core",
+    "dep:glam",
+    "dep:hecs",
+    "dep:rapier2d",
     "dep:serde",
     "dep:serde_json",
+    "dep:tiled",
 ]
 # Game screens as data, drawn above the gfx scene; needs a window.
 game-ui = ["presentation", "game-core", "dep:fontdue", "dep:schemars", "dep:taffy"]
@@ -59,12 +61,12 @@ game-effects = ["game-core"]
 # The game state stack: menu, play, pause, and what each pauses.
 game-states = ["game-core"]
 # Looking into a running game: entities, events, and an overlay.
-game-inspector = ["presentation", "game-core", "dep:bones-engine-game-inspector"]
+game-inspector = ["presentation", "game-core"]
 # Reusable gameplay behaviours (health, rewards, chasing, melee) for
 # game-core entities, configured by data (ADR-057).
-gameplay = ["game-core", "dep:bones-engine-game-gameplay"]
+gameplay = ["game-core"]
 # Areas as data: a map, placed entities with gameplay behaviours (ADR-058).
-area = ["gameplay", "dep:bones-engine-game-area"]
+area = ["gameplay", "dep:png", "dep:schemars"]
 # Each area's optional `init.lua`, run by the Lua host.
 area-scripts = ["area", "lua"]
 # The application-shell set: each off by default, because each is something
@@ -116,11 +118,6 @@ test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 
 [dependencies]
 bones-engine-kernel-infra.workspace = true
-bones-engine-game-area = { workspace = true, optional = true }
-bones-engine-game-components = { workspace = true, optional = true }
-bones-engine-game-core = { workspace = true, optional = true }
-bones-engine-game-gameplay = { workspace = true, optional = true }
-bones-engine-game-inspector = { workspace = true, optional = true }
 bones-engine-messages.workspace = true
 bones-engine-lib-ai = { workspace = true, optional = true }
 bones-engine-lib-deployment = { workspace = true, features = ["install"], optional = true }
@@ -139,6 +136,8 @@ egui = { version = "0.32", optional = true }
 epaint_default_fonts = { version = "0.32.3", optional = true }
 # Text for game screens, without a window system.
 fontdue = { version = "0.9", optional = true }
+glam = { version = "0.30", optional = true }
+hecs = { version = "0.10", optional = true }
 kira = { version = "0.10", optional = true }
 # Luau: no file, process, or network library, and an interrupt callback the
 # watchdog stops a runaway script with (ADR-051).
@@ -147,6 +146,7 @@ native-tls = { version = "0.2", optional = true }
 notify = { version = "8.2", optional = true }
 open = { version = "5.3", optional = true }
 png = { version = "0.18", optional = true }
+rapier2d = { version = "0.22", optional = true }
 # The native window behind SDL's: a web panel's parent, and what a capture of
 # the whole window reads.
 raw-window-handle = { version = "0.6.2", optional = true }
@@ -160,6 +160,7 @@ serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 # Lays out game screens.
 taffy = { version = "0.16", optional = true }
+tiled = { version = "0.16", optional = true }
 toml = { version = "0.8", optional = true }
 ureq = { version = "2.12", default-features = false, features = ["native-tls", "gzip"], optional = true }
 wasmtime = { version = "47.0.0", features = ["component-model"], optional = true }

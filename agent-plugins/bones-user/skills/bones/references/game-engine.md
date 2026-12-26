@@ -211,7 +211,7 @@ They register in the order `game-core`, `states`, `actions`, `effects`, `gamepla
 
 - [Architecture overview](../../developer-guide/architecture/overview.md#the-shipped-modules) — where the game engine sits among the modules.
 - Decisions: [ADR-059](../../developer-guide/adr/ADR-059-the-game-engine-is-one-composed-module.md) (one composed module), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (components, behaviours, phases), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [ADR-063](../../developer-guide/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/README.md) — working on the engine itself.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/README.md) — working on the engine itself.
 
 
 # docs/user-guide/game-engine/area.md
@@ -682,7 +682,7 @@ A direct send to `area` answers the areas as a JSON list of `{name, title, descr
 ## Go deeper
 
 - Decisions: [ADR-058](../../developer-guide/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (prefab composition), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (save slots).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/area/README.md) — working on the area module, and its sprite-sheet reader.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/area/README.md) — working on the area module, and its sprite-sheet reader.
 
 
 # docs/user-guide/game-engine/effects.md
@@ -861,7 +861,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (fades and particles), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (registered effects).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/effects/README.md) — working on effects.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/effects/README.md) — working on effects.
 
 
 # docs/user-guide/game-engine/game-core.md
@@ -1063,7 +1063,7 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 
 - [Design: game core](../../developer-guide/design/game-core.md) — what it guarantees, multi-world physics, pausing.
 - Decisions: [ADR-019](../../developer-guide/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-021](../../developer-guide/adr/ADR-021-physics-backend-abstraction-split-rapier2d-out-of-game-core-add-a-retro-backend.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/core/README.md) — working on game-core.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/core/README.md) — working on game-core.
 
 
 # docs/user-guide/game-engine/game-ui.md
@@ -1293,7 +1293,7 @@ fn the_pause_menu_focuses_resume() {
 
 <!-- /generated -->
 
-[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine_game_ui::schema_json()` returns the same.
+[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_ui::schema_json()` returns the same.
 
 #### Transition
 
@@ -1396,7 +1396,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decisions: [ADR-056](../../developer-guide/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
 
 
 # docs/user-guide/game-engine/gameplay.md
@@ -1730,7 +1730,7 @@ A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, hea
 ## Go deeper
 
 - Decisions: [ADR-057](../../developer-guide/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (the behaviour contract), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (state machines and tweens), [ADR-063](../../developer-guide/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md) (the character controller).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.
 
 
 # docs/user-guide/game-engine/input.md
@@ -1897,7 +1897,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decisions: [ADR-060](../../developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (input actions), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (two-way actions and local players).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.
 
 
 # docs/user-guide/game-engine/inspector.md
@@ -1999,7 +1999,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why the inspector is an opt-in part that costs a release build nothing.
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/inspector/README.md) — working on the inspector.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/inspector/README.md) — working on the inspector.
 
 
 # docs/user-guide/game-engine/states.md
@@ -2111,4 +2111,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/states/README.md) — working on the state stack.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/states/README.md) — working on the state stack.

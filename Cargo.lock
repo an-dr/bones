@@ -450,11 +450,6 @@ dependencies = [
  "anyhow",
  "arboard",
  "base64",
- "bones-engine-game-area",
- "bones-engine-game-components",
- "bones-engine-game-core",
- "bones-engine-game-gameplay",
- "bones-engine-game-inspector",
  "bones-engine-kernel-infra",
  "bones-engine-lib-ai",
  "bones-engine-lib-deployment",
@@ -464,7 +459,9 @@ dependencies = [
  "egui",
  "epaint_default_fonts",
  "fontdue",
+ "glam",
  "gtk",
+ "hecs",
  "kira",
  "libc",
  "mlua",
@@ -472,6 +469,7 @@ dependencies = [
  "notify",
  "open",
  "png",
+ "rapier2d",
  "raw-window-handle",
  "rfd",
  "schemars",
@@ -482,6 +480,7 @@ dependencies = [
  "sha2",
  "taffy",
  "tempfile",
+ "tiled",
  "toml 0.8.2",
  "ureq",
  "wasmtime",
@@ -505,64 +504,6 @@ dependencies = [
  "bones-engine-messages",
  "serde_json",
  "tempfile",
-]
-
-[[package]]
-name = "bones-engine-game-area"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-game-components",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "png",
- "schemars",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "bones-engine-game-components"
-version = "7.0.0-pre.1"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "bones-engine-game-core"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-game-components",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "glam",
- "hecs",
- "rapier2d",
- "serde",
- "serde_json",
- "tiled",
-]
-
-[[package]]
-name = "bones-engine-game-gameplay"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-game-components",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "bones-engine-game-inspector"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-game-components",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "serde_json",
 ]
 
 [[package]]

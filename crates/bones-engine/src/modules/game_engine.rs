@@ -19,17 +19,17 @@
 use crate::infra::bus::Module;
 
 #[cfg(feature = "area")]
-pub(crate) use bones_engine_game_area as area;
-pub(crate) use bones_engine_game_components as components;
-pub(crate) use bones_engine_game_core as core;
+pub(crate) mod area;
+pub(crate) mod components;
+pub(crate) mod core;
 #[cfg(feature = "game-effects")]
 pub(crate) mod effects;
 #[cfg(feature = "gameplay")]
-pub(crate) use bones_engine_game_gameplay as gameplay;
+pub(crate) mod gameplay;
 #[cfg(feature = "game-input")]
 pub(crate) mod input;
 #[cfg(feature = "game-inspector")]
-pub(crate) use bones_engine_game_inspector as inspector;
+pub(crate) mod inspector;
 #[cfg(feature = "game-states")]
 pub(crate) mod states;
 #[cfg(feature = "game-ui")]
