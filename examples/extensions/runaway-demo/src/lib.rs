@@ -1,6 +1,6 @@
-use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 struct Component;
 
@@ -29,4 +29,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

@@ -15,7 +15,7 @@ Two options change what closing does: `close_to_tray` hides the window instead o
 <!-- generated: snippet examples/guide/app/src/tray.rs#compose -->
 
 ```rust
-use bones_kernel::tray::Tray;
+use bones_engine::tray::Tray;
 
 Kernel::new()
     .window("App", 900, 600)
@@ -33,7 +33,7 @@ Then publish a menu and handle the choice:
 <!-- generated: snippet examples/guide/guest/src/tray.rs#menu -->
 
 ```rust
-use bones_messages::tray::{Item, ItemKind, Menu};
+use bones_engine_messages::tray::{Item, ItemKind, Menu};
 
 let entry = |id, label| Item {
     id,
@@ -95,4 +95,4 @@ The icon is a PNG of any size; the platform scales it.
 ## Go deeper
 
 - Decision: [ADR-052](../../developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
-- [The crate](../../../crates/bones-kernel/bones-module-tray/README.md) — working on the tray module.
+- [The crate](../../../crates/bones-engine/bones-engine-module-tray/README.md) — working on the tray module.

@@ -1,7 +1,7 @@
-use bones_messages::audio::{LoadSound, PlayMusic, PlaySound};
-use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::input::KeyDown;
+use bones_engine_messages::audio::{LoadSound, PlayMusic, PlaySound};
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::input::KeyDown;
 
 const SFX_ID: u32 = 1;
 const MUSIC_ID: u32 = 2;
@@ -89,4 +89,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

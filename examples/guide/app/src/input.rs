@@ -1,9 +1,9 @@
 //! docs/user-guide/game-engine/input.md
 
-use bones_kernel::bus::{Envelope, Handler};
-use bones_kernel::game_engine::GameEngine;
-use bones_kernel::input_actions::InputActions;
-use bones_kernel::messages::{DecodeMessage, Message};
+use bones_engine::bus::{Envelope, Handler};
+use bones_engine::game_engine::GameEngine;
+use bones_engine::input_actions::InputActions;
+use bones_engine::messages::{DecodeMessage, Message};
 
 use crate::BINDINGS;
 
@@ -23,7 +23,7 @@ impl Session {
 impl Handler for Session {
     // guide: pressed
     fn handle(&mut self, envelope: &Envelope) {
-        use bones_kernel::messages::actions::Pressed;
+        use bones_engine::messages::actions::Pressed;
 
         if envelope.topic == Pressed::TOPIC
             && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")

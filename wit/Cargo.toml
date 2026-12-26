@@ -1,8 +1,8 @@
 [package]
 name = "bones-engine-wit"
-# The ABI version line, shared with bones-messages and independent of the
+# The ABI version line, shared with bones-engine-messages and independent of the
 # engine's [workspace.package] version (ADR-029).
-version = "3.0.0"
+version = "3.1.0-pre.1"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/an-dr/bones"
@@ -10,7 +10,7 @@ readme = "README.md"
 description = "The contract between the bones engine and its WASM extensions: the WIT package, the wire format of every core message, and Rust guest bindings."
 
 [features]
-# Bindings for a Rust extension. Use them through `bones-messages`.
+# Bindings for a Rust extension. Use them through `bones-engine-messages`.
 guest = ["dep:wit-bindgen"]
 # An encoder and decoder that follows the specification (`json::Catalogue`).
 json = ["dep:serde_json"]

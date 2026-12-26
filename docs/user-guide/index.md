@@ -73,4 +73,4 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 - [Glossary](glossary.md) — the words the rest of the documentation assumes.
 - [Wire format](../../wit/docs/wire-format.md) — every core topic's fields.
 - [Extension contract](../../wit/extension.wit) — the WIT world extensions implement.
-- [bones-messages](../../crates/bones-messages/README.md) and [bones-test](../../crates/bones-test/README.md) — the libraries a product depends on directly.
+- [bones-engine-messages](../../crates/bones-engine-messages/README.md) and [bones-engine-test](../../crates/bones-engine-test/README.md) — the libraries a product depends on directly.

@@ -1,10 +1,10 @@
 //! docs/user-guide/game-engine/area.md
 
-use bones_messages::guest::bus;
+use bones_engine_messages::guest::bus;
 
 fn slots() {
     // guide: slots
-    use bones_messages::area::{LoadSlot, SaveSlot};
+    use bones_engine_messages::area::{LoadSlot, SaveSlot};
 
     bus::publish(&SaveSlot {
         slot: 1,

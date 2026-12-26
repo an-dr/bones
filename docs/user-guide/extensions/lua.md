@@ -38,7 +38,7 @@ function shutdown() end
 <!-- generated: snippet examples/guide/app/src/lua.rs#host -->
 
 ```rust
-use bones_kernel::lua::LuaHost;
+use bones_engine::lua::LuaHost;
 
 let lua = LuaHost::new(logger.clone()).guests_dir("guests");
 Kernel::new().module(lua).run()?;
@@ -118,7 +118,7 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 <!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
 
 ```rust
-use bones_kernel::lua::Permissions;
+use bones_engine::lua::Permissions;
 
 let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
@@ -127,7 +127,7 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-To let the user decide what a guest may do, pair it with `bones_kernel::consent`, which turns the user's answers into that deny-list.
+To let the user decide what a guest may do, pair it with `bones_engine::consent`, which turns the user's answers into that deny-list.
 
 ## Reference
 
@@ -161,4 +161,4 @@ To let the user decide what a guest may do, pair it with `bones_kernel::consent`
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
 - Decisions: [ADR-051](../../developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
-- [The crate](../../../crates/bones-kernel/bones-module-lua/README.md) — working on the host.
+- [The crate](../../../crates/bones-engine/bones-engine-module-lua/README.md) — working on the host.

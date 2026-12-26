@@ -31,13 +31,13 @@ pub fn run(args: &[String]) -> Result {
     pack(&root, "with default features", &names, &[])?;
     pack(&root, "with all features", &names, &["--all-features"])?;
     // What a Rust extension uses, for the target it is built for.
-    let guest = ["bones-engine-wit", "bones-messages"].map(str::to_string);
-    let features = ["--features", "bones-messages/guest"];
+    let guest = ["bones-engine-wit", "bones-engine-messages"].map(str::to_string);
+    let features = ["--features", "bones-engine-messages/guest"];
     pack(
         &root,
         "for an extension",
         &guest,
-        &[&features[..], &["--target", bones_build::TARGET]].concat(),
+        &[&features[..], &["--target", bones_engine_build::TARGET]].concat(),
     )?;
     check_contract_alone(&root)?;
 

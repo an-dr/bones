@@ -1,9 +1,9 @@
-use bones_messages::gfx::{
+use bones_engine_messages::gfx::{
     Clear, DrawCircle, DrawRect, DrawSprite, DrawText, LoadSprite, SetCamera, TextAlign,
 };
-use bones_messages::guest::bindings::bones::extension::host_api::{log, Level};
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 const SPRITE_PNG: &[u8] = include_bytes!("assets/robot_william.png");
 const SPRITE_ID: u32 = 1;
@@ -133,4 +133,4 @@ impl Guest for Component {
     }
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

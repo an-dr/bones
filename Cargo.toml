@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["crates/bones-kernel", "crates/bones-kernel/bones-kernel-infra", "crates/bones-kernel/bones-module-ai", "crates/bones-kernel/bones-module-renderer", "crates/bones-kernel/bones-module-ui", "crates/bones-kernel/bones-module-game-engine", "crates/bones-kernel/bones-module-game-engine/ui", "crates/bones-kernel/bones-module-game-engine/input", "crates/bones-kernel/bones-module-game-engine/effects", "crates/bones-kernel/bones-module-game-engine/gameplay", "crates/bones-kernel/bones-module-game-engine/area", "crates/bones-kernel/bones-module-game-engine/states", "crates/bones-kernel/bones-module-game-engine/inspector", "crates/bones-kernel/bones-module-audio", "crates/bones-kernel/bones-module-game-engine/core", "crates/bones-kernel/bones-module-web", "crates/bones-kernel/bones-module-os", "crates/bones-kernel/bones-module-single-instance", "crates/bones-kernel/bones-module-install", "crates/bones-kernel/bones-module-devtools", "crates/bones-kernel/bones-module-wasm", "crates/bones-kernel/bones-module-lua", "crates/bones-kernel/bones-module-tray", "crates/bones-kernel/bones-module-window-manager", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-versioning", "crates/bones-ai", "crates/bones-build", "crates/bones-execs", "crates/bones-test", "apps/bones-develop", "crates/bones-kernel/bones-kernel-launch", "crates/bones-kernel/bones-kernel-watch", "crates/bones-kernel/bones-kernel-consent", "crates/bones-messages", "wit", "xtask"]
+members = ["crates/bones-engine", "crates/bones-engine/bones-engine-kernel-infra", "crates/bones-engine/bones-engine-module-ai", "crates/bones-engine/bones-engine-module-renderer", "crates/bones-engine/bones-engine-module-ui", "crates/bones-engine/bones-engine-module-game-engine", "crates/bones-engine/bones-engine-module-game-engine/ui", "crates/bones-engine/bones-engine-module-game-engine/input", "crates/bones-engine/bones-engine-module-game-engine/effects", "crates/bones-engine/bones-engine-module-game-engine/gameplay", "crates/bones-engine/bones-engine-module-game-engine/area", "crates/bones-engine/bones-engine-module-game-engine/states", "crates/bones-engine/bones-engine-module-game-engine/inspector", "crates/bones-engine/bones-engine-module-audio", "crates/bones-engine/bones-engine-module-game-engine/core", "crates/bones-engine/bones-engine-module-web", "crates/bones-engine/bones-engine-module-os", "crates/bones-engine/bones-engine-module-single-instance", "crates/bones-engine/bones-engine-module-install", "crates/bones-engine/bones-engine-module-devtools", "crates/bones-engine/bones-engine-module-wasm", "crates/bones-engine/bones-engine-module-lua", "crates/bones-engine/bones-engine-module-tray", "crates/bones-engine/bones-engine-module-window-manager", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-versioning", "crates/bones-engine-ai", "crates/bones-engine-build", "crates/bones-engine-execs", "crates/bones-engine-test", "apps/bones-engine-develop", "crates/bones-engine/bones-engine-kernel-launch", "crates/bones-engine/bones-engine-kernel-watch", "crates/bones-engine/bones-engine-kernel-consent", "crates/bones-engine-messages", "wit", "xtask"]
 
 # The engine version line: every member below moves together, and one number
-# is what an embedder pins. The ABI line -- wit/ and crates/bones-messages -- is
+# is what an embedder pins. The ABI line -- wit/ and crates/bones-engine-messages -- is
 # deliberately not inherited from here, because it moves only when the guest
 # contract changes.
 # SDL3 is compiled from source by sdl3-sys's build script, which asks cmake for
@@ -26,7 +26,7 @@ opt-level = 2
 debug = false
 
 [workspace.package]
-version = "6.3.0"
+version = "7.0.0-pre.1"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/an-dr/bones"
@@ -38,41 +38,41 @@ repository = "https://github.com/an-dr/bones"
 # two releases is not tested. Change these versions with the engine version
 # above; cargo refuses to build when one is missed.
 [workspace.dependencies]
-bones-ai = { path = "crates/bones-ai", version = "=6.3.0" }
-bones-build = { path = "crates/bones-build", version = "=6.3.0" }
-bones-execs = { path = "crates/bones-execs", version = "=6.3.0" }
-bones-game-engine-area = { path = "crates/bones-kernel/bones-module-game-engine/area", version = "=6.3.0" }
-bones-game-engine-components = { path = "crates/bones-kernel/bones-module-game-engine/components", version = "=6.3.0" }
-bones-game-engine-core = { path = "crates/bones-kernel/bones-module-game-engine/core", version = "=6.3.0" }
-bones-game-engine-effects = { path = "crates/bones-kernel/bones-module-game-engine/effects", version = "=6.3.0" }
-bones-game-engine-gameplay = { path = "crates/bones-kernel/bones-module-game-engine/gameplay", version = "=6.3.0" }
-bones-game-engine-input = { path = "crates/bones-kernel/bones-module-game-engine/input", version = "=6.3.0" }
-bones-game-engine-inspector = { path = "crates/bones-kernel/bones-module-game-engine/inspector", version = "=6.3.0" }
-bones-game-engine-states = { path = "crates/bones-kernel/bones-module-game-engine/states", version = "=6.3.0" }
-bones-game-engine-ui = { path = "crates/bones-kernel/bones-module-game-engine/ui", version = "=6.3.0" }
-bones-kernel = { path = "crates/bones-kernel", version = "=6.3.0", default-features = false }
-bones-kernel-consent = { path = "crates/bones-kernel/bones-kernel-consent", version = "=6.3.0" }
-bones-kernel-infra = { path = "crates/bones-kernel/bones-kernel-infra", version = "=6.3.0", default-features = false }
-bones-kernel-launch = { path = "crates/bones-kernel/bones-kernel-launch", version = "=6.3.0" }
-bones-kernel-watch = { path = "crates/bones-kernel/bones-kernel-watch", version = "=6.3.0" }
-bones-module-ai = { path = "crates/bones-kernel/bones-module-ai", version = "=6.3.0" }
-bones-module-audio = { path = "crates/bones-kernel/bones-module-audio", version = "=6.3.0" }
-bones-module-devtools = { path = "crates/bones-kernel/bones-module-devtools", version = "=6.3.0" }
-bones-module-game-engine = { path = "crates/bones-kernel/bones-module-game-engine", version = "=6.3.0" }
-bones-module-install = { path = "crates/bones-kernel/bones-module-install", version = "=6.3.0" }
-bones-module-lua = { path = "crates/bones-kernel/bones-module-lua", version = "=6.3.0" }
-bones-module-os = { path = "crates/bones-kernel/bones-module-os", version = "=6.3.0" }
-bones-module-renderer = { path = "crates/bones-kernel/bones-module-renderer", version = "=6.3.0" }
-bones-module-single-instance = { path = "crates/bones-kernel/bones-module-single-instance", version = "=6.3.0" }
-bones-module-tray = { path = "crates/bones-kernel/bones-module-tray", version = "=6.3.0" }
-bones-module-ui = { path = "crates/bones-kernel/bones-module-ui", version = "=6.3.0" }
-bones-module-wasm = { path = "crates/bones-kernel/bones-module-wasm", version = "=6.3.0" }
-bones-module-web = { path = "crates/bones-kernel/bones-module-web", version = "=6.3.0" }
-bones-module-window-manager = { path = "crates/bones-kernel/bones-module-window-manager", version = "=6.3.0" }
-bones-versioning = { path = "crates/bones-versioning", version = "=6.3.0" }
+bones-engine-ai = { path = "crates/bones-engine-ai", version = "=7.0.0-pre.1" }
+bones-engine-build = { path = "crates/bones-engine-build", version = "=7.0.0-pre.1" }
+bones-engine-execs = { path = "crates/bones-engine-execs", version = "=7.0.0-pre.1" }
+bones-engine-game-area = { path = "crates/bones-engine/bones-engine-module-game-engine/area", version = "=7.0.0-pre.1" }
+bones-engine-game-components = { path = "crates/bones-engine/bones-engine-module-game-engine/components", version = "=7.0.0-pre.1" }
+bones-engine-game-core = { path = "crates/bones-engine/bones-engine-module-game-engine/core", version = "=7.0.0-pre.1" }
+bones-engine-game-effects = { path = "crates/bones-engine/bones-engine-module-game-engine/effects", version = "=7.0.0-pre.1" }
+bones-engine-game-gameplay = { path = "crates/bones-engine/bones-engine-module-game-engine/gameplay", version = "=7.0.0-pre.1" }
+bones-engine-game-input = { path = "crates/bones-engine/bones-engine-module-game-engine/input", version = "=7.0.0-pre.1" }
+bones-engine-game-inspector = { path = "crates/bones-engine/bones-engine-module-game-engine/inspector", version = "=7.0.0-pre.1" }
+bones-engine-game-states = { path = "crates/bones-engine/bones-engine-module-game-engine/states", version = "=7.0.0-pre.1" }
+bones-engine-game-ui = { path = "crates/bones-engine/bones-engine-module-game-engine/ui", version = "=7.0.0-pre.1" }
+bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.1", default-features = false }
+bones-engine-kernel-consent = { path = "crates/bones-engine/bones-engine-kernel-consent", version = "=7.0.0-pre.1" }
+bones-engine-kernel-infra = { path = "crates/bones-engine/bones-engine-kernel-infra", version = "=7.0.0-pre.1", default-features = false }
+bones-engine-kernel-launch = { path = "crates/bones-engine/bones-engine-kernel-launch", version = "=7.0.0-pre.1" }
+bones-engine-kernel-watch = { path = "crates/bones-engine/bones-engine-kernel-watch", version = "=7.0.0-pre.1" }
+bones-engine-module-ai = { path = "crates/bones-engine/bones-engine-module-ai", version = "=7.0.0-pre.1" }
+bones-engine-module-audio = { path = "crates/bones-engine/bones-engine-module-audio", version = "=7.0.0-pre.1" }
+bones-engine-module-devtools = { path = "crates/bones-engine/bones-engine-module-devtools", version = "=7.0.0-pre.1" }
+bones-engine-module-game-engine = { path = "crates/bones-engine/bones-engine-module-game-engine", version = "=7.0.0-pre.1" }
+bones-engine-module-install = { path = "crates/bones-engine/bones-engine-module-install", version = "=7.0.0-pre.1" }
+bones-engine-module-lua = { path = "crates/bones-engine/bones-engine-module-lua", version = "=7.0.0-pre.1" }
+bones-engine-module-os = { path = "crates/bones-engine/bones-engine-module-os", version = "=7.0.0-pre.1" }
+bones-engine-module-renderer = { path = "crates/bones-engine/bones-engine-module-renderer", version = "=7.0.0-pre.1" }
+bones-engine-module-single-instance = { path = "crates/bones-engine/bones-engine-module-single-instance", version = "=7.0.0-pre.1" }
+bones-engine-module-tray = { path = "crates/bones-engine/bones-engine-module-tray", version = "=7.0.0-pre.1" }
+bones-engine-module-ui = { path = "crates/bones-engine/bones-engine-module-ui", version = "=7.0.0-pre.1" }
+bones-engine-module-wasm = { path = "crates/bones-engine/bones-engine-module-wasm", version = "=7.0.0-pre.1" }
+bones-engine-module-web = { path = "crates/bones-engine/bones-engine-module-web", version = "=7.0.0-pre.1" }
+bones-engine-module-window-manager = { path = "crates/bones-engine/bones-engine-module-window-manager", version = "=7.0.0-pre.1" }
+bones-engine-versioning = { path = "crates/bones-engine-versioning", version = "=7.0.0-pre.1" }
 
-# The ABI line moves on its own. `bones-messages` and `bones-engine-wit` are
+# The ABI line moves on its own. `bones-engine-messages` and `bones-engine-wit` are
 # released together with the same version, so `bones-engine-wit` is pinned
-# exactly while `bones-messages` accepts any compatible ABI version.
-bones-engine-wit = { path = "wit", version = "=3.0.0" }
-bones-messages = { path = "crates/bones-messages", version = "3.0.0" }
+# exactly while `bones-engine-messages` accepts any compatible ABI version.
+bones-engine-wit = { path = "wit", version = "=3.1.0-pre.1" }
+bones-engine-messages = { path = "crates/bones-engine-messages", version = "3.1.0-pre.1" }

@@ -1,8 +1,8 @@
 //! docs/user-guide/game-engine/area.md
 
-use bones_kernel::bus::{Envelope, Handler};
-use bones_kernel::messages::area::Reward;
-use bones_kernel::messages::{DecodeMessage, Message};
+use bones_engine::bus::{Envelope, Handler};
+use bones_engine::messages::area::Reward;
+use bones_engine::messages::{DecodeMessage, Message};
 
 struct Wallet {
     coins: u32,

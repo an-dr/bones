@@ -1,11 +1,11 @@
 //! docs/user-guide/app/tray.md
 
-use bones_kernel::logging::Logger;
-use bones_kernel::Kernel;
+use bones_engine::logging::Logger;
+use bones_engine::Kernel;
 
-fn main(logger: Logger) -> bones_kernel::Result<()> {
+fn main(logger: Logger) -> bones_engine::Result<()> {
     // guide: compose
-    use bones_kernel::tray::Tray;
+    use bones_engine::tray::Tray;
 
     Kernel::new()
         .window("App", 900, 600)

@@ -32,8 +32,8 @@ A dashboard page shows numbers another extension publishes, and asks for history
 <!-- generated: snippet examples/guide/guest/src/web.rs#open -->
 
 ```rust
-use bones_messages::guest::bindings::bones::extension::host_api::subscribe;
-use bones_messages::web::{Command, OpenPanel, PanelSource};
+use bones_engine_messages::guest::bindings::bones::extension::host_api::subscribe;
+use bones_engine_messages::web::{Command, OpenPanel, PanelSource};
 
 subscribe("web/*"); // every web/* event, a prefix pattern
 bus::web(&Command::Open(OpenPanel {
@@ -102,4 +102,4 @@ Opening sends directly to the `web` endpoint, so a kernel built without web pane
 
 - [Design: presentation](../../developer-guide/design/presentation.md#web--panels) — panel lifecycle, the page bridge, the backend seam.
 - Decision: [ADR-006](../../developer-guide/adr/ADR-006-wry-web-panels.md).
-- [The crate](../../../crates/bones-kernel/bones-module-web/README.md) — working on web panels.
+- [The crate](../../../crates/bones-engine/bones-engine-module-web/README.md) — working on web panels.

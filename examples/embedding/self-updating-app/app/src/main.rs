@@ -11,12 +11,12 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use bones_kernel::bus::Envelope;
-use bones_kernel::install::{Fetch, InstallConfig, InstallModule, ReleaseSource};
-use bones_kernel::install::{Integration, Locations};
-use bones_kernel::messages::install::{Action, Outcome, Request, Result as InstallResult};
-use bones_kernel::messages::{DecodeMessage, EncodeMessage, Message};
-use bones_kernel::Kernel;
+use bones_engine::bus::Envelope;
+use bones_engine::install::{Fetch, InstallConfig, InstallModule, ReleaseSource};
+use bones_engine::install::{Integration, Locations};
+use bones_engine::messages::install::{Action, Outcome, Request, Result as InstallResult};
+use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine::Kernel;
 mod app_identity;
 use app_identity::app_identity;
 
@@ -191,7 +191,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
 fn install() -> Result<String, String> {
     let fresh = install_module().install()?;
     let (integration, locations) = registration()?;
-    bones_kernel::install::register(&integration, &locations)?;
+    bones_engine::install::register(&integration, &locations)?;
     Ok(format!(
         "installed {VERSION} ({}) and registered {}",
         if fresh {
@@ -205,7 +205,7 @@ fn install() -> Result<String, String> {
 
 fn unregister() -> Result<String, String> {
     let (integration, locations) = registration()?;
-    bones_kernel::install::unregister(&integration, &locations)?;
+    bones_engine::install::unregister(&integration, &locations)?;
     Ok(String::from(
         "unregistered; the installed files are untouched",
     ))

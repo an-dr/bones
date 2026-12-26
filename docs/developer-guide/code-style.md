@@ -9,7 +9,7 @@ Each `struct`/`enum`, its impls, and any private helpers that exist only to serv
 **Exception, stated inline**: two types stay in one file only when one is a private implementation detail of the other — never constructed or named outside that file, no independent identity of its own. State the reason as a comment above the private type. Real examples in this codebase:
 
 ```rust
-// crates/bones-kernel/bones-module-wasm/src/host.rs
+// crates/bones-engine/bones-engine-module-wasm/src/host.rs
 // `State` and `Host` stay in one file rather than splitting further: `State`
 // is purely `Host`'s internal store data (implements the WIT imports and
 // `WasiView` only for `Host`'s own use), never meaningful on its own.
@@ -18,7 +18,7 @@ pub struct Host { /* ... */ }
 ```
 
 ```rust
-// crates/bones-kernel/bones-module-renderer/src/renderer.rs
+// crates/bones-engine/bones-engine-module-renderer/src/renderer.rs
 // `State` stays in this file rather than splitting further: it's purely
 // `Renderer`'s own internal store (the `SendWrapper` payload), never
 // constructed or named outside this file, never meaningful on its own.
@@ -30,7 +30,7 @@ If the second type has any independent identity — constructed elsewhere, match
 **Macro-generated type families** are the other stated exception: when a `macro_rules!` generates near-identical types (e.g. `KeyDown`/`KeyUp` from one `key_message!` macro), the macro definition and its invocations stay together in one file named after the concept, not the individual types:
 
 ```rust
-// crates/bones-messages/src/input/key.rs
+// crates/bones-engine-messages/src/input/key.rs
 macro_rules! key_message { /* ... */ }
 key_message!(KeyDown, "input/key-down", "A keyboard key was pressed.");
 key_message!(KeyUp, "input/key-up", "A keyboard key was released.");
@@ -65,7 +65,7 @@ pub use one_type::OneType;
 mod tests;
 ```
 
-Worked example — `crates/bones-messages/src/gfx.rs`:
+Worked example — `crates/bones-engine-messages/src/gfx.rs`:
 
 ```rust
 //! Typed `gfx/*` draw commands shared by extensions and the renderer.
@@ -101,7 +101,7 @@ Every `pub` item that existed on the flat file must still resolve at the same pa
 When a module has a topic-dispatch enum matching over every message type it defines (the `gfx::Command` / `audio::Command` pattern: "decode by exact topic, `Ok(None)` for unknown"), that enum and its `decode` method get their own `command.rs`, importing every sibling type via `use super::{...}`:
 
 ```rust
-// crates/bones-messages/src/gfx/command.rs
+// crates/bones-engine-messages/src/gfx/command.rs
 use crate::{DecodeError, DecodeMessage, Message};
 use super::{Clear, DrawCircle, DrawLine, DrawRect, DrawSprite, DrawText, LoadSprite, SetCamera};
 
@@ -128,7 +128,7 @@ For a flat file with no submodule split (a true single-type file), the same rule
 
 ## READMEs
 
-Every crate (anything with its own `Cargo.toml` under `crates/`) has a `README.md` at its root. Keep it short and behavioral, matching the tone of existing ones (`crates/bones-kernel/bones-module-renderer/README.md`, `crates/bones-kernel/bones-kernel-infra/README.md`): what the crate is for, its wire contract or public shape if it has one, and any non-obvious constraint a caller needs to know before depending on it — not a restatement of what the code already says via doc comments.
+Every crate (anything with its own `Cargo.toml` under `crates/`) has a `README.md` at its root. Keep it short and behavioral, matching the tone of existing ones (`crates/bones-engine/bones-engine-module-renderer/README.md`, `crates/bones-engine/bones-engine-kernel-infra/README.md`): what the crate is for, its wire contract or public shape if it has one, and any non-obvious constraint a caller needs to know before depending on it — not a restatement of what the code already says via doc comments.
 
 ## What this document is not
 

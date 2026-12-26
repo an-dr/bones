@@ -13,4 +13,4 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-bones-messages = { path = "../../../crates/bones-messages", features = ["guest"] }
+bones-engine-messages = { path = "../../../crates/bones-engine-messages", features = ["guest"] }

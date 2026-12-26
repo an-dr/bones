@@ -36,7 +36,7 @@ pub fn run(args: &[String]) -> Result {
     prereq::require(&[Check::CCompiler, Check::CMake])?;
 
     let root = repo_root();
-    let version = package_version(&root, "bones-develop")?;
+    let version = package_version(&root, "bones-engine-develop")?;
     let abi = abi_version(&root)?;
     // The developer tool is native, so the archive names its target platform.
     let (os, arch) = (platform_os(), platform_arch());
@@ -45,7 +45,7 @@ pub fn run(args: &[String]) -> Result {
 
     run_step(
         "Building bones-develop",
-        &mut cargo(&root, &["build", "-p", "bones-develop", "--release"]),
+        &mut cargo(&root, &["build", "-p", "bones-engine-develop", "--release"]),
     )?;
 
     recreate_dir(&dist)?;

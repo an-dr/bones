@@ -107,7 +107,7 @@ bones is consumed two ways, and they version independently because their audienc
 
 | Surface | Is | Pinned by | Moves when |
 | --- | --- | --- | --- |
-| **engine** | the Rust API of `bones-kernel` | an embedder | the library surface changes |
+| **engine** | the Rust API of `bones-engine` | an embedder | the library surface changes |
 | **ABI** | `bones:extension` plus the wire format | an extension author, in any language | the guest contract changes |
 
 The split exists because a `.wasm` file outlives the engine build that loaded it and need not be written in Rust. One number cannot promise both audiences: a renderer fix must not invalidate every extension, and a contract break must stay visible even when no Rust API moved.
@@ -125,7 +125,7 @@ Products on bones are written more and more by AI agents working without the eng
 - the rules an agent cannot infer ship with every release and project;
 - untrusted code can be bounded by the composition root.
 
-These hold across components. The wire format as data, the devtools channel, `bones-test`, the extension host's diagnostics and permissions, `bones-develop`, and the agent plugins are their parts, and a change to any component keeps them true.
+These hold across components. The wire format as data, the devtools channel, `bones-engine-test`, the extension host's diagnostics and permissions, `bones-develop`, and the agent plugins are their parts, and a change to any component keeps them true.
 
 ## What an extension gets
 

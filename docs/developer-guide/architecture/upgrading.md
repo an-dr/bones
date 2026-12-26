@@ -28,7 +28,7 @@ Three properties follow, and each of them is the reason for the layout rather th
 
 - **A failed download changes nothing.** The running version is untouched until a complete, checksum-verified version folder exists.
 - **Rollback is an installation operation.** The install module can remove the newest folder when a previous version exists. For a build that cannot start, the launcher can select the previous version without modifying the installation; that application can then perform recovery.
-- **SemVer determines precedence.** Prereleases are ordered correctly; build metadata does not make an update newer. The shared `bones-versioning` crate delegates SemVer to the third-party `semver` library.
+- **SemVer determines precedence.** Prereleases are ordered correctly; build metadata does not make an update newer. The shared `bones-engine-versioning` crate delegates SemVer to the third-party `semver` library.
 - **Two builds claiming the same version can coexist**, disambiguated by a `~instance` suffix distinct from SemVer, which is what makes a development build that never bumps its version usable against the same mechanism.
 
 ## What the application supplies
@@ -65,4 +65,4 @@ Windows treats any executable whose filename contains `update`, `install`, `setu
 
 Upgrading moves the **engine line** — an application ships a build of the engine and its modules ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). It has nothing to say about the ABI line, and this is the case worth being careful about: extensions are not part of a version folder unless the application puts them there. An upgrade that moves the ABI leaves previously installed extensions built against the old contract, and those are refused at load rather than silently mismatched. An application that ships third-party extensions owns that compatibility question; the mechanism does not answer it.
 
-Interfaces are described in the [install module](../../../crates/bones-kernel/bones-module-install/README.md), [launcher](../../../crates/bones-execs/README.md#launcher-runtime), and [versioning](../../../crates/bones-versioning/README.md) READMEs.
+Interfaces are described in the [install module](../../../crates/bones-engine/bones-engine-module-install/README.md), [launcher](../../../crates/bones-engine-execs/README.md#launcher-runtime), and [versioning](../../../crates/bones-engine-versioning/README.md) READMEs.

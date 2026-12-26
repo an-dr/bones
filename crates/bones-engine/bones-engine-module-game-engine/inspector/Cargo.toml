@@ -1,0 +1,13 @@
+[package]
+name = "bones-engine-game-inspector"
+description = "Looking into a running game: any entity's components and behaviours, recent game events, and an overlay on the entity under the cursor. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra = { workspace = true, features = ["presentation"] }
+bones-engine-messages.workspace = true
+bones-engine-game-components.workspace = true
+serde_json = "1.0"

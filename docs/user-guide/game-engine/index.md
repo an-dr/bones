@@ -2,7 +2,7 @@
 
 A 2D game engine you compose from parts: a simulation, input actions, behaviours, areas written as data, effects, game screens, a state stack, and an inspector. Most of a game is data — an `area.json` and a key table — and the rest is your code reacting to messages.
 
-**Kernel features:** one per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-kernel/examples/platformer.rs)
+**Kernel features:** `game` (all parts below plus `audio`, without `area-scripts`) or one feature per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
 
 ## The idea
 
@@ -59,7 +59,7 @@ So a velocity proposed in `pre-physics` moves the entity in the same frame, and 
 The platformer example is a whole game with no game code: an area with gravity and a key table.
 
 ```sh
-cargo run -p bones-kernel --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features area,game-input,devtools
 ```
 
 Move with A and D, run with Shift, jump with Space, dash with J. Here is everything that makes it work.
@@ -82,7 +82,7 @@ const BINDINGS: &str = r#"{
 
 <!-- /generated -->
 
-**2. The area** declares gravity, a player prefab built from behaviour components, and the level geometry (trimmed from [`hills/area.json`](../../../crates/bones-kernel/examples/platformer/areas/hills/area.json)):
+**2. The area** declares gravity, a player prefab built from behaviour components, and the level geometry (trimmed from [`hills/area.json`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json)):
 
 ```json
 {
@@ -148,7 +148,7 @@ let engine = GameEngine::new()
 
 ### Write your game's own logic
 
-Your game is usually a native module that subscribes to what it cares about and publishes what it decides. The [slots example](../../../crates/bones-kernel/examples/slots.rs) is a complete one: it listens for `actions/pressed`, shows a menu with game-ui, and saves with the area module. Register it next to the engine with `.module(...)`.
+Your game is usually a native module that subscribes to what it cares about and publishes what it decides. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a complete one: it listens for `actions/pressed`, shows a menu with game-ui, and saves with the area module. Register it next to the engine with `.module(...)`.
 
 When a rule belongs to an entity rather than to the game — how a slime moves, when a door opens — write it as a [behaviour](gameplay.md#write-your-own-behaviour) instead, or as a [state machine](gameplay.md#state-machines) in data.
 
@@ -204,4 +204,4 @@ They register in the order `game-core`, `states`, `actions`, `effects`, `gamepla
 
 - [Architecture overview](../../developer-guide/architecture/overview.md#the-shipped-modules) — where the game engine sits among the modules.
 - Decisions: [ADR-059](../../developer-guide/adr/ADR-059-the-game-engine-is-one-composed-module.md) (one composed module), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (components, behaviours, phases), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [ADR-063](../../developer-guide/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
-- [The crate](../../../crates/bones-kernel/bones-module-game-engine/README.md) — working on the engine itself.
+- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/README.md) — working on the engine itself.

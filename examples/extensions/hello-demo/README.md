@@ -14,7 +14,7 @@ Run it from the repository root. It checks that the `wasm32-wasip2` target is in
 
 Run `dist/extension-host(.exe)` and watch the log: `init`, then a `tick dt=...` line every frame.
 
-**Always pass the target.** To build only the component, run `cargo build --target wasm32-wasip2 --release` in this directory. Plain `cargo build` does not error — it silently compiles a native `hello_demo.dll`/`.so` instead, because nothing in the crate says which platform you meant. The output you want is `target/wasm32-wasip2/release/hello_demo.wasm`, a WASM component loaded directly by `bones-kernel-infra`'s wasm_extensions module with no separate componentization step.
+**Always pass the target.** To build only the component, run `cargo build --target wasm32-wasip2 --release` in this directory. Plain `cargo build` does not error — it silently compiles a native `hello_demo.dll`/`.so` instead, because nothing in the crate says which platform you meant. The output you want is `target/wasm32-wasip2/release/hello_demo.wasm`, a WASM component loaded directly by `bones-engine-kernel-infra`'s wasm_extensions module with no separate componentization step.
 
 ## The four exports
 
@@ -31,7 +31,7 @@ An extension that subscribes to nothing and skips `core/tick` costs nothing per 
 
 ## Walking through the source
 
-The whole extension is [`src/lib.rs`](src/lib.rs). It depends on `bones-messages` with its `guest` feature, implements `Guest`, and hands the type to `export!`:
+The whole extension is [`src/lib.rs`](src/lib.rs). It depends on `bones-engine-messages` with its `guest` feature, implements `Guest`, and hands the type to `export!`:
 
 ```rust
 use bones_wasm_sdk::{bus, Guest};
@@ -69,7 +69,7 @@ fn on_message(topic: String, sender: String, _payload: Vec<u8>) -> Option<Vec<u8
 
 The raw `publish` and `subscribe` imports take a topic string; payloads are raw bytes. Two kinds of topic exist:
 
-- **Core-defined topics** — `core/tick`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `web/*`, `core/lifecycle`, and the rest in [`wit/docs/wire-format.md`](../../../wit/docs/wire-format.md). Their payloads are typed, and the encoders and decoders live in [`crates/bones-messages`](../../../crates/bones-messages/README.md). Use the typed calls — `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode` — rather than hand-rolling a format. The full topic table is in [`docs/developer-guide/design/messaging.md`](../../../docs/developer-guide/design/messaging.md).
+- **Core-defined topics** — `core/tick`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `web/*`, `core/lifecycle`, and the rest in [`wit/docs/wire-format.md`](../../../wit/docs/wire-format.md). Their payloads are typed, and the encoders and decoders live in [`crates/bones-engine-messages`](../../../crates/bones-engine-messages/README.md). Use the typed calls — `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode` — rather than hand-rolling a format. The full topic table is in [`docs/developer-guide/design/messaging.md`](../../../docs/developer-guide/design/messaging.md).
 - **Your own topics** — anything else, like `hello/received`. The engine treats these as opaque bytes and never inspects them; the extensions on both ends agree on the schema.
 
 For a reply-shaped exchange rather than a broadcast, use `send` to a named endpoint instead of `publish`. It completes within the call (ADR-010).

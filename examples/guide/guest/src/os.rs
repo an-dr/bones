@@ -1,13 +1,13 @@
 //! docs/user-guide/app/os.md
 
-use bones_messages::guest::bus;
-use bones_messages::DecodeMessage;
+use bones_engine_messages::guest::bus;
+use bones_engine_messages::DecodeMessage;
 
 const MY_NAME: &str = "editor";
 
 fn ask(payload: &[u8]) {
     // guide: ask
-    use bones_messages::os::{Action, Reply, Request};
+    use bones_engine_messages::os::{Action, Reply, Request};
 
     bus::subscribe::<Reply>();
     bus::publish(&Request {

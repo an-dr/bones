@@ -1,20 +1,20 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use bones_messages::guest::bindings::bones::extension::host_api::{
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{
     list_display_modes, log, native_display_mode, publish, request_exit, DisplayMode, Level,
 };
 pub mod game_ui;
-use bones_messages::audio::{LoadSound, PlaySound};
-use bones_messages::game_core::{
+use bones_engine_messages::audio::{LoadSound, PlaySound};
+use bones_engine_messages::game_core::{
     BodyKind, Collision, EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, Shape, Sprite,
     TilesetImage,
 };
-use bones_messages::gfx::{DrawRect, DrawText, LoadSprite, SetDisplay, TextAlign};
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::input::{GamepadAxis, KeyDown, KeyUp, MouseDown};
-use bones_messages::renderer::DisplayChanged;
-use bones_messages::tick::Tick;
+use bones_engine_messages::gfx::{DrawRect, DrawText, LoadSprite, SetDisplay, TextAlign};
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::input::{GamepadAxis, KeyDown, KeyUp, MouseDown};
+use bones_engine_messages::renderer::DisplayChanged;
+use bones_engine_messages::tick::Tick;
 use game_ui::{ButtonLayout, Canvas, DrawCommand, MenuLayout, Rect};
 
 const LEVEL_TMX: &[u8] = include_bytes!("assets/level.tmx");
@@ -1466,4 +1466,4 @@ fn set_key_held(key: &str, is_down: bool) {
     });
 }
 
-bones_messages::guest::export!(Component);
+bones_engine_messages::guest::export!(Component);

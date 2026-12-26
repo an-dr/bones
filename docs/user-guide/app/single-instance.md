@@ -18,7 +18,7 @@ The claim uses no bus and no window, which is what lets it run before `Kernel::n
 <!-- generated: snippet examples/guide/app/src/single_instance.rs#claim -->
 
 ```rust
-use bones_kernel::instance::{claim, Claim, Handoff};
+use bones_engine::instance::{claim, Claim, Handoff};
 use std::time::Duration;
 
 let handoff = Handoff {
@@ -83,4 +83,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decision: [ADR-035](../../developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md).
-- [The crate](../../../crates/bones-kernel/bones-module-single-instance/README.md) — the handshake and platform mechanism.
+- [The crate](../../../crates/bones-engine/bones-engine-module-single-instance/README.md) — the handshake and platform mechanism.

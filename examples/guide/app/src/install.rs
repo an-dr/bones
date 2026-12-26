@@ -1,10 +1,10 @@
 //! docs/user-guide/app/install.md
 
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn main() -> bones_kernel::Result<()> {
+fn main() -> bones_engine::Result<()> {
     // guide: compose
-    use bones_kernel::install::{AppIdentity, InstallConfig, ReleaseSource};
+    use bones_engine::install::{AppIdentity, InstallConfig, ReleaseSource};
 
     const IDENTITY: AppIdentity = AppIdentity {
         install_dir_name: ".myapp",           // under the user's home

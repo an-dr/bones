@@ -1,0 +1,31 @@
+[package]
+name = "bones-engine-module-game-engine"
+description = "The game engine as one composition: 2D simulation, game screens, gameplay behaviours, and areas, registered together in the right order. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Each part beyond the simulation is opt-in; a part pulls in what it needs.
+ui = ["dep:bones-engine-game-ui"]
+input = ["dep:bones-engine-game-input"]
+states = ["dep:bones-engine-game-states"]
+inspector = ["dep:bones-engine-game-inspector"]
+effects = ["dep:bones-engine-game-effects"]
+gameplay = ["dep:bones-engine-game-gameplay"]
+area = ["gameplay", "dep:bones-engine-game-area"]
+# Each area's optional `init.lua`, run by the Lua host.
+area-lua = ["area", "bones-engine-game-area/lua"]
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+serde = "1.0"
+bones-engine-game-core.workspace = true
+bones-engine-game-ui = { workspace = true, optional = true }
+bones-engine-game-input = { workspace = true, optional = true }
+bones-engine-game-states = { workspace = true, optional = true }
+bones-engine-game-inspector = { workspace = true, optional = true }
+bones-engine-game-effects = { workspace = true, optional = true }
+bones-engine-game-gameplay = { workspace = true, optional = true }
+bones-engine-game-area = { workspace = true, optional = true }

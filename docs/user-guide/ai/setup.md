@@ -39,7 +39,7 @@ Compose the module with the plugin you ship:
 <!-- generated: snippet examples/guide/app/src/ai.rs#compose -->
 
 ```rust
-use bones_kernel::ai::{AiModule, Setup};
+use bones_engine::ai::{AiModule, Setup};
 
 let module = AiModule::new(Setup::new().plugin(install_dir.join("plugins/my-app")));
 let workspace = module.workspace(); // keep this handle
@@ -56,7 +56,7 @@ Then install it from an extension, or from any native module:
 <!-- generated: snippet examples/guide/guest/src/ai.rs#install -->
 
 ```rust
-use bones_messages::ai::{Request, Result as AiResult};
+use bones_engine_messages::ai::{Request, Result as AiResult};
 
 bus::subscribe::<AiResult>();
 bus::publish(&Request {
@@ -145,7 +145,7 @@ Native code can place a section in `AGENTS.md` or `CLAUDE.md`. The rest of the f
 <!-- generated: snippet examples/guide/app/src/ai.rs#section -->
 
 ```rust
-use bones_kernel::ai::{remove_section, set_section, Lifetime, Section};
+use bones_engine::ai::{remove_section, set_section, Lifetime, Section};
 
 let section = Section {
     id: "my-app-review".into(),
@@ -231,5 +231,5 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 ## Go deeper
 
-- [bones-ai](../../../crates/bones-ai/README.md) — where each tool keeps its files, and how ownership is decided.
+- [bones-ai](../../../crates/bones-engine-ai/README.md) — where each tool keeps its files, and how ownership is decided.
 - [ADR-065](../../developer-guide/adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md) — why it is built this way.

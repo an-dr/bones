@@ -6,11 +6,11 @@
 
 use std::time::Duration;
 
-use bones_kernel::bus::{Envelope, Handler, Module, ModuleContext};
-use bones_kernel::instance::{claim, Claim, Handoff};
-use bones_kernel::messages::instance::Launched;
-use bones_kernel::messages::{DecodeMessage, Message};
-use bones_kernel::Kernel;
+use bones_engine::bus::{Envelope, Handler, Module, ModuleContext};
+use bones_engine::instance::{claim, Claim, Handoff};
+use bones_engine::messages::instance::Launched;
+use bones_engine::messages::{DecodeMessage, Message};
+use bones_engine::Kernel;
 
 /// The `app_uid` every launch of this application claims, which keeps it
 /// apart from every other application built on bones. A real application

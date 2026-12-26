@@ -1,0 +1,15 @@
+[package]
+name = "bones-engine-module-devtools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "An opt-in, loopback-only HTTP channel that injects page messages into a running bones application and records its bus. Internal part of bones-engine; depend on that instead."
+
+[dependencies]
+# The bus lives in the kernel infrastructure, not the facade: a module depending on
+# `bones-engine` would cycle, since the facade composes the modules.
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true
+serde_json = "1.0"

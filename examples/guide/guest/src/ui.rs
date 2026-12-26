@@ -2,7 +2,7 @@
 
 use std::cell::RefCell;
 
-use bones_messages::guest::{bus, Inbound};
+use bones_engine_messages::guest::{bus, Inbound};
 
 #[derive(Default)]
 struct State {
@@ -15,8 +15,8 @@ thread_local! {
 }
 
 // guide: notes
-use bones_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
+use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;

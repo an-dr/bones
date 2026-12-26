@@ -5,7 +5,7 @@ use crate::process::repo_root;
 #[test]
 fn every_publishable_crate_says_what_crates_io_requires() {
     let packages = publishable(&repo_root()).unwrap();
-    assert!(packages.iter().any(|(dir, _)| dir == "crates/bones-kernel"));
+    assert!(packages.iter().any(|(dir, _)| dir == "crates/bones-engine"));
     for (dir, package) in &packages {
         for field in ["description", "license", "repository", "readme"] {
             assert!(

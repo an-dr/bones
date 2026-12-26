@@ -53,23 +53,23 @@ pub fn run() -> Result {
 ///
 /// The workspace runs above can unify `wasm` through the repository's
 /// composition example, so they cannot catch a kernel that has quietly
-/// started to need the extension host. This tests `bones-kernel` alone, with
+/// started to need the extension host. This tests `bones-engine` alone, with
 /// its own default features, and checks that wasmtime is not in its tree.
 fn check_kernel_without_wasm(root: &Path) -> Result {
     run_step(
-        "Testing bones-kernel without the wasm feature",
-        &mut cargo(root, &["test", "-p", "bones-kernel"]),
+        "Testing bones-engine without the wasm feature",
+        &mut cargo(root, &["test", "-p", "bones-engine"]),
     )?;
-    println!("==> Checking that bones-kernel links no WASM runtime without it...");
+    println!("==> Checking that bones-engine links no WASM runtime without it...");
     let tree = read_output(&mut cargo(
         root,
-        &["tree", "-p", "bones-kernel", "--edges", "normal"],
+        &["tree", "-p", "bones-engine", "--edges", "normal"],
     ))
-    .ok_or("cargo tree -p bones-kernel failed")?;
+    .ok_or("cargo tree -p bones-engine failed")?;
     if tree.lines().any(|line| line.contains("wasmtime ")) {
         return Err(
-            "bones-kernel depends on wasmtime without the wasm feature; \
-             only bones-module-wasm may (ADR-040)"
+            "bones-engine depends on wasmtime without the wasm feature; \
+             only bones-engine-module-wasm may (ADR-040)"
                 .to_string(),
         );
     }
