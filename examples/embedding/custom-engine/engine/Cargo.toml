@@ -8,8 +8,8 @@ publish = false
 
 # Two dependencies, and no more: `bones-engine` is the whole engine (ADR-030),
 # and the vocabulary crate is shared with the extension on the other side of the
-# sandbox. Nothing here reaches into bones-engine-kernel-infra or a bones-module-* crate,
-# because an embedder cannot.
+# sandbox. The infrastructure and the modules inside it are private,
+# so an embedder reaches only what it exports.
 [dependencies]
 bones-engine = { path = "../../../../crates/bones-engine", features = ["wasm"] }
 host-facts-messages = { path = "../messages" }

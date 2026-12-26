@@ -1,53 +1,67 @@
 # crates
 
-Every crate in the repository. Folder name matches crate name throughout, so a path on disk and a name in `cargo tree` are the same string. The kernel infrastructure and optional modules nest under `bones-engine/`; the launcher and pure versioning crate live beside it.
+The crates bones publishes. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/adr/ADR-067-bones-is-published-as-five-crates.md)).
 
-## The public surface
+| Crate                                                                | Holds                                                                                          | Release tag         |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------- |
+| [bones-engine](bones-engine/README.md)                               | The engine: kernel, modules, game engine, and the `build` and `test` features                  | `v*`                |
+| [bones-engine-messages](bones-engine-messages/README.md)             | The contract a guest is written against: WIT, wire format, typed messages, Rust guest bindings | `abi-v*`            |
+| [bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) | The launcher, version folders, and installing and updating an application                      | `lib-deployment-v*` |
+| [bones-engine-lib-ai](bones-engine-lib-ai/README.md)                 | A product's skills in the user's AI tools, and the `bones-ai` command                          | `lib-ai-v*`         |
+| [bones-engine-develop](../apps/bones-engine-develop/README.md)       | The `bones-develop` command, in `apps/`                                                        | `develop-v*`        |
 
-[bones-engine](bones-engine/README.md) is the one crate an embedder depends on. It holds the composition root — the builder API — directly, and re-exports a curated set of the crates nested beneath it. Everything under `bones-engine/` that it does not re-export is an implementation detail — an embedder reaches all of it through this one crate, which is the single public library surface (ADR-030).
+## The engine
 
-### Kernel infrastructure — always present, names no native module
+[bones-engine](bones-engine/README.md) is the one crate an embedder depends on, and its single public library surface (ADR-030). The infrastructure and the modules inside it are private: what the crate root does not export is an implementation detail.
 
-| Crate                                                           | Responsibility                                                                                                                                                         |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [bones-engine-kernel-infra](bones-engine/bones-engine-kernel-infra/README.md) | Bus, logging, platform (SDL), persistence, and the frame loop — everything native modules depend *on*, plus everything that runs without naming one (ADR-030, ADR-031) |
+### Infrastructure
 
-The kernel infrastructure must build and run with no native modules registered at all.
+[src/infra](bones-engine/src/infra/README.md) holds the bus, logging, platform (SDL), persistence, and the frame loop: everything modules depend *on*, plus everything that runs without naming one (ADR-030, ADR-031). It must build and run with no module registered at all.
 
-### Native modules — optional, consumer-composed
+### Modules
 
-Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate, so a disabled feature means it never compiles, and Cargo — not discipline — stops one from depending on another (ADR-030). All individually optional; embedders add their own the same way (ADR-017).
+Each is a folder behind a feature, so a disabled one never compiles. `cargo xtask lint` stops one from naming another. An embedder adds its own the same way (ADR-017).
 
-| Crate                                                                                  | Responsibility                                                                                                                                    |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [renderer](bones-engine/src/modules/renderer/README.md)                  | Executes `gfx/*` draw batches, presents                                                                                                           |
-| [ui](bones-engine/src/modules/ui/README.md)                              | egui: widget specs in, draw data and events out                                                                                                   |
-| [audio](bones-engine/src/modules/audio/README.md)                        | `audio/*` music and effects, backed by kira                                                                                                       |
-| [bones-engine-module-game-engine](bones-engine/bones-engine-module-game-engine/README.md)            | The game engine: registers the six parts below together (ADR-059)                                                                                 |
-| [bones-engine-game-core](bones-engine/bones-engine-module-game-engine/core/README.md)         | ECS, collision, tilemaps, sprite animation                                                                                                        |
-| [bones-engine-game-input](bones-engine/bones-engine-module-game-engine/input/README.md)       | Input actions: keys, buttons, and sticks bound to named actions, rebindable                                                                       |
-| [bones-engine-game-effects](bones-engine/bones-engine-module-game-engine/effects/README.md)   | Screen fades and particle bursts                                                                                                                  |
-| [bones-engine-game-ui](bones-engine/bones-engine-module-game-engine/ui/README.md)             | Game screens as data: menus, HUDs, dialogs, images                                                                                                |
-| [bones-engine-game-gameplay](bones-engine/bones-engine-module-game-engine/gameplay/README.md) | Gameplay behaviours by configuration: health, rewards, chase, melee, ranged, patrol, flee, pathfinding                                            |
-| [bones-engine-game-area](bones-engine/bones-engine-module-game-engine/area/README.md)         | Areas as data: map, prefabs, sounds, triggers, pickups, spawners, saved flags, optional Lua script                                                |
-| [web](bones-engine/src/modules/web/README.md)                            | wry panels and the bus/page JSON bridge                                                                                                           |
-| [os](bones-engine/src/modules/os/README.md)                              | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
-| [single-instance](bones-engine/src/modules/single_instance/README.md)    | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
-| [install](bones-engine/src/modules/install/README.md)                    | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                      |
-| [devtools](bones-engine/src/modules/devtools/README.md)                  | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
-| [wasm](bones-engine/src/modules/wasm/README.md)                          | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| Module                                                                | Responsibility                                                                                                                                    |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [renderer](bones-engine/src/modules/renderer/README.md)               | Executes `gfx/*` draw batches, presents                                                                                                           |
+| [ui](bones-engine/src/modules/ui/README.md)                           | egui: widget specs in, draw data and events out                                                                                                   |
+| [audio](bones-engine/src/modules/audio/README.md)                     | `audio/*` music and effects, backed by kira                                                                                                       |
+| [game-engine](bones-engine/src/modules/game_engine/README.md)         | The game engine: registers the parts below together (ADR-059)                                                                                     |
+| [web](bones-engine/src/modules/web/README.md)                         | wry panels and the bus/page JSON bridge                                                                                                           |
+| [os](bones-engine/src/modules/os/README.md)                           | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
+| [single-instance](bones-engine/src/modules/single_instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
+| [install](bones-engine/src/modules/install/README.md)                 | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                            |
+| [devtools](bones-engine/src/modules/devtools/README.md)               | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
+| [wasm](bones-engine/src/modules/wasm/README.md)                       | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| [lua](bones-engine/src/modules/lua/README.md)                         | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the `lua` feature                      |
+| [window-manager](bones-engine/src/modules/window_manager/README.md)   | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the `window-manager` feature                                            |
+| [ai](bones-engine/src/modules/ai/README.md)                           | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the `ai` feature              |
+| [tray](bones-engine/src/modules/tray/README.md)                       | The application's tray icon on SDL's tray API; the `tray` feature                                                                                 |
 
-### Kernel libraries — plain Rust, no bus
+The parts of the game engine, each also registrable alone:
 
-| Crate                                                                             | Responsibility                                                                                                                                |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| [lua](bones-engine/src/modules/lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature         |
-| [window-manager](bones-engine/src/modules/window_manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature                               |
-| [ai](bones-engine/src/modules/ai/README.md)                         | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the kernel's `ai` feature |
-| [tray](bones-engine/src/modules/tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                                                    |
-| [launch](bones-engine/src/support/launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                                                |
-| [watch](bones-engine/src/support/watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                                      |
-| [consent](bones-engine/src/support/consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature                              |
+| Part                                                                    | Responsibility                                                                                         |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [core](bones-engine/src/modules/game_engine/core/README.md)             | ECS, collision, tilemaps, sprite animation                                                             |
+| [input](bones-engine/src/modules/game_engine/input/README.md)           | Input actions: keys, buttons, and sticks bound to named actions, rebindable                            |
+| [effects](bones-engine/src/modules/game_engine/effects/README.md)       | Screen fades and particle bursts                                                                       |
+| [ui](bones-engine/src/modules/game_engine/ui/README.md)                 | Game screens as data: menus, HUDs, dialogs, images                                                     |
+| [gameplay](bones-engine/src/modules/game_engine/gameplay/README.md)     | Gameplay behaviours by configuration: health, rewards, chase, melee, ranged, patrol, flee, pathfinding |
+| [area](bones-engine/src/modules/game_engine/area/README.md)             | Areas as data: map, prefabs, sounds, triggers, pickups, spawners, saved flags, optional Lua script     |
+| [states](bones-engine/src/modules/game_engine/states/README.md)         | The state stack, and what each state pauses                                                            |
+| [inspector](bones-engine/src/modules/game_engine/inspector/README.md)   | What an entity carries and what drives it, as an overlay                                               |
+| [components](bones-engine/src/modules/game_engine/components/README.md) | Named component storage and its query service, shared by the other parts                               |
+
+### Support libraries
+
+Plain Rust for an application's native code, with no bus module:
+
+| Library                                               | Responsibility                                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [launch](bones-engine/src/support/launch/README.md)   | Start a program in a folder, detached, or open a terminal there; the `launch` feature                   |
+| [watch](bones-engine/src/support/watch/README.md)     | Watch folders and report debounced changes; the `watch` feature                                         |
+| [consent](bones-engine/src/support/consent/README.md) | Capabilities a guest requests and the user grants, and settings a guest declares; the `consent` feature |
 
 ## Deployment
 
@@ -80,9 +94,9 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 ## Rules
 
 - Extensions depend on the ABI only — through the `bones-engine-messages` `guest` feature in Rust — never on the host crates above.
-- `bones-engine-kernel-infra`'s bus and contract modules know nothing about presentation — messaging must stay usable headless.
-- `bones-engine-kernel-infra`'s logging module is a universal leaf: anyone may depend on the crate for it, and the crate itself depends on no other crate here.
-- A native module never depends on another module's crate; it goes through a service in the registry `bones-engine-kernel-infra`'s bus owns (ADR-031). `bones-engine` is the sole exception, and only because composing them is its job.
-- Nothing depends on `bones`, and nothing outside `bones-engine/` depends on `bones-engine-kernel-infra` or a `bones-module-*` crate except `bones-engine` itself.
+- The infrastructure's bus and contract modules know nothing about presentation — messaging must stay usable headless.
+- The infrastructure names no module, so any module may use it.
+- A module never names another module; it goes through a service in the registry the bus owns (ADR-031). `src/kernel` is the sole exception, and only because composing them is its job.
+- The `bones-engine-lib-*` crates never depend on `bones-engine`.
 
 The dependency graph, and what counts as a violation, is in [docs/developer-guide/architecture/structure.md](../docs/developer-guide/architecture/structure.md). File-layout conventions — one type per file, tests out of line, what a crate README should say — are in [docs/developer-guide/code-style.md](../docs/developer-guide/code-style.md).

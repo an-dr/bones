@@ -43,15 +43,7 @@ name = "bones-engine"
 version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "bones-engine-module-install",
-]
-
-[[package]]
-name = "bones-engine-kernel-infra"
-version = "7.0.0-pre.1"
-dependencies = [
+ "bones-engine-lib-deployment",
  "bones-engine-messages",
  "pubsub-bus",
 ]
@@ -72,15 +64,6 @@ dependencies = [
 [[package]]
 name = "bones-engine-messages"
 version = "3.1.0-pre.2"
-
-[[package]]
-name = "bones-engine-module-install"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-lib-deployment",
- "bones-engine-messages",
-]
 
 [[package]]
 name = "bumpalo"

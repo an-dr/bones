@@ -1,8 +1,17 @@
-# kernel
+# bones-engine
 
-The one crate an embedder depends on. Everything reachable from `bones-engine` is public API; everything under `crates/` that it does not re-export is an implementation detail.
+The bones engine: the kernel, its infrastructure, and every optional module, in the one crate an embedder depends on. Everything reachable from `bones_engine` is public API; the infrastructure and the modules are private, and an embedder reaches what the crate root exports from them.
 
-That distinction is enforced by the dependency graph rather than by convention. `bones` — the engine executable — depends on this crate and on nothing else here, so architecture/structure.md's rule that the app has no access an embedder lacks cannot quietly stop being true.
+| Folder                                                      | Holds                                                                                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/kernel/`                                               | the builder and `BuiltKernel`, the only code that joins modules                                             |
+| [src/infra/](src/infra/README.md)                           | bus, logging, platform, persistence, and the frame loop                                                     |
+| `src/modules/`                                              | one folder per optional module, each behind a feature; the [game engine](src/modules/game_engine/README.md) |
+| `src/support/`                                              | plain libraries for an application's native code: `launch`, `watch`, `consent`                              |
+| [src/build/](src/build/README.md)                           | the `build` feature: building extensions and app/launcher pairs                                             |
+| [src/test/](src/test/README.md)                             | the `test` feature: running one extension in a product's tests                                              |
+
+Which folder may name which is checked by `cargo xtask lint`; the rules are in [structure.md](../../docs/developer-guide/architecture/structure.md#dependency-rules).
 
 ## Public shape
 
@@ -31,10 +40,10 @@ The surface is curated, not a glob. Adding to it is deliberate: what appears her
 
 Presentation *backends* are absent on purpose. `renderer`, `ui`, and `web` are selected through the builder, so an embedder composes them without ever naming their types, and they stay private. With the `presentation` feature, `.window(...)` brings the renderer along; `.without_renderer()` leaves the window without one, for a window that only hosts web panels or a module of the embedder's own that provides `draw-target`. `.ui()` and `.web()` add the other two. `.offscreen()` and `.offscreen_from_env(variable)` open the window in memory instead of on a display, so a renderer runs and captures frames in a test or on a machine without one.
 
-What an embedder must be able to *name*, it can. `bus::PlatformEvent` is the argument of the hook a custom module overrides, `platform::Platform` is a value `BuiltKernel` hands back, and `Error` is what `build` and `run` fail with — so none of them require adding `sdl3`, `wasmtime`, or `bones-engine-kernel-infra` to a consumer's manifest.
+What an embedder must be able to *name*, it can. `bus::PlatformEvent` is the argument of the hook a custom module overrides, `platform::Platform` is a value `BuiltKernel` hands back, and `Error` is what `build` and `run` fail with — so none of them require adding `sdl3` or `wasmtime` to a consumer's manifest.
 
-When adding a public signature that mentions a type from a crate beneath this one, re-export that type here too. The crate-level and `platform` documentation carry compiled examples that name every such type through `bones_engine`, so deleting a re-export stops the doc tests building rather than surfacing later as an embedder's problem. [examples/embedding/custom-engine](../../examples/embedding/custom-engine/README.md) is the fuller check — it depends on `bones-engine` alone, so a type it cannot name is a type no embedder can name.
+When adding a public signature that mentions a type from the infrastructure, a module, or a dependency, re-export that type here too. The crate-level and `platform` documentation carry compiled examples that name every such type through `bones_engine`, so deleting a re-export stops the doc tests building rather than surfacing later as an embedder's problem. [examples/embedding/custom-engine](../../examples/embedding/custom-engine/README.md) is the fuller check — it depends on `bones-engine` alone, so a type it cannot name is a type no embedder can name.
 
 `messages` re-exports a crate on the **ABI version line**, not this crate's engine version. `bones-engine-messages` moves only when the guest contract changes, which is why a native module and a WASM guest can share one vocabulary.
 
-Feature gates are forwarded, not redefined. `presentation` and `web` map straight onto `bones-engine-kernel-infra`'s own gates (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `ai`, `tray`, `window-manager`, `launch`, `watch`, `consent`, and `lua` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.
+`presentation` and `web` gate the presentation stack (ADR-027); `audio`, `game-core`, `os`, `instance`, `desktop`, `upgrade`, `devtools`, `ai`, `tray`, `window-manager`, `launch`, `watch`, `consent`, and `lua` toggle optional dependencies; every one after `game-core` is off by default, because each is something an application chooses to be rather than something an engine is. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.

@@ -4,7 +4,7 @@ Component inventory, dependency rules, and source layout. Code-agnostic: compone
 
 Since [ADR-011](../adr/ADR-011-native-core-modules.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
 
-Component names below are logical. The crates implementing them all carry a `bones-` prefix and are private behind `bones-engine`, the single public library surface ([ADR-030](../adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
+Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-030](../adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
 
 ## Kernel infrastructure components
 
@@ -48,12 +48,12 @@ All feature-flagged and individually optional; embedders may add their own.
 
 ## Capabilities a module also offers directly
 
-Two modules carry a capability that an application also calls outside the kernel, so their crates export plain functions beside the module:
+Two modules carry a capability that an application also calls outside the kernel, so they export plain functions beside the module:
 
 - **instance** — `claim` runs in `main` before the kernel exists, because a second instance that has opened a window has already failed.
 - **install** — registration and autostart functions run from an application's `--install` step, which starts no kernel.
 
-Both stay in the module's crate: every caller is a bones application that links the kernel anyway, so a separate crate would add a second name for one capability and nothing else.
+Both stay in the module: every caller is a bones application that links the kernel anyway.
 
 ## Kernel libraries
 
@@ -110,7 +110,7 @@ graph TD
   Kernel --> Messages
 ```
 
-- Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
+- Native modules depend on kernel infrastructure and services, not on another module ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
 - Inside `bones-engine`, a module names itself and the infrastructure, a support library and `build` name only themselves, and `kernel` alone joins them. `cargo xtask lint` reads the source and refuses anything else.
 - `bones-develop` uses only `bones-engine`'s `build` feature: it starts no kernel.
@@ -124,7 +124,7 @@ graph TD
 ```text
 bones/
 ├── apps/
-│   └── bones-develop/         the one shipped binary: product creation, build, dev loop, and MCP tools
+│   └── bones-engine-develop/  the one shipped binary: product creation, build, dev loop, and MCP tools
 ├── crates/
 │   ├── bones-engine/          public composition API, infrastructure, and optional modules
 │   ├── bones-engine-messages/        the contract: typed messages, WIT package and wire format in wit/, Rust guest bindings

@@ -2,11 +2,9 @@
 //! extensions and runs them, plus `.module(...)` for injecting custom
 //! native modules.
 //!
-//! This is the composition root, and the only reason `bones-engine` holds
-//! code at all rather than being a pure re-export: everything module-
-//! agnostic — the frame loop, extension loading, extension supervision —
-//! lives in `bones-engine-kernel-infra`, and what remains here is precisely the part
-//! that names concrete module types.
+//! This is the composition root: everything module-agnostic, the frame loop
+//! included, lives in `infra`, and this is the part that names concrete
+//! module types.
 
 use std::path::{Path, PathBuf};
 

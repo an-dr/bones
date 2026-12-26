@@ -14,7 +14,7 @@ Run it from the repository root. It checks that the `wasm32-wasip2` target is in
 
 Run `dist/extension-host(.exe)` and watch the log: `init`, then a `tick dt=...` line every frame.
 
-**Always pass the target.** To build only the component, run `cargo build --target wasm32-wasip2 --release` in this directory. Plain `cargo build` does not error — it silently compiles a native `hello_demo.dll`/`.so` instead, because nothing in the crate says which platform you meant. The output you want is `target/wasm32-wasip2/release/hello_demo.wasm`, a WASM component loaded directly by `bones-engine-kernel-infra`'s wasm_extensions module with no separate componentization step.
+**Always pass the target.** To build only the component, run `cargo build --target wasm32-wasip2 --release` in this directory. Plain `cargo build` does not error — it silently compiles a native `hello_demo.dll`/`.so` instead, because nothing in the crate says which platform you meant. The output you want is `target/wasm32-wasip2/release/hello_demo.wasm`, a WASM component loaded directly by the engine's `wasm` module with no separate componentization step.
 
 ## The four exports
 

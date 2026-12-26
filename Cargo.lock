@@ -450,7 +450,6 @@ dependencies = [
  "anyhow",
  "arboard",
  "base64",
- "bones-engine-kernel-infra",
  "bones-engine-lib-ai",
  "bones-engine-lib-deployment",
  "bones-engine-messages",
@@ -469,6 +468,7 @@ dependencies = [
  "notify",
  "open",
  "png",
+ "pubsub-bus",
  "rapier2d",
  "raw-window-handle",
  "rfd",
@@ -504,15 +504,6 @@ dependencies = [
  "bones-engine-messages",
  "serde_json",
  "tempfile",
-]
-
-[[package]]
-name = "bones-engine-kernel-infra"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-messages",
- "pubsub-bus",
- "sdl3",
 ]
 
 [[package]]

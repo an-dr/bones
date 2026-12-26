@@ -147,7 +147,7 @@ impl Check {
             },
             Check::CCompiler => Missing {
                 what: self.label(),
-                why: "building SDL3 from source (bones-engine-kernel-infra)",
+                why: "building SDL3 from source (bones-engine)",
                 install: if cfg!(windows) {
                     "Visual Studio Build Tools with \"Desktop development with C++\" \
                      (https://visualstudio.microsoft.com/downloads/), or LLVM clang \
@@ -159,7 +159,7 @@ impl Check {
             },
             Check::CMake => Missing {
                 what: self.label(),
-                why: "building SDL3 from source (bones-engine-kernel-infra)",
+                why: "building SDL3 from source (bones-engine)",
                 install: if cfg!(windows) {
                     "https://cmake.org/download/ or winget install Kitware.CMake".to_string()
                 } else {

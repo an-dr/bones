@@ -1,12 +1,11 @@
 //! The public library surface of bones: the one crate an embedder depends on.
 //!
 //! Everything reachable from here is intended for embedders; everything not
-//! reachable is an implementation detail, and the dependency graph — not a
-//! convention — is what enforces that. `bones` (the engine executable) depends
-//! on this crate and nothing else under `core/`, so structure.md's rule that
-//! the app has no access an embedder lacks holds by construction.
+//! reachable is an implementation detail: the infrastructure and the modules
+//! are private, so an application has exactly the access every other
+//! application has.
 //!
-//! The surface is curated rather than a glob of every internal crate. Adding
+//! The surface is curated rather than a glob of every internal module. Adding
 //! to it is a deliberate act, which is the point: what is re-exported here is
 //! what the engine promises to keep working.
 //!
@@ -21,8 +20,7 @@
 //! for the argument of the hook a custom module overrides, and
 //! [`platform::Platform`] for the value [`BuiltKernel`] hands back. A facade
 //! that returns types the caller cannot write down is not a boundary, so none
-//! of these require adding `sdl3`, `wasmtime`, or `bones-engine-kernel-infra` to a
-//! consumer's manifest.
+//! of these require adding `sdl3` or `wasmtime` to a consumer's manifest.
 //!
 //! # Writing a native module
 //!
@@ -85,15 +83,12 @@
 // (`-D warnings`) turns any gap here into a build failure.
 #![warn(missing_docs)]
 
-// Merged code names the kernel infrastructure as `crate::infra`.
-#[allow(unused_imports)]
-use bones_engine_kernel_infra as infra;
-
 // First, so the modules below see its macro.
-#[cfg(all(test, feature = "web"))]
+#[cfg(all(test, feature = "presentation"))]
 #[macro_use]
 mod sdl_test;
 
+mod infra;
 mod kernel;
 mod modules;
 mod support;
@@ -121,8 +116,7 @@ pub use anyhow::Error;
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
 /// Lifecycle, from the kernel infrastructure: the frame loop is module-agnostic,
-/// so it lives in `bones-engine-kernel-infra` and is surfaced here rather than
-/// defined here.
+/// so it lives in `infra` and is surfaced here rather than defined here.
 pub use crate::infra::runner::{read_tick_dt, Runner};
 
 /// The extension host (ADR-040), present with the `wasm` feature.
