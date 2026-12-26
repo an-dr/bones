@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::bus::{Envelope, Handler, Module, Respond};
+use crate::infra::bus::{Envelope, Handler, Module, Respond};
 
 /// Forwards bus deliveries to a module shared with `BuiltKernel`, which
 /// also drives its frame-phase hooks.

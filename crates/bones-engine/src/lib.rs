@@ -118,7 +118,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 /// Lifecycle, from the kernel infrastructure: the frame loop is module-agnostic,
 /// so it lives in `bones-engine-kernel-infra` and is surfaced here rather than
 /// defined here.
-pub use bones_engine_kernel_infra::runner::{read_tick_dt, Runner};
+pub use crate::infra::runner::{read_tick_dt, Runner};
 
 /// The extension host (ADR-040), present with the `wasm` feature.
 ///
@@ -127,8 +127,8 @@ pub use bones_engine_kernel_infra::runner::{read_tick_dt, Runner};
 /// directly only to compose it by hand with `.module(...)`.
 #[cfg(feature = "wasm")]
 pub mod wasm {
-    pub use bones_engine_module_wasm::host::ExtensionTimeouts;
-    pub use bones_engine_module_wasm::{Permissions, Wasm};
+    pub use crate::modules::wasm::host::ExtensionTimeouts;
+    pub use crate::modules::wasm::{Permissions, Wasm};
 }
 
 /// The Lua guest host (ADR-051): guests as folders of Luau source, with the
@@ -137,14 +137,14 @@ pub mod wasm {
 /// reloads, enables, and reports guests from the application.
 #[cfg(feature = "lua")]
 pub mod lua {
-    pub use bones_engine_module_lua::{
+    pub use crate::modules::lua::{
         GuestRecord, GuestState, LogLine, LuaControl, LuaHost, Permissions,
     };
 }
 
 /// The message bus, and the traits a native module implements to join it.
 pub mod bus {
-    pub use bones_engine_kernel_infra::bus::{
+    pub use crate::infra::bus::{
         BudgetLimits, Bus, DropCounters, Endpoint, EndpointBudget, Envelope, Handler, Module,
         ModuleContext, ModuleRegistration, Registry, Respond, SendError, ServiceRegistry,
     };
@@ -156,7 +156,7 @@ pub mod bus {
     /// [`Runner::step`](crate::Runner::step) can route input on exactly the
     /// same terms instead of reimplementing the layering rule.
     #[cfg(feature = "presentation")]
-    pub use bones_engine_kernel_infra::bus::{offer_event, PlatformEvent};
+    pub use crate::infra::bus::{offer_event, PlatformEvent};
 }
 
 /// The OS window and its event source (design/platform.md).
@@ -221,33 +221,33 @@ pub mod bus {
 /// ```
 #[cfg(feature = "presentation")]
 pub mod platform {
-    pub use bones_engine_kernel_infra::platform::{Platform, WindowSurface};
+    pub use crate::infra::platform::{Platform, WindowSurface};
 }
 
 /// The `window-control` service (ADR-035): bring the window to the front
 /// without owning it. A custom module reads it with `get_service`.
 pub mod window_control {
-    pub use bones_engine_kernel_infra::window_control::WindowControl;
+    pub use crate::infra::window_control::WindowControl;
 }
 
 /// The `exit-request` service (ADR-040): ask the kernel to begin orderly
 /// shutdown from any module. [`BuiltKernel::exit_requested`](crate::BuiltKernel)
 /// is the same flag.
 pub mod exit {
-    pub use bones_engine_kernel_infra::exit::ExitRequest;
+    pub use crate::infra::exit::ExitRequest;
 }
 
 /// The `frame-control` service (design/modules.md): pause the simulation and
 /// step it frame by frame. [`BuiltKernel::frame_control`](crate::BuiltKernel)
 /// is the same control.
 pub mod frame_control {
-    pub use bones_engine_kernel_infra::frame_control::FrameControl;
+    pub use crate::infra::frame_control::FrameControl;
 }
 
 /// The `display-info` service (ADR-040): the display's fullscreen modes and
 /// desktop resolution, queried once before any window hand-off.
 pub mod display {
-    pub use bones_engine_kernel_infra::display::DisplayInfo;
+    pub use crate::infra::display::DisplayInfo;
 }
 
 /// Single instance per user (ADR-035): claim the application's `app_uid` in `main`, before the
@@ -272,7 +272,7 @@ pub mod display {
 /// ```
 #[cfg(feature = "instance")]
 pub mod instance {
-    pub use bones_engine_module_single_instance::{claim, Claim, Handoff, Primary};
+    pub use crate::modules::single_instance::{claim, Claim, Handoff, Primary};
 }
 
 /// The desktop's windows, monitors, global hotkeys, overlays, and popup
@@ -282,7 +282,7 @@ pub mod instance {
 /// [`native_backend`](window_manager::native_backend) for this desktop.
 #[cfg(feature = "window-manager")]
 pub mod window_manager {
-    pub use bones_engine_module_window_manager::{
+    pub use crate::modules::window_manager::{
         capture_hotkey, model, native_backend, Backend, Capture, Hotkey, Key, MenuItem, Modifiers,
         RawEvent, Trace, Unsupported, WindowManager,
     };
@@ -293,8 +293,8 @@ pub mod window_manager {
 /// `.module(...)`, and ask over `ai/request`.
 #[cfg(feature = "ai")]
 pub mod ai {
+    pub use crate::modules::ai::{AiModule, Workspace};
     pub use bones_engine_lib_ai::*;
-    pub use bones_engine_module_ai::{AiModule, Workspace};
 }
 
 /// The application's tray icon (ADR-052): compose
@@ -310,7 +310,7 @@ pub mod tray {
 /// serves it over `install/*`.
 #[cfg(feature = "install")]
 pub mod install {
-    pub use bones_module_lifecycle::*;
+    pub use crate::modules::install::*;
 }
 
 /// What a guest may do, asked of the user: the capabilities a guest manifest
@@ -340,12 +340,20 @@ pub mod watch {
     pub use crate::support::watch::{Change, ChangeKind, WatchId, Watcher, DEFAULT_QUIET};
 }
 
+/// Web panels on an engine that runs without a window: opens a
+/// window with the `web` endpoint on the engine's bus, and closes it again.
+/// An application with a window of its own uses [`Kernel::web`] instead.
+#[cfg(feature = "web")]
+pub mod web {
+    pub use crate::modules::web::WryPresentation;
+}
+
 /// The loopback devtools channel and its log history, for a composition
 /// that builds the module itself; [`Kernel::devtools_from_env`] with
 /// [`Kernel::devtools_redacting`] covers the rest.
 #[cfg(feature = "devtools")]
 pub mod devtools {
-    pub use bones_engine_module_devtools::{Devtools, LogHistory};
+    pub use crate::modules::devtools::{Devtools, LogHistory};
 }
 
 /// The `draw-target` service (ADR-031): what a module owning a drawing
@@ -356,9 +364,7 @@ pub mod devtools {
 /// could not name them otherwise.
 #[cfg(feature = "presentation")]
 pub mod draw_target {
-    pub use bones_engine_kernel_infra::draw_target::{
-        DrawTarget, DrawTargetService, UiMesh, UiVertex,
-    };
+    pub use crate::infra::draw_target::{DrawTarget, DrawTargetService, UiMesh, UiVertex};
 }
 
 /// Widget interfaces (ADR-048): the native door into the ui module, and
@@ -371,16 +377,14 @@ pub mod draw_target {
 /// - The tree itself is `messages::ui`.
 #[cfg(feature = "presentation")]
 pub mod ui {
-    pub use bones_engine_kernel_infra::ui_port::{
-        Frame, Theme, UiPort, UiService, UiView, ViewModule,
-    };
-    pub use bones_engine_module_ui::{egui, DrawContext, Event, Kind};
+    pub use crate::infra::ui_port::{Frame, Theme, UiPort, UiService, UiView, ViewModule};
+    pub use crate::modules::ui::{egui, DrawContext, Event, Kind};
 }
 
 /// Structured logging, including the sink trait the kernel infrastructure resolves against
 /// (ADR-012).
 pub mod logging {
-    pub use bones_engine_kernel_infra::logging::{
+    pub use crate::infra::logging::{
         JsonSink, Level, LevelFilter, LogSink, Logger, RecordingSink, StdoutSink,
     };
 }
@@ -398,7 +402,7 @@ pub mod messages {
 /// Sound effects and music, backed by kira.
 #[cfg(feature = "audio")]
 pub mod audio {
-    pub use bones_engine_module_audio::Audio;
+    pub use crate::modules::audio::Audio;
 }
 
 /// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,

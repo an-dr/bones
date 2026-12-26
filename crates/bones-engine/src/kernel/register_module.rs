@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::bus::{Module, ModuleContext, Registry, ServiceRegistry};
+use crate::infra::bus::{Module, ModuleContext, Registry, ServiceRegistry};
 
 use super::shared_module::SharedModule;
 
@@ -11,7 +11,7 @@ use super::shared_module::SharedModule;
 /// the same init-then-subscribe sequencing `attach_extension` uses for
 /// WASM extensions (ADR-017 mirrors that contract for native modules).
 pub(super) fn register_module(
-    bus: &bones_engine_kernel_infra::bus::Bus,
+    bus: &crate::infra::bus::Bus,
     registry: &Registry,
     services: &mut ServiceRegistry,
     modules: &mut Vec<Arc<Mutex<Box<dyn Module>>>>,

@@ -6,7 +6,7 @@
 //! code at all rather than being a pure re-export: everything module-
 //! agnostic — the frame loop, extension loading, extension supervision —
 //! lives in `bones-engine-kernel-infra`, and what remains here is precisely the part
-//! that names concrete `bones-module-*` types.
+//! that names concrete module types.
 
 use std::path::{Path, PathBuf};
 
@@ -14,23 +14,23 @@ use std::time::Duration;
 
 /// The predicate `devtools_redacting` stores until `build` hands it on.
 #[cfg(feature = "devtools")]
-type DevtoolsRedact = Box<dyn Fn(&bones_engine_kernel_infra::bus::Envelope) -> bool + Send + Sync>;
+type DevtoolsRedact = Box<dyn Fn(&crate::infra::bus::Envelope) -> bool + Send + Sync>;
 
 #[cfg(feature = "wasm")]
-use bones_engine_kernel_infra::bus::BudgetLimits;
-use bones_engine_kernel_infra::bus::{Module, Registry, ServiceRegistry};
-use bones_engine_kernel_infra::display::DisplayInfo;
-use bones_engine_kernel_infra::files::{self, Files};
-use bones_engine_kernel_infra::logging::Logger;
-use bones_engine_kernel_infra::persistence::Persistence;
+use crate::infra::bus::BudgetLimits;
+use crate::infra::bus::{Module, Registry, ServiceRegistry};
+use crate::infra::display::DisplayInfo;
+use crate::infra::files::{self, Files};
+use crate::infra::logging::Logger;
+use crate::infra::persistence::Persistence;
 #[cfg(feature = "presentation")]
-use bones_engine_module_renderer::Renderer;
+use crate::modules::renderer::Renderer;
 #[cfg(feature = "presentation")]
-use bones_engine_module_ui::Ui;
+use crate::modules::ui::Ui;
 #[cfg(feature = "wasm")]
-use bones_engine_module_wasm::host::ExtensionTimeouts;
+use crate::modules::wasm::host::ExtensionTimeouts;
 
-use bones_engine_kernel_infra::runner::Runner;
+use crate::infra::runner::Runner;
 
 use super::built_kernel::{run_frame_phases, run_shutdown, step_frame, BuiltKernel, ENGINE_SENDER};
 use super::register_module::register_module;
@@ -133,7 +133,7 @@ pub struct Kernel {
     #[cfg(feature = "web")]
     web_enabled: bool,
     #[cfg(feature = "instance")]
-    instance: Option<bones_engine_module_single_instance::Primary>,
+    instance: Option<crate::modules::single_instance::Primary>,
     #[cfg(feature = "devtools")]
     devtools_variable: Option<String>,
     #[cfg(feature = "devtools")]
@@ -147,7 +147,7 @@ pub struct Kernel {
     #[cfg(feature = "wasm")]
     extension_timeouts: ExtensionTimeouts,
     #[cfg(feature = "wasm")]
-    extension_permissions: Vec<(String, bones_engine_module_wasm::Permissions)>,
+    extension_permissions: Vec<(String, crate::modules::wasm::Permissions)>,
 }
 
 impl Kernel {
@@ -373,7 +373,7 @@ impl Kernel {
     /// native or extension, can place it. Implies `.ui()`. A kind named
     /// like a standard one replaces it.
     #[cfg(feature = "presentation")]
-    pub fn ui_kind<K: bones_engine_module_ui::Kind>(mut self, kind: K) -> Self {
+    pub fn ui_kind<K: crate::modules::ui::Kind>(mut self, kind: K) -> Self {
         self.ui_enabled = true;
         self.ui_kinds
             .push(Box::new(move |ui: &mut Ui| ui.register(kind)));
@@ -404,7 +404,7 @@ impl Kernel {
     /// opens are the platform's own.
     #[cfg(feature = "os")]
     pub fn os(self) -> Self {
-        self.module(bones_engine_module_os::OsModule::default())
+        self.module(crate::modules::os::OsModule::default())
     }
 
     /// Makes this the single instance a later launch hands its arguments to
@@ -415,10 +415,7 @@ impl Kernel {
     /// this builder exists -- a launch that handed off has already exited.
     /// Works headless too; there is then no window to raise.
     #[cfg(feature = "instance")]
-    pub fn single_instance(
-        mut self,
-        primary: bones_engine_module_single_instance::Primary,
-    ) -> Self {
+    pub fn single_instance(mut self, primary: crate::modules::single_instance::Primary) -> Self {
         self.instance = Some(primary);
         self
     }
@@ -439,14 +436,14 @@ impl Kernel {
     /// over `install/*` (ADR-068). A guest chooses only the action.
     #[cfg(feature = "install")]
     #[allow(unused_mut)] // app_id is only present with presentation.
-    pub fn install(mut self, config: bones_module_lifecycle::InstallConfig) -> Self {
+    pub fn install(mut self, config: crate::modules::install::InstallConfig) -> Self {
         #[cfg(feature = "presentation")]
         if self.app_id.is_none() {
             if let Some(integration) = &config.integration {
                 self.app_id = Some(integration.id.to_string());
             }
         }
-        self.module(bones_module_lifecycle::InstallModule::new(config))
+        self.module(crate::modules::install::InstallModule::new(config))
     }
 
     /// Opens the loopback devtools channel when the environment variable
@@ -468,7 +465,7 @@ impl Kernel {
     #[cfg(feature = "devtools")]
     pub fn devtools_redacting(
         mut self,
-        redact: impl Fn(&bones_engine_kernel_infra::bus::Envelope) -> bool + Send + Sync + 'static,
+        redact: impl Fn(&crate::infra::bus::Envelope) -> bool + Send + Sync + 'static,
     ) -> Self {
         self.devtools_redact = Some(Box::new(redact));
         self
@@ -523,7 +520,7 @@ impl Kernel {
     }
 
     /// Grants extensions read access to one directory through the `files`
-    /// endpoint (`bones_engine_kernel_infra::files`). A relative path resolves against
+    /// endpoint (`crate::infra::files`). A relative path resolves against
     /// the running executable's own directory, the same convention
     /// `saves_dir` uses.
     ///
@@ -611,8 +608,8 @@ impl Kernel {
         // `/logs` sees every line the console does.
         #[cfg(feature = "devtools")]
         let devtools_logs = match &self.devtools_variable {
-            Some(variable) if bones_engine_module_devtools::Devtools::requested(variable) => {
-                let history = bones_engine_module_devtools::LogHistory::new();
+            Some(variable) if crate::modules::devtools::Devtools::requested(variable) => {
+                let history = crate::modules::devtools::LogHistory::new();
                 self.logger = self.logger.tee(std::sync::Arc::new(history.clone()));
                 Some(history)
             }
@@ -629,10 +626,10 @@ impl Kernel {
         let ui_kinds = std::mem::take(&mut self.ui_kinds);
         #[cfg(feature = "presentation")]
         let ui_native_look = self.ui_native_look;
-        let bus = bones_engine_kernel_infra::bus::Bus::new();
+        let bus = crate::infra::bus::Bus::new();
         let registry = Registry::new();
-        let exit_requested = bones_engine_kernel_infra::exit::ExitRequest::new();
-        let frame_control = bones_engine_kernel_infra::frame_control::FrameControl::new();
+        let exit_requested = crate::infra::exit::ExitRequest::new();
+        let frame_control = crate::infra::frame_control::FrameControl::new();
 
         #[cfg(feature = "presentation")]
         let min_window_size = self.min_window_size.take();
@@ -642,7 +639,7 @@ impl Kernel {
         // window exists, and without touching the process environment.
         #[cfg(feature = "web")]
         if self.web_enabled {
-            bones_engine_kernel_infra::platform::Platform::select_x11_video_driver();
+            crate::infra::platform::Platform::select_x11_video_driver();
         }
         #[cfg(feature = "presentation")]
         let offscreen = self.offscreen || env_flag(self.offscreen_variable.as_deref());
@@ -657,17 +654,17 @@ impl Kernel {
         }
         #[cfg(feature = "presentation")]
         if offscreen {
-            bones_engine_kernel_infra::platform::Platform::select_offscreen_video_driver();
+            crate::infra::platform::Platform::select_offscreen_video_driver();
         }
         // Read by SDL when the window is created, so it is set before.
         #[cfg(feature = "presentation")]
         if let Some(id) = &self.app_id {
-            bones_engine_kernel_infra::platform::Platform::set_app_id(id);
+            crate::infra::platform::Platform::set_app_id(id);
         }
         #[cfg(feature = "presentation")]
         let mut platform = match window {
             Some((title, width, height)) => {
-                let mut platform = bones_engine_kernel_infra::platform::Platform::new_with_options(
+                let mut platform = crate::infra::platform::Platform::new_with_options(
                     &title, width, height, borderless,
                 )
                 .map_err(crate::Error::msg)?;
@@ -747,8 +744,8 @@ impl Kernel {
                 .get()
                 .ok_or_else(|| crate::Error::msg("web needs the window-surface service"))?;
             let backend =
-                bones_engine_module_web::WryBackend::new(window).map_err(crate::Error::msg)?;
-            Some(Box::new(bones_engine_module_web::Web::new(
+                crate::modules::web::WryBackend::new(window).map_err(crate::Error::msg)?;
+            Some(Box::new(crate::modules::web::Web::new(
                 bus.clone(),
                 self.logger.clone(),
                 backend,
@@ -807,10 +804,8 @@ impl Kernel {
         }
         #[cfg(feature = "instance")]
         if let Some(primary) = self.instance.take() {
-            let instance = bones_engine_module_single_instance::InstanceModule::new(
-                primary,
-                self.logger.clone(),
-            );
+            let instance =
+                crate::modules::single_instance::InstanceModule::new(primary, self.logger.clone());
             register_module(
                 &bus,
                 &registry,
@@ -824,8 +819,8 @@ impl Kernel {
         // endpoint behind, not even an idle one.
         #[cfg(feature = "devtools")]
         if let Some(variable) = self.devtools_variable.take() {
-            if bones_engine_module_devtools::Devtools::requested(&variable) {
-                let mut devtools = bones_engine_module_devtools::Devtools::from_env(variable)
+            if crate::modules::devtools::Devtools::requested(&variable) {
+                let mut devtools = crate::modules::devtools::Devtools::from_env(variable)
                     .logger(self.logger.clone());
                 if let Some(history) = devtools_logs {
                     devtools = devtools.log_history(history);
@@ -889,7 +884,7 @@ impl Kernel {
             || !self.required_extensions.is_empty()
             || self.extension_controller.is_some()
         {
-            let mut wasm = bones_engine_module_wasm::Wasm::new(self.logger.clone())
+            let mut wasm = crate::modules::wasm::Wasm::new(self.logger.clone())
                 .startup_extensions(self.startup_extensions.drain(..))
                 .required_extensions(self.required_extensions.drain(..))
                 .budget(self.extension_budget)
@@ -956,7 +951,7 @@ impl Kernel {
                 // filters input on exactly the same terms the built-in ui
                 // does.
                 platform.poll_events_with(runner.bus(), "platform", |event| {
-                    bones_engine_kernel_infra::bus::offer_event(&modules, event)
+                    crate::infra::bus::offer_event(&modules, event)
                 });
                 if platform.quit_requested() {
                     break "platform";

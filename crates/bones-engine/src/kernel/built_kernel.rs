@@ -1,13 +1,13 @@
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::bus::{Envelope, Module};
-use bones_engine_kernel_infra::exit::ExitRequest;
-use bones_engine_kernel_infra::frame_control::FrameControl;
+use crate::infra::bus::{Envelope, Module};
+use crate::infra::exit::ExitRequest;
+use crate::infra::frame_control::FrameControl;
 use bones_engine_messages::window::CloseRequested;
 use bones_engine_messages::{EncodeMessage, Message};
 
-use bones_engine_kernel_infra::bus::Registry;
-use bones_engine_kernel_infra::runner::Runner;
+use crate::infra::bus::Registry;
+use crate::infra::runner::Runner;
 
 /// The sender the kernel stamps on what it publishes itself, such as the
 /// close request on an exit it decided. Guests see it as the sender.
