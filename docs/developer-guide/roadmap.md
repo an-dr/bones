@@ -9,8 +9,9 @@ The next breaking release. It starts from engine 6.3.0 and ABI 3.0.0, and every 
 ### Goals
 
 1. **bones on crates.io**: an app adds `bones-engine` like any Rust dependency, and the developer tool installs with `cargo install`. No submodule.
-2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-ai` is the first and only one.
+2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-engine-lib-ai`, called `bones-ai` below after its command, is the first and only one.
 3. **Documentation**: review it all, and rework what needs it.
+4. **Testing**: prove the published packages, not only the repository.
 
 ### The main use case
 
@@ -34,59 +35,40 @@ bones-engine = { version = "7", features = ["web", "install"] }
 
 ### 1. bones on crates.io
 
-#### One crate for users, many underneath
+#### Five crates
 
-`bones-engine` is the umbrella crate. It re-exports every module behind a feature, as `bones-kernel` does today. Cargo builds only what the enabled features need, so the umbrella does not mean building everything.
+An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](adr/ADR-067-bones-is-published-as-five-crates.md)). The launcher and installation are one library ([ADR-068](adr/ADR-068-deployment-is-a-library.md)).
 
-The crates underneath stay separate ([ADR-030](adr/ADR-030-package-structure-follows-consumer-use-cases.md)): a disabled module never compiles, and modules cannot depend on each other. crates.io requires each of them to be published, but users do not name them.
+| Crate                         | Version line  | First version | For                                                                                |
+| ----------------------------- | ------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `bones-engine`                | engine, `v*`  | `7.0.0-pre.1` | every application; the `build` and `test` features replace two crates              |
+| `bones-engine-messages`       | ABI, `abi-v*` | `3.1.0-pre.2` | authors of WASM extensions; contains the `wit/` contract                           |
+| `bones-engine-develop`        | its own       | `1.0.0-pre.1` | the developer tool; its command stays `bones-develop`                              |
+| `bones-engine-lib-ai`         | its own       | `1.0.0-pre.1` | setting up AI tools, with the `bones-ai` command                                   |
+| `bones-engine-lib-deployment` | its own       | `1.0.0-pre.1` | the launcher, version folders, install, update, rollback, and desktop registration |
 
-#### Crates
+A `bones-engine-lib-*` crate works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
 
-Naming rule: `bones-` becomes `bones-engine-`, and `bones-game-engine-` becomes `bones-engine-game-`. `bones-kernel` becomes `bones-engine`.
-
-**Used directly (7):**
-
-| Published name          | Today            | For                                                   |
-| ----------------------- | ---------------- | ----------------------------------------------------- |
-| `bones-engine`          | `bones-kernel`   | every application                                     |
-| `bones-engine-develop`  | `bones-develop`  | the developer tool; its command stays `bones-develop` |
-| `bones-engine-messages` | `bones-messages` | authors of WASM extensions                            |
-| `bones-engine-ai`       | `bones-ai`       | programs that do not run the kernel                   |
-| `bones-engine-test`     | `bones-test`     | tests of an extension                                 |
-| `bones-engine-build`    | `bones-build`    | a product's own build tasks                           |
-| `bones-engine-execs`    | `bones-execs`    | the generated launcher                                |
-
-**Internal (29):** published, with "Internal part of bones-engine; depend on that instead" in the description.
-
-| Group                 | Published names                                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kernel (4)            | `bones-engine-kernel-infra`, `-kernel-launch`, `-kernel-watch`, `-kernel-consent`                                                                                                                                                                                          |
-| Modules (14)          | `bones-engine-module-ai`, `-module-audio`, `-module-devtools`, `-module-game-engine`, `-module-install`, `-module-lua`, `-module-os`, `-module-renderer`, `-module-single-instance`, `-module-tray`, `-module-ui`, `-module-wasm`, `-module-web`, `-module-window-manager` |
-| Game engine parts (9) | `bones-engine-game-area`, `-game-components`, `-game-core`, `-game-effects`, `-game-gameplay`, `-game-input`, `-game-inspector`, `-game-states`, `-game-ui`                                                                                                                |
-| Contract (1)          | `bones-engine-wit`                                                                                                                                                                                                                                                         |
-| Versions (1)          | `bones-engine-versioning`                                                                                                                                                                                                                                                  |
-
-All 36 names were free on 2026-12-25. `bones` is taken. `bones-engine-wit` has its final name already. `pubsub-bus` is published from [its own repository](https://github.com/an-dr/pubsub-bus).
-
-Not published: `xtask`, the examples, and the guide crates. Every other crate compiles from its archive, which `cargo xtask check-packages` and CI check.
+Not published: `xtask`, the examples, and the guide crates.
 
 #### Work
 
-- [ ] Release the ABI line before any engine release (Git tag or crates.io), as 3.1.0 or later. The log message for a payload that does not decode links to `wit/docs/wire-format.md` at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
-- [ ] Rename the crates in one mechanical commit. Decide whether folders are renamed too: today the folder name matches the crate name.
-- [ ] Review the features of `bones-engine`: the defaults (now `presentation`, `audio`, `game-core`), and whether a `game` feature should enable all game parts at once.
-- [ ] Publish the tool and its libraries first: `versioning`, `messages`, `build`, `execs`, `develop`. They need neither the kernel nor SDL. Use a pre-release version, because the projects the tool creates cannot build until the engine is published.
-- [ ] Publish the rest. crates.io limits how fast one account adds new crates: ask for a higher limit or spread the first release. Later releases use `cargo publish --workspace`.
-- [ ] Add a CI job that builds a new project from the packaged crates.
-- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md), and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it. The two version lines stay: messages on the ABI line, the rest on the engine line.
+- [ ] Move `wit/` into `bones-engine-messages`.
+- [ ] Create `bones-engine-lib-ai` and `bones-engine-lib-deployment`. The launcher becomes its own package in a generated project, and the application generator moves into `bones-engine-develop`.
+- [ ] Merge the internal crates into `bones-engine`. A test in `cargo xtask test` rejects imports between modules, and every feature is compiled alone. Measure rebuild time after the first module, before merging the rest.
+- [ ] Release the ABI line before any engine release (Git tag or crates.io). The log message for a payload that does not decode links to the wire format page at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
+- [ ] Publish the five crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.
+- [ ] Delete the crates published under names that are no longer used: `bones-engine-ai`, `-build`, `-game-components`, `-kernel-launch`, and `-kernel-watch`.
+- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it.
 - [ ] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
 
 #### bones-develop
 
 - The app's `Cargo.toml` decides the engine version. The tool reads it and never overrides it.
 - [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags.
+- [ ] Make `new` and `add` choose the newest supported engine, and a pre-release when there is no stable one. They choose the newest stable tag today, which is 6.3.0.
 - [ ] Use the built-in templates for the tool's own version; download sources only for an older one.
-- [ ] State which engine versions the tool supports. `doctor` warns outside them and prints the fix.
+- [ ] Support engine 7.0 and newer only. For an older project every command stops and links to the repository; `doctor` reports it.
 - [ ] Make `self-update` run `cargo install bones-engine-develop`.
 - [ ] Decide whether `--submodule` stays for offline work or goes. `--bones-path` stays.
 - [ ] Write a one-line install script for PowerShell and for sh: check for Rust and the other prerequisites, run `cargo install`, then `doctor`. It explains what is missing and installs no system software itself.
@@ -118,12 +100,12 @@ Create one only when a real program without the kernel needs the logic.
 
 #### How it is delivered
 
-One separate crate per library, never part of the kernel crates, so that a program without the kernel can depend on it alone.
+One separate `bones-engine-lib-*` crate per library, never part of `bones-engine`, so that a program without the kernel can depend on it alone.
 
 | Consumer                          | Gets `bones-ai` through                                                       |
 | --------------------------------- | ----------------------------------------------------------------------------- |
 | A bones application               | `bones-engine` with the `ai` feature, which re-exports it and adds the module |
-| A Rust program without the kernel | the `bones-engine-ai` crate                                                   |
+| A Rust program without the kernel | the `bones-engine-lib-ai` crate                                               |
 | A TypeScript program              | an npm package with the WASM build and generated types                        |
 
 #### Rust to TypeScript
@@ -155,6 +137,17 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 - [ ] Review the developer guide: architecture, design pages, and use cases.
 - [ ] Add a page on using `bones-ai` from TypeScript.
 - [ ] Update the agent plugins with the new names and install steps.
+- [ ] Make docs.rs show the whole engine. No crate has docs.rs settings, so it would document the default features only: no audio, game engine, Lua, WASM, or install. Set the features to document, label each item with the feature it needs, and check that docs.rs can build SDL and the web panels.
+- [ ] Add publishing to crates.io to the [release guide](contributing/releasing.md): the order of the crates, what to do when an upload fails midway (a version cannot be uploaded twice), and the tag of each version line.
+- [ ] State in the install instructions that a pre-release needs its version named: `cargo install bones-engine-develop --version <version>`.
+
+### 4. Testing
+
+After the documentation and before the final 7.0.0, because a published version cannot be replaced.
+
+- [ ] Add a CI job that tests what users get: create a project with `bones-develop new`, build it against the packaged crates, install it, and start it through its launcher. `cargo xtask check-packages` proves only that each crate compiles.
+- [ ] Run the job for every project kind, on Windows and Linux.
+- [ ] Run it before every upload to crates.io, and name it as a gate in the release guide.
 
 ### Not in v7
 
@@ -172,15 +165,15 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 
 ### Order
 
-1. Consolidate the game engine ADRs, at any time.
-2. Trial the WIT route, and write the portable library ADR.
-3. Rename the crates.
-4. Make `bones-ai` portable, and use it in Commits.
-5. Move `bones-develop` to crates.io versions, and publish the tool and its libraries as a pre-release.
-6. Publish the engine crates, the final tool, and the npm package.
-7. Review the guides last, against the final names.
+1. Bring the workspace down to five crates and publish them as pre-releases.
+2. Move `bones-develop` to crates.io versions.
+3. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
+4. Consolidate the game engine ADRs, at any time.
+5. Review the guides against the final names.
+6. Add the tests of the published packages.
+7. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
 
-Names and crate boundaries must be settled before step 5: a published version can be withdrawn from new use, but not replaced.
+Names and crate boundaries must be settled before step 1 publishes: a published version can be withdrawn from new use, but not replaced.
 
 ### Also to decide
 
@@ -190,7 +183,7 @@ Completion artifact: the main use case above, both the new project and the exist
 
 ## The extension contract for other languages
 
-Rust authors get the contract from the `bones-engine-wit` crate. Authors in other languages copy `wit/` or an example by hand. The same folder can also be published for them, one package at a time.
+Rust authors get the contract from the `bones-engine-messages` crate. Authors in other languages copy `wit/` or an example by hand. The same folder can also be published for them, one package at a time.
 
 - **npm**: `extension.wit` with the message types and codec in `wit/typescript/`. The codec covers only messages whose payload is a plain field list, so the rest must be added or listed as missing. This package is for extensions that run inside bones, unlike the `bones-ai` package, which is for programs without the kernel.
 - **CMake**: `extension.wit` and C headers generated from it, once a real C or C++ extension needs them. It also needs a C codec, because the WIT file does not describe the bytes inside a message.
@@ -226,7 +219,7 @@ Completion artifact: CI running an advisory and licence scan on every push, the 
 
 ## Message rustdoc checked against the specification
 
-`bones-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
+`bones-engine-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
 
 Completion artifact: a test that fails when a message field's rustdoc and its `wire-format.md` meaning disagree, or rustdoc generated from the catalogue.
 
