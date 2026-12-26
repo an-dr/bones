@@ -11,8 +11,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::{
-    current_version_dir, default_install_dir, extract_version, install::mark_executables,
-    install_fresh, verify_checksum, AppIdentity,
+    current_version_dir, default_install_dir, extract_version, install_fresh,
+    placement::mark_executables, verify_checksum, AppIdentity,
 };
 
 mod outcome;

@@ -166,7 +166,7 @@ impl InstallModule {
     /// Refreshes the launcher from this running version's payload, when installed.
     pub fn refresh_launcher(&self) -> Result<bool, String> {
         let _mutation = MUTATIONS.lock().map_err(|error| error.to_string())?;
-        crate::install::refresh_launcher_from_running_exe(&self.identity)
+        crate::placement::refresh_launcher_from_running_exe(&self.identity)
     }
 
     /// Removes the newest version only when a previous version is available.

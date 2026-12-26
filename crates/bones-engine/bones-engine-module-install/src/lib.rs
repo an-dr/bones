@@ -6,27 +6,27 @@
 
 mod checksum;
 mod companion;
+mod config;
 mod download;
 mod fetch;
 #[cfg(feature = "download")]
 mod https_fetch;
 mod identity;
-mod install;
-mod install_config;
 mod install_module;
-mod installation;
+mod location;
 mod manifest;
+mod placement;
 mod registration;
 mod release_source;
 mod rollback;
 mod updater;
 
 pub use companion::{Outcome as CompanionOutcome, Policy as CompanionPolicy};
+pub use config::InstallConfig;
 pub use fetch::Fetch;
 #[cfg(feature = "download")]
 pub use https_fetch::HttpsFetch;
 pub use identity::AppIdentity;
-pub use install_config::InstallConfig;
 pub use install_module::InstallModule;
 pub use registration::{
     is_autostart, is_registered, register, set_autostart, unregister, Integration, Locations,
@@ -40,13 +40,13 @@ use checksum::verify_checksum;
 use download::{download_asset_verified, fetch_manifest};
 #[cfg(test)]
 use identity::host_identity;
-#[cfg(test)]
-use install::remove_version_dir;
-use install::{copy_version_from_dir, extract_version, install_fresh};
-use installation::{
+use location::{
     default_install_dir, is_installed_version_dir, is_version_folder, shared_or_exe_relative,
 };
 use manifest::{parse_manifest, Manifest};
+#[cfg(test)]
+use placement::remove_version_dir;
+use placement::{copy_version_from_dir, extract_version, install_fresh};
 #[cfg(test)]
 use release_source::PLATFORM;
 
