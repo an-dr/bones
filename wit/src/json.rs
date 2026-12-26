@@ -337,7 +337,11 @@ impl Primitive {
                 let n = value
                     .as_f64()
                     .ok_or_else(|| format!("expected a number, got {value}"))?;
-                out.extend((n as f32).to_le_bytes());
+                let f = n as f32;
+                if !f.is_finite() {
+                    return Err(format!("number {value} overflows f32"));
+                }
+                out.extend(f.to_le_bytes());
             }
             Self::Bool => {
                 let b = value
