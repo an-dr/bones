@@ -1,5 +1,5 @@
-use bones_messages::gfx::{DrawRect, DrawText, TextAlign};
-use bones_messages::{EncodeMessage, Message};
+use bones_engine_messages::gfx::{DrawRect, DrawText, TextAlign};
+use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::game_ui::Rect;
 

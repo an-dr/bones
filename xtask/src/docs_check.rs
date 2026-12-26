@@ -20,10 +20,10 @@ mod tests;
 /// Where what a user sees is defined: the kernel and its modules, the
 /// message types, the test harness, the developer tool, and the wire format.
 const USER_FACING: [&str; 5] = [
-    "crates/bones-kernel/",
-    "crates/bones-messages/src/",
-    "crates/bones-test/src/",
-    "apps/bones-develop/src/",
+    "crates/bones-engine/",
+    "crates/bones-engine-messages/src/",
+    "crates/bones-engine-test/src/",
+    "apps/bones-engine-develop/src/",
     "wit/wire-format.json",
 ];
 

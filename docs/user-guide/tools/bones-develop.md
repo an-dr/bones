@@ -7,7 +7,7 @@
 Install Rust, Git, a C compiler, and CMake. On Linux, install the packages listed by `cargo xtask linux-packages` in the bones repository. Then run:
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-develop
+cargo install --git https://github.com/an-dr/bones bones-engine-develop
 bones-develop doctor
 ```
 
@@ -34,11 +34,11 @@ pong/
 └── .mcp.json             bones-develop MCP server configuration
 ```
 
-The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-kernel` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
+The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-engine` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
 
 `bones-develop dev [--devtools <port>]` runs the app with devtools on port 8642 by default. It rebuilds and restarts the app when its Rust source changes. In a guest starter, it also rebuilds and hot-reloads the guest on its edits. `cargo test` runs the project's tests, including the headless guest checks when present.
 
-`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-build` provides the shared Cargo artifact discovery used by this command.
+`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version. `bones-engine-build` provides the shared Cargo artifact discovery used by this command.
 
 Existing projects with only a stock engine and extensions follow the [manual migration guide](migrate-to-app-executables.md). `bones-develop` does not rewrite their product logic automatically.
 
@@ -49,13 +49,13 @@ Existing projects with only a stock engine and extensions follow the [manual mig
 | `doctor`                                                                     | Checks the machine and product prerequisites and names fixes.                               |
 | `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]` | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
 | `upgrade <tag>`                                                              | Moves release pins or a submodule and refreshes the product's agent files.                  |
-| `add [--tag <tag>]`                                                          | Adds a `bones-kernel` dependency to an existing Rust crate.                                 |
+| `add [--tag <tag>]`                                                          | Adds a `bones-engine` dependency to an existing Rust crate.                                 |
 | `mcp`                                                                        | Serves the devtools channel to an AI agent over stdio.                                      |
 
 The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 
 ## Release pins
 
-The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends on `bones-messages` with its `guest` feature at an ABI tag (`abi-v*`). `bones-develop upgrade <tag>` moves both pins together. A local checkout or submodule uses path dependencies instead.
+The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends on `bones-engine-messages` with its `guest` feature at an ABI tag (`abi-v*`). `bones-develop upgrade <tag>` moves both pins together. A local checkout or submodule uses path dependencies instead.
 
 `BONES_REPOSITORY` selects a mirror, fork, or local source repository. A product built with `--submodule` keeps its own source commit and can build offline after its dependencies are cached.

@@ -4,7 +4,7 @@ Component inventory, dependency rules, and source layout. Code-agnostic: compone
 
 Since [ADR-011](../adr/ADR-011-native-core-modules.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
 
-Component names below are logical. The crates implementing them all carry a `bones-` prefix and are private behind `bones-kernel`, the single public library surface ([ADR-030](../adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
+Component names below are logical. The crates implementing them all carry a `bones-` prefix and are private behind `bones-engine`, the single public library surface ([ADR-030](../adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
 
 ## Kernel infrastructure components
 
@@ -61,9 +61,9 @@ Plain libraries under the kernel, reached through its `launch`, `watch`, and `co
 
 | Library                          | Responsibility                                                                                                                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| launch (`bones-kernel-launch`)   | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
-| watch (`bones-kernel-watch`)     | Watch folders and report debounced changes on its own thread                                                                                                                                    |
-| consent (`bones-kernel-consent`) | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
+| launch (`bones-engine-kernel-launch`)   | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
+| watch (`bones-engine-kernel-watch`)     | Watch folders and report debounced changes on its own thread                                                                                                                                    |
+| consent (`bones-engine-kernel-consent`) | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
 
 They have no module on purpose: their consumers are an application's native code, and a guest-facing "start any program" action would widen the trust boundary ADR-034 draws with no caller asking for it.
 
@@ -73,14 +73,14 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 
 | Artifact            | Content                                                                                                 | Audience                                 |
 | ------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Application         | Product-owned executable composing `bones-kernel` modules.                                              | Product users.                           |
-| Launcher            | Product-owned stable entry point built from generated source and `bones-execs`' launcher runtime.       | Installed product users.                 |
-| Kernel              | `bones-kernel`, the public Rust composition and module API.                                             | Application authors.                     |
-| Executable scaffold | `bones-execs`, editable app and launcher source with one product identity.                              | Application authors and `bones-develop`. |
-| Build mechanics     | `bones-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
-| Guest API           | `bones-messages` with optional Rust `guest` bindings, over `bones-engine-wit`, the WIT and wire format. | WASM guest authors.                      |
+| Application         | Product-owned executable composing `bones-engine` modules.                                              | Product users.                           |
+| Launcher            | Product-owned stable entry point built from generated source and `bones-engine-execs`' launcher runtime.       | Installed product users.                 |
+| Kernel              | `bones-engine`, the public Rust composition and module API.                                             | Application authors.                     |
+| Executable scaffold | `bones-engine-execs`, editable app and launcher source with one product identity.                              | Application authors and `bones-develop`. |
+| Build mechanics     | `bones-engine-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
+| Guest API           | `bones-engine-messages` with optional Rust `guest` bindings, over `bones-engine-wit`, the WIT and wire format. | WASM guest authors.                      |
 | Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
-| Test harness        | `bones-test`, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
+| Test harness        | `bones-engine-test`, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
 
 ### How each one is obtained
 
@@ -88,12 +88,12 @@ The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029
 
 ```toml
 [dependencies]
-bones-kernel = { git = "https://github.com/an-dr/bones", tag = "v6.0.0" }
+bones-engine = { git = "https://github.com/an-dr/bones", tag = "v6.0.0" }
 ```
 
 ```toml
 # In a Rust WASM guest, on the separate ABI line.
-bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
 ```
 
 `bones-develop new` writes the matching app and launcher dependencies, adding guest and check dependencies for a WASM starter. Its `build` command puts the product artifacts in `dist/`. `cargo xtask dist` bundles developer tools, WIT, and product agent guidance; it does not produce a stock application binary.
@@ -102,21 +102,21 @@ bones-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", f
 
 ```mermaid
 graph TD
-  Product["product app"] --> Kernel["bones-kernel"]
-  Product --> Execs["bones-execs"]
-  Execs --> Versioning["bones-versioning"]
+  Product["product app"] --> Kernel["bones-engine"]
+  Product --> Execs["bones-engine-execs"]
+  Execs --> Versioning["bones-engine-versioning"]
   Develop["bones-develop"] --> Generator
-  Develop --> Build["bones-build"]
-  Guest["WASM guest"] --> Messages["bones-messages"]
+  Develop --> Build["bones-engine-build"]
+  Guest["WASM guest"] --> Messages["bones-engine-messages"]
   Kernel --> Messages
   Messages --> Wit["bones-engine-wit"]
 ```
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
-- `bones-build` and `bones-execs` link no kernel crate. The launcher depends on versioning but never on the kernel.
+- `bones-engine-build` and `bones-engine-execs` link no kernel crate. The launcher depends on versioning but never on the kernel.
 - `bones-ai` links no kernel crate, so a program that does not run the kernel can use it ([ADR-065](../adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md)).
-- A WASM guest depends on the ABI only, through WIT and `bones-messages::guest` in Rust. It never links a native host crate.
+- A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
 - The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
 
 ## Source layout
@@ -126,13 +126,13 @@ bones/
 ├── apps/
 │   └── bones-develop/         the one shipped binary: product creation, build, dev loop, and MCP tools
 ├── crates/
-│   ├── bones-kernel/          public composition API, infrastructure, and optional modules
-│   ├── bones-messages/        shared message vocabulary and optional Rust guest bindings
-│   ├── bones-execs/           app and launcher source generator, and the launcher runtime
-│   ├── bones-build/           WASM and native Cargo build helpers
-│   ├── bones-test/            headless guest checks
+│   ├── bones-engine/          public composition API, infrastructure, and optional modules
+│   ├── bones-engine-messages/        shared message vocabulary and optional Rust guest bindings
+│   ├── bones-engine-execs/           app and launcher source generator, and the launcher runtime
+│   ├── bones-engine-build/           WASM and native Cargo build helpers
+│   ├── bones-engine-test/            headless guest checks
 │   ├── bones-ai/              AI support: skills, servers, and instructions in each tool or folder
-│   └── bones-versioning/      pure version semantics
+│   └── bones-engine-versioning/      pure version semantics
 ├── wit/                       the contract crate, bones-engine-wit: WIT package, wire format, and conformance vectors
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```

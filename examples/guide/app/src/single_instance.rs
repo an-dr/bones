@@ -1,10 +1,10 @@
 //! docs/user-guide/app/single-instance.md
 
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // guide: claim
-    use bones_kernel::instance::{claim, Claim, Handoff};
+    use bones_engine::instance::{claim, Claim, Handoff};
     use std::time::Duration;
 
     let handoff = Handoff {

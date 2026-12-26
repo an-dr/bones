@@ -4,10 +4,10 @@
 // guide: rectangle
 use std::sync::atomic::{AtomicI32, Ordering::Relaxed};
 
-use bones_messages::gfx::{Clear, DrawRect, DrawText, TextAlign};
-use bones_messages::guest::{bus, Guest, Inbound};
-use bones_messages::input::KeyDown;
-use bones_messages::tick::Tick;
+use bones_engine_messages::gfx::{Clear, DrawRect, DrawText, TextAlign};
+use bones_engine_messages::guest::{bus, Guest, Inbound};
+use bones_engine_messages::input::KeyDown;
+use bones_engine_messages::tick::Tick;
 
 static X: AtomicI32 = AtomicI32::new(100);
 
@@ -64,5 +64,5 @@ impl Guest for Extension {
     fn shutdown() {}
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 // guide: end

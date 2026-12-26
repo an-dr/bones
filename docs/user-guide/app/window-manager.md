@@ -19,10 +19,10 @@ Compose it before the guest host, so guests can query it during their own `init`
 <!-- generated: snippet examples/guide/app/src/window_manager.rs#compose -->
 
 ```rust
-use bones_kernel::window_manager::{native_backend, WindowManager};
+use bones_engine::window_manager::{native_backend, WindowManager};
 
 let kernel =
-    bones_kernel::Kernel::new().module(WindowManager::new(logger.clone(), native_backend()));
+    bones_engine::Kernel::new().module(WindowManager::new(logger.clone(), native_backend()));
 ```
 
 <!-- /generated -->
@@ -97,4 +97,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 ## Go deeper
 
 - Decision: [ADR-053](../../developer-guide/adr/ADR-053-window-management-is-mechanism-in-a-module.md).
-- [The crate](../../../crates/bones-kernel/bones-module-window-manager/README.md) — working on the module and its backends.
+- [The crate](../../../crates/bones-engine/bones-engine-module-window-manager/README.md) — working on the module and its backends.

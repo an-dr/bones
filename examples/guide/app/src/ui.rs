@@ -1,11 +1,11 @@
 //! docs/user-guide/app/ui.md
 
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn main() -> bones_kernel::Result<()> {
+fn main() -> bones_engine::Result<()> {
     // guide: view
-    use bones_kernel::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
-    use bones_kernel::ui::{Event, Frame, UiView, ViewModule};
+    use bones_engine::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
+    use bones_engine::ui::{Event, Frame, UiView, ViewModule};
 
     #[derive(Default)]
     struct Counter {

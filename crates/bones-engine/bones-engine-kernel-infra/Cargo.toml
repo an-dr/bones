@@ -1,0 +1,24 @@
+[package]
+name = "bones-engine-kernel-infra"
+description = "What every bones module builds on: the message bus, the module contract, the platform window and input, and services. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["platform", "presentation"]
+platform = ["dep:sdl3"]
+# The contracts between a drawing surface and what draws on it: only the
+# renderer, ui, and the kernel's presentation feature need them.
+presentation = []
+
+[dependencies]
+bones-engine-messages.workspace = true
+pubsub-bus = "3.2.0"
+sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
+
+[dev-dependencies]
+# test-mode: cargo test runs tests on worker threads, not the process's
+# main thread; SDL refuses to init anywhere else unless this is set.
+sdl3 = { version = "0.18.4", features = ["build-from-source-static", "test-mode"] }

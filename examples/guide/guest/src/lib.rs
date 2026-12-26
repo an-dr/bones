@@ -25,8 +25,8 @@ mod ui;
 mod web;
 
 // guide: minimal
-use bones_messages::guest::{bus, Guest};
-use bones_messages::tick::Tick;
+use bones_engine_messages::guest::{bus, Guest};
+use bones_engine_messages::tick::Tick;
 
 struct Extension;
 
@@ -46,5 +46,5 @@ impl Guest for Extension {
     fn shutdown() {}
 }
 
-bones_messages::guest::export!(Extension);
+bones_engine_messages::guest::export!(Extension);
 // guide: end

@@ -57,7 +57,7 @@ pub const TOPICS: [Topic; 7] = [
         title: "WASM extensions, Lua guests, and the message library",
         sources: &[
             "docs/user-guide/extensions/",
-            "crates/bones-messages/README.md",
+            "crates/bones-engine-messages/README.md",
             "wit/README.md",
         ],
     },
@@ -66,7 +66,7 @@ pub const TOPICS: [Topic; 7] = [
         title: "testing extensions and driving a running application",
         sources: &[
             "docs/user-guide/tools/testing.md",
-            "crates/bones-test/README.md",
+            "crates/bones-engine-test/README.md",
             "docs/user-guide/tools/devtools.md",
         ],
     },

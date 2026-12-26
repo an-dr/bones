@@ -1,0 +1,11 @@
+[package]
+name = "bones-engine-versioning"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+description = "Pure version comparison and version-folder semantics, without I/O or application identity. Internal part of bones-engine; depend on that instead."
+
+[dependencies]
+semver = "1.0.28"

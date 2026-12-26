@@ -33,7 +33,7 @@ pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {
         return Err("usage: cargo xtask fixtures".to_string());
     }
-    prereq::require(&[Check::Rustup, Check::RustTarget(bones_build::TARGET)])?;
+    prereq::require(&[Check::Rustup, Check::RustTarget(bones_engine_build::TARGET)])?;
     build(&repo_root())
 }
 
@@ -45,7 +45,7 @@ pub fn build(root: &Path) -> Result {
             &format!("Building fixture '{fixture}'"),
             &mut cargo(
                 &root.join(fixture),
-                &["build", "--target", bones_build::TARGET, "--release"],
+                &["build", "--target", bones_engine_build::TARGET, "--release"],
             ),
         )?;
     }

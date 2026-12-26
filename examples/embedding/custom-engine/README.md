@@ -54,7 +54,7 @@ The bus is byte-oriented and open ([ADR-016](../../../docs/developer-guide/adr/A
 
 Two properties of the engine make one crate serve both sides of the sandbox, and both are deliberate:
 
-- **`bones-messages` has no dependencies**, so it compiles for the native host and for `wasm32-wasip2`. A crate that depends only on it inherits that.
+- **`bones-engine-messages` has no dependencies**, so it compiles for the native host and for `wasm32-wasip2`. A crate that depends only on it inherits that.
 - **The codec is public.** `Reader` and `Writer` are the same primitives the core messages use, so a custom payload is encoded exactly like a bones-owned one — same little-endian layout, same framing, same failure modes ([wit/docs/wire-format.md](../../../wit/docs/wire-format.md)).
 
 A guest written in another language would implement the same two types from that document. Nothing here is Rust-only except the convenience of sharing a crate.
@@ -75,7 +75,7 @@ Note what happens when the contract is not met. Drop `host_probe.wasm` into the 
 
 ## Writing a native module
 
-A native module is a plain Rust type implementing two traits from `bones_kernel::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
+A native module is a plain Rust type implementing two traits from `bones_engine::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
 
 - `Handler::handle` receives bus deliveries for whatever `init` subscribed to.
 - `Module::init` requests subscriptions and resolves services.

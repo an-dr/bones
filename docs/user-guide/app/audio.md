@@ -2,7 +2,7 @@
 
 Sound effects and music by message. You load a sound once under an id and play it by that id; music loops on its own track; a mixer of buses with saved volumes, sounds placed in the world, and music that ducks under dialogue come for free.
 
-**Kernel feature:** `audio` (default) · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-kernel/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
+**Kernel feature:** `audio` (default) · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
 
 ## The idea
 
@@ -22,7 +22,7 @@ Failures are quiet. An unknown id or a file that will not decode plays nothing a
 The settings example is three sliders bound to the master, music, and sfx buses:
 
 ```sh
-cargo run -p bones-kernel --example settings --features audio,game-ui,devtools
+cargo run -p bones-engine --example settings --features audio,game-ui,devtools
 ```
 
 Move a slider, close the window, run it again: the volume is where you left it. Loading and playing an effect from code is two messages:
@@ -30,7 +30,7 @@ Move a slider, close the window, run it again: the volume is where you left it. 
 <!-- generated: snippet examples/guide/guest/src/audio.rs#play -->
 
 ```rust
-use bones_messages::audio::{LoadSound, PlaySound};
+use bones_engine_messages::audio::{LoadSound, PlaySound};
 
 bus::publish(&LoadSound {
     id: 1,
@@ -49,7 +49,7 @@ bus::publish(&PlaySound { id: 1, volume: 0.8 });
 
 ### Build a volume screen
 
-Set a bus with `audio/set-bus { volume, muted, bus }`. The module announces each bus as `audio/bus` at start and after every change, so a settings screen shows whatever is current by listening. That is the whole [settings example](../../../crates/bones-kernel/examples/settings.rs).
+Set a bus with `audio/set-bus { volume, muted, bus }`. The module announces each bus as `audio/bus` at start and after every change, so a settings screen shows whatever is current by listening. That is the whole [settings example](../../../crates/bones-engine/examples/settings.rs).
 
 ### Place a sound in the world
 
@@ -96,4 +96,4 @@ Byte layouts are in the [wire format](../../../wit/docs/wire-format.md).
 
 - [Design: audio](../../developer-guide/design/audio.md) — the effect and music split, buses, amplitude, quiet failure.
 - Decision: [ADR-018](../../developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
-- [The crate](../../../crates/bones-kernel/bones-module-audio/README.md) — working on audio.
+- [The crate](../../../crates/bones-engine/bones-engine-module-audio/README.md) — working on audio.

@@ -1,8 +1,8 @@
 # extension-host
 
-An example application that composes the kernel with the WASM extension host, and the one the extension examples run on (`cargo xtask example <name>`). Bones ships no stock executable (ADR-055): a product composes its own, as this one does, built solely on `bones-kernel`'s public surface. Package and built binary are both named `extension-host`.
+An example application that composes the kernel with the WASM extension host, and the one the extension examples run on (`cargo xtask example <name>`). Bones ships no stock executable (ADR-055): a product composes its own, as this one does, built solely on `bones-engine`'s public surface. Package and built binary are both named `extension-host`.
 
-Opens one window (800x600 by default), feeds keyboard events onto `input/*`, and renders `gfx/*` draw commands (`crates/bones-kernel/bones-module-renderer`).
+Opens one window (800x600 by default), feeds keyboard events onto `input/*`, and renders `gfx/*` draw commands (`crates/bones-engine/bones-engine-module-renderer`).
 
 A release build is a windowed Windows binary, so no console appears behind the window; launched from a terminal it attaches to that terminal's console, so log output and a fatal startup error still land where the operator can read them. Debug builds are console binaries throughout. Drop `.wasm` extensions into an `extensions/` directory next to the executable file itself (not the shell's current directory — the binary can be launched from anywhere and still finds its own `extensions/`); `cargo run -p extension-host` (or the built binary) discovers and runs them.
 
@@ -36,7 +36,7 @@ A `[deny]` table keeps named extensions away from topics and endpoints, which is
 untrusted_plugin = ["os/*", "files"]
 ```
 
-Set `BONES_DEVTOOLS_PORT=<port>` to open the loopback devtools channel, which lets a test or an agent drive the running engine and read back what happened: publish any message, read the bus traffic and the log, see each extension's state, and reload one ([bones-module-devtools](../../../crates/bones-kernel/bones-module-devtools/README.md)). It is unauthenticated and listens on `127.0.0.1` only. Never set it in a shipped launch.
+Set `BONES_DEVTOOLS_PORT=<port>` to open the loopback devtools channel, which lets a test or an agent drive the running engine and read back what happened: publish any message, read the bus traffic and the log, see each extension's state, and reload one ([bones-engine-module-devtools](../../../crates/bones-engine/bones-engine-module-devtools/README.md)). It is unauthenticated and listens on `127.0.0.1` only. Never set it in a shipped launch.
 
 Set `BONES_OFFSCREEN=1` to open the window in memory instead of on a display, through SDL's offscreen video driver. Everything runs as usual, and the devtools `/screenshot` route returns what the renderer drew; `bones-develop screenshot` uses it. Nothing appears on screen, and no display is needed.
 

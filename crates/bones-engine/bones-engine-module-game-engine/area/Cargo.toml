@@ -1,0 +1,25 @@
+[package]
+name = "bones-engine-game-area"
+description = "Areas written as data: a Tiled map, placed entities with gameplay behaviours, and an optional Lua script behind a versioned area API. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Starts each area's `init.lua` through the Lua host (ADR-051).
+lua = ["dep:bones-engine-module-lua"]
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-game-components.workspace = true
+bones-engine-messages.workspace = true
+bones-engine-module-lua = { workspace = true, optional = true }
+png = "0.18"
+# The JSON Schema of area.json, for editors and the user guide.
+schemars = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3.20"

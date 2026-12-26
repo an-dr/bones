@@ -113,7 +113,9 @@ fn print_examples() {
 /// lands in its own target/.
 fn build_wasm(crate_dir: &Path, name: &str) -> Result<PathBuf> {
     println!("==> Building the {name} extension...");
-    bones_build::Build::new(crate_dir).show_diagnostics().run()
+    bones_engine_build::Build::new(crate_dir)
+        .show_diagnostics()
+        .run()
 }
 
 fn build_extension_example(root: &Path, example: &ExtensionExample) -> Result {
@@ -248,9 +250,9 @@ fn build_self_updating_app(root: &Path) -> Result {
 /// app/.cargo/config.toml alone: cargo merges [env] from every ancestor
 /// directory, so a clone inside another cargo project would inherit that
 /// project's values; a real environment variable outranks all of them.
-fn build_demo_app(app: &Path, version: &str) -> Result<bones_build::NativeArtifacts> {
+fn build_demo_app(app: &Path, version: &str) -> Result<bones_engine_build::NativeArtifacts> {
     println!("==> Building demo-app {version}...");
-    bones_build::NativeBuild::new(app, "demo-app", "demo-launcher")
+    bones_engine_build::NativeBuild::new(app, "demo-app", "demo-launcher")
         .env("DEMO_APP_VERSION", version)
         .env("UPGRADER_INSTALL_DIR_NAME", ".demo-app")
         .env("UPGRADER_INSTALL_ENV_VAR", "DEMO_APP_INSTALL_DIR")

@@ -1,8 +1,8 @@
 //! docs/user-guide/extensions/wasm.md
 
-use bones_kernel::Kernel;
+use bones_engine::Kernel;
 
-fn host() -> bones_kernel::Result<()> {
+fn host() -> bones_engine::Result<()> {
     // guide: host
     Kernel::new()
         .window("App", 800, 600)
@@ -15,7 +15,7 @@ fn host() -> bones_kernel::Result<()> {
 
 fn permissions() -> Kernel {
     // guide: permissions
-    use bones_kernel::wasm::Permissions;
+    use bones_engine::wasm::Permissions;
 
     let kernel = Kernel::new()
         .extensions_dir("extensions")

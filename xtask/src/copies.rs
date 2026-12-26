@@ -2,7 +2,7 @@
 //! a published crate holds only its own folder.
 //!
 //! - `bones-develop` ships two files of the `bones-user` agent plugin.
-//! - `bones-module-wasm` compiles its host bindings from a copy of
+//! - `bones-engine-module-wasm` compiles its host bindings from a copy of
 //!   `wit/extension.wit`.
 //! - Every crate for crates.io ships the licence text. Cargo can take it from
 //!   the root through `license-file`, but then warns on every build that
@@ -22,15 +22,15 @@ use crate::Result;
 const CHECKED_COPIES: [(&str, &str); 3] = [
     (
         "agent-plugins/bones-user/skills/bones/references/rules.md",
-        "apps/bones-develop/templates/plugin/rules.md",
+        "apps/bones-engine-develop/templates/plugin/rules.md",
     ),
     (
         "agent-plugins/bones-user/mcp.json",
-        "apps/bones-develop/templates/plugin/mcp.json",
+        "apps/bones-engine-develop/templates/plugin/mcp.json",
     ),
     (
         "wit/extension.wit",
-        "crates/bones-kernel/bones-module-wasm/wit/extension.wit",
+        "crates/bones-engine/bones-engine-module-wasm/wit/extension.wit",
     ),
 ];
 

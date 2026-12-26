@@ -118,7 +118,7 @@ impl Check {
     fn verify(self) -> std::result::Result<(), Missing> {
         let present = match self {
             Check::Rustup => is_on_path("rustup"),
-            Check::RustTarget(target) => bones_build::target_installed(target),
+            Check::RustTarget(target) => bones_engine_build::target_installed(target),
             Check::CargoComponent { subcommand, .. } => {
                 read_output(&mut cargo(&repo_root(), &[subcommand, "--version"])).is_some()
             }
@@ -147,7 +147,7 @@ impl Check {
             },
             Check::CCompiler => Missing {
                 what: self.label(),
-                why: "building SDL3 from source (bones-kernel-infra)",
+                why: "building SDL3 from source (bones-engine-kernel-infra)",
                 install: if cfg!(windows) {
                     "Visual Studio Build Tools with \"Desktop development with C++\" \
                      (https://visualstudio.microsoft.com/downloads/), or LLVM clang \
@@ -159,7 +159,7 @@ impl Check {
             },
             Check::CMake => Missing {
                 what: self.label(),
-                why: "building SDL3 from source (bones-kernel-infra)",
+                why: "building SDL3 from source (bones-engine-kernel-infra)",
                 install: if cfg!(windows) {
                     "https://cmake.org/download/ or winget install Kitware.CMake".to_string()
                 } else {

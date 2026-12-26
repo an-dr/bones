@@ -2,14 +2,14 @@
 
 use std::path::PathBuf;
 
-use bones_test::kernel::Kernel;
-use bones_test::messages::ui::kinds::{Button, Label, TextEdit};
-use bones_test::messages::ui::{Changed, Clicked, Root, Spec};
-use bones_test::App;
+use bones_engine_test::kernel::Kernel;
+use bones_engine_test::messages::ui::kinds::{Button, Label, TextEdit};
+use bones_engine_test::messages::ui::{Changed, Clicked, Root, Spec};
+use bones_engine_test::App;
 
 /// An app saving into its own folder, so runs do not see each other.
 fn app(saves: &PathBuf) -> App {
-    let wasm = bones_test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
+    let wasm = bones_engine_test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
     App::with_kernel(Kernel::new().saves_dir(saves), wasm).unwrap()
 }
 

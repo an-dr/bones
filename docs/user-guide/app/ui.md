@@ -27,8 +27,8 @@ The notes demo is a text field, an Add button, and the notes so far. From a WASM
 <!-- generated: snippet examples/guide/guest/src/ui.rs#notes -->
 
 ```rust
-use bones_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
+use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
@@ -75,8 +75,8 @@ Implement `UiView` — events in, a tree out — and register it as a module wit
 <!-- generated: snippet examples/guide/app/src/ui.rs#view -->
 
 ```rust
-use bones_kernel::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
-use bones_kernel::ui::{Event, Frame, UiView, ViewModule};
+use bones_engine::messages::ui::{kinds::Label, Root, Spec, WidgetProps};
+use bones_engine::ui::{Event, Frame, UiView, ViewModule};
 
 #[derive(Default)]
 struct Counter {
@@ -170,7 +170,7 @@ Each names the widget id. An extension receives only its own widgets' events.
 
 ### Widget kinds
 
-Widgets are in `bones_messages::ui::kinds`, each placed with `.node(id)`:
+Widgets are in `bones_engine_messages::ui::kinds`, each placed with `.node(id)`:
 
 | Group   | Kinds                                                                               |
 | ------- | ----------------------------------------------------------------------------------- |
@@ -191,4 +191,4 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — immediate mode, input claiming, the desktop look.
 - Decisions: [ADR-005](../../developer-guide/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
-- [The crate](../../../crates/bones-kernel/bones-module-ui/README.md) — working on the widget layer.
+- [The crate](../../../crates/bones-engine/bones-engine-module-ui/README.md) — working on the widget layer.

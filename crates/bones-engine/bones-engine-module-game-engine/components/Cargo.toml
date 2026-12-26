@@ -1,0 +1,11 @@
+[package]
+name = "bones-engine-game-components"
+description = "Named component storage shared by game engine modules. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

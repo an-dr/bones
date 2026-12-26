@@ -1,5 +1,5 @@
-use bones_messages::gfx::{DrawRect, DrawText, TextAlign};
-use bones_messages::{DecodeMessage, Message};
+use bones_engine_messages::gfx::{DrawRect, DrawText, TextAlign};
+use bones_engine_messages::{DecodeMessage, Message};
 
 use super::*;
 

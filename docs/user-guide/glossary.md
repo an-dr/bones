@@ -2,13 +2,13 @@
 
 ## Application and kernel
 
-**Application** — a product-owned native executable. It composes `bones-kernel` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
+**Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
 
-**Kernel** — the assembled system an application builds with `bones_kernel::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-kernel` is the public Rust composition API.
+**Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
 
-**Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-kernel` composition root selects modules on top of it.
+**Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-engine` composition root selects modules on top of it.
 
 **Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, install, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
 
@@ -24,11 +24,11 @@
 
 **Extension** — product behavior loaded at run time by the extension subsystem: a WASM extension is a `.wasm` component, a Lua extension is Luau source in a folder. It reaches native capabilities only through allowed bus messages, never by linking host crates, and can be reloaded while the application runs. A product can use bones without any extension.
 
-**Guest library** — Rust code compiled into a WASM guest. `bones-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
+**Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-module-wasm` generates host bindings from it; `bones-messages::guest` generates Rust guest bindings.
+[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-engine-module-wasm` generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
 ## Presentation
 

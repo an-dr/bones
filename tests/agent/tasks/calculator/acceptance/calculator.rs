@@ -1,9 +1,9 @@
 //! Hidden acceptance test for the calculator task.
 
-use bones_test::App;
+use bones_engine_test::App;
 
 fn app() -> App {
-    let wasm = bones_test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
+    let wasm = bones_engine_test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
     let mut app = App::load(wasm).unwrap();
     app.step(1);
     app

@@ -1,10 +1,10 @@
 //! docs/user-guide/game-engine/effects.md
 
-use bones_kernel::game_engine::GameEngine;
+use bones_engine::game_engine::GameEngine;
 
 // guide: flash
-use bones_kernel::effects::{DrawList, Effect};
-use bones_kernel::messages::gfx::DrawRect;
+use bones_engine::effects::{DrawList, Effect};
+use bones_engine::messages::gfx::DrawRect;
 
 #[derive(Default)]
 pub struct Flash {

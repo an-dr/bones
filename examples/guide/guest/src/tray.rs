@@ -1,10 +1,10 @@
 //! docs/user-guide/app/tray.md
 
-use bones_messages::guest::bus;
+use bones_engine_messages::guest::bus;
 
 fn menu() {
     // guide: menu
-    use bones_messages::tray::{Item, ItemKind, Menu};
+    use bones_engine_messages::tray::{Item, ItemKind, Menu};
 
     let entry = |id, label| Item {
         id,

@@ -2,7 +2,7 @@ use super::*;
 
 /// A custom vocabulary is a wire contract like any other: once an extension is
 /// built against it, changing the bytes breaks that extension. These are the
-/// same round-trip tests `bones-messages` keeps for its own topics, and they
+/// same round-trip tests `bones-engine-messages` keeps for its own topics, and they
 /// exist here for the same reason.
 #[test]
 fn every_fact_round_trips() {

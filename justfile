@@ -22,7 +22,7 @@ test-ts-codec:
 check-code:
     cargo xtask lint
 
-# Test one crate, for example: just test-crate bones-messages --all-features
+# Test one crate, for example: just test-crate bones-engine-messages --all-features
 [group('test')]
 test-crate crate *args:
     cargo test -p {{crate}} {{args}}

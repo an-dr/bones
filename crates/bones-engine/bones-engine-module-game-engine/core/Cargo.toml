@@ -1,0 +1,18 @@
+[package]
+name = "bones-engine-game-core"
+description = "The 2D simulation of the bones game engine: entities, physics and collision, tilemaps, cameras, and sprite animation. Internal part of bones-engine; depend on that instead."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+bones-engine-kernel-infra.workspace = true
+bones-engine-messages.workspace = true
+hecs = "0.10"
+rapier2d = "0.22"
+glam = "0.30"
+tiled = "0.16"
+bones-engine-game-components.workspace = true
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

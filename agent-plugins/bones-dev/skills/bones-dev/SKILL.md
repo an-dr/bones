@@ -1,6 +1,6 @@
 ---
 name: bones-dev
-description: Change or review the bones engine itself — its crates, the wire format, the extension host, the developer tools, its documentation, or the release. Use in the bones repository (a Cargo workspace with crates/bones-kernel, wit/wire-format.json, and xtask/), not in a product built on bones; for that, use the bones skill.
+description: Change or review the bones engine itself — its crates, the wire format, the extension host, the developer tools, its documentation, or the release. Use in the bones repository (a Cargo workspace with crates/bones-engine, wit/wire-format.json, and xtask/), not in a product built on bones; for that, use the bones skill.
 ---
 
 # bones-dev
@@ -11,11 +11,11 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 
 | Path                                                               | Holds                                                                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `crates/bones-kernel/`                                             | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging)           |
-| `crates/bones-messages/`                                           | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                           |
-| `crates/bones-execs/`                                              | editable app and launcher source generation                                                                                   |
-| `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics                                                     |
-| `crates/bones-ai/`                                                 | setting up AI coding tools, as a library and the `bones-ai` command; `bones-module-ai` puts it on the bus                     |
+| `crates/bones-engine/`                                             | the embedder's one crate, its modules (`bones-module-*`), and `bones-engine-kernel-infra` (bus, runner, platform, logging)           |
+| `crates/bones-engine-messages/`                                           | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                           |
+| `crates/bones-engine-execs/`                                              | editable app and launcher source generation                                                                                   |
+| `apps/bones-engine-develop/`, `crates/bones-engine-test/`, `crates/bones-engine-build/` | the developer tools, test harness, and shared WASM/native build mechanics                                                     |
+| `crates/bones-engine-ai/`                                                 | setting up AI coding tools, as a library and the `bones-ai` command; `bones-engine-module-ai` puts it on the bus                     |
 | `wit/`                                                             | the extension ABI as `bones-engine-wit`: `extension.wit`, `wire-format.json`, the vectors, and Rust guest bindings            |
 | `xtask/`                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                  |
 | `examples/`, `tests/agent/`                                        | runnable examples, and the agent benchmark                                                                                    |
@@ -26,7 +26,7 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 - `cargo xtask doctor` names a missing prerequisite and how to install it. SDL builds from source, so cmake and a C compiler are needed.
 - For code or build changes, run focused tests while working, then `cargo xtask test` once at the end: formatting, clippy with warnings denied, both feature sets, the kernel without `wasm`, the standalone crates, and the rustdoc build ([docs/developer-guide/contributing/testing.md](../../../../docs/developer-guide/contributing/testing.md)).
 - For a change a user of bones can see — a builder call, a component, a field, a default, a topic, a behaviour — update its user guide page before you report it done, then run `cargo xtask plugin-docs`. A change is not done while its page describes the old behaviour ([Document a change](#document-a-change)).
-- For a change anyone can see, look before you report: drive each state it touches with input, capture it (`bones-develop screenshot`, the MCP `screenshot` tool, or `bones-test`'s rendered `App`), and open the image. A passing test does not replace looking. If a state cannot be driven or captured, that gap is part of the change to fix ([references/invariants.md](references/invariants.md)).
+- For a change anyone can see, look before you report: drive each state it touches with input, capture it (`bones-develop screenshot`, the MCP `screenshot` tool, or `bones-engine-test`'s rendered `App`), and open the image. A passing test does not replace looking. If a state cannot be driven or captured, that gap is part of the change to fix ([references/invariants.md](references/invariants.md)).
 - For documentation-only changes, run the relevant Markdown and link checks; skip the workspace unit tests. Agent instructions are not documentation: a change to `agent-plugins/` also runs `cargo xtask plugins` and, when it changes the rules or MCP configuration a new project receives, the `bones-develop` tests.
 - Generated files are checked for staleness by tests. After changing a source, run its generator and commit both: `cargo wit update` for `wit/`, and these commands of `cargo xtask`: `copies`, which gives `bones-develop` the rules and MCP configuration of `bones-user`, `schemas`, which writes `schemas/` from the data formats' types, `guide`, which refills the user guide's generated blocks, and `plugin-docs`, which copies the user guide into the `bones-user` plugin. `cargo xtask plugins` checks the agent plugins.
 
@@ -36,7 +36,7 @@ The documentation has two audiences, and a page has one ([docs/developer-guide/d
 
 - A change a user can see updates its user guide page in the same change. The page's reference tables are the only place a module's fields, defaults, and topics appear; the crate README keeps what working on the crate needs and links to the page.
 - A new module, tool, or extension host gets a user guide page in the shape that page describes — the idea, try it, how to, reference, limits, go deeper — a row in `docs/user-guide/index.md`, and a place in a topic of `xtask/src/plugin_docs.rs`.
-- The workspace tests fail when a core topic, endpoint, or `bones-kernel` feature is named on no guide page, and when the plugin's copy of the guide is stale. CI warns when commits change user-facing code but no guide page (`cargo xtask check-docs <range>`); answer the warning with the page, or with the reason no page changes.
+- The workspace tests fail when a core topic, endpoint, or `bones-engine` feature is named on no guide page, and when the plugin's copy of the guide is stale. CI warns when commits change user-facing code but no guide page (`cargo xtask check-docs <range>`); answer the warning with the page, or with the reason no page changes.
 - In your summary of the change, name the guide pages you changed, or say why none needed to.
 - Write by hand only what the code cannot say: the idea, why, recipes, limits. A topic's fields and meaning come from a generated block (`<!-- generated: topics … -->`); to change what it shows, change the entry's `description` in `wit/wire-format.json`, then run `cargo wit update` and `cargo xtask guide`. A code block comes from a region of a compiled crate in `examples/guide/` (`<!-- generated: snippet <path>#<region> -->`); write the example there, between `// guide: <region>` and `// guide: end`, never as a hand-written Rust block. A data format's field table comes from its schema (`<!-- generated: schema schemas/<file>#<definition> -->`); a field's meaning is the doc comment of the field that reads it, so change that, then run `cargo xtask schemas` and `cargo xtask guide`. Never edit inside a block.
 - Take every code block from an example or a test that runs, and check every name in it against the code.
@@ -45,7 +45,7 @@ The documentation has two audiences, and a page has one ([docs/developer-guide/d
 
 ## Change a message
 
-The steps are in [references/wire-format.md](references/wire-format.md). In short: specify it in `wit/wire-format.json`, add a conformance vector with `cargo wit add-vector`, regenerate with `cargo wit update`, then implement it in `bones-messages`. Whether it moves the ABI line decides everything else.
+The steps are in [references/wire-format.md](references/wire-format.md). In short: specify it in `wit/wire-format.json`, add a conformance vector with `cargo wit add-vector`, regenerate with `cargo wit update`, then implement it in `bones-engine-messages`. Whether it moves the ABI line decides everything else.
 
 ## Review a change
 
@@ -62,6 +62,6 @@ bones is built for AI-assisted product development (ADR-044). Read [references/i
 
 ## Traps
 
-- **SDL's main thread.** SDL owns the thread that first initialised it. A repository test that opens a window uses `sdl_test!`, never a bare `#[test]` ([testing.md](../../../../docs/developer-guide/contributing/testing.md)). `bones-test`'s rendered Apps take turns under one lock and quit SDL between them instead, because product tests cannot use the macro.
+- **SDL's main thread.** SDL owns the thread that first initialised it. A repository test that opens a window uses `sdl_test!`, never a bare `#[test]` ([testing.md](../../../../docs/developer-guide/contributing/testing.md)). `bones-engine-test`'s rendered Apps take turns under one lock and quit SDL between them instead, because product tests cannot use the macro.
 - **Version lines.** The engine line and the ABI line move independently ([docs/developer-guide/contributing/releasing.md](../../../../docs/developer-guide/contributing/releasing.md)). A changed byte in an existing message breaks every extension; prefer a new topic.
 - **ADRs.** An integrated ADR is immutable and is superseded by a new one. An ADR written on the current branch is a draft, and is edited in place.

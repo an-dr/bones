@@ -4,8 +4,8 @@ JSON Schemas of the files a game writes by hand, made from the Rust types that r
 
 | Schema                                     | Format                                                       | Made from                                                   |
 | ------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| [area.schema.json](area.schema.json)       | an area's `area.json`, with its prefabs and placements       | `bones-game-engine-area`, `AreaFile` and the types it holds |
-| [game-ui.schema.json](game-ui.schema.json) | a game-ui screen document, with its nodes, styles, and theme | `bones-game-engine-ui`, `Document` and the types it holds   |
+| [area.schema.json](area.schema.json)       | an area's `area.json`, with its prefabs and placements       | `bones-engine-game-area`, `AreaFile` and the types it holds |
+| [game-ui.schema.json](game-ui.schema.json) | a game-ui screen document, with its nodes, styles, and theme | `bones-engine-game-ui`, `Document` and the types it holds   |
 
 ## Use one in an editor
 
