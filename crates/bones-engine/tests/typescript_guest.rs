@@ -2,7 +2,7 @@
 //!
 //! Ignored by default: it needs `npm ci && npm run build` in
 //! examples/extensions/ts-demo first, which needs Node.js. CI builds it and
-//! runs `cargo test -p bones-engine --features test --test typescript_guest -- --ignored`.
+//! runs the ignored test with the `test` feature.
 
 use std::path::PathBuf;
 use std::time::Duration;
