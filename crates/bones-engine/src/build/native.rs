@@ -49,6 +49,25 @@ impl NativeBuild {
     }
 
     fn build(&self, package: &str) -> Result<PathBuf, String> {
+        let output = self
+            .command(package)
+            .output()
+            .map_err(|error| format!("running cargo in {}: {error}", self.dir.display()))?;
+        if !output.status.success() {
+            return Err(format!(
+                "building {package} in {} failed: {}",
+                self.dir.display(),
+                String::from_utf8_lossy(&output.stderr)
+            ));
+        }
+        executable(&String::from_utf8_lossy(&output.stdout), package)
+            .ok_or_else(|| format!("cargo produced no executable for {package}"))
+    }
+}
+
+impl NativeBuild {
+    /// The cargo command that builds `package` and nothing else.
+    fn command(&self, package: &str) -> Command {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         let mut command = Command::new(cargo);
         command.current_dir(&self.dir).args([
@@ -63,18 +82,7 @@ impl NativeBuild {
         for (key, value) in &self.environment {
             command.env(key, value);
         }
-        let output = command
-            .output()
-            .map_err(|error| format!("running cargo in {}: {error}", self.dir.display()))?;
-        if !output.status.success() {
-            return Err(format!(
-                "building {package} in {} failed: {}",
-                self.dir.display(),
-                String::from_utf8_lossy(&output.stderr)
-            ));
-        }
-        executable(&String::from_utf8_lossy(&output.stdout), package)
-            .ok_or_else(|| format!("cargo produced no executable for {package}"))
+        command
     }
 }
 
@@ -96,6 +104,17 @@ fn executable(messages: &str, name: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_launcher_is_built_without_the_app() {
+        let build = NativeBuild::new(".", "my-app", "my-launcher");
+        let command = build.command("my-launcher");
+        let arguments: Vec<_> = command.get_args().filter_map(|arg| arg.to_str()).collect();
+        assert!(arguments.contains(&"my-launcher"), "{arguments:?}");
+        for both in ["my-app", "--workspace", "--all"] {
+            assert!(!arguments.contains(&both), "{arguments:?}");
+        }
+    }
 
     #[test]
     fn finds_only_the_requested_binary_artifact() {

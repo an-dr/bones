@@ -29,7 +29,7 @@ pub trait Module: Handler {
     ///   until one claims it — the module registered last draws above the
     ///   rest, so it is asked first. A module that needs to *observe*
     ///   input it does not claim must still return `false`.
-    /// - Feature-gated with `platform` because the parameter is the SDL
+    /// - Behind the `presentation` feature because the parameter is the SDL
     ///   event itself: no translation layer sits in between, so nothing is
     ///   lost on the way (text input and modifier state especially, which
     ///   the `input/*` vocabulary does not carry). A headless build has no

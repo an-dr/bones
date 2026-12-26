@@ -105,7 +105,8 @@ impl Installation {
         updater::install(&self.identity, &source_dir, &self.current_version)
     }
 
-    /// Refreshes the launcher from this running version's payload, when installed.
+    /// Refreshes the launcher from this running version's payload, when
+    /// installed. Returns whether it replaced the launcher.
     pub fn refresh_launcher(&self) -> Result<bool, String> {
         let _mutation = lock()?;
         placement::refresh_launcher_from_running_exe(&self.identity)
@@ -114,12 +115,14 @@ impl Installation {
     /// Removes the newest version only when a previous version is available.
     ///
     /// Run recovery from the previous version via the launcher's `--previous`.
+    /// Returns a message for the user that says what it did.
     pub fn rollback(&self) -> Result<String, String> {
         let _mutation = lock()?;
         rollback::rollback(&self.required_dir()?)
     }
 
     /// Installs a trusted companion payload; never accepts an identity from a guest.
+    /// `None` for `expected_sha256` installs the archive without verifying it.
     pub fn install_companion(
         &self,
         identity: &AppIdentity,
@@ -190,7 +193,8 @@ impl Installation {
         Ok(super::is_registered(integration, locations))
     }
 
-    /// Starts this application with the user's session, or removes that entry.
+    /// Starts this application with the user's session, passing it `args`;
+    /// `None` removes that entry.
     pub fn set_autostart(&self, args: Option<&[&str]>) -> Result<(), String> {
         let (integration, locations) = self.registration()?;
         super::set_autostart(integration, locations, args)

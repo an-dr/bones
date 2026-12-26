@@ -17,9 +17,6 @@ const READ_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Fetches manifests and release archives over HTTPS.
 ///
-/// - Separate from the `os` module's fetch, which caps a response at 5 MB
-///   and ten seconds in total: right for what a guest fetches, wrong for a
-///   release archive (ADR-037).
 /// - `https://` only; anything else is refused before a connection is made.
 /// - A 404 is `Ok(None)`, the "nothing published here" answer [`Fetch`]
 ///   defines.

@@ -51,7 +51,7 @@ pub enum SheetError {
     RectOutOfBounds {
         /// The animation the frame belongs to.
         animation: String,
-        /// The frame.
+        /// The frame, in sheet pixels.
         rect: Rect,
     },
 }
@@ -83,8 +83,9 @@ impl From<serde_json::Error> for SheetError {
 }
 
 /// Pads every `tile`-sized cell of a grid tileset with `pad` px of its own
-/// edge pixels; the result has margin `pad` and spacing `2 * pad`. See
-/// A workaround for seams the renderer shows between tiles at non-integer scales.
+/// edge pixels; the result has margin `pad` and spacing `2 * pad`.
+/// A workaround for seams the renderer shows between tiles at non-integer
+/// scales.
 pub fn extrude_tiles(png_bytes: &[u8], tile: u32, pad: u32) -> Result<Vec<u8>, SheetError> {
     strip::extrude_tiles(png_bytes, tile, pad)
 }

@@ -4,7 +4,7 @@ use super::{BodyHandle, ColliderHandle, PhysicsWorldKind};
 /// see `Collider` for the (possibly multi-world) whole.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WorldBody {
-    /// The world.
+    /// Which of the simulation's worlds the body is in.
     pub world: PhysicsWorldKind,
     /// The body in that world.
     pub body: BodyHandle,

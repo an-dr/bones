@@ -3,7 +3,7 @@
 pub enum Event {
     /// A moving actor's new velocity, sent to game-core.
     Velocity {
-        /// The actor.
+        /// The actor's game-core entity id.
         entity_id: u32,
         /// Pixels per second to the right.
         vx: f32,
@@ -12,14 +12,14 @@ pub enum Event {
     },
     /// An actor changed state: `idle`, `walk`, `attack`, `hurt`, `death`, or `gone`.
     State {
-        /// The actor.
+        /// The actor's game-core entity id.
         entity_id: u32,
         /// The state it is in now.
         state: &'static str,
     },
     /// A behaviour asks for the sprite of a state of its own naming.
     Animation {
-        /// The actor.
+        /// The actor's game-core entity id.
         entity_id: u32,
         /// The state whose sprite to show.
         state: String,
@@ -63,14 +63,14 @@ pub enum Event {
     },
     /// A projectile hit something, ran out of time, or struck a wall.
     ProjectileEnd {
-        /// The projectile.
+        /// The id its `Projectile` event gave it.
         id: u32,
         /// Where it ended.
         at: (f32, f32),
     },
     /// An actor lost its last health; `rewards` is a JSON object of counts.
     Defeated {
-        /// The actor.
+        /// The actor's game-core entity id.
         entity_id: u32,
         /// Where it fell.
         at: (f32, f32),
@@ -79,7 +79,7 @@ pub enum Event {
     },
     /// A named game event; entity `0` is none.
     Named {
-        /// The event's name.
+        /// The name the game or a behaviour chose for it.
         name: String,
         /// The entity it is about.
         entity: u32,
@@ -88,7 +88,7 @@ pub enum Event {
     },
     /// A message a behaviour sends.
     Command {
-        /// Its topic.
+        /// The bus topic it goes out on.
         topic: &'static str,
         /// The encoded message.
         payload: Vec<u8>,

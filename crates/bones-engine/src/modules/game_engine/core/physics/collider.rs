@@ -16,9 +16,9 @@ pub struct Collider {
     // all when the requested worlds produced at least one body.
     /// Its body in each world it takes part in; never empty.
     pub bodies: Vec<WorldBody>,
-    /// Half its width.
+    /// Half its width, in world pixels.
     pub half_w: f32,
-    /// Half its height.
+    /// Half its height, in world pixels.
     pub half_h: f32,
     /// Its shape within that extent.
     pub shape: Shape,

@@ -11,7 +11,7 @@
 //! asked. The requester and request ID correlate each os/reply completion.
 //!
 //! [`OsBackend`] is the seam. The module owns the bus protocol and nothing
-//! else, so a test can use a backend that opens no dialogs.
+//! else, so a host or a test can use a backend that opens no dialogs.
 
 mod os_backend;
 mod os_module;
