@@ -6,7 +6,7 @@
     "workflow": {
       "schemaVersion": 1,
       "flow": "Spec",
-      "phase": "BUILD",
+      "phase": "COMMIT",
       "baseBranch": "v7",
       "baseCommit": "5aa1c9be0482c24e3d59027967e1f9ac3747091b",
       "featureBranch": "feature/crate-publishing",
@@ -22,12 +22,12 @@
         "outOfScope": "Updating bones-develop to emit crates.io dependencies, adding the packaged-project CI job, writing the distribution ADR, portable bones-ai/npm, and final 7.0.0/3.1.0 release."
       },
       "currentIncrementId": "35af96efc2e5484594632d45eeaba953",
-      "commitBaseline": null,
+      "commitBaseline": "8268207fdae648393f262492df9e87de2d5cea91",
       "increments": [
         {
           "id": "35af96efc2e5484594632d45eeaba953",
           "number": 1,
-          "status": "in_progress",
+          "status": "verified",
           "scope": "release",
           "description": "Rename the 35 remaining crates and folders to bones-engine-*, update all references, and mark internal crate descriptions"
         },
@@ -268,10 +268,42 @@
           "at": "2026-12-26T15:03:48.3242800Z",
           "action": "advance",
           "detail": "Advanced from DOCS to BUILD."
+        },
+        {
+          "at": "2026-12-26T15:05:21.1219970Z",
+          "action": "set-handoff",
+          "detail": "Updated the handoff's files."
+        },
+        {
+          "at": "2026-12-26T15:07:59.5703400Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-26T15:08:00.8482360Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-26T15:08:04.3830610Z",
+          "action": "add-note",
+          "detail": "Notebook #1 (result)."
         }
       ],
-      "handoff": {},
-      "notebook": [],
+      "handoff": {
+        "files": [
+          "https://github.com/an-dr/bones/pull/42",
+          ".tmp-ai-gen/other/2026-12-26_15-13-crate-publishing-design.html"
+        ]
+      },
+      "notebook": [
+        {
+          "number": 1,
+          "at": "2026-12-26T15:08:04.3830610Z",
+          "kind": "result",
+          "text": "Increment 1 mechanical rename verified: cargo xtask lint (0 warnings), cargo xtask fixtures (11 WASM guests), xtask (42 tests), bones-engine-develop, and bones-engine-messages (158+1 tests) all pass."
+        }
+      ],
       "plan": [
         {
           "name": "Clarify scope and open decisions for crate renaming and pre-release publishing",
@@ -305,7 +337,7 @@
       "presented": false,
       "finishedAt": null,
       "createdAt": "2026-12-26T14:08:35.4775190Z",
-      "updatedAt": "2026-12-26T15:03:48.3242800Z"
+      "updatedAt": "2026-12-26T15:08:04.3830610Z"
     }
   },
   "items": [
@@ -328,7 +360,7 @@
         {
           "name": "Build",
           "state": "current",
-          "status": "Implementation"
+          "status": "Commit"
         },
         {
           "name": "Approval",
@@ -372,6 +404,34 @@
       "text": "design"
     },
     {
+      "label": "File",
+      "text": "https://github.com/an-dr/bones/pull/42"
+    },
+    {
+      "label": "File",
+      "text": ".tmp-ai-gen/other/2026-12-26_15-13-crate-publishing-design.html"
+    },
+    {
+      "label": "Notebook",
+      "text": "result: Increment 1 mechanical rename verified: cargo xtask lint (0 warnings), cargo xtask fixtures (11 WASM guests), xtask (42 tests), bones-engine-develop, and bones-engine-messages (158+1 tests) all pass."
+    },
+    {
+      "label": "Recent",
+      "text": "15:08 UTC Notebook #1 (result)."
+    },
+    {
+      "label": "Recent",
+      "text": "15:08 UTC Advanced from VERIFY to COMMIT."
+    },
+    {
+      "label": "Recent",
+      "text": "15:07 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:05 UTC Updated the handoff's files."
+    },
+    {
       "label": "Recent",
       "text": "15:03 UTC Advanced from DOCS to BUILD."
     },
@@ -386,22 +446,6 @@
     {
       "label": "Recent",
       "text": "15:03 UTC Inserted increment 4: release"
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Inserted increment 3: release"
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Inserted increment 2: kernel"
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Inserted increment 1: release"
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Advanced from DESIGN to SPLIT."
     }
   ]
 }
