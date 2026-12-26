@@ -44,10 +44,10 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 | [bones-engine-module-lua](bones-engine/bones-engine-module-lua/README.md)                       | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the kernel's `lua` feature         |
 | [bones-engine-module-window-manager](bones-engine/bones-engine-module-window-manager/README.md) | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the kernel's `window-manager` feature                               |
 | [bones-engine-module-ai](bones-engine/bones-engine-module-ai/README.md)                         | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the kernel's `ai` feature |
-| [bones-engine-module-tray](bones-engine/bones-engine-module-tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                                                    |
-| [bones-engine-kernel-launch](bones-engine/bones-engine-kernel-launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                                                |
-| [bones-engine-kernel-watch](bones-engine/bones-engine-kernel-watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                                      |
-| [bones-engine-kernel-consent](bones-engine/bones-engine-kernel-consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature                              |
+| [tray](bones-engine/src/modules/tray/README.md)                     | The application's tray icon on SDL's tray API; the kernel's `tray` feature                                                                    |
+| [launch](bones-engine/src/support/launch/README.md)                 | Start a program in a folder, detached, or open a terminal there; the kernel's `launch` feature                                                |
+| [watch](bones-engine/src/support/watch/README.md)                   | Watch folders and report debounced changes; the kernel's `watch` feature                                                                      |
+| [consent](bones-engine/src/support/consent/README.md)               | Capabilities a guest requests and the user grants, and settings a guest declares; the kernel's `consent` feature                              |
 
 ## Deployment
 
@@ -59,19 +59,19 @@ Nested beside `bones-engine-kernel-infra`, not inside it: each is its own crate,
 
 ## Application executables
 
-`bones-develop new` generates editable source for a product's app and its launcher. The app composes `bones-engine`; the launcher links `bones-engine-lib-deployment`, never the kernel. [bones-engine-build](bones-engine-build/README.md) builds the two and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
+`bones-develop new` generates editable source for a product's app and its launcher. The app composes `bones-engine`; the launcher links `bones-engine-lib-deployment`, never the kernel. `bones-engine`'s [`build` feature](bones-engine/src/build/README.md) builds the two and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
 
 ## Developer tools
 
-[bones-develop](../apps/bones-engine-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-engine-messages` and `bones-engine-build`, never on the kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
+[bones-develop](../apps/bones-engine-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-engine-messages` and on `bones-engine`'s `build` feature, and starts no kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
 
 ## Building an extension
 
-[bones-engine-build](bones-engine-build/README.md) builds extension crates for `wasm32-wasip2` and app/launcher pairs, finding artifacts in Cargo's output. `cargo xtask`, `bones-develop`, and `bones-engine-test` share its build mechanics (ADR-043, ADR-055). It depends on no bones crate.
+`bones-engine`'s [`build` feature](bones-engine/src/build/README.md) builds extension crates for `wasm32-wasip2` and app/launcher pairs, finding artifacts in Cargo's output. `cargo xtask`, `bones-develop`, and the `test` feature share its build mechanics (ADR-043, ADR-055).
 
 ## Testing an extension
 
-[bones-engine-test](bones-engine-test/README.md) runs one built extension on a headless kernel for a product's own tests: it sends input, steps frames at a fixed rate, and returns what the extension published, including its draw commands as text. It depends on `bones-engine` and `bones-engine-messages` only.
+`bones-engine`'s [`test` feature](bones-engine/src/test/README.md) runs one built extension on a headless kernel for a product's own tests: it sends input, steps frames at a fixed rate, and returns what the extension published, including its draw commands as text.
 
 ## The shared contract
 

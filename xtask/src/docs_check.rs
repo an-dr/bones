@@ -18,11 +18,10 @@ use crate::Result;
 mod tests;
 
 /// Where what a user sees is defined: the kernel and its modules, the
-/// message types, the test harness, the developer tool, and the wire format.
-const USER_FACING: [&str; 5] = [
+/// message types, the developer tool, and the wire format.
+const USER_FACING: [&str; 4] = [
     "crates/bones-engine/",
     "crates/bones-engine-messages/src/",
-    "crates/bones-engine-test/src/",
     "apps/bones-engine-develop/src/",
     "crates/bones-engine-messages/wit/wire-format.json",
 ];

@@ -165,6 +165,8 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `ai`                                                                                                                      | [AI support](../ai/setup.md) and agents' progress                          |
 | `devtools`                                                                                                                | the local control channel                                                  |
 | `launch`, `watch`, `consent`                                                                                              | libraries: start programs, watch folders, ask the user what a guest may do |
+| `test`, `test-render`                                                                                                     | for tests only: [the extension test harness](../tools/testing.md)          |
+| `build`                                                                                                                   | for build scripts and tools: builds an application and its extensions      |
 
 Only `presentation` is on by default; the rest are off. `--no-default-features` builds a headless kernel.
 

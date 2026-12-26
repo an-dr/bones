@@ -4,7 +4,7 @@ The developer tool for products built on bones. It creates an application packag
 
 ## Boundaries
 
-- The tool never links `bones-engine`. It uses `bones-engine-build` to find Cargo artifacts, and `bones-engine-messages` for the ABI catalogue. It runs the product app as a separate process and talks to its devtools channel.
+- The tool starts no kernel. It uses `bones-engine`'s `build` feature to find Cargo artifacts, and `bones-engine-messages` for the ABI catalogue. It runs the product app as a separate process and talks to its devtools channel.
 - A project's templates, rules, MCP configuration, and ABI pin come from the release source it selects. Copies compiled into this tool are the fallback for a local checkout.
 - The application and launcher are built from source. The tool does not distribute a stock `bones` executable.
 

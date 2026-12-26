@@ -1,11 +1,11 @@
 //! Hidden acceptance test for the pong task.
 
-use bones_engine_test::messages::gfx::{DrawRect, DrawText};
-use bones_engine_test::messages::input::{KeyDown, KeyUp};
-use bones_engine_test::App;
+use bones_engine::messages::gfx::{DrawRect, DrawText};
+use bones_engine::messages::input::{KeyDown, KeyUp};
+use bones_engine::test::App;
 
 fn app() -> App {
-    let wasm = bones_engine_test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
+    let wasm = bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
     App::load(wasm).unwrap()
 }
 

@@ -56,23 +56,33 @@ install-download = ["install", "bones-engine-module-install/download"]
 # Letting the user's AI agents work with the application (ADR-065).
 ai = ["dep:bones-engine-lib-ai", "dep:bones-engine-module-ai"]
 # A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.
-tray = ["presentation", "dep:bones-engine-module-tray"]
+tray = ["presentation", "dep:png", "dep:sdl3", "dep:send_wrapper"]
 # The desktop's windows, hotkeys, overlays, and menus on the bus, for guests
 # that manage windows (ADR-053).
 window-manager = ["dep:bones-engine-module-window-manager"]
 devtools = ["dep:bones-engine-module-devtools"]
 # Plain libraries for an application's own native code, with no bus module:
 # nothing a guest may reach starts programs or watches folders.
-launch = ["dep:bones-engine-kernel-launch"]
-watch = ["dep:bones-engine-kernel-watch"]
+launch = ["dep:dirs"]
+watch = ["dep:notify"]
 # What a guest may do, asked of the user: requests in a guest manifest become
 # the deny-list its host enforces (ADR-050).
-consent = ["dep:bones-engine-kernel-consent"]
+consent = ["dep:serde", "dep:serde_json", "dep:toml"]
 # Off by default (ADR-040): the extension host and the WASM runtime it brings.
 # An application with no extensions leaves it off and links no wasmtime.
 wasm = ["dep:bones-engine-module-wasm"]
 # Off by default (ADR-051): the Lua guest host and the Luau engine it builds.
 lua = ["dep:bones-engine-module-lua"]
+# For build scripts and development tools: builds an application and its
+# extensions with Cargo (ADR-043). An application does not need it.
+build = ["dep:serde_json"]
+# For tests only: loads a built extension on a headless kernel. Enable it on a
+# dev-dependency, so no shipped application carries it.
+test = ["wasm", "build"]
+# For tests only: the real renderer in an offscreen window. It turns on SDL's
+# test mode, which drops SDL's main-thread check for the whole build, so an
+# application must never ship with it.
+test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 
 [dependencies]
 bones-engine-kernel-infra.workspace = true
@@ -88,16 +98,21 @@ bones-engine-module-single-instance = { workspace = true, optional = true }
 bones-engine-module-install = { workspace = true, optional = true }
 bones-engine-lib-ai = { workspace = true, optional = true }
 bones-engine-module-ai = { workspace = true, optional = true }
-bones-engine-module-tray = { workspace = true, optional = true }
 bones-engine-module-window-manager = { workspace = true, optional = true }
 bones-engine-module-devtools = { workspace = true, optional = true }
 bones-engine-module-wasm = { workspace = true, optional = true }
 bones-engine-module-lua = { workspace = true, optional = true }
-# Plain libraries reached through this crate's own re-exports, so an
-# application depends on bones-engine alone.
-bones-engine-kernel-launch = { workspace = true, optional = true }
-bones-engine-kernel-watch = { workspace = true, optional = true }
-bones-engine-kernel-consent = { workspace = true, optional = true }
+# Finds the user's folders and shells (`launch`).
+dirs = { version = "6.0.0", optional = true }
+notify = { version = "8.2", optional = true }
+# Decodes the tray icon, and a screenshot whose pixels a test reads.
+png = { version = "0.18", optional = true }
+sdl3 = { version = "0.18.4", features = ["build-from-source-static"], optional = true }
+# SDL's tray handles are main-thread only, and a module must be `Send`.
+send_wrapper = { version = "0.6.0", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+toml = { version = "0.8", optional = true }
 
 [[example]]
 name = "platformer"
@@ -114,6 +129,22 @@ required-features = ["game-ui", "devtools"]
 [[example]]
 name = "slots"
 required-features = ["area", "game-input", "game-ui", "devtools"]
+
+[[test]]
+name = "harness_extensions"
+required-features = ["test"]
+
+[[test]]
+name = "harness_rendered"
+required-features = ["test-render"]
+
+[[test]]
+name = "harness_stub"
+required-features = ["test"]
+
+[[test]]
+name = "typescript_guest"
+required-features = ["test"]
 
 [dev-dependencies]
 # tests/game_extensions.rs extends the engine from outside its crates.

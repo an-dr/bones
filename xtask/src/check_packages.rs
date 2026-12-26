@@ -37,7 +37,7 @@ pub fn run(args: &[String]) -> Result {
         &root,
         "for an extension",
         &guest,
-        &[&features[..], &["--target", bones_engine_build::TARGET]].concat(),
+        &[&features[..], &["--target", bones_engine::build::TARGET]].concat(),
     )?;
     check_contract_alone(&root)?;
 

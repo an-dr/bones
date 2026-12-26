@@ -218,7 +218,7 @@ fn a_new_project_builds_and_installs_with_a_small_launcher() {
     );
 
     let artifacts =
-        bones_engine_build::NativeBuild::new(project.path(), "pong-app", "pong-launcher")
+        bones_engine::build::NativeBuild::new(project.path(), "pong-app", "pong-launcher")
             .env("CARGO_TARGET_DIR", project.path().join("target"))
             .run()
             .unwrap();

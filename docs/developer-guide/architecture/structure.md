@@ -57,13 +57,13 @@ Both stay in the module's crate: every caller is a bones application that links 
 
 ## Kernel libraries
 
-Plain libraries under the kernel, reached through its `launch`, `watch`, and `consent` features, with no bus module:
+Plain libraries in `bones-engine`'s `src/support/`, reached through its `launch`, `watch`, and `consent` features, with no bus module:
 
 | Library                          | Responsibility                                                                                                                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| launch (`bones-engine-kernel-launch`)   | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
-| watch (`bones-engine-kernel-watch`)     | Watch folders and report debounced changes on its own thread                                                                                                                                    |
-| consent (`bones-engine-kernel-consent`) | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
+| launch   | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
+| watch     | Watch folders and report debounced changes on its own thread                                                                                                                                    |
+| consent | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
 
 They have no module on purpose: their consumers are an application's native code, and a guest-facing "start any program" action would widen the trust boundary ADR-034 draws with no caller asking for it.
 
@@ -77,10 +77,10 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 | Launcher            | Product-owned stable entry point, built from generated source.                                          | Installed product users.                 |
 | Kernel              | `bones-engine`, the public Rust composition and module API.                                             | Application authors.                     |
 | Deployment          | `bones-engine-lib-deployment`, the launcher runtime, and installing and updating an application.        | Application authors, and other programs. |
-| Build mechanics     | `bones-engine-build`, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
+| Build mechanics     | `bones-engine`'s `build` feature, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
 | Guest API           | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings.          | WASM guest authors.                      |
 | Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
-| Test harness        | `bones-engine-test`, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
+| Test harness        | `bones-engine`'s `test` feature, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
 
 ### How each one is obtained
 
@@ -105,14 +105,16 @@ graph TD
   Product["product app"] --> Kernel["bones-engine"]
   Launcher["product launcher"] --> Deployment["bones-engine-lib-deployment"]
   Kernel --> Deployment
-  Develop["bones-develop"] --> Build["bones-engine-build"]
+  Develop["bones-develop"] -->|build feature| Kernel
   Guest["WASM guest"] --> Messages["bones-engine-messages"]
   Kernel --> Messages
 ```
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
-- `bones-engine-build` and the `bones-engine-lib-*` crates link no kernel crate. The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
+- Inside `bones-engine`, a module names itself and the infrastructure, a support library and `build` name only themselves, and `kernel` alone joins them. `cargo xtask lint` reads the source and refuses anything else.
+- `bones-develop` uses only `bones-engine`'s `build` feature: it starts no kernel.
+- The `bones-engine-lib-*` crates never depend on `bones-engine`; `cargo xtask lint` checks it. The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
 - `bones-ai` links no kernel crate, so a program that does not run the kernel can use it ([ADR-065](../adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md)).
 - A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
 - The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
@@ -126,8 +128,6 @@ bones/
 ├── crates/
 │   ├── bones-engine/          public composition API, infrastructure, and optional modules
 │   ├── bones-engine-messages/        the contract: typed messages, WIT package and wire format in wit/, Rust guest bindings
-│   ├── bones-engine-build/           WASM and native Cargo build helpers
-│   ├── bones-engine-test/            headless guest checks
 │   ├── bones-engine-lib-ai/          AI support: skills, servers, and instructions in each tool or folder
 │   └── bones-engine-lib-deployment/  the launcher and version folders, and installing and updating an application
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples

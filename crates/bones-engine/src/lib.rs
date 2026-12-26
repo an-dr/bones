@@ -85,7 +85,19 @@
 // (`-D warnings`) turns any gap here into a build failure.
 #![warn(missing_docs)]
 
+// Merged code names the kernel infrastructure as `crate::infra`.
+#[allow(unused_imports)]
+use bones_engine_kernel_infra as infra;
+
 mod kernel;
+mod modules;
+mod support;
+
+#[cfg(feature = "build")]
+pub mod build;
+
+#[cfg(feature = "test")]
+pub mod test;
 
 /// Composition: build an engine, then run or step it.
 pub use kernel::{BuiltKernel, Kernel};
@@ -290,7 +302,7 @@ pub mod ai {
 /// over `tray/menu`, and read picks from `tray/selected`.
 #[cfg(feature = "tray")]
 pub mod tray {
-    pub use bones_engine_module_tray::Tray;
+    pub use crate::modules::tray::Tray;
 }
 
 /// Application installation (ADR-068): `bones-engine-lib-deployment`, whose
@@ -307,7 +319,7 @@ pub mod install {
 /// no bus module; the composition root asks and decides.
 #[cfg(feature = "consent")]
 pub mod consent {
-    pub use bones_engine_kernel_consent::{
+    pub use crate::support::consent::{
         nest, values, Capability, Consent, Kind, Manifest, PromptAnswer, Setting, Status,
     };
 }
@@ -317,7 +329,7 @@ pub mod consent {
 /// program would reach past the sandbox.
 #[cfg(feature = "launch")]
 pub mod launch {
-    pub use bones_engine_kernel_launch::{launch, open_terminal, resolve, Launched, Program};
+    pub use crate::support::launch::{launch, open_terminal, resolve, Launched, Program};
 }
 
 /// Watching folders from an application's native code, with bursts of
@@ -325,7 +337,7 @@ pub mod launch {
 /// module.
 #[cfg(feature = "watch")]
 pub mod watch {
-    pub use bones_engine_kernel_watch::{Change, ChangeKind, WatchId, Watcher, DEFAULT_QUIET};
+    pub use crate::support::watch::{Change, ChangeKind, WatchId, Watcher, DEFAULT_QUIET};
 }
 
 /// The loopback devtools channel and its log history, for a composition

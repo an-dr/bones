@@ -45,7 +45,7 @@ demo-app --unregister   # remove the registration; the installed files stay
 
 ## Identity
 
-The install module spells no application into itself. The application composes its identity from four build-time names through `option_env!`, in [app/.cargo/config.toml](app/.cargo/config.toml):
+The install module spells no application into itself. The application composes its identity from four build-time names through `option_env!`, in [.cargo/config.toml](.cargo/config.toml):
 
 | Variable                    | This example           | What it names                                                  |
 | --------------------------- | ---------------------- | -------------------------------------------------------------- |
