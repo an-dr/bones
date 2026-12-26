@@ -191,4 +191,4 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — immediate mode, input claiming, the desktop look.
 - Decisions: [ADR-005](../../developer-guide/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-ui/README.md) — working on the widget layer.
+- [The module](../../../crates/bones-engine/src/modules/ui/README.md) — working on the widget layer.

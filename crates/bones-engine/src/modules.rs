@@ -14,13 +14,13 @@ pub(crate) mod lua;
 #[cfg(feature = "os")]
 pub(crate) mod os;
 #[cfg(feature = "presentation")]
-pub(crate) use bones_engine_module_renderer as renderer;
+pub(crate) mod renderer;
 #[cfg(feature = "instance")]
 pub(crate) mod single_instance;
 #[cfg(feature = "tray")]
 pub(crate) mod tray;
 #[cfg(feature = "presentation")]
-pub(crate) use bones_engine_module_ui as ui;
+pub(crate) mod ui;
 #[cfg(feature = "wasm")]
 pub(crate) mod wasm;
 #[cfg(feature = "web")]
