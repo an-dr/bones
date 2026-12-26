@@ -415,7 +415,7 @@ pub mod audio {
 /// engine; add it with `GameEngine::ui`.
 #[cfg(feature = "game-ui")]
 pub mod game_ui {
-    pub use bones_engine_module_game_engine::ui::*;
+    pub use crate::modules::game_engine::ui::*;
 }
 
 /// Reusable gameplay behaviours — health, rewards, chasing, and melee —
@@ -423,7 +423,7 @@ pub mod game_ui {
 /// game engine; add it with `GameEngine::gameplay`.
 #[cfg(feature = "gameplay")]
 pub mod gameplay {
-    pub use bones_engine_module_game_engine::gameplay::*;
+    pub use crate::modules::game_engine::gameplay::*;
 }
 
 /// Areas written as data — a Tiled map, placed entities with gameplay
@@ -432,7 +432,7 @@ pub mod gameplay {
 /// and with `area-scripts` give it the Lua host's control.
 #[cfg(feature = "area")]
 pub mod area {
-    pub use bones_engine_module_game_engine::area::*;
+    pub use crate::modules::game_engine::area::*;
 }
 
 /// Input actions: keys, gamepad buttons, and stick directions bound to
@@ -440,28 +440,28 @@ pub mod area {
 /// `GameEngine::actions`.
 #[cfg(feature = "game-input")]
 pub mod input_actions {
-    pub use bones_engine_module_game_engine::input::*;
+    pub use crate::modules::game_engine::input::*;
 }
 
 /// Screen fades and world-space particle bursts. Part of the game engine;
 /// add it with `GameEngine::effects`.
 #[cfg(feature = "game-effects")]
 pub mod effects {
-    pub use bones_engine_module_game_engine::effects::*;
+    pub use crate::modules::game_engine::effects::*;
 }
 
 /// Looking into a running game: its entities, recent events, and an overlay.
 /// Part of the game engine; add it with `GameEngine::inspector`.
 #[cfg(feature = "game-inspector")]
 pub mod inspector {
-    pub use bones_engine_module_game_engine::inspector::*;
+    pub use crate::modules::game_engine::inspector::*;
 }
 
 /// The game's state stack: menu, play, pause, and what each pauses. Part of
 /// the game engine; add it with `GameEngine::states`.
 #[cfg(feature = "game-states")]
 pub mod states {
-    pub use bones_engine_module_game_engine::states::*;
+    pub use crate::modules::game_engine::states::*;
 }
 
 /// The game engine as one composition (ADR-059): the simulation and the
@@ -469,16 +469,21 @@ pub mod states {
 /// `Kernel::game_engine`.
 #[cfg(feature = "game-core")]
 pub mod game_engine {
-    pub use bones_engine_module_game_engine::GameEngine;
+    pub use crate::modules::game_engine::GameEngine;
 }
 
 /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
-/// (ADR-019, ADR-022).
+/// (ADR-019, ADR-022), and the component store and world queries it shares
+/// with native modules (ADR-061).
 #[cfg(feature = "game-core")]
 pub mod game_core {
-    pub use bones_engine_module_game_engine::core::{
-        load_collision_rects, BodyHandle, BodyKind, Collider, ColliderHandle, CollisionRect,
-        GameCore, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend, RetroBackend, SpriteAnimation,
-        SpriteTint, SquareColor, Transform, WorldBody,
+    pub use crate::modules::game_engine::components::{
+        ColliderSnapshot, ComponentService, ComponentStore, QueryHit, QueryService, QueryShape,
+        WorldQuery,
+    };
+    pub use crate::modules::game_engine::core::{
+        load_collision_rects, BodyHandle, BodyKind, Collider, ColliderHandle, CollisionFilter,
+        CollisionRect, GameCore, ParentLink, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
+        RetroBackend, SpriteAnimation, SpriteTint, SquareColor, Transform, WorldBody,
     };
 }

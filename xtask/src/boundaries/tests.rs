@@ -51,6 +51,31 @@ fn a_violation_cannot_hide() {
 }
 
 #[test]
+fn game_parts_share_infra_and_components_only() {
+    let text = "use crate::infra::bus::Bus;\n\
+                use crate::modules::game_engine::components::ComponentService;\n\
+                use super::loader::Loader;\n";
+    assert_eq!(found("modules::game_engine::area::module", text), []);
+    for text in [
+        "use crate::modules::game_engine::gameplay::Actors;",
+        "use super::super::core::GameCore;",
+        "use crate::modules::game_engine::GameEngine;",
+        "use crate::modules::lua::LuaControl;",
+    ] {
+        let from = "modules::game_engine::area::module";
+        assert_eq!(found(from, text).len(), 1, "{text}");
+    }
+    let text = "use crate::infra::bus::Bus;";
+    assert_eq!(
+        found("modules::game_engine::components::query", text).len(),
+        1
+    );
+    let text = "use crate::modules::game_engine::core::GameCore;";
+    assert_eq!(found("modules::game_engine", text), []);
+    assert_eq!(found("modules::game_engine::tests", text), []);
+}
+
+#[test]
 fn libraries_infra_and_build_name_only_themselves() {
     assert_eq!(
         found(

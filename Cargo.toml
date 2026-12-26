@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bones-engine", "crates/bones-engine/bones-engine-kernel-infra", "crates/bones-engine/bones-engine-module-game-engine", "crates/bones-engine/bones-engine-module-game-engine/ui", "crates/bones-engine/bones-engine-module-game-engine/input", "crates/bones-engine/bones-engine-module-game-engine/effects", "crates/bones-engine/bones-engine-module-game-engine/gameplay", "crates/bones-engine/bones-engine-module-game-engine/area", "crates/bones-engine/bones-engine-module-game-engine/states", "crates/bones-engine/bones-engine-module-game-engine/inspector", "crates/bones-engine/bones-engine-module-game-engine/core", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-lib-deployment", "crates/bones-engine-lib-ai", "apps/bones-engine-develop", "crates/bones-engine-messages", "xtask"]
+members = ["crates/bones-engine", "crates/bones-engine/bones-engine-kernel-infra", "crates/bones-engine/bones-engine-module-game-engine/gameplay", "crates/bones-engine/bones-engine-module-game-engine/area", "crates/bones-engine/bones-engine-module-game-engine/inspector", "crates/bones-engine/bones-engine-module-game-engine/core", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-lib-deployment", "crates/bones-engine-lib-ai", "apps/bones-engine-develop", "crates/bones-engine-messages", "xtask"]
 
 # The engine version line: every member below moves together, and one number
 # is what an embedder pins. The ABI line -- crates/bones-engine-messages -- is
@@ -41,15 +41,10 @@ repository = "https://github.com/an-dr/bones"
 bones-engine-game-area = { path = "crates/bones-engine/bones-engine-module-game-engine/area", version = "=7.0.0-pre.1" }
 bones-engine-game-components = { path = "crates/bones-engine/bones-engine-module-game-engine/components", version = "=7.0.0-pre.1" }
 bones-engine-game-core = { path = "crates/bones-engine/bones-engine-module-game-engine/core", version = "=7.0.0-pre.1" }
-bones-engine-game-effects = { path = "crates/bones-engine/bones-engine-module-game-engine/effects", version = "=7.0.0-pre.1" }
 bones-engine-game-gameplay = { path = "crates/bones-engine/bones-engine-module-game-engine/gameplay", version = "=7.0.0-pre.1" }
-bones-engine-game-input = { path = "crates/bones-engine/bones-engine-module-game-engine/input", version = "=7.0.0-pre.1" }
 bones-engine-game-inspector = { path = "crates/bones-engine/bones-engine-module-game-engine/inspector", version = "=7.0.0-pre.1" }
-bones-engine-game-states = { path = "crates/bones-engine/bones-engine-module-game-engine/states", version = "=7.0.0-pre.1" }
-bones-engine-game-ui = { path = "crates/bones-engine/bones-engine-module-game-engine/ui", version = "=7.0.0-pre.1" }
 bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.1", default-features = false }
 bones-engine-kernel-infra = { path = "crates/bones-engine/bones-engine-kernel-infra", version = "=7.0.0-pre.1", default-features = false }
-bones-engine-module-game-engine = { path = "crates/bones-engine/bones-engine-module-game-engine", version = "=7.0.0-pre.1" }
 
 # The libraries that work without the engine, each on its own version line
 # (ADR-067).
