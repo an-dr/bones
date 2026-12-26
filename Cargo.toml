@@ -2,10 +2,6 @@
 resolver = "2"
 members = ["crates/bones-engine", "examples/embedding/extension-host", "examples/guide/app", "crates/bones-engine-lib-deployment", "crates/bones-engine-lib-ai", "apps/bones-engine-develop", "crates/bones-engine-messages", "xtask"]
 
-# The engine version line: every member below moves together, and one number
-# is what an embedder pins. The ABI line -- crates/bones-engine-messages -- is
-# deliberately not inherited from here, because it moves only when the guest
-# contract changes.
 # SDL3 is compiled from source by sdl3-sys's build script, which asks cmake for
 # a build type derived from these two values. Left at the dev defaults it picks
 # `Debug`, and on Windows that means SDL links the debug CRT (`/MDd`) while
@@ -25,6 +21,8 @@ debug = false
 opt-level = 2
 debug = false
 
+# The version here is the engine line, which `bones-engine` and the unpublished
+# members inherit. The other four published crates set their own (ADR-067).
 [workspace.package]
 version = "7.0.0-pre.1"
 edition = "2021"
@@ -34,9 +32,9 @@ repository = "https://github.com/an-dr/bones"
 # The crates of this repository, each with the version crates.io needs. A crate
 # names the ones it uses with `workspace = true`.
 #
-# Engine crates pin each other exactly: they are released together, and a mix of
-# two releases is not tested. Change these versions with the engine version
-# above; cargo refuses to build when one is missed.
+# A pre-release is pinned exactly, because the next one may change anything; a
+# release takes any compatible version. Change a version here with the crate's
+# own; cargo refuses to build when one is missed.
 [workspace.dependencies]
 bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.1", default-features = false }
 
@@ -45,6 +43,5 @@ bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.1", default
 bones-engine-lib-ai = { path = "crates/bones-engine-lib-ai", version = "=1.0.0-pre.1" }
 bones-engine-lib-deployment = { path = "crates/bones-engine-lib-deployment", version = "=1.0.0-pre.1" }
 
-# The ABI line moves on its own (ADR-029). A pre-release is pinned exactly; a
-# release accepts any compatible ABI version.
+# The ABI line moves on its own (ADR-029), only with the guest contract.
 bones-engine-messages = { path = "crates/bones-engine-messages", version = "=3.1.0-pre.2" }

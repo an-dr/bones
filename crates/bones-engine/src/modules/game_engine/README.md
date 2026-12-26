@@ -8,8 +8,8 @@ The game engine as one composition: the 2D simulation, the state stack, input ac
 
 `GameEngine` is a builder that collects the parts; the kernel registers them as modules in this order: `game-core`, `states`, `actions`, `effects`, `gameplay`, `area`, `inspector`, `game-ui`. Each part keeps its own bus endpoint, so an application may still register one alone with `.module(...)`.
 
-| Part                               | Covers                                                    | Kernel feature         | User guide                                                     |
-| ---------------------------------- | --------------------------------------------------------- | ---------------------- | -------------------------------------------------------------- |
+| Part                               | Covers                                                    | Kernel feature         | User guide                                                           |
+| ---------------------------------- | --------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------- |
 | [core](core/README.md)             | entities, physics, collision, tilemaps, camera            | `game-core`            | [Game core](../../../../../docs/user-guide/game-engine/game-core.md) |
 | [components](components/README.md) | named component storage and its query service (a library) | —                      | [Game core](../../../../../docs/user-guide/game-engine/game-core.md) |
 | [states](states/README.md)         | the state stack and what each state pauses                | `game-states`          | [States](../../../../../docs/user-guide/game-engine/states.md)       |

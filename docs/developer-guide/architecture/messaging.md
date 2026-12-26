@@ -19,12 +19,12 @@ Topics are hierarchical and their prefixes divide by ownership: `input/*`, `wind
 
 Four guarantees, and each one exists because its absence would force every extension to defend itself.
 
-| Guarantee | Meaning |
-| --- | --- |
-| **Ordering** | Per sender, per topic, messages arrive in the order sent. Nothing is promised across senders or topics ([ADR-009](../adr/ADR-009-delivery-semantics.md)). |
-| **Delivery** | At most once. A message is dropped only toward a part that is not running. |
-| **Serialization** | One part never has two handlers running at once, so no extension needs internal locking. |
-| **Isolation** | A handler that overruns its time or message allowance is faulted, not waited for ([ADR-007](../adr/ADR-007-watchdog-quarantine.md)). |
+| Guarantee         | Meaning                                                                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ordering**      | Per sender, per topic, messages arrive in the order sent. Nothing is promised across senders or topics ([ADR-009](../adr/ADR-009-delivery-semantics.md)). |
+| **Delivery**      | At most once. A message is dropped only toward a part that is not running.                                                                                |
+| **Serialization** | One part never has two handlers running at once, so no extension needs internal locking.                                                                  |
+| **Isolation**     | A handler that overruns its time or message allowance is faulted, not waited for ([ADR-007](../adr/ADR-007-watchdog-quarantine.md)).                      |
 
 The last one is the load-bearing promise: an extension is untrusted code in the frame path, and the engine must survive it being slow, stuck, or malicious. Budgets are per frame and cumulative counters record what was dropped, so a quarantine is diagnosable rather than mysterious.
 

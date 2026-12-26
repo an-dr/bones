@@ -164,12 +164,12 @@ Extensions are for behaviour you want to change without rebuilding, to let other
 
 bones has two public surfaces and versions them separately:
 
-| Line       | Tags             | Covers                                                                          |
-| ---------- | ---------------- | ------------------------------------------------------------------------------- |
-| **engine** | `v<version>`     | `bones-engine` and the tools: what your application links                       |
+| Line       | Tags             | Covers                                                                                 |
+| ---------- | ---------------- | -------------------------------------------------------------------------------------- |
+| **engine** | `v<version>`     | `bones-engine`: what your application links                                            |
 | **ABI**    | `abi-v<version>` | `bones-engine-messages` and the extension contract: what an extension is built against |
 
-An engine upgrade does not break your extensions unless the ABI line moved too.
+An engine upgrade does not break your extensions unless the ABI line moved too. `bones-develop` and the two libraries, [deployment](../../crates/bones-engine-lib-deployment/README.md) and [AI setup](../../crates/bones-engine-lib-ai/README.md), have versions of their own, which you rarely need to know.
 
 ## Where next
 

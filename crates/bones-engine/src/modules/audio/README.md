@@ -12,4 +12,4 @@ Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018
 - **Ducking.** The music drops while anything plays on the `voice` bus (`audio/play-on`), or for as long as `audio/duck` asks.
 - **Pause.** `audio/pause` holds sound effects and voices where they are; music plays on.
 
-Compiled in by default, registered only when the composition asks for it: not every deployment target has a working audio device. Implementation notes are in the source doc comments — the linear-amplitude to decibel conversion has its own module.
+Compiled in with the `audio` feature, registered only when the composition asks for it: not every deployment target has a working audio device. Implementation notes are in the source doc comments — the linear-amplitude to decibel conversion has its own module.

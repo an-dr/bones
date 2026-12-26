@@ -1,6 +1,6 @@
 # ADR-068: Deployment is a library
 
-Supersedes [ADR-054](ADR-054-installation-is-one-optional-module.md).
+Supersedes [ADR-054](ADR-054-installation-is-one-optional-module.md), and in [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) the `bones-execs` crate and its one package for both executables. That every application owns its executables stands.
 
 ## Problem
 

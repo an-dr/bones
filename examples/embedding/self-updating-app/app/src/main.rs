@@ -187,7 +187,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
 }
 
 /// What a real application's `--install` does: place the files and register
-/// the launcher through the one installation module (ADR-054).
+/// the launcher through the one installation module (ADR-068).
 fn install() -> Result<String, String> {
     let fresh = install_module().install()?;
     let (integration, locations) = registration()?;

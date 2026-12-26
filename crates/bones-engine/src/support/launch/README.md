@@ -6,21 +6,21 @@ A plain library with no bus, reached through `bones-engine`'s `launch` feature a
 
 ## API
 
-| Item | Does |
-| --- | --- |
-| `resolve(program)` | Finds a program as a shell would, without starting it: `~` expanded, an explicit path taken as given, a bare name searched on `PATH`, and on Windows every `PATHEXT` extension tried, so `code` finds `code.cmd`. Use it to tell whether a tool is installed |
-| `launch(&Program)` | Resolves and starts the program detached, in `Program::cwd`, with `Program::env` added to the inherited environment. `Launched::NotFound { searched }` when nothing resolves; `Err` when it was found and could not start |
-| `open_terminal(dir, run)` | Opens a terminal in `dir`. With `run`, the terminal runs that command and stays open afterwards |
+| Item                      | Does                                                                                                                                                                                                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resolve(program)`        | Finds a program as a shell would, without starting it: `~` expanded, an explicit path taken as given, a bare name searched on `PATH`, and on Windows every `PATHEXT` extension tried, so `code` finds `code.cmd`. Use it to tell whether a tool is installed |
+| `launch(&Program)`        | Resolves and starts the program detached, in `Program::cwd`, with `Program::env` added to the inherited environment. `Launched::NotFound { searched }` when nothing resolves; `Err` when it was found and could not start                                    |
+| `open_terminal(dir, run)` | Opens a terminal in `dir`. With `run`, the terminal runs that command and stays open afterwards                                                                                                                                                              |
 
 A started program gets no standard streams, its own process group on Unix, and a background thread that reaps it, so closing the application never closes what it started and a finished child never lingers.
 
 ## Platforms
 
-| Platform | `.cmd` / `.bat` | Terminal |
-| --- | --- | --- |
-| Windows | Run through `cmd /C`, the only way Windows runs them, with the interpreter's console window hidden (`CREATE_NO_WINDOW`) | Windows Terminal (`wt -d <dir>`) when installed, otherwise `cmd` through `start` |
-| Linux | — | `$TERMINAL`, then what `x-terminal-emulator` resolves to, then the first installed of: cosmic-term, gnome-terminal, ptyxis, konsole, kitty, alacritty, wezterm, foot, xfce4-terminal, xterm. With none installed, the error lists them all |
-| macOS | — | Terminal.app, through `open -a Terminal`, or AppleScript when running a command |
+| Platform | `.cmd` / `.bat`                                                                                                         | Terminal                                                                                                                                                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Windows  | Run through `cmd /C`, the only way Windows runs them, with the interpreter's console window hidden (`CREATE_NO_WINDOW`) | Windows Terminal (`wt -d <dir>`) when installed, otherwise `cmd` through `start`                                                                                                                                                           |
+| Linux    | —                                                                                                                       | `$TERMINAL`, then what `x-terminal-emulator` resolves to, then the first installed of: cosmic-term, gnome-terminal, ptyxis, konsole, kitty, alacritty, wezterm, foot, xfce4-terminal, xterm. With none installed, the error lists them all |
+| macOS    | —                                                                                                                       | Terminal.app, through `open -a Terminal`, or AppleScript when running a command                                                                                                                                                            |
 
 The console window applies to the shim's interpreter only. A program resolved to an `.exe` starts as itself: a GUI program opens no console, and a console program gets the console Windows gives it.
 

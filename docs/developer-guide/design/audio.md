@@ -37,7 +37,7 @@ That is the same stance the platform layer takes toward a gamepad that fails to 
 
 ## Optional twice over
 
-Audio is compiled in by default but registered only when the composition asks for it, because not every deployment target has a working audio device — a CI runner and many containers do not ([architecture/overview.md](../architecture/overview.md)). A build that never registers it carries the code and pays nothing at runtime.
+Audio is compiled in only with the `audio` feature, and registered only when the composition asks for it, because not every deployment target has a working audio device — a CI runner and many containers do not ([architecture/overview.md](../architecture/overview.md)). A build that never registers it carries the code and pays nothing at runtime.
 
 ## Where the detail lives
 

@@ -26,15 +26,15 @@ Turns what a guest requests into what it may do ([ADR-050](../../../../../docs/d
 
 ## API
 
-| Item | Does |
-| --- | --- |
-| `Capability::new(id, label, patterns)` | One power the application guards |
-| `Manifest::read(dir)` | Reads a guest's `manifest.toml`: description, requests, settings |
-| `Consent::open(path, capabilities)` | Opens the stored answers |
-| `Consent::status(guest, manifest)` | `Answered { granted }` for the manifest's current request, or `Pending` |
-| `Consent::answer(guest, manifest, granted)` | Records the user's answer; only requested ids can be granted |
-| `Setting::accept(value)` | Checks and normalises a value the user entered |
-| `Consent::deny_list(guest, manifest)` | The patterns the guest may not reach |
-| `values(settings, stored)`, `nest(values)` | Setting values for the guest |
+| Item                                        | Does                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `Capability::new(id, label, patterns)`      | One power the application guards                                        |
+| `Manifest::read(dir)`                       | Reads a guest's `manifest.toml`: description, requests, settings        |
+| `Consent::open(path, capabilities)`         | Opens the stored answers                                                |
+| `Consent::status(guest, manifest)`          | `Answered { granted }` for the manifest's current request, or `Pending` |
+| `Consent::answer(guest, manifest, granted)` | Records the user's answer; only requested ids can be granted            |
+| `Setting::accept(value)`                    | Checks and normalises a value the user entered                          |
+| `Consent::deny_list(guest, manifest)`       | The patterns the guest may not reach                                    |
+| `values(settings, stored)`, `nest(values)`  | Setting values for the guest                                            |
 
 Run the tests with `cargo test -p bones-engine --features consent --lib consent`.

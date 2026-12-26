@@ -27,7 +27,7 @@ Structured logging for the engine core. Every component logs through an injected
 
 ## platform
 
-The only module touching the OS (design/platform.md), behind the `platform` feature. Owns one SDL window and turns everything it observes into bus messages, so nothing above it needs an OS API.
+The only module touching the OS (design/platform.md), behind the `presentation` feature. Owns one SDL window and turns everything it observes into bus messages, so nothing above it needs an OS API.
 
 - `Platform::new(title, w, h)` — opens one resizable SDL window.
 - `Platform::poll_events(&bus, sender)` — publishes one envelope per pending event onto `input/*`: keyboard, mouse, and gamepad. Payloads are the typed [`bones-engine-messages`](../../../bones-engine-messages/README.md) `input` codecs. Only enqueues — the caller dispatches.
@@ -39,7 +39,7 @@ Builds SDL3 from source (`build-from-source-static`), so no system SDL install i
 
 ## presentation contracts
 
-Behind the `presentation` feature: `draw_target`, the service a drawing surface offers to whatever draws on it, and `ui_port`, the service and frame types of the ui. Only the renderer, the ui, and the kernel's `presentation` feature enable it, so a module that draws nothing does not compile them.
+Behind the `presentation` feature: `draw_target`, the service a drawing surface offers to whatever draws on it, and `ui_port`, the service and frame types of the ui.
 
 ## persistence and files
 

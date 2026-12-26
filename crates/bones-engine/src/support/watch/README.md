@@ -12,12 +12,12 @@ let id = watcher.watch(Path::new("/repo"), true)?;
 watcher.unwatch(id);
 ```
 
-| Item | Does |
-| --- | --- |
-| `Watcher::new(quiet, sink)` | Starts the debounce thread. `sink` is called on it once per settled burst per watch |
-| `watch(path, recursive)` | Watches a folder and returns the `WatchId` its changes arrive under |
-| `unwatch(id)` | Stops one watch; a change still settling for it is dropped |
-| `Change` | `paths`: every path that changed during the burst, once each, in the order first seen. `kinds`: every `ChangeKind` seen, once each — a set, not parallel to `paths` |
+| Item                        | Does                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Watcher::new(quiet, sink)` | Starts the debounce thread. `sink` is called on it once per settled burst per watch                                                                                 |
+| `watch(path, recursive)`    | Watches a folder and returns the `WatchId` its changes arrive under                                                                                                 |
+| `unwatch(id)`               | Stops one watch; a change still settling for it is dropped                                                                                                          |
+| `Change`                    | `paths`: every path that changed during the burst, once each, in the order first seen. `kinds`: every `ChangeKind` seen, once each — a set, not parallel to `paths` |
 
 Dropping the `Watcher` stops every watch and joins its thread; nothing is delivered after.
 

@@ -20,12 +20,12 @@ Run `dist/extension-host(.exe)` and watch the log: `init`, then a `tick dt=...` 
 
 An extension is a WASM component implementing the `extension` world. The engine calls you; you never own a thread or a loop.
 
-| Export | Called | Use it for |
-| --- | --- | --- |
-| `init` | Once, at load | Subscribing to topics, restoring saved state |
-| `on-tick(dt)` | Every frame, **only if** you subscribed to `core/tick` | Simulation, immediate-mode UI |
+| Export                               | Called                                                        | Use it for                                         |
+| ------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
+| `init`                               | Once, at load                                                 | Subscribing to topics, restoring saved state       |
+| `on-tick(dt)`                        | Every frame, **only if** you subscribed to `core/tick`        | Simulation, immediate-mode UI                      |
 | `on-message(topic, sender, payload)` | On every delivery you subscribed to, and on every direct send | Reacting to input, other extensions, engine events |
-| `shutdown` | Once, before unload | Cleanup, persisting state |
+| `shutdown`                           | Once, before unload                                           | Cleanup, persisting state                          |
 
 An extension that subscribes to nothing and skips `core/tick` costs nothing per frame. Subscribe to `core/tick` only if you actually need a frame pulse.
 

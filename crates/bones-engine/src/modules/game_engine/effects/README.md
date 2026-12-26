@@ -6,7 +6,7 @@ Screen fades, particle bursts, and named effects, drawn above the scene and belo
 
 ## Working on it
 
-- `src/builtin.rs` holds the fade and particles; `src/effect.rs` is the `Effect` contract native games implement ([ADR-061](../../../../../../docs/developer-guide/adr/ADR-061-game-engine-extension-contracts.md)); `src/script.rs` calls an effect a Lua guest implements; `src/module.rs` is the bus side.
+- `builtin.rs` holds the fade and particles; `effect.rs` is the `Effect` contract native games implement ([ADR-061](../../../../../../docs/developer-guide/adr/ADR-061-game-engine-extension-contracts.md)); `script.rs` calls an effect a Lua guest implements; `module.rs` is the bus side.
 - Camera shake is game-core's `EntityOp::ShakeCamera`, because game-core owns the camera.
 - `EffectsState` is the same logic as a plain type — `fade`, `burst`, `tick`, and `rects` — and tests use it directly.
 

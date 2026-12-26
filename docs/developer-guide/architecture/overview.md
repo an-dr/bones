@@ -6,13 +6,13 @@ bones is a small native core that owns the machine — window, tray, input, audi
 
 Everything in a running engine is one of three things, and the difference is about trust and lifetime rather than about what a part does.
 
-| | Kernel infrastructure | Native module | Extension |
-| --- | --- | --- | --- |
-| Always present | yes | no | no |
-| Written in | Rust, compiled in | Rust, compiled in | any language, loaded as `.wasm` |
-| Trusted | yes | yes | no |
-| Hot-reloadable | no | no | yes |
-| Reaches the OS | yes | yes | never |
+|                | Kernel infrastructure | Native module     | Extension                       |
+| -------------- | --------------------- | ----------------- | ------------------------------- |
+| Always present | yes                   | no                | no                              |
+| Written in     | Rust, compiled in     | Rust, compiled in | any language, loaded as `.wasm` |
+| Trusted        | yes                   | yes               | no                              |
+| Hot-reloadable | no                    | no                | yes                             |
+| Reaches the OS | yes                   | yes               | never                           |
 
 The **kernel infrastructure** is what cannot be removed: the bus, the platform layer, logging, persistence, and the frame loop. It names no module and runs with none registered — that is what makes a headless build possible ([ADR-011](../adr/ADR-011-native-core-modules.md), [ADR-014](../adr/ADR-014-headless-runner-skeleton.md)).
 
@@ -64,7 +64,7 @@ graph TD
 
 ## The shipped modules
 
-Sixteen modules ship first-party. Eight of them form the **game engine**, one crate that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-059](../adr/ADR-059-the-game-engine-is-one-composed-module.md)). An embedder may replace any module or add their own.
+Sixteen modules ship first-party. Eight of them form the **game engine**, one module that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-059](../adr/ADR-059-the-game-engine-is-one-composed-module.md)). An embedder may replace any module or add their own.
 
 - **renderer** — owns all drawing. Extensions never draw; they publish batches of draw commands and the renderer executes them against the window ([ADR-002](../adr/ADR-002-engine-owned-rendering.md)).
 - **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-005](../adr/ADR-005-egui-ui-layer.md), [ADR-048](../adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).
@@ -80,24 +80,24 @@ Sixteen modules ship first-party. Eight of them form the **game engine**, one cr
 - **inspector** — what an entity of a running game carries and what drives it, over direct sends and an on-screen overlay ([ADR-064](../adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](../adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
-- **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-054](../adr/ADR-054-installation-is-one-optional-module.md)).
+- **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-068](../adr/ADR-068-deployment-is-a-library.md)).
 - **devtools** — an opt-in, loopback-only channel that drives the real application from a test or an agent: post a page message, read back the bus.
 
 Two modules also offer capabilities for code before or without a running kernel: the single-instance claim in `main`, and installation or registration commands. Kernel libraries provide program launching, folder watching, and consent without a bus module. The launcher selects and starts an installed version without linking the kernel ([structure.md](structure.md#kernel-libraries)).
 
 Two levels of optional apply, and they are independent. A module is **compiled in** by a Cargo feature, then **registered** by the product application's composition root. WASM, Lua, web, OS, game-ui, input actions, effects, gameplay, area, states, inspector, instance, install, and devtools are feature gated. A module compiled in but never registered costs nothing at runtime.
 
-Implementation detail for each module lives in its crate README; the module system itself is in [design/modules.md](../design/modules.md).
+Implementation detail for each module lives in its README; the module system itself is in [design/modules.md](../design/modules.md).
 
 ## Three ways to present
 
 [ADR-002](../adr/ADR-002-engine-owned-rendering.md)'s principle — the engine presents, extensions send commands — is offered at three levels. They coexist in one window, and an extension picks per need rather than once: a game on `gfx/*` may put its settings dialog on `ui/*`.
 
-| Level | Backend | Suits |
-| --- | --- | --- |
-| `gfx/*` | SDL renderer | games, custom drawing |
-| `ui/*` | egui widgets | application screens, tools, inspectors, settings |
-| `web/*` | wry webview | rich or web-technology UI |
+| Level   | Backend      | Suits                                            |
+| ------- | ------------ | ------------------------------------------------ |
+| `gfx/*` | SDL renderer | games, custom drawing                            |
+| `ui/*`  | egui widgets | application screens, tools, inspectors, settings |
+| `web/*` | wry webview  | rich or web-technology UI                        |
 
 None of them leaks toolkit types across the sandbox boundary. An extension names shapes, widgets, or JSON — never an egui or SDL object. That is what lets the backend behind a level change without touching a single extension. Routing between the levels, and how input finds the right one, is in [design/presentation.md](../design/presentation.md).
 
@@ -105,10 +105,10 @@ None of them leaks toolkit types across the sandbox boundary. An extension names
 
 bones is consumed two ways, and they version independently because their audiences are different ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-| Surface | Is | Pinned by | Moves when |
-| --- | --- | --- | --- |
-| **engine** | the Rust API of `bones-engine` | an embedder | the library surface changes |
-| **ABI** | `bones:extension` plus the wire format | an extension author, in any language | the guest contract changes |
+| Surface    | Is                                     | Pinned by                            | Moves when                  |
+| ---------- | -------------------------------------- | ------------------------------------ | --------------------------- |
+| **engine** | the Rust API of `bones-engine`         | an embedder                          | the library surface changes |
+| **ABI**    | `bones:extension` plus the wire format | an extension author, in any language | the guest contract changes  |
 
 The split exists because a `.wasm` file outlives the engine build that loaded it and need not be written in Rust. One number cannot promise both audiences: a renderer fix must not invalidate every extension, and a contract break must stay visible even when no Rust API moved.
 

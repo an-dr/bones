@@ -4,11 +4,11 @@ Detailed design of the three presentation backends and input routing. Decisions:
 
 ## The three backends
 
-| Topic prefix | Backend | Extension sends | Extension receives |
-| --- | --- | --- | --- |
-| `gfx/*` | SDL renderer | draw-command batches | (input via `input/*`) |
-| `ui/*` | egui widget layer | widget specs (per frame) | interaction events |
-| `web/*` | wry web panels | panel lifecycle + JSON | JSON from its frontend |
+| Topic prefix | Backend           | Extension sends          | Extension receives     |
+| ------------ | ----------------- | ------------------------ | ---------------------- |
+| `gfx/*`      | SDL renderer      | draw-command batches     | (input via `input/*`)  |
+| `ui/*`       | egui widget layer | widget specs (per frame) | interaction events     |
+| `web/*`      | wry web panels    | panel lifecycle + JSON   | JSON from its frontend |
 
 One extension may use several backends at once (e.g. a game on `gfx/*` with a settings dialog on `ui/*`).
 
@@ -48,7 +48,7 @@ RGBA primitive colors use alpha blending over the scene below them, including sc
 - An `Html` panel is served over a custom protocol rather than set as a document string, so the page loads at a real origin and can use storage and anything else subject to a same-origin check. A `Url` panel navigates as given.
 - No panel loads while the frame thread is busy. Measured on Windows, a page waits for that thread whatever serves it — a custom protocol, a `data:` URL, or a loopback HTTP server alike — so a long step on the frame thread, such as loading a large extension, leaves a newly opened panel blank until it ends ([roadmap](../roadmap.md#panels-that-paint-while-the-frame-thread-is-busy)).
 
-The webview itself sits behind a backend interface, and the protocol half — panel ownership, command decoding, lifecycle events, closing a faulted owner's panels — does not depend on it. That is what lets this crate and a headless consumer build without webview system libraries at all, and what makes the wry implementation replaceable rather than assumed.
+The webview itself sits behind a backend interface, and the protocol half — panel ownership, command decoding, lifecycle events, closing a faulted owner's panels — does not depend on it. That is what lets its tests run without a webview, and what makes the wry implementation replaceable rather than assumed. An application without web panels leaves the `web` feature off and needs no webview system libraries.
 
 ## GTK platforms
 

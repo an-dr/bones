@@ -20,11 +20,11 @@ The cost is that you own the composition root and the update burden: your `Cargo
 
 Three crates, because that is what the pattern actually requires:
 
-| Crate | Target | Role |
-| --- | --- | --- |
-| [messages](messages/src/lib.rs) | both | The vocabulary: topics and payloads bones does not define |
-| [engine](engine/src/main.rs) | native | The binary — the bones stack plus one module |
-| [extension](extension/src/lib.rs) | `wasm32-wasip2` | A guest that speaks that vocabulary |
+| Crate                             | Target          | Role                                                      |
+| --------------------------------- | --------------- | --------------------------------------------------------- |
+| [messages](messages/src/lib.rs)   | both            | The vocabulary: topics and payloads bones does not define |
+| [engine](engine/src/main.rs)      | native          | The binary — the bones stack plus one module              |
+| [extension](extension/src/lib.rs) | `wasm32-wasip2` | A guest that speaks that vocabulary                       |
 
 The native module answers questions a sandboxed extension cannot answer for itself — hostname, working directory, an environment variable — using `std` alone. That is the smallest honest illustration of why anyone embeds: not that the capability is hard, but that the sandbox correctly refuses it.
 

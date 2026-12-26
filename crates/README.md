@@ -63,29 +63,9 @@ Plain Rust for an application's native code, with no bus module:
 | [watch](bones-engine/src/support/watch/README.md)     | Watch folders and report debounced changes; the `watch` feature                                         |
 | [consent](bones-engine/src/support/consent/README.md) | Capabilities a guest requests and the user grants, and settings a guest declares; the `consent` feature |
 
-## Deployment
-
-[bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) is how an application installs and updates itself: the launcher runtime and version folders by default, and placement, updates, rollback, and desktop registration behind its `install` feature (ADR-068). It links no kernel crate; the `install` module puts it on the bus.
-
-## AI setup
-
-[bones-ai](bones-engine-lib-ai/README.md) places a product's skills in the user's AI coding tools or in one folder, keeps the copies current, and removes them (ADR-065). It is a library and the `bones-ai` command, and links no kernel crate; the `ai` module puts it on the bus.
-
 ## Application executables
 
 `bones-develop new` generates editable source for a product's app and its launcher. The app composes `bones-engine`; the launcher links `bones-engine-lib-deployment`, never the kernel. `bones-engine`'s [`build` feature](bones-engine/src/build/README.md) builds the two and returns the artifacts Cargo reports. The extension host in [examples/embedding/extension-host](../examples/embedding/extension-host/README.md) is the composition the extension examples run on; it is not distributed.
-
-## Developer tools
-
-[bones-develop](../apps/bones-engine-develop/README.md), in `apps/` as the one binary bones ships, is the tool a user installs: it creates and upgrades product projects, builds an app and launcher, runs the hot-reload loop, and serves the devtools channel to an AI agent over MCP. It depends on `bones-engine-messages` and on `bones-engine`'s `build` feature, and starts no kernel. Using it is in the [manual](../docs/user-guide/tools/bones-develop.md).
-
-## Building an extension
-
-`bones-engine`'s [`build` feature](bones-engine/src/build/README.md) builds extension crates for `wasm32-wasip2` and app/launcher pairs, finding artifacts in Cargo's output. `cargo xtask`, `bones-develop`, and the `test` feature share its build mechanics (ADR-043, ADR-055).
-
-## Testing an extension
-
-`bones-engine`'s [`test` feature](bones-engine/src/test/README.md) runs one built extension on a headless kernel for a product's own tests: it sends input, steps frames at a fixed rate, and returns what the extension published, including its draw commands as text.
 
 ## The shared contract
 

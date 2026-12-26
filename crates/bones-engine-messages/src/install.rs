@@ -1,5 +1,5 @@
 //! `install/*`: the application's installation on this machine, on a page's
-//! or guest's behalf (ADR-054): placing it, keeping it updated, and
+//! or guest's behalf (ADR-068): placing it, keeping it updated, and
 //! registering it with the desktop.
 //!
 //! What is installed, from where releases come, and under which names it is

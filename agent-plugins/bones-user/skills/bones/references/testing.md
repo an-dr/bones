@@ -109,7 +109,7 @@ A product keeps its extension (a `cdylib` built for `wasm32-wasip2`) and its tes
 
 ```toml
 [dev-dependencies]
-bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0", default-features = false, features = ["test"] }
+bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0-pre.1", default-features = false, features = ["test"] }
 ```
 
 ```rust
@@ -152,7 +152,7 @@ Draw commands say what an extension asked for. Pixels say what the player sees: 
 
 ```toml
 [dev-dependencies]
-bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0", default-features = false, features = ["test-render"] }
+bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0-pre.1", default-features = false, features = ["test-render"] }
 ```
 
 ```rust
@@ -174,7 +174,6 @@ shot.save("docs/README/title-screen.png").unwrap();
 
 - Headless means no renderer, `ui`, `web`, or `audio` module, and `App::rendered` adds only the renderer. An extension that sends to one of their endpoints gets `unknown-endpoint`. An extension that publishes to one of their topics is still recorded.
 - `step` drives `BuiltKernel::step` with a fixed `dt`, not wall-clock time. A hung call still trips the watchdog's wall-clock time budget.
-- On the engine version line, consumed by git tag like `bones-engine`.
 
 
 # docs/user-guide/tools/devtools.md
