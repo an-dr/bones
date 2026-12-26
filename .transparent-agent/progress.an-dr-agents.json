@@ -21,8 +21,8 @@
         ],
         "outOfScope": "Updating bones-develop to emit crates.io dependencies, adding the packaged-project CI job, writing the distribution ADR, portable bones-ai/npm, and final 7.0.0/3.1.0 release."
       },
-      "currentIncrementId": "c546c890b8b64f9e8d6042048a6603ab",
-      "commitBaseline": "651593298b5d94ecd0fd20da05003444a52cd3e5",
+      "currentIncrementId": "8502886ed350431f8eb01bd185e2f7ed",
+      "commitBaseline": "5796b3653daf58db83b1ffcc72586df3c3739ebb",
       "increments": [
         {
           "id": "35af96efc2e5484594632d45eeaba953",
@@ -34,14 +34,14 @@
         {
           "id": "c546c890b8b64f9e8d6042048a6603ab",
           "number": 2,
-          "status": "verified",
+          "status": "completed",
           "scope": "kernel",
           "description": "Set bones-engine default features to presentation only, add game umbrella feature, and update callers and docs"
         },
         {
           "id": "8502886ed350431f8eb01bd185e2f7ed",
           "number": 3,
-          "status": "planned",
+          "status": "verified",
           "scope": "release",
           "description": "Bump versions to 7.0.0-pre.1 and 3.1.0-pre.1, update CHANGELOG.md, and verify test and check-packages"
         },
@@ -308,6 +308,26 @@
           "at": "2026-12-26T15:11:25.8993960Z",
           "action": "add-note",
           "detail": "Notebook #2 (result)."
+        },
+        {
+          "at": "2026-12-26T15:11:30.5815740Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-26T15:11:31.8663150Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-26T15:22:55.1362530Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-26T15:22:56.9450980Z",
+          "action": "add-note",
+          "detail": "Notebook #3 (result)."
         }
       ],
       "handoff": {
@@ -328,6 +348,12 @@
           "at": "2026-12-26T15:11:25.8993960Z",
           "kind": "result",
           "text": "Increment 2 verified: bones-engine builds with --no-default-features, default (presentation), and --features game; --workspace --tests and xtask (42 tests) pass."
+        },
+        {
+          "number": 3,
+          "at": "2026-12-26T15:22:56.9443160Z",
+          "kind": "result",
+          "text": "Increment 3 verified: cargo xtask check-packages passed for all 36 crates at 7.0.0-pre.1 and 3.1.0-pre.1 (default, all-features, wasm32-wasip2 guest, and 27 unpacked bones-engine-wit tests)."
         }
       ],
       "plan": [
@@ -347,12 +373,12 @@
         {
           "name": "kernel: Set bones-engine default features to presentation only, add game umbrella feature, and update callers and docs",
           "incrementId": "c546c890b8b64f9e8d6042048a6603ab",
-          "state": "current"
+          "state": "done"
         },
         {
           "name": "release: Bump versions to 7.0.0-pre.1 and 3.1.0-pre.1, update CHANGELOG.md, and verify test and check-packages",
           "incrementId": "8502886ed350431f8eb01bd185e2f7ed",
-          "state": "next"
+          "state": "current"
         },
         {
           "name": "release: Tag abi-v3.1.0-pre.1 and publish the 36 crates to crates.io in dependency order",
@@ -363,7 +389,7 @@
       "presented": false,
       "finishedAt": null,
       "createdAt": "2026-12-26T14:08:35.4775190Z",
-      "updatedAt": "2026-12-26T15:11:25.8993960Z"
+      "updatedAt": "2026-12-26T15:22:56.9450980Z"
     }
   },
   "items": [
@@ -401,9 +427,9 @@
     {
       "kind": "progress",
       "label": "Build iterations",
-      "done": 1,
+      "done": 2,
       "total": 4,
-      "text": "kernel"
+      "text": "release"
     },
     {
       "label": "Branch",
@@ -446,6 +472,26 @@
       "text": "result: Increment 2 verified: bones-engine builds with --no-default-features, default (presentation), and --features game; --workspace --tests and xtask (42 tests) pass."
     },
     {
+      "label": "Notebook",
+      "text": "result: Increment 3 verified: cargo xtask check-packages passed for all 36 crates at 7.0.0-pre.1 and 3.1.0-pre.1 (default, all-features, wasm32-wasip2 guest, and 27 unpacked bones-engine-wit tests)."
+    },
+    {
+      "label": "Recent",
+      "text": "15:22 UTC Notebook #3 (result)."
+    },
+    {
+      "label": "Recent",
+      "text": "15:22 UTC Advanced from VERIFY to COMMIT."
+    },
+    {
+      "label": "Recent",
+      "text": "15:11 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:11 UTC Advanced from COMMIT to BUILD."
+    },
+    {
       "label": "Recent",
       "text": "15:11 UTC Notebook #2 (result)."
     },
@@ -460,22 +506,6 @@
     {
       "label": "Recent",
       "text": "15:08 UTC Advanced from COMMIT to BUILD."
-    },
-    {
-      "label": "Recent",
-      "text": "15:08 UTC Notebook #1 (result)."
-    },
-    {
-      "label": "Recent",
-      "text": "15:08 UTC Advanced from VERIFY to COMMIT."
-    },
-    {
-      "label": "Recent",
-      "text": "15:07 UTC Advanced from BUILD to VERIFY."
-    },
-    {
-      "label": "Recent",
-      "text": "15:05 UTC Updated the handoff's files."
     }
   ]
 }
