@@ -10,7 +10,7 @@ pub(crate) mod devtools;
 #[cfg(feature = "install")]
 pub(crate) mod install;
 #[cfg(feature = "lua")]
-pub(crate) use bones_engine_module_lua as lua;
+pub(crate) mod lua;
 #[cfg(feature = "os")]
 pub(crate) mod os;
 #[cfg(feature = "presentation")]
@@ -22,7 +22,7 @@ pub(crate) mod tray;
 #[cfg(feature = "presentation")]
 pub(crate) use bones_engine_module_ui as ui;
 #[cfg(feature = "wasm")]
-pub(crate) use bones_engine_module_wasm as wasm;
+pub(crate) mod wasm;
 #[cfg(feature = "web")]
 pub(crate) use bones_engine_module_web as web;
 #[cfg(feature = "window-manager")]

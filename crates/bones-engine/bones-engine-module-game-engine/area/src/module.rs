@@ -18,23 +18,12 @@ use crate::loader::{Loader, Out, Paths};
 /// The bus endpoint and the sender of everything the module publishes.
 const NAME: &str = "area";
 
-/// Starts and stops area scripts. With the `lua` feature, the Lua host's
+/// Starts and stops area scripts. With `area-scripts`, the Lua host's
 /// `LuaControl` is one: register the host with the areas folder as its
 /// guests folder, so an area's folder is also its script's.
 pub trait Scripts: Send {
     fn start(&self, area: &str);
     fn stop(&self, area: &str);
-}
-
-#[cfg(feature = "lua")]
-impl Scripts for bones_engine_module_lua::LuaControl {
-    fn start(&self, area: &str) {
-        bones_engine_module_lua::LuaControl::start(self, area);
-    }
-
-    fn stop(&self, area: &str) {
-        bones_engine_module_lua::LuaControl::stop(self, area);
-    }
 }
 
 /// The native module. Register it after game-core and gameplay:

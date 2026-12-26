@@ -1,3 +1,5 @@
+#[cfg(feature = "area-scripts")]
+mod area_scripts;
 mod builder;
 mod built_kernel;
 mod register_module;

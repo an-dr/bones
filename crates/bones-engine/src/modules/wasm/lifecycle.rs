@@ -2,7 +2,7 @@
 //! (messaging.md, design/extensions.md), so tooling and other extensions
 //! can observe loads, faults, and reloads.
 
-use bones_engine_kernel_infra::bus::{Bus, Envelope};
+use crate::infra::bus::{Bus, Envelope};
 use bones_engine_messages::lifecycle::LifecycleEvent;
 use bones_engine_messages::{EncodeMessage, Message};
 

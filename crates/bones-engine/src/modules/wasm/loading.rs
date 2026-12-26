@@ -5,15 +5,15 @@
 
 mod shared_host;
 
-use bones_engine_kernel_infra::exit::ExitRequest;
+use crate::infra::exit::ExitRequest;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use crate::host::{DisplayInfo, ExtensionTimeouts, Host};
-use bones_engine_kernel_infra::bus::{BudgetLimits, Bus, Endpoint, EndpointBudget, Registry};
-use bones_engine_kernel_infra::logging::Logger;
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::infra::bus::{BudgetLimits, Bus, Endpoint, EndpointBudget, Registry};
+use crate::infra::logging::Logger;
+use crate::infra::permissions::Permissions;
+use crate::modules::wasm::host::{DisplayInfo, ExtensionTimeouts, Host};
 
 pub use shared_host::SharedHost;
 

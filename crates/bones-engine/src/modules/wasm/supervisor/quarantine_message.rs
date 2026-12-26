@@ -1,4 +1,4 @@
-use bones_engine_kernel_infra::bus::{BudgetLimits, DropCounters};
+use crate::infra::bus::{BudgetLimits, DropCounters};
 
 /// The log line for a quarantine: which extension, why, and how to change
 /// it (design/extensions.md, "Faults and quarantine").

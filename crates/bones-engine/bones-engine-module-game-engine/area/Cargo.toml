@@ -6,15 +6,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
-[features]
-# Starts each area's `init.lua` through the Lua host (ADR-051).
-lua = ["dep:bones-engine-module-lua"]
-
 [dependencies]
 bones-engine-kernel-infra.workspace = true
 bones-engine-game-components.workspace = true
 bones-engine-messages.workspace = true
-bones-engine-module-lua = { workspace = true, optional = true }
 png = "0.18"
 # The JSON Schema of area.json, for editors and the user guide.
 schemars = "1.0"

@@ -8,7 +8,7 @@
 mod diagnostics;
 mod extension_timeouts;
 
-use bones_engine_kernel_infra::exit::ExitRequest;
+use crate::infra::exit::ExitRequest;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -16,13 +16,13 @@ use std::time::Duration;
 use diagnostics::Diagnostics;
 pub use extension_timeouts::ExtensionTimeouts;
 
-use crate::contract::bones::extension::host_api::{
+use crate::infra::bus::{Bus, EndpointBudget, Envelope, Handler, Registry};
+use crate::infra::logging::Logger;
+use crate::infra::permissions::Permissions;
+use crate::modules::wasm::contract::bones::extension::host_api::{
     DisplayMode, Host as HostApiImports, Level, SendError,
 };
-use crate::contract::Extension;
-use bones_engine_kernel_infra::bus::{Bus, EndpointBudget, Envelope, Handler, Registry};
-use bones_engine_kernel_infra::logging::Logger;
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::modules::wasm::contract::Extension;
 use bones_engine_messages::tick::Tick;
 use bones_engine_messages::{DecodeMessage, Message};
 use wasmtime::component::{Component, HasSelf, Linker};
@@ -32,19 +32,17 @@ use wasmtime::{Config, Engine, Store};
 /// epoch counter every loaded extension's calls are budgeted against.
 pub const EPOCH_TICK_INTERVAL: Duration = Duration::from_millis(5);
 
-fn map_send_error(err: bones_engine_kernel_infra::bus::SendError) -> SendError {
+fn map_send_error(err: crate::infra::bus::SendError) -> SendError {
     match err {
-        bones_engine_kernel_infra::bus::SendError::UnknownEndpoint => SendError::UnknownEndpoint,
-        bones_engine_kernel_infra::bus::SendError::Cycle => SendError::Cycle,
-        // TODO: the WIT contract has no timeout case yet; `bones_engine_kernel_infra::bus::SendError`
+        crate::infra::bus::SendError::UnknownEndpoint => SendError::UnknownEndpoint,
+        crate::infra::bus::SendError::Cycle => SendError::Cycle,
+        // TODO: the WIT contract has no timeout case yet; `crate::infra::bus::SendError`
         // grew one ahead of it. `unreachable!` rather than silently mapping
         // to a wrong variant — bus.rs's own doc comment says dispatch is
         // single-threaded, so nothing constructs this today; the panic is
         // the signal to add a real WIT case the day something does.
-        bones_engine_kernel_infra::bus::SendError::Timeout => {
-            unreachable!(
-                "bones_engine_kernel_infra::bus::SendError::Timeout is not constructed yet"
-            )
+        crate::infra::bus::SendError::Timeout => {
+            unreachable!("crate::infra::bus::SendError::Timeout is not constructed yet")
         }
     }
 }
@@ -68,7 +66,7 @@ pub fn new_engine() -> wasmtime::Result<Engine> {
     Ok(engine)
 }
 
-pub use bones_engine_kernel_infra::display::DisplayInfo;
+pub use crate::infra::display::DisplayInfo;
 
 /// Reuses compiled code across runs, keyed by the component's own bytes.
 ///
@@ -360,7 +358,7 @@ impl Host {
     }
 
     /// Answers a direct `send` targeting this extension (ADR-010,
-    /// `bones_engine_kernel_infra::bus::Respond`): calls `on-message` with an empty topic — direct
+    /// `crate::infra::bus::Respond`): calls `on-message` with an empty topic — direct
     /// messages have none (messaging.md) — and returns its reply. Same
     /// timeout/fault handling as `Handler::handle`: a no-op once faulted,
     /// and a hang here faults the extension the same way a hang in

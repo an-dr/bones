@@ -4,34 +4,42 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::infra::permissions::Permissions;
 
 /// How many log lines each guest keeps.
 const LOG_LINES: usize = 200;
 
+/// Whether a guest runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GuestState {
     /// Not running: never started, disabled, or unloaded.
     Stopped,
+    /// Loaded and receiving messages.
     Running,
     /// Quarantined after an error, a time budget, or a message budget.
     Faulted,
 }
 
+/// One line a guest logged.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogLine {
+    /// `debug`, `info`, `warn`, or `error`.
     pub level: String,
+    /// What the guest wrote.
     pub text: String,
 }
 
 /// What the host knows about one guest. It outlives reloads.
 #[derive(Debug, Clone)]
 pub struct GuestRecord {
+    /// The guest's folder name.
     pub name: String,
+    /// Whether it runs now.
     pub state: GuestState,
     /// Why the guest last failed to load or was quarantined; cleared by a
     /// successful load.
     pub last_error: Option<String>,
+    /// Its latest log lines, oldest first.
     pub log: VecDeque<LogLine>,
 }
 
@@ -77,14 +85,17 @@ impl LuaControl {
         self.push(Command::ReloadAll);
     }
 
+    /// Starts a catalogued guest.
     pub fn start(&self, name: &str) {
         self.push(Command::Start(name.to_string()));
     }
 
+    /// Shuts a guest down; it stays catalogued.
     pub fn stop(&self, name: &str) {
         self.push(Command::Stop(name.to_string()));
     }
 
+    /// Replaces a guest's deny-list. A running guest reloads with it.
     pub fn set_permissions(&self, name: &str, permissions: Permissions) {
         self.push(Command::SetPermissions(name.to_string(), permissions));
     }

@@ -4,7 +4,7 @@
 //!
 //! Everything here is module-agnostic: the frame loop and persistence run
 //! with zero native modules registered. Extensions are hosted by the opt-in
-//! `bones-engine-module-wasm` crate (ADR-040), which builds on this one; nothing here
+//! the `wasm` module (ADR-040), which builds on this one; nothing here
 //! depends on a WASM runtime.
 //! What names a concrete module — the builder that composes them — stays in
 //! `bones-engine`, which is the one crate that may depend on both this and

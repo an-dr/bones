@@ -3,12 +3,10 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bones_engine_kernel_infra::bus::{
-    Bus, Envelope, Module, ModuleContext, Registry, ServiceRegistry,
-};
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::{Bus, Envelope, Module, ModuleContext, Registry, ServiceRegistry};
+use crate::infra::logging::Logger;
 
-use crate::{GuestState, LuaControl, LuaHost, Permissions};
+use crate::modules::lua::{GuestState, LuaControl, LuaHost, Permissions};
 
 /// What the recorder heard: topic, sender, payload.
 type Heard = Arc<Mutex<Vec<(String, String, Vec<u8>)>>>;
@@ -135,7 +133,7 @@ fn named_event_listener_matches_prefix_and_receives_json_data() {
 #[test]
 fn query_uses_the_game_core_endpoint_and_decodes_its_reply() {
     struct Query;
-    impl bones_engine_kernel_infra::bus::Respond for Query {
+    impl crate::infra::bus::Respond for Query {
         fn respond(&self, _: &str, payload: &[u8]) -> Option<Vec<u8>> {
             let request: serde_json::Value = serde_json::from_slice(payload).unwrap();
             assert_eq!(request["entity"], 7);

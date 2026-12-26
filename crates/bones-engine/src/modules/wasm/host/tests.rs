@@ -1,17 +1,17 @@
 use super::*;
-use bones_engine_kernel_infra::exit::ExitRequest;
-use bones_engine_kernel_infra::logging::RecordingSink;
+use crate::infra::exit::ExitRequest;
+use crate::infra::logging::RecordingSink;
 use std::sync::{Arc, Mutex};
 
 // Built by `cargo xtask test`, or alone by `cargo xtask example hello-demo`.
 const HELLO_WASM: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../examples/extensions/hello-demo/target/wasm32-wasip2/release/hello_demo.wasm"
+    "/../../examples/extensions/hello-demo/target/wasm32-wasip2/release/hello_demo.wasm"
 );
 // Built by `cargo xtask test`, or alone by `cargo xtask example runaway-demo`.
 const RUNAWAY_WASM: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../examples/extensions/runaway-demo/target/wasm32-wasip2/release/runaway_demo.wasm"
+    "/../../examples/extensions/runaway-demo/target/wasm32-wasip2/release/runaway_demo.wasm"
 );
 
 fn load_hello(bus: Bus, logger: Logger) -> Host {
@@ -25,7 +25,7 @@ fn load_hello(bus: Bus, logger: Logger) -> Host {
         logger,
         ExitRequest::new(),
         DisplayInfo::default(),
-        EndpointBudget::new(bones_engine_kernel_infra::bus::BudgetLimits::default()),
+        EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         ExtensionTimeouts::default(),
         Permissions::default(),
     )
@@ -41,7 +41,7 @@ fn test_state(name: &str, registry: Registry) -> State {
         wasi: wasmtime_wasi::WasiCtxBuilder::new().build(),
         table: wasmtime_wasi::ResourceTable::new(),
         requested_topics: Vec::new(),
-        budget: EndpointBudget::new(bones_engine_kernel_infra::bus::BudgetLimits::default()),
+        budget: EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         exit_requested: ExitRequest::new(),
         display_info: DisplayInfo::default(),
         diagnostics: Diagnostics::new(),
@@ -50,7 +50,7 @@ fn test_state(name: &str, registry: Registry) -> State {
 }
 
 struct EchoRespond;
-impl bones_engine_kernel_infra::bus::Respond for EchoRespond {
+impl crate::infra::bus::Respond for EchoRespond {
     fn respond(&self, sender: &str, payload: &[u8]) -> Option<Vec<u8>> {
         Some([sender.as_bytes(), payload].concat())
     }
@@ -258,7 +258,7 @@ fn a_call_that_never_returns_traps_and_faults_instead_of_hanging_forever() {
         Logger::new(Arc::new(sink.clone())),
         ExitRequest::new(),
         DisplayInfo::default(),
-        EndpointBudget::new(bones_engine_kernel_infra::bus::BudgetLimits::default()),
+        EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         ExtensionTimeouts::default(),
         Permissions::default(),
     )
@@ -292,7 +292,7 @@ fn a_faulted_host_ignores_further_deliveries_instead_of_hanging_again() {
         Logger::default(),
         ExitRequest::new(),
         DisplayInfo::default(),
-        EndpointBudget::new(bones_engine_kernel_infra::bus::BudgetLimits::default()),
+        EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         ExtensionTimeouts::default(),
         Permissions::default(),
     )
@@ -336,7 +336,7 @@ fn a_denied_send_fails_as_an_unknown_endpoint_even_when_it_exists() {
 fn a_denied_publish_is_dropped_and_an_allowed_one_is_not() {
     let mut state = test_state("plugin", Registry::new());
     state.permissions = Permissions::deny(["os/*"]);
-    let log = bones_engine_kernel_infra::logging::RecordingSink::new();
+    let log = crate::infra::logging::RecordingSink::new();
     state.logger = Logger::new(Arc::new(log.clone()));
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let sink = received.clone();

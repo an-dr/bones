@@ -4,17 +4,17 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bones_engine_kernel_infra::bus::{
+use crate::infra::bus::{
     BudgetLimits, Bus, Endpoint, EndpointBudget, Envelope, Handler, Module, ModuleContext,
     Registry, Respond,
 };
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::logging::Logger;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::{EncodeMessage, Message};
 
-use crate::control::{Command, GuestState, LuaControl};
-use crate::guest::{Guest, HostApi};
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::infra::permissions::Permissions;
+use crate::modules::lua::control::{Command, GuestState, LuaControl};
+use crate::modules::lua::guest::{Guest, HostApi};
 
 /// The module's own endpoint, and the sender stamped on lifecycle events.
 const ENDPOINT: &str = "lua-host";
@@ -83,6 +83,7 @@ pub struct LuaHost {
 }
 
 impl LuaHost {
+    /// A host with no guests until [`LuaHost::guests_dir`] names their folder.
     pub fn new(logger: Logger) -> Self {
         Self {
             logger,
@@ -135,11 +136,14 @@ impl LuaHost {
         self
     }
 
+    /// How many messages and bytes each guest may send in a frame.
     pub fn budget_limits(mut self, limits: BudgetLimits) -> Self {
         self.budget_limits = limits;
         self
     }
 
+    /// The handle that reloads, starts, stops, and reports guests while the
+    /// host runs.
     pub fn control(&self) -> LuaControl {
         self.control.clone()
     }

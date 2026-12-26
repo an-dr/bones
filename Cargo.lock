@@ -454,15 +454,14 @@ dependencies = [
  "bones-engine-lib-deployment",
  "bones-engine-messages",
  "bones-engine-module-game-engine",
- "bones-engine-module-lua",
  "bones-engine-module-renderer",
  "bones-engine-module-ui",
- "bones-engine-module-wasm",
  "bones-engine-module-web",
  "cosmic-protocols",
  "dirs",
  "kira",
  "libc",
+ "mlua",
  "native-tls",
  "notify",
  "open",
@@ -476,6 +475,8 @@ dependencies = [
  "tempfile",
  "toml 0.8.2",
  "ureq",
+ "wasmtime",
+ "wasmtime-wasi",
  "wayland-client",
  "wayland-protocols",
  "windows 0.61.3",
@@ -502,7 +503,6 @@ dependencies = [
  "bones-engine-game-components",
  "bones-engine-kernel-infra",
  "bones-engine-messages",
- "bones-engine-module-lua",
  "png",
  "schemars",
  "serde",
@@ -662,17 +662,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-engine-module-lua"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "mlua",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
 name = "bones-engine-module-renderer"
 version = "7.0.0-pre.1"
 dependencies = [
@@ -700,16 +689,6 @@ dependencies = [
  "open",
  "sdl3",
  "winreg",
-]
-
-[[package]]
-name = "bones-engine-module-wasm"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "wasmtime",
- "wasmtime-wasi",
 ]
 
 [[package]]

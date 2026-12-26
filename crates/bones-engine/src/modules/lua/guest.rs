@@ -6,15 +6,13 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use bones_engine_kernel_infra::bus::{
-    Bus, Endpoint, EndpointBudget, Envelope, Registry, SendError,
-};
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::{Bus, Endpoint, EndpointBudget, Envelope, Registry, SendError};
+use crate::infra::logging::Logger;
 use bones_engine_messages::{DecodeMessage, Message};
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, SerializeOptions, Value, VmState};
 
-use crate::control::LuaControl;
-use bones_engine_kernel_infra::permissions::Permissions;
+use crate::infra::permissions::Permissions;
+use crate::modules::lua::control::LuaControl;
 
 /// A guest may not allocate more than this.
 const MEMORY_LIMIT: usize = 64 * 1024 * 1024;
@@ -178,7 +176,7 @@ impl Guest {
     /// Delivers one bus message: `on_tick(dt)` for ticks, `on_message`
     /// otherwise. Returns `on_message`'s reply.
     pub fn deliver(&self, envelope: &Envelope) -> Result<Option<Vec<u8>>, String> {
-        if let Some(dt) = bones_engine_kernel_infra::runner::read_tick_dt(envelope) {
+        if let Some(dt) = crate::infra::runner::read_tick_dt(envelope) {
             return self.call("on_tick", dt);
         }
         if envelope.topic == bones_engine_messages::game::Event::TOPIC {

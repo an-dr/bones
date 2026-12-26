@@ -4,7 +4,7 @@
 //! itself and `wasmtime` upgrades never move the ABI line.
 
 wasmtime::component::bindgen!({
-    path: "wit/extension.wit",
+    path: "src/modules/wasm/wit/extension.wit",
     world: "extension",
 });
 

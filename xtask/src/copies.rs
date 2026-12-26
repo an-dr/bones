@@ -2,7 +2,7 @@
 //! a published crate holds only its own folder.
 //!
 //! - `bones-develop` ships two files of the `bones-user` agent plugin.
-//! - `bones-engine-module-wasm` compiles its host bindings from a copy of
+//! - `bones-engine`'s `wasm` module compiles its host bindings from a copy of
 //!   `wit/extension.wit`.
 //! - Every crate for crates.io ships the licence text. Cargo can take it from
 //!   the root through `license-file`, but then warns on every build that
@@ -30,7 +30,7 @@ const CHECKED_COPIES: [(&str, &str); 3] = [
     ),
     (
         "crates/bones-engine-messages/wit/extension.wit",
-        "crates/bones-engine/bones-engine-module-wasm/wit/extension.wit",
+        "crates/bones-engine/src/modules/wasm/wit/extension.wit",
     ),
 ];
 
