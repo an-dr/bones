@@ -83,4 +83,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-035](../../developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-single-instance/README.md) — the handshake and platform mechanism.
+- [The module](../../../crates/bones-engine/src/modules/single_instance/README.md) — the handshake and platform mechanism.

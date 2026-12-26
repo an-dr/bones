@@ -102,4 +102,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - [Design: desktop capabilities](../../developer-guide/design/os.md) — correlation, outstanding work, the backend seam.
 - Decisions: [ADR-034](../../developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-os/README.md) — working on the module.
+- [The module](../../../crates/bones-engine/src/modules/os/README.md) — working on the module.

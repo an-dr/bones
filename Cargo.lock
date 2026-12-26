@@ -447,31 +447,38 @@ name = "bones-engine"
 version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
+ "arboard",
+ "base64",
  "bones-engine-kernel-infra",
  "bones-engine-lib-ai",
+ "bones-engine-lib-deployment",
  "bones-engine-messages",
- "bones-engine-module-ai",
- "bones-engine-module-audio",
  "bones-engine-module-devtools",
  "bones-engine-module-game-engine",
- "bones-engine-module-install",
  "bones-engine-module-lua",
- "bones-engine-module-os",
  "bones-engine-module-renderer",
- "bones-engine-module-single-instance",
  "bones-engine-module-ui",
  "bones-engine-module-wasm",
  "bones-engine-module-web",
  "bones-engine-module-window-manager",
  "dirs",
+ "kira",
+ "libc",
+ "native-tls",
  "notify",
+ "open",
  "png",
+ "rfd",
  "sdl3",
  "send_wrapper",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "toml 0.8.2",
+ "ureq",
+ "windows 0.61.3",
+ "zip",
 ]
 
 [[package]]
@@ -635,26 +642,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-engine-module-ai"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-lib-ai",
- "bones-engine-messages",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "bones-engine-module-audio"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "kira",
-]
-
-[[package]]
 name = "bones-engine-module-devtools"
 version = "7.0.0-pre.1"
 dependencies = [
@@ -680,19 +667,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-engine-module-install"
-version = "7.0.0-pre.1"
-dependencies = [
- "base64",
- "bones-engine-kernel-infra",
- "bones-engine-lib-deployment",
- "bones-engine-messages",
- "sha2",
- "tempfile",
- "zip",
-]
-
-[[package]]
 name = "bones-engine-module-lua"
 version = "7.0.0-pre.1"
 dependencies = [
@@ -701,21 +675,6 @@ dependencies = [
  "mlua",
  "serde_json",
  "tempfile",
-]
-
-[[package]]
-name = "bones-engine-module-os"
-version = "7.0.0-pre.1"
-dependencies = [
- "arboard",
- "base64",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "native-tls",
- "open",
- "rfd",
- "tempfile",
- "ureq",
 ]
 
 [[package]]
@@ -732,17 +691,6 @@ dependencies = [
  "send_wrapper",
  "windows-sys 0.61.2",
  "x11rb",
-]
-
-[[package]]
-name = "bones-engine-module-single-instance"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "libc",
- "tempfile",
- "windows 0.61.3",
 ]
 
 [[package]]

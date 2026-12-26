@@ -1,16 +1,17 @@
 //! Integration tests exercising `Kernel` against real prebuilt `.wasm`
 //! extensions and (for some) a real SDL window. Slower and fixture-
-//! dependent, unlike `cargo test -p runner --lib`'s fast, fixture-free
+//! dependent, unlike `cargo test -p bones-engine --lib`'s fast, fixture-free
 //! unit tests — kept in their own binary for that reason.
 //!
-//! Needs the `wasm` feature: nearly every test here loads an extension.
+//! Needs the `wasm`, `audio`, and `presentation` features, as its entry in
+//! Cargo.toml says: nearly every test here loads an extension.
 //! `cargo xtask test` runs this file in its all-features pass.
 
-#![cfg(feature = "wasm")]
+#[macro_use]
+#[path = "../src/sdl_test.rs"]
+mod sdl_test;
 
-use std::panic::AssertUnwindSafe;
-use std::sync::mpsc::{self, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bones_engine::bus::{Envelope, Handler, Module, ModuleContext};
@@ -40,81 +41,6 @@ fn kernel() -> Kernel {
     Kernel::new()
         .extension_load_timeout(Duration::from_secs(60))
         .extension_call_timeout(Duration::from_secs(10))
-}
-
-/// One long-lived thread that owns SDL for this whole test binary.
-///
-/// SDL3 stamps whichever thread first calls `SDL_Init` as its main thread
-/// and asserts inside `SDL_PumpEventsInternal` on every later pump from a
-/// different one. libtest runs each `#[test]` on its own freshly spawned
-/// thread — parallel or not, `--test-threads=1` included — so a suite in
-/// which several tests touch SDL is guaranteed to pump from a thread that
-/// is not the one that initialized it. That is why a test could pass alone
-/// (it was first, so it *was* the main thread) and abort in the suite.
-///
-/// A mutex cannot fix that: serializing does not make two threads one.
-/// Sending the work to a single thread does, and it subsumes the mutex —
-/// jobs run one at a time, in order, so no two windows exist at once
-/// either.
-fn sdl_jobs() -> &'static Sender<Box<dyn FnOnce() + Send>> {
-    static JOBS: OnceLock<Sender<Box<dyn FnOnce() + Send>>> = OnceLock::new();
-    JOBS.get_or_init(|| {
-        let (jobs, queue) = mpsc::channel::<Box<dyn FnOnce() + Send>>();
-        std::thread::Builder::new()
-            .name("bones-sdl".to_string())
-            // A debug-build egui frame plus wasmtime instantiation needs
-            // more than the 2 MiB a spawned thread gets by default; libtest
-            // gives its own test threads 8 MiB, so match that.
-            .stack_size(8 * 1024 * 1024)
-            .spawn(move || {
-                for job in queue {
-                    job();
-                }
-            })
-            .expect("the SDL thread spawns");
-        jobs
-    })
-}
-
-/// Runs one test body on [`sdl_jobs`]'s thread and waits for it.
-///
-/// A panic inside the body is caught and raised again here, on the calling
-/// test's own thread, so an ordinary failed assertion is reported as that
-/// test failing — rather than killing the shared thread and leaving every
-/// later SDL test blocked on a channel nobody reads. It is raised with
-/// `panic!` and its original message: `resume_unwind` skips the panic hook,
-/// and libtest would then report the failure without saying what failed.
-fn on_the_sdl_thread<T: Send + 'static>(body: impl FnOnce() -> T + Send + 'static) -> T {
-    let (done, wait) = mpsc::channel();
-    sdl_jobs()
-        .send(Box::new(move || {
-            let outcome = std::panic::catch_unwind(AssertUnwindSafe(body));
-            let _ = done.send(outcome);
-        }))
-        .expect("the SDL thread outlives every test");
-    match wait.recv().expect("the SDL thread reports an outcome") {
-        Ok(value) => value,
-        Err(panic) => {
-            let message = panic
-                .downcast_ref::<String>()
-                .map(String::as_str)
-                .or_else(|| panic.downcast_ref::<&str>().copied())
-                .unwrap_or("the test body panicked with a non-string payload");
-            panic!("{message}")
-        }
-    }
-}
-
-/// Declares a test whose body must run on the SDL-owning thread — anything
-/// that opens a window, pumps events, or drives a wry panel.
-macro_rules! sdl_test {
-    ($(#[$attr:meta])* fn $name:ident() $body:block) => {
-        $(#[$attr])*
-        #[test]
-        fn $name() {
-            on_the_sdl_thread(move || $body)
-        }
-    };
 }
 
 // Built by `cargo xtask test`, or alone by `cargo xtask example hello-demo`.
@@ -597,7 +523,7 @@ fn audio_demo_loads_plays_music_and_reacts_to_a_key_press_through_a_real_audio_m
     let built = kernel()
         .extensions_dir(AUDIO_DEMO_DIR)
         .logger(logger)
-        .module(bones_engine_module_audio::Audio::new())
+        .module(bones_engine::audio::Audio::new())
         .build();
     // A headless machine (CI runners among them) has no output device, so
     // there is nothing to play through: report the skip rather than fail.
@@ -949,7 +875,7 @@ sdl_test! { fn web_and_renderer_share_a_real_window_and_register_the_web_endpoin
 #[cfg(all(feature = "web", target_os = "windows"))]
 sdl_test! { fn a_headless_engine_can_repeatedly_attach_and_close_wry_presentation() {
     use bones_engine_messages::web::{Command, OpenPanel, PanelSource, ENDPOINT};
-    use bones_engine_module_web::WryPresentation;
+    use bones_engine::web::WryPresentation;
 
     let mut engine = kernel().build().unwrap();
     assert!(engine.is_headless());
