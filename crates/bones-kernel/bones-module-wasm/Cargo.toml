@@ -7,8 +7,6 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-# Exact: the bindings expose wasmtime, so an upgrade of wasmtime moves both.
-bones-engine-wit = { path = "../../../wit", version = "=3.0.0", features = ["host"] }
 bones-kernel-infra.workspace = true
 bones-messages.workspace = true
 wasmtime = { version = "47.0.0", features = ["component-model"] }
