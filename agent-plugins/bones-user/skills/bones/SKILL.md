@@ -18,7 +18,7 @@ The references hold the bones user guide, split by topic. Read the one your task
 | A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector        | [references/game-engine.md](references/game-engine.md) |
 | A WASM extension or a Lua guest, permissions, the `bones-messages` library                                                                    | [references/extensions.md](references/extensions.md)   |
 | Headless checks with `bones-test`, and the devtools routes                                                                                    | [references/testing.md](references/testing.md)         |
-| Teaching the users' AI agents to work with the product                            | [references/ai.md](references/ai.md)                   |
+| Teaching the users' AI agents to work with the product                                                                                        | [references/ai.md](references/ai.md)                   |
 | Every core topic's fields and encoding                                                                                                        | [references/wire-format.md](references/wire-format.md) |
 
 Each page in them has the same shape: the idea, a runnable example, task recipes, then the reference tables. Relative links in them point into the bones repository.
@@ -95,10 +95,10 @@ Without MCP, `bones-develop dev` runs the same engine with the devtools channel 
 
 ## When something is wrong
 
-| Symptom                         | Look at                                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                           |
-| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                         |
-| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                       |
+| Symptom                         | Look at                                                                                            |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                                 |
+| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                               |
+| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                             |
 | A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/docs/wire-format.md` |
-| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine        |
+| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine              |

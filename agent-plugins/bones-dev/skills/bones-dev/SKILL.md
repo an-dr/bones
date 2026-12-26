@@ -12,11 +12,11 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 | Path                                                               | Holds                                                                                                                         |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `crates/bones-kernel/`                                             | the embedder's one crate, its modules (`bones-module-*`), and `bones-kernel-infra` (bus, runner, platform, logging)           |
-| `crates/bones-messages/`                                           | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                         |
+| `crates/bones-messages/`                                           | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                           |
 | `crates/bones-execs/`                                              | editable app and launcher source generation                                                                                   |
 | `apps/bones-develop/`, `crates/bones-test/`, `crates/bones-build/` | the developer tools, test harness, and shared WASM/native build mechanics                                                     |
 | `crates/bones-ai/`                                                 | setting up AI coding tools, as a library and the `bones-ai` command; `bones-module-ai` puts it on the bus                     |
-| `wit/`                                                             | the extension ABI as the crate `bones-engine-wit`: `extension.wit`, `wire-format.json`, the vectors, and the bindings         |
+| `wit/`                                                             | the extension ABI as `bones-engine-wit`: `extension.wit`, `wire-format.json`, the vectors, and Rust guest bindings            |
 | `xtask/`                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                  |
 | `examples/`, `tests/agent/`                                        | runnable examples, and the agent benchmark                                                                                    |
 | `agent-plugins/`                                                   | everything AI-specific, as Agent Plugins packages: `bones-user` and this one                                                  |
@@ -45,7 +45,7 @@ The documentation has two audiences, and a page has one ([docs/developer-guide/d
 
 ## Change a message
 
-The steps are in [references/wire-format.md](references/wire-format.md). In short: specify it in `wit/wire-format.json`, implement it in `bones-messages` with a conformance vector, then regenerate. Whether it moves the ABI line decides everything else.
+The steps are in [references/wire-format.md](references/wire-format.md). In short: specify it in `wit/wire-format.json`, add a conformance vector with `cargo wit add-vector`, regenerate with `cargo wit update`, then implement it in `bones-messages`. Whether it moves the ABI line decides everything else.
 
 ## Review a change
 
