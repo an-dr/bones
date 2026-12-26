@@ -53,7 +53,6 @@ Not published: `xtask`, the examples, and the guide crates.
 
 #### Work
 
-- [ ] Create `bones-engine-lib-ai` and `bones-engine-lib-deployment`. The launcher becomes its own package in a generated project, and the application generator moves into `bones-engine-develop`.
 - [ ] Merge the internal crates into `bones-engine`. A test in `cargo xtask test` rejects imports between modules, and every feature is compiled alone. Measure rebuild time after the first module, before merging the rest.
 - [ ] Release the ABI line before any engine release (Git tag or crates.io). The log message for a payload that does not decode links to the wire format page at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
 - [ ] Publish the five crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.

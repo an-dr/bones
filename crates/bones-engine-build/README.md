@@ -1,6 +1,6 @@
 # bones-engine-build
 
-Builds bones WASM extensions and the native application and launcher binaries of an app package, returning the artifacts Cargo produced. `cargo xtask`, `bones-develop`, and `bones-engine-test` share the build mechanics (ADR-043, ADR-055).
+Builds bones WASM extensions and a product's native application and launcher, returning the artifacts Cargo produced. `cargo xtask`, `bones-develop`, and `bones-engine-test` share the build mechanics (ADR-043, ADR-055).
 
 ## Public shape
 
@@ -10,7 +10,7 @@ Builds bones WASM extensions and the native application and launcher binaries of
   - `.run()` returns the path of the built `.wasm`.
 - `wasm_artifact(messages)` finds the last `.wasm` among the JSON messages `cargo build --message-format=json` prints. Reading the path from cargo, rather than assuming `target/`, keeps a `CARGO_TARGET_DIR` elsewhere working.
 - `target_installed(target)` asks rustup whether a target is installed. `INSTALL_TARGET` is the command that installs `wasm32-wasip2`.
-- `NativeBuild::new(dir, app, launcher)` builds the two binary targets of an application package and returns their executable paths. It uses Cargo's artifact messages, so a custom target directory does not change the result.
+- `NativeBuild::new(dir, app, launcher)` builds the two packages of a workspace, each with a cargo command of its own, and returns their executable paths. One command would give the launcher's libraries the app's features. It uses Cargo's artifact messages, so a custom target directory does not change the result.
 
 ## Constraints
 

@@ -485,18 +485,8 @@ name = "bones-engine-develop"
 version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
- "bones-engine-execs",
  "bones-engine-messages",
  "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "bones-engine-execs"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-build",
- "bones-engine-lib-deployment",
  "tempfile",
 ]
 

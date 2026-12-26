@@ -137,7 +137,7 @@ impl Project {
             return Err("this stock-engine project has no app/ package; migrate it to an application-owned executable first".into());
         }
         let built = bones_engine_build::NativeBuild::new(
-            self.root.join("app"),
+            &self.root,
             format!("{}-app", self.name),
             format!("{}-launcher", self.name),
         )

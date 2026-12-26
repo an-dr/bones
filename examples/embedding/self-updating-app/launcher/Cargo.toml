@@ -1,0 +1,14 @@
+[package]
+name = "demo-launcher"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# The program is not "demo-updater": Windows auto-elevates executables whose
+# filename contains "update", "install", "setup" or "patch" (ADR-033).
+
+# A package of its own, built by its own cargo command, so this links the
+# launcher and nothing else: in one command with the app, cargo would compile
+# the library with the app's features.
+[dependencies]
+bones-engine-lib-deployment = { path = "../../../../crates/bones-engine-lib-deployment" }

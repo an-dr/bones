@@ -24,6 +24,8 @@ fn every_placeholder_is_filled_in_every_kind() {
                 "{{guest_dep}}",
                 "{{test_dep}}",
                 "{{kernel_dep}}",
+                "{{launcher_dep}}",
+                "{{install_env}}",
                 "{{members}}",
                 "{{default_member}}",
                 "{{web_module}}",
@@ -45,7 +47,8 @@ fn every_kind_has_an_app_and_launcher_in_the_workspace() {
             "app/Cargo.toml",
             "app/src/main.rs",
             "app/src/app.rs",
-            "app/src/launcher.rs",
+            "launcher/Cargo.toml",
+            "launcher/src/main.rs",
         ] {
             assert!(
                 files.iter().any(|(candidate, _)| *candidate == path),
@@ -57,7 +60,7 @@ fn every_kind_has_an_app_and_launcher_in_the_workspace() {
             .find(|(path, _)| *path == "Cargo.toml")
             .unwrap()
             .1;
-        assert!(workspace.contains("\"app\""));
+        assert!(workspace.contains("\"app\", \"launcher\""));
     }
 }
 
@@ -78,7 +81,7 @@ fn native_app_is_the_default_and_has_no_guest_or_wasm_runtime() {
         .find(|(path, _)| *path == "Cargo.toml")
         .unwrap()
         .1;
-    assert!(workspace.contains("members = [\"app\"]"));
+    assert!(workspace.contains("members = [\"app\", \"launcher\"]"));
 }
 
 #[test]
@@ -178,4 +181,64 @@ fn a_submodule_is_excluded_from_the_project_workspace() {
         excluding(workspace, Some(r"vendor\bones")),
         "[workspace]\nmembers = [\"extension\", \"checks\"]\nexclude = [\"vendor/bones\"]\n"
     );
+}
+
+/// The whole way a product takes: the default project's own files, built as
+/// `bones-develop build` builds them, installing itself.
+#[test]
+fn a_new_project_builds_and_installs_with_a_small_launcher() {
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .unwrap();
+    let mut request = request(Kind::App);
+    request.dependencies = Dependencies::local(repository);
+    let project = tempfile::tempdir().unwrap();
+    for (path, contents) in files(&request) {
+        let destination = project.path().join(path);
+        std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        std::fs::write(destination, contents).unwrap();
+    }
+
+    let tree = std::process::Command::new(env!("CARGO"))
+        .args(["tree", "--package", "pong-launcher", "--edges", "normal"])
+        .args(["--prefix", "none", "--format", "{p}"])
+        .current_dir(project.path())
+        .output()
+        .unwrap();
+    let packages: Vec<String> = String::from_utf8_lossy(&tree.stdout)
+        .lines()
+        .filter_map(|line| line.split(' ').next().map(str::to_string))
+        .collect();
+    assert_eq!(
+        packages,
+        ["pong-launcher", "bones-engine-lib-deployment", "semver"],
+        "{}",
+        String::from_utf8_lossy(&tree.stderr)
+    );
+
+    let artifacts =
+        bones_engine_build::NativeBuild::new(project.path(), "pong-app", "pong-launcher")
+            .env("CARGO_TARGET_DIR", project.path().join("target"))
+            .run()
+            .unwrap();
+    let app = |argument: &str| {
+        std::process::Command::new(&artifacts.app)
+            .arg(argument)
+            .env("PONG_INSTALL_DIR", project.path().join("installed"))
+            .output()
+            .unwrap()
+    };
+    let version = app("--version");
+    assert!(String::from_utf8_lossy(&version.stdout).contains("pong 0.1.0"));
+    let result = app("--install");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let exe = |stem: &str| format!("{stem}{}", std::env::consts::EXE_SUFFIX);
+    let installed = project.path().join("installed");
+    assert!(installed.join(exe("pong")).is_file());
+    assert!(installed.join("0.1.0").join(exe("pong-app")).is_file());
 }

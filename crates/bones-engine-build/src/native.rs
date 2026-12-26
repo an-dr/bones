@@ -2,7 +2,9 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// A release build of one application package's app and launcher binaries.
+/// A release build of an application package and its launcher package, one
+/// cargo command each. In one command, cargo would compile a library both use
+/// with the features of both, and the launcher would grow by the app's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NativeBuild {
     dir: PathBuf,
@@ -21,7 +23,8 @@ pub struct NativeArtifacts {
 }
 
 impl NativeBuild {
-    /// Builds the two named binary targets of the Cargo package in `dir`.
+    /// Builds the packages `app` and `launcher` of the workspace in `dir`, each
+    /// with a binary of the same name.
     pub fn new(dir: impl AsRef<Path>, app: impl Into<String>, launcher: impl Into<String>) -> Self {
         Self {
             dir: dir.as_ref().to_path_buf(),
@@ -31,23 +34,30 @@ impl NativeBuild {
         }
     }
 
-    /// Sets an environment variable for this build only.
+    /// Sets an environment variable for both builds only.
     pub fn env(mut self, key: impl Into<OsString>, value: impl Into<OsString>) -> Self {
         self.environment.push((key.into(), value.into()));
         self
     }
 
-    /// Runs Cargo and returns the two executable paths it reported.
+    /// Runs cargo and returns the two executable paths it reported.
     pub fn run(&self) -> Result<NativeArtifacts, String> {
+        Ok(NativeArtifacts {
+            app: self.build(&self.app)?,
+            launcher: self.build(&self.launcher)?,
+        })
+    }
+
+    fn build(&self, package: &str) -> Result<PathBuf, String> {
         let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         let mut command = Command::new(cargo);
         command.current_dir(&self.dir).args([
             "build",
             "--release",
+            "--package",
+            package,
             "--bin",
-            &self.app,
-            "--bin",
-            &self.launcher,
+            package,
             "--message-format=json-render-diagnostics",
         ]);
         for (key, value) in &self.environment {
@@ -58,17 +68,13 @@ impl NativeBuild {
             .map_err(|error| format!("running cargo in {}: {error}", self.dir.display()))?;
         if !output.status.success() {
             return Err(format!(
-                "building app and launcher in {} failed: {}",
+                "building {package} in {} failed: {}",
                 self.dir.display(),
                 String::from_utf8_lossy(&output.stderr)
             ));
         }
-        let messages = String::from_utf8_lossy(&output.stdout);
-        let app = executable(&messages, &self.app)
-            .ok_or_else(|| format!("cargo produced no executable for binary {}", self.app))?;
-        let launcher = executable(&messages, &self.launcher)
-            .ok_or_else(|| format!("cargo produced no executable for binary {}", self.launcher))?;
-        Ok(NativeArtifacts { app, launcher })
+        executable(&String::from_utf8_lossy(&output.stdout), package)
+            .ok_or_else(|| format!("cargo produced no executable for {package}"))
     }
 }
 

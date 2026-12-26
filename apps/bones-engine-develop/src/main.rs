@@ -17,6 +17,7 @@ mod mcp;
 mod new_project;
 mod project;
 mod repository;
+mod scaffold;
 mod screenshot;
 mod self_update;
 mod source;

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::dependencies::Dependencies;
 use crate::kind::Kind;
 use crate::source::Source;
-use crate::{home, repository, sources, submodule, Result};
+use crate::{home, repository, scaffold, sources, submodule, Result};
 
 const USAGE: &str =
     "usage: bones-develop new <name> [--kind app|game|egui|web|embed] [--tag <tag>] [--submodule [<path>] | --bones-path <checkout>]";
@@ -123,24 +123,12 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
         Kind::App => request.dependencies.kernel.replace("\"wasm\", ", ""),
         _ => request.dependencies.kernel.clone(),
     };
-    let spec = bones_engine_execs::Spec::new(
+    files.extend(scaffold::files(
         &request.name,
-        &request.name,
-        kernel,
+        &kernel,
         &request.dependencies.launcher,
-    )
-    .expect("project name was validated")
-    .with_app_source(app);
-    for generated in spec.files() {
-        let path = match generated.path {
-            "Cargo.toml" => "app/Cargo.toml",
-            "src/main.rs" => "app/src/main.rs",
-            "src/app.rs" => "app/src/app.rs",
-            "src/launcher.rs" => "app/src/launcher.rs",
-            _ => unreachable!("bones-engine-execs generated an unknown path"),
-        };
-        files.push((path, generated.contents));
-    }
+        app,
+    ));
     files
 }
 
@@ -201,9 +189,7 @@ impl Request {
     fn parse(args: &[String]) -> Result<Self> {
         let mut args = args.iter();
         let name = args.next().ok_or_else(|| USAGE.to_string())?.clone();
-        if !is_crate_name(&name)
-            || bones_engine_execs::Spec::new(&name, &name, "kernel", "launcher").is_err()
-        {
+        if !is_crate_name(&name) || !scaffold::is_valid_name(&name) {
             return Err(format!(
                 "'{name}' is not a usable name: use lowercase letters, digits, and - or _, starting with a letter"
             ));
@@ -308,9 +294,9 @@ impl Request {
             .replace(
                 "{{members}}",
                 if self.kind == Kind::App {
-                    "\"app\""
+                    "\"app\", \"launcher\""
                 } else {
-                    "\"extension\", \"checks\", \"app\""
+                    "\"extension\", \"checks\", \"app\", \"launcher\""
                 },
             )
             .replace(

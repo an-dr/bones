@@ -186,7 +186,7 @@ An engine upgrade does not break your extensions unless the ABI line moved too.
 
 **Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_execs::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
 
 **Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
 
@@ -251,7 +251,8 @@ cargo test
 
 ```text
 pong/
-├── app/                  editable application and launcher source
+├── app/                  editable application source
+├── launcher/             the program users start; rarely edited
 ├── extension/            optional WASM guest (game, egui, web kinds)
 ├── checks/               optional native checks of that guest
 ├── Cargo.toml            workspace containing app and optional guest packages
@@ -290,12 +291,12 @@ The app and launcher depend on the engine tag (`v*`). A Rust WASM guest depends 
 
 # Migrate a stock-engine project
 
-Projects created before applications owned their executables have `extension/` and `checks/`, but no `app/`. The current `bones-develop` expects an application package with an app and launcher. Migration is manual so it never rewrites product code.
+Projects created before applications owned their executables have `extension/` and `checks/`, but no `app/`. The current `bones-develop` expects an application package and a launcher package. Migration is manual so it never rewrites product code.
 
 1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate) and the same bones tag or checkout as the existing project.
-2. Copy its `app/` package into the existing project. Add `"app"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets.
+2. Copy its `app/` and `launcher/` packages into the existing project. Add `"app"` and `"launcher"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets.
 3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.install(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
 4. In `app/src/main.rs`, set the product's installation identity and release source. The generated default supports local `--install` and `--rollback`, and has no remote release feed.
 5. Run `cargo test`, `bones-develop build`, and `bones-develop dev`. `build` places the app, launcher, and extension in `dist/`; run the app there with `--install` to install that build.
 
-The generated Cargo package is `<name>-app` with `<name>-app` and `<name>-launcher` binary targets. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.
+The generated packages are `<name>-app` and `<name>-launcher`. A project whose `app/` package holds both executables moves `app/src/launcher.rs` to `launcher/src/main.rs` and gives it the generated `launcher/Cargo.toml`. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.

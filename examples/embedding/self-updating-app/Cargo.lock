@@ -39,43 +39,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-execs"
-version = "6.3.0"
-dependencies = [
- "bones-versioning",
-]
-
-[[package]]
-name = "bones-kernel"
-version = "6.3.0"
+name = "bones-engine"
+version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
- "bones-kernel-infra",
- "bones-messages",
- "bones-module-install",
+ "bones-engine-kernel-infra",
+ "bones-engine-messages",
+ "bones-engine-module-install",
 ]
 
 [[package]]
-name = "bones-kernel-infra"
-version = "6.3.0"
+name = "bones-engine-kernel-infra"
+version = "7.0.0-pre.1"
 dependencies = [
- "bones-messages",
+ "bones-engine-messages",
  "pubsub-bus",
 ]
 
 [[package]]
-name = "bones-messages"
-version = "3.0.0"
-
-[[package]]
-name = "bones-module-install"
-version = "6.3.0"
+name = "bones-engine-lib-deployment"
+version = "1.0.0-pre.1"
 dependencies = [
  "base64",
- "bones-kernel-infra",
- "bones-messages",
- "bones-versioning",
  "dirs",
+ "semver",
  "serde_json",
  "sha2",
  "windows",
@@ -83,10 +70,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "bones-versioning"
-version = "6.3.0"
+name = "bones-engine-messages"
+version = "3.1.0-pre.2"
+
+[[package]]
+name = "bones-engine-module-install"
+version = "7.0.0-pre.1"
 dependencies = [
- "semver",
+ "bones-engine-kernel-infra",
+ "bones-engine-lib-deployment",
+ "bones-engine-messages",
 ]
 
 [[package]]
@@ -139,8 +132,14 @@ dependencies = [
 name = "demo-app"
 version = "0.0.0"
 dependencies = [
- "bones-execs",
- "bones-kernel",
+ "bones-engine",
+]
+
+[[package]]
+name = "demo-launcher"
+version = "0.0.0"
+dependencies = [
+ "bones-engine-lib-deployment",
 ]
 
 [[package]]
