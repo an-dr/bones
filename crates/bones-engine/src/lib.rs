@@ -12,7 +12,8 @@
 //! Presentation *backends* (`renderer`, `ui`, `web`) are composed through
 //! builder methods on [`Kernel`] and are deliberately absent — `.window(...)`
 //! brings the renderer, `.ui()` and `.web()` add the others, and an embedder
-//! never names their types.
+//! never names their types. The one exception is [`web::WryPresentation`], for
+//! web panels on an engine that runs without a window.
 //!
 //! What an embedder *must* be able to name is here instead, because the
 //! signatures of this crate's own API demand it: [`Error`] and [`Result`] for
@@ -345,6 +346,14 @@ pub mod watch {
 #[cfg(feature = "web")]
 pub mod web {
     pub use crate::modules::web::WryPresentation;
+}
+
+/// The `os` module with a backend of your own, for a host that must not open
+/// dialogs or a desktop the engine does not cover; compose it with
+/// `.module(...)`. [`Kernel::os`] uses [`SystemOsBackend`](os::SystemOsBackend).
+#[cfg(feature = "os")]
+pub mod os {
+    pub use crate::modules::os::{OsBackend, OsModule, SystemOsBackend};
 }
 
 /// The loopback devtools channel and its log history, for a composition

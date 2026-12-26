@@ -9,9 +9,8 @@ use tiled::{Loader, ObjectShape};
 
 const VIRTUAL_MAP_PATH: &str = "map.tmx";
 
-/// One static collision rectangle, in world-space pixels, top-left origin
-/// (Tiled's own coordinate convention) — the caller converts to whatever
-/// origin its physics/render pipeline expects.
+/// One static collision rectangle, as its centre and half extents in world
+/// pixels; y grows downward from the map's top left corner.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CollisionRect {
     /// Horizontal position of its centre.

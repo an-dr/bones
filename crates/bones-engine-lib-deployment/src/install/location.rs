@@ -1,7 +1,8 @@
 use crate::install::AppIdentity;
 
-/// Where a permanent install lives: `COMMITS_INSTALL_DIR` if set (tests),
-/// otherwise `~/.myapp/app`. Compared against the running process's own
+/// Where a permanent install lives: the folder in the variable
+/// `install_env_var` names, if set, otherwise `app` in the home folder's
+/// `install_dir_name`. Compared against the running process's own
 /// directory to tell an installed run from a dev or ad-hoc one -- the Install
 /// menu action only makes sense for the latter.
 pub(crate) fn default_install_dir(identity: &AppIdentity) -> Option<std::path::PathBuf> {
@@ -36,11 +37,8 @@ pub(crate) fn is_installed_version_dir(identity: &AppIdentity, dir: &std::path::
 /// as a version, and its parent has a launcher executable in it --
 /// regardless of whether that parent happens to be the canonical
 /// `default_install_dir()`. Structural rather than location-based on
-/// purpose: `cargo xtask dist` assembles a plain build directory in exactly this
-/// shape of an installed tree, so a dev
-/// build run straight out of it needs to find its shared data one level up
-/// the same way a real install does, without `COMMITS_INSTALL_DIR` having
-/// to point at wherever it happens to be sitting.
+/// purpose: a copy of an installed tree elsewhere finds its shared data one
+/// level up as the real install does.
 pub(crate) fn is_version_folder(identity: &AppIdentity, dir: &std::path::Path) -> bool {
     let Some(name) = dir.file_name().and_then(|n| n.to_str()) else {
         return false;
@@ -55,15 +53,9 @@ pub(crate) fn is_version_folder(identity: &AppIdentity, dir: &std::path::Path) -
 /// Resolves `name` against the shared, install-wide location (the install
 /// dir itself, a level above the version folder) when the running
 /// executable is inside a version folder (see `is_version_folder`), or
-/// against the running executable's own directory otherwise. The latter
-/// matches the `resolve_relative_to_exe` convention the bones engine
-/// builder already uses for a relative `saves_dir`/`extensions_dir`, so an
-/// ad-hoc build with no launcher beside it (no version-folder shape at all)
-/// keeps finding everything beside itself exactly as before -- only a run
-/// from inside a version folder, real install or `dist/app` alike, needs
-/// the extra step up to keep state, components, and logs shared across
-/// versions instead of siloed inside whichever version folder happens to
-/// be running.
+/// against the running executable's own directory otherwise. A build with no
+/// launcher beside it keeps everything beside itself, while the versions of an
+/// installation share one copy.
 pub(crate) fn shared_or_exe_relative(
     identity: &AppIdentity,
     name: &str,

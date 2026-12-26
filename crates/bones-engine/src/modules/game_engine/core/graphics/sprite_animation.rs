@@ -16,7 +16,7 @@ pub struct SpriteAnimation {
     pub frame_duration: f32,
     /// Frames in a row of the sheet before the next row.
     pub frames_per_row: u32,
-    /// Width it is drawn at.
+    /// Width it is drawn at, in world pixels.
     pub draw_w: u32,
     /// Height it is drawn at.
     pub draw_h: u32,
@@ -148,7 +148,8 @@ impl SpriteAnimation {
         (x - pivot_x, y - pivot_y)
     }
 
-    /// Whether an animation that plays once has reached its last frame.
+    /// Whether an animation that plays once has shown its last frame in full;
+    /// always `false` with a single frame.
     pub fn is_finished(&self) -> bool {
         !self.looping
             && self.frame_count > 1

@@ -25,7 +25,7 @@ use crate::modules::game_engine::area::sheet::{self, AssetPack, Source, SpriteSh
 /// One message to publish.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Out {
-    /// Its topic.
+    /// The bus topic it goes out on.
     pub topic: &'static str,
     /// The encoded message.
     pub payload: Vec<u8>,

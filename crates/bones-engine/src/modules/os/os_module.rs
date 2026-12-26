@@ -24,7 +24,7 @@ pub struct OsModule {
 }
 
 impl OsModule {
-    /// Composes a backend with the fixed [`MAX_IN_FLIGHT`] admission limit.
+    /// Serves requests with `backend`, at most 16 at a time.
     pub fn new(backend: Arc<dyn OsBackend>) -> Self {
         Self {
             bus: None,

@@ -1,6 +1,6 @@
 //! Pure SemVer and version-folder semantics, without I/O or application identity.
 
-pub use semver::{BuildMetadata, Comparator, Error, Op, Prerelease, Version, VersionReq};
+pub use semver::{Error, Version};
 
 use std::cmp::Ordering;
 use std::path::PathBuf;

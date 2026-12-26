@@ -78,13 +78,13 @@ impl App {
 
     /// As [`App::load`], on a kernel you configured: permissions, budgets,
     /// timeouts, or native modules. A window must be `.offscreen()`, as
-    /// [`App::rendered`] makes it; without the `render` feature there is
+    /// [`App::rendered`] makes it; without the `test-render` feature there is
     /// none. Its logger is replaced so [`App::logs`] can read the log.
     pub fn with_kernel(kernel: Kernel, path: impl AsRef<Path>) -> Result<Self, Error> {
         let path = path.as_ref();
         if !path.is_file() {
             return Err(format!(
-                "{} does not exist; build the extension first, for example with crate::test::build",
+                "{} does not exist; build the extension first, for example with bones_engine::test::build",
                 path.display()
             ));
         }

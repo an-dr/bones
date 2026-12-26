@@ -49,21 +49,6 @@ fn precedence_follows_the_semver_specification_chain() {
 }
 
 #[test]
-fn requirements_use_cargo_ranges_and_prerelease_opt_in() {
-    let requirement = VersionReq::parse("^1.2.3").unwrap();
-    for version in ["1.2.3", "1.9.0+build"] {
-        assert!(requirement.matches(&Version::parse(version).unwrap()));
-    }
-    for version in ["1.2.2", "2.0.0", "1.3.0-beta"] {
-        assert!(!requirement.matches(&Version::parse(version).unwrap()));
-    }
-    let prerelease = VersionReq::parse(">=1.2.3-alpha, <2.0.0").unwrap();
-    assert!(prerelease.matches(&Version::parse("1.2.3-beta").unwrap()));
-    assert!(!prerelease.matches(&Version::parse("1.3.0-beta").unwrap()));
-    assert!(VersionReq::parse("nonsense").is_err());
-}
-
-#[test]
 fn folder_instances_are_distinct_from_semver_identifiers() {
     let version = Version::parse("1.2.3-rc.1+build.7").unwrap();
     let name = format_folder_name(&version, "abc-2").unwrap();

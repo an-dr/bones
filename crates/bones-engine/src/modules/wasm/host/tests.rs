@@ -14,6 +14,19 @@ const RUNAWAY_WASM: &str = concat!(
     "/../../examples/extensions/runaway-demo/target/wasm32-wasip2/release/runaway_demo.wasm"
 );
 
+/// Deadlines for a test that is not about them: tests share the CPU, and a
+/// load or call that misses a deadline fails the wrong test.
+const PATIENT: ExtensionTimeouts = ExtensionTimeouts {
+    load: Duration::from_secs(60),
+    call: Duration::from_secs(10),
+};
+
+/// The product's deadline for a call, for a test that runs into it.
+const PATIENT_LOAD: ExtensionTimeouts = ExtensionTimeouts {
+    load: PATIENT.load,
+    call: Duration::from_millis(50),
+};
+
 fn load_hello(bus: Bus, logger: Logger) -> Host {
     let engine = new_engine().unwrap();
     Host::load(
@@ -26,7 +39,7 @@ fn load_hello(bus: Bus, logger: Logger) -> Host {
         ExitRequest::new(),
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
-        ExtensionTimeouts::default(),
+        PATIENT,
         Permissions::default(),
     )
     .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo")
@@ -259,7 +272,7 @@ fn a_call_that_never_returns_traps_and_faults_instead_of_hanging_forever() {
         ExitRequest::new(),
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
-        ExtensionTimeouts::default(),
+        PATIENT_LOAD,
         Permissions::default(),
     )
     .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
@@ -293,7 +306,7 @@ fn a_faulted_host_ignores_further_deliveries_instead_of_hanging_again() {
         ExitRequest::new(),
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
-        ExtensionTimeouts::default(),
+        PATIENT_LOAD,
         Permissions::default(),
     )
     .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
