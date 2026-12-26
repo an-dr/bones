@@ -8,4 +8,4 @@ cargo install --git https://github.com/an-dr/bones --tag {tag} bones-engine-deve
 bones-develop new my-game   # a project pinned to {tag}
 ```
 
-An existing project moves here with `bones-develop upgrade {tag}`. An embedder pins `bones-engine = { git = "https://github.com/an-dr/bones", tag = "{tag}" }`.
+A project on bones 7 moves here with `bones-develop upgrade {tag}`; one on bones 6 follows [moving to bones 7](https://github.com/an-dr/bones/blob/{tag}/docs/user-guide/tools/migrate-to-7.md). An embedder pins `bones-engine = { git = "https://github.com/an-dr/bones", tag = "{tag}" }`.

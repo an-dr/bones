@@ -39,6 +39,7 @@ pub const TOPICS: [Topic; 7] = [
             "docs/user-guide/concepts.md",
             "docs/user-guide/glossary.md",
             "docs/user-guide/tools/bones-develop.md",
+            "docs/user-guide/tools/migrate-to-7.md",
             "docs/user-guide/tools/migrate-to-app-executables.md",
         ],
     },
