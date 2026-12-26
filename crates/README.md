@@ -55,7 +55,7 @@ A product's launcher selects and starts an installed version through `bones_engi
 
 ## AI setup
 
-[bones-ai](bones-ai/README.md) places a product's skills in the user's AI coding tools or in one folder, keeps the copies current, and removes them (ADR-065). It is a library and the `bones-ai` command, and links no kernel crate; `bones-engine-module-ai` puts it on the bus.
+[bones-ai](bones-engine-lib-ai/README.md) places a product's skills in the user's AI coding tools or in one folder, keeps the copies current, and removes them (ADR-065). It is a library and the `bones-ai` command, and links no kernel crate; `bones-engine-module-ai` puts it on the bus.
 
 ## Application executables
 

@@ -238,5 +238,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- [bones-ai](../../../crates/bones-engine-ai/README.md) — where each tool keeps its files, and how ownership is decided.
+- [bones-ai](../../../crates/bones-engine-lib-ai/README.md) — where each tool keeps its files, and how ownership is decided.
 - [ADR-065](../../developer-guide/adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md) — why it is built this way.

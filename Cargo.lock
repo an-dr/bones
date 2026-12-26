@@ -447,11 +447,11 @@ name = "bones-engine"
 version = "7.0.0-pre.1"
 dependencies = [
  "anyhow",
- "bones-engine-ai",
  "bones-engine-kernel-consent",
  "bones-engine-kernel-infra",
  "bones-engine-kernel-launch",
  "bones-engine-kernel-watch",
+ "bones-engine-lib-ai",
  "bones-engine-messages",
  "bones-engine-module-ai",
  "bones-engine-module-audio",
@@ -471,19 +471,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
-]
-
-[[package]]
-name = "bones-engine-ai"
-version = "7.0.0-pre.1"
-dependencies = [
- "dirs",
- "junction",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "toml_edit 0.25.13+spec-1.1.0",
 ]
 
 [[package]]
@@ -651,6 +638,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-engine-lib-ai"
+version = "1.0.0-pre.1"
+dependencies = [
+ "dirs",
+ "junction",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "toml_edit 0.25.13+spec-1.1.0",
+]
+
+[[package]]
 name = "bones-engine-messages"
 version = "3.1.0-pre.2"
 dependencies = [
@@ -665,8 +665,8 @@ dependencies = [
 name = "bones-engine-module-ai"
 version = "7.0.0-pre.1"
 dependencies = [
- "bones-engine-ai",
  "bones-engine-kernel-infra",
+ "bones-engine-lib-ai",
  "bones-engine-messages",
  "serde_json",
  "tempfile",
