@@ -18,11 +18,7 @@ pub fn line(spec: &Spec, catalogue: &Catalogue, topic: &str, values: &str) -> Re
     let decoded = catalogue
         .decode(topic, &bytes)
         .ok_or_else(|| format!("{topic}: the encoded values do not decode again"))?;
-    if let Some(unknown) = given.keys().find(|name| decoded.get(name).is_none()) {
-        return Err(format!(
-            "{topic} has no field '{unknown}' beside these values"
-        ));
-    }
+    check_no_unknown_fields(&Value::Object(given.clone()), &decoded, topic)?;
     let fields = fields(spec, topic, given, &decoded)?;
     let hex = match bytes.is_empty() {
         true => "-".to_string(),
@@ -55,7 +51,7 @@ fn fields(
     let mut shape = None;
     for name in names {
         match given.remove(name) {
-            Some(value) => parts.push((name, text(&value, &decoded[name]))),
+            Some(value) => parts.push((name, text(topic, name, &value, &decoded[name])?)),
             // A shape with a union, such as `ui/spec`'s node, has its fields
             // beside the others; they are written together, as JSON.
             None => {
@@ -84,22 +80,54 @@ fn fields(
     Ok(parts.join(";"))
 }
 
+/// Fails when `given` contains a key that `decoded` does not have, at any
+/// nesting depth (top-level fields, nested shapes, and list items).
+fn check_no_unknown_fields(given: &Value, decoded: &Value, path: &str) -> Result {
+    match (given, decoded) {
+        (Value::Object(given_map), Value::Object(decoded_map)) => {
+            for (name, given_value) in given_map {
+                let Some(decoded_value) = decoded_map.get(name) else {
+                    return Err(format!("{path} has no field '{name}' beside these values"));
+                };
+                check_no_unknown_fields(given_value, decoded_value, &format!("{path}.{name}"))?;
+            }
+        }
+        (Value::Array(given_items), Value::Array(decoded_items)) => {
+            for (index, (given_item, decoded_item)) in
+                given_items.iter().zip(decoded_items.iter()).enumerate()
+            {
+                check_no_unknown_fields(given_item, decoded_item, &format!("{path}[{index}]"))?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 /// One value as the vectors write it. A number is written as given, because
 /// the decoded one shows the rounding of an `f32`.
-fn text(given: &Value, decoded: &Value) -> String {
-    match given {
+fn text(topic: &str, name: &str, given: &Value, decoded: &Value) -> Result<String> {
+    Ok(match given {
         Value::Number(number) => match number.as_f64() {
             Some(float) if number.is_f64() => float.to_string(),
             _ => number.to_string(),
         },
         Value::String(_) => decoded.as_str().unwrap_or_default().to_string(),
-        Value::Array(items) if items.iter().all(Value::is_string) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .collect::<Vec<_>>()
-            .join(","),
+        Value::Array(items) if items.iter().all(Value::is_string) => {
+            let mut strings = Vec::with_capacity(items.len());
+            for item in items {
+                let s = item.as_str().unwrap_or_default();
+                if s.contains(',') {
+                    return Err(format!(
+                        "{topic}.{name}: a string list item cannot contain a ','; use another value"
+                    ));
+                }
+                strings.push(s);
+            }
+            strings.join(",")
+        }
         other => other.to_string(),
-    }
+    })
 }
 
 #[cfg(test)]

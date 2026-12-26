@@ -84,8 +84,14 @@ pub fn add_vector(directory: &Path, topic: &str, values: &str) -> Result<String>
     let line = add_vector::line(&spec, &catalogue, topic, values)?;
     let path = directory.join(VECTORS);
     let text = read(&path)?;
-    if text.lines().any(|known| known == line) {
-        return Err(format!("{VECTORS} already has this vector: {line}"));
+    let hex = line.split(' ').nth(1).unwrap_or_default();
+    if vector::parse(&text)
+        .get(topic)
+        .is_some_and(|vectors| vectors.iter().any(|existing| existing.hex == hex))
+    {
+        return Err(format!(
+            "{VECTORS} already has a vector for {topic} with bytes {hex}"
+        ));
     }
     // A Windows checkout may hold CRLF.
     let end = if text.contains("\r\n") { "\r\n" } else { "\n" };

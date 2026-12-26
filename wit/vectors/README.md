@@ -15,6 +15,8 @@ Each vector is one line of three space-separated fields:
 - Blank lines separate vectors and `#` lines are comments; skip both.
 - A payload of `-` is the empty payload, zero bytes.
 - Byte-slice values are written as hex themselves, so `bytes=010203` means three bytes.
+- Lists of strings are comma-separated (`args=--x,y`), so an item cannot contain `,`.
+- Structured values (lists of shapes and nested unions) written by `cargo wit add-vector` use compact JSON (`items=[{...}]`, `body={...}`); earlier entries may use shorter human-readable forms.
 - The first field is a **topic** for published messages and an **endpoint name** for the three direct-send calls (`web`, `persistence`, `files`).
 
 ## Being conformant
@@ -33,7 +35,7 @@ The vectors cover every core-owned topic, both branches of the optional sprite i
 The vectors are part of the contract, not made from an implementation: `bones-messages`, the codec the engine uses, is checked against them like any other. Its tests fail when it encodes a vector to different bytes, or when a vector has no matching message there.
 
 ```sh
-cargo wit add-vector input/key-down '{"key": "A"}'
+cargo wit add-vector input/key-down '{"key": "F12"}'
 ```
 
-This works out the bytes from [`wire-format.json`](../wire-format.json) and appends the line. It never changes an existing one: that is an ABI break for every extension in existence (ADR-029).
+This works out the bytes from [`wire-format.json`](../wire-format.json) and appends the line. A duplicate (the same topic and bytes as an existing vector) is refused. It never changes an existing line: that is an ABI break for every extension in existence (ADR-029).

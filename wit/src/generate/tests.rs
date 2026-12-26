@@ -55,6 +55,13 @@ fn a_vector_is_appended_once_and_no_line_changes() {
     assert_eq!(after.lines().last(), Some(line.as_str()));
     let again = add_vector(copy.path(), "input/key-down", r#"{"key": "F12"}"#).unwrap_err();
     assert!(again.contains("already has"), "{again}");
+    let same_bytes = add_vector(
+        copy.path(),
+        "instance/launched",
+        r#"{"cwd": "/home/me", "args": ["--x", "y"]}"#,
+    )
+    .unwrap_err();
+    assert!(same_bytes.contains("already has"), "{same_bytes}");
     assert_eq!(vectors(), after);
 }
 

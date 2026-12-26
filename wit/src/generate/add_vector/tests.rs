@@ -6,7 +6,6 @@ fn added(topic: &str, values: &str) -> Result<String> {
     line(&spec, &Catalogue::load(), topic, values)
 }
 
-/// Lines the codec of `bones-messages` once wrote, made again from values.
 #[test]
 fn values_become_the_line_the_file_already_has() {
     for (topic, values) in [
@@ -58,4 +57,20 @@ fn a_missing_a_misspelt_and_an_unwritable_value_are_errors() {
     assert!(unwritable.contains("input/key-down.key"), "{unwritable}");
     let unknown = added("app/score", "{}").unwrap_err();
     assert!(unknown.contains("not a core topic"), "{unknown}");
+}
+
+#[test]
+fn a_comma_in_a_string_list_a_nested_unknown_field_and_an_infinite_float_are_errors() {
+    let comma = added("instance/launched", r#"{"cwd": "/", "args": ["a,b"]}"#).unwrap_err();
+    assert!(comma.contains("','"), "{comma}");
+
+    let nested = added(
+        "tray/menu",
+        r#"{"tooltip": "App", "items": [{"id": "show", "label": "Show", "kind": 1, "enabled": true, "checked": true, "extra": 1}]}"#,
+    )
+    .unwrap_err();
+    assert!(nested.contains("'extra'"), "{nested}");
+
+    let overflow = added("core/tick", r#"{"dt": 1e40}"#).unwrap_err();
+    assert!(overflow.contains("overflows f32"), "{overflow}");
 }
