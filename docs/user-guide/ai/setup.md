@@ -165,12 +165,12 @@ remove_section(&root.join("AGENTS.md"), "my-app-review")?;
 The `bones-ai` command does the same for an editor extension, a script, or an installer, and prints the same JSON:
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-ai
+cargo install --git https://github.com/an-dr/bones bones-engine-lib-ai
 bones-ai install --plugin plugins/my-app --target workspace --workspace .
 bones-ai --help
 ```
 
-It exits with 0, with 1 when something failed, and with 2 on wrong usage. A Rust program can use the `bones-ai` crate directly.
+It exits with 0, with 1 when something failed, and with 2 on wrong usage. A Rust program can use the `bones-engine-lib-ai` crate directly.
 
 ## Reference
 

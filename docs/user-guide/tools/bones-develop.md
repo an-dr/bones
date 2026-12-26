@@ -13,7 +13,7 @@ bones-develop doctor
 
 Install the `wasm32-wasip2` target with `rustup target add wasm32-wasip2` for a WASM starter. A release's notes give the same command with `--tag`. `bones-develop self-update [--tag <tag>]` reinstalls the tool later.
 
-`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual.
+`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual. [Move from bones 6 to bones 7](migrate-to-7.md) brings such a project up to date.
 
 ## Create and run a project
 

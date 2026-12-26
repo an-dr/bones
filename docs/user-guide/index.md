@@ -60,6 +60,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 | [Testing an extension](tools/testing.md)                                  | headless tests of the real `.wasm`, frame snapshots, screenshots |
 | [Devtools](tools/devtools.md)                                             | drive a running application from outside, for checks and agents  |
 | [bones-develop](tools/bones-develop.md)                                   | `dev`, `build`, `screenshot`, `upgrade`, `mcp`                   |
+| [Move from bones 6 to bones 7](tools/migrate-to-7.md)                     | new package names, the launcher package, fewer default features  |
 | [Migrate to application executables](tools/migrate-to-app-executables.md) | move an older stock-engine project to an application             |
 
 ## Work with AI agents

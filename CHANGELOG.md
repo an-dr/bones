@@ -11,17 +11,21 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ## engine 7.0.0-pre.1 - 2026-12-26
 
+[Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) goes through these changes in order.
+
 ### Changed
 
-- **`bones-kernel` is now `bones-engine`, and it is the only engine crate.** Every `bones-module-*`, `bones-game-engine-*`, and plain library crate is a part of it, behind the feature it already had (ADR-067). An application that depended on `bones-kernel` alone changes the name; one that named an internal crate uses `bones_engine`'s export of it.
+- **`bones-kernel` is now `bones-engine`, and it is the only engine crate.** Every `bones-module-*`, `bones-game-engine-*`, and plain library crate is a part of it, behind the feature it already had (ADR-067). An application that depended on `bones-kernel` alone changes the name; one that named an internal crate uses `bones_engine`'s export of it. Without a public export are the web backend types, `Renderer`, `InstanceModule`, and the infrastructure behind the `files` and `persistence` endpoints.
 - **`bones-build` and `bones-test` are the features `build` and `test`.** `bones_build::` becomes `bones_engine::build::` and `bones_test::` becomes `bones_engine::test::`; the harness's `render` feature is `test-render`. Depend on it with `default-features = false`, and enable the test features only where tests are: `test-render` turns off a safety check of SDL.
 - **A launcher links `bones-engine-lib-deployment`** in place of `bones-execs`: `bones_execs::launcher` becomes `bones_engine_lib_deployment::launcher`.
+- **What an installation does without a kernel is `bones_engine::install::Installation`.** `install`, `rollback`, `register`, and the other methods moved there from `InstallModule`, which now only serves the bus.
 - **Only `presentation` is enabled by default.** Add `audio` and `game-core`, or `game` for the whole game engine, where an application relied on them.
 - **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
 
 ### Added
 
 - **`game` feature**, which enables all parts of the game engine and `audio`; `area-scripts` stays opt-in.
+- **`bones_engine::os`** exports `OsModule`, `OsBackend`, and `SystemOsBackend`, so an application can supply its own backend.
 
 ## ABI 3.1.0-pre.2 - 2026-12-26
 

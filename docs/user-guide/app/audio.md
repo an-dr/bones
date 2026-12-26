@@ -2,7 +2,7 @@
 
 Sound effects and music by message. You load a sound once under an id and play it by that id; music loops on its own track; a mixer of buses with saved volumes, sounds placed in the world, and music that ducks under dialogue come for free.
 
-**Kernel feature:** `audio` (default) · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
+**Kernel feature:** `audio` · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
 
 ## The idea
 
@@ -90,7 +90,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - One music track at a time.
 - A placed sound is attenuated and panned once, when it starts; a sound already playing does not follow its source.
-- Audio is compiled in by default but only plays when the composition registers it, since not every machine has an audio device.
+- Audio plays only when the composition registers it, since not every machine has an audio device.
 
 ## Go deeper
 
