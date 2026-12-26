@@ -496,7 +496,7 @@ name = "bones-engine-execs"
 version = "7.0.0-pre.1"
 dependencies = [
  "bones-engine-build",
- "bones-engine-versioning",
+ "bones-engine-lib-deployment",
  "tempfile",
 ]
 
@@ -651,6 +651,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bones-engine-lib-deployment"
+version = "1.0.0-pre.1"
+dependencies = [
+ "semver",
+ "tempfile",
+]
+
+[[package]]
 name = "bones-engine-messages"
 version = "3.1.0-pre.2"
 dependencies = [
@@ -712,8 +720,8 @@ version = "7.0.0-pre.1"
 dependencies = [
  "base64",
  "bones-engine-kernel-infra",
+ "bones-engine-lib-deployment",
  "bones-engine-messages",
- "bones-engine-versioning",
  "dirs",
  "native-tls",
  "serde_json",
@@ -850,13 +858,6 @@ dependencies = [
  "bones-engine-messages",
  "png 0.18.1",
  "sdl3",
-]
-
-[[package]]
-name = "bones-engine-versioning"
-version = "7.0.0-pre.1"
-dependencies = [
- "semver",
 ]
 
 [[package]]

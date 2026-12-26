@@ -3,7 +3,7 @@
 
 #![warn(missing_docs)]
 
-pub mod launcher;
+pub use bones_engine_lib_deployment::launcher;
 
 /// A file the caller writes relative to the generated application package.
 #[derive(Debug, Clone, PartialEq, Eq)]

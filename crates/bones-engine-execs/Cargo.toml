@@ -8,7 +8,7 @@ readme = "README.md"
 description = "Generate editable application and launcher source for a bones product, and run its launcher."
 
 [dependencies]
-bones-engine-versioning.workspace = true
+bones-engine-lib-deployment.workspace = true
 
 [dev-dependencies]
 bones-engine-build.workspace = true

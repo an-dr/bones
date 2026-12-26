@@ -75,9 +75,11 @@ fn repeated_prereleases_preserve_their_complete_version() {
         .unwrap()
         .starts_with("1.2.3-rc.1+build.7~"));
     assert_eq!(
-        bones_engine_versioning::parse_folder_name(second.file_name().unwrap().to_str().unwrap())
-            .unwrap()
-            .to_string(),
+        bones_engine_lib_deployment::versions::parse_folder_name(
+            second.file_name().unwrap().to_str().unwrap()
+        )
+        .unwrap()
+        .to_string(),
         version
     );
 }

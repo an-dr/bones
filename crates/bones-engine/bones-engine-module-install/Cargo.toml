@@ -22,7 +22,7 @@ base64 = "0.22"
 # `bones-engine` would cycle, since the facade composes the modules.
 bones-engine-kernel-infra.workspace = true
 bones-engine-messages.workspace = true
-bones-engine-versioning.workspace = true
+bones-engine-lib-deployment.workspace = true
 dirs = "6.0.0"
 serde_json = "1.0"
 sha2 = "0.10"
