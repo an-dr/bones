@@ -6,7 +6,7 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 
 ## Rust WASM guests
 
-Enable `guest` to get the WIT guest bindings from [`bones-engine-wit`](../../wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
+Enable `guest` to get the WIT guest bindings from [`bones-engine-wit`](wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
 bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
@@ -28,7 +28,7 @@ impl Guest for Extension {
 bones_engine_messages::guest::export!(Extension);
 ```
 
-The raw host imports are in `guest::bindings::bones::extension::host_api`; guests in other languages generate bindings from [`wit/extension.wit`](../../wit/extension.wit).
+The raw host imports are in `guest::bindings::bones::extension::host_api`; guests in other languages generate bindings from [`wit/extension.wit`](wit/extension.wit).
 
 `Writer::str` and `Writer::blob` state their length limits as preconditions and panic when one is broken, which suits the engine-controlled values the messages here carry. `try_str` and `try_blob` encode identically but report an `EncodeError` instead, for a host writing a value it did not choose -- a filesystem path, clipboard text, anything that arrived from outside the process.
 

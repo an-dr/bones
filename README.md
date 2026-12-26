@@ -4,7 +4,7 @@
 
 **A native application core for desktop apps and games: a message bus, native modules, native and web UI, a 2D game engine, an optional WASM- and Lua-based extension subsystem, tools for building and shipping self-updating applications, and AI readiness on both sides: agents build your app, and your app sets up its users' AI tools.**
 
-[![CI](https://github.com/an-dr/bones/actions/workflows/ci.yml/badge.svg)](https://github.com/an-dr/bones/actions/workflows/ci.yml) [![engine](https://img.shields.io/github/v/tag/an-dr/bones?filter=v*&label=engine&color=2f6f5e)](CHANGELOG.md) [![ABI](https://img.shields.io/github/v/tag/an-dr/bones?filter=abi-v*&label=ABI&color=4a6fa5)](wit/README.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![AI Level 3](https://ai-level.dev/badge/standard/3.svg)](https://ai-level.dev/level-3)
+[![CI](https://github.com/an-dr/bones/actions/workflows/ci.yml/badge.svg)](https://github.com/an-dr/bones/actions/workflows/ci.yml) [![engine](https://img.shields.io/github/v/tag/an-dr/bones?filter=v*&label=engine&color=2f6f5e)](CHANGELOG.md) [![ABI](https://img.shields.io/github/v/tag/an-dr/bones?filter=abi-v*&label=ABI&color=4a6fa5)](crates/bones-engine-messages/wit/README.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![AI Level 3](https://ai-level.dev/badge/standard/3.svg)](https://ai-level.dev/level-3)
 
 [AI ready](#ai-ready) · [How to use it](#how-to-use-bones) · [Developer tools](#developer-tools) · [Examples](examples/README.md) · [Documentation](docs/index.md) · [Changelog](CHANGELOG.md)
 
@@ -45,7 +45,7 @@ flowchart LR
   bus <--> guests["optional WASM / Lua guests"]
 ```
 
-The shared [wire format](wit/README.md) describes every core topic. Rust WASM guests use `bones-engine-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
+The shared [wire format](crates/bones-engine-messages/wit/README.md) describes every core topic. Rust WASM guests use `bones-engine-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
 
 ## How to use bones
 

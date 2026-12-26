@@ -26,7 +26,7 @@ const { bin } = JSON.parse(readFileSync(join(jcoDir, "package.json"), "utf8"));
 const jco = join(jcoDir, typeof bin === "string" ? bin : bin.jco);
 execFileSync(process.execPath, [
   jco, "componentize", join(here, "build/extension.js"),
-  "--wit", join(here, "../../../wit/extension.wit"),
+  "--wit", join(here, "../../../crates/bones-engine-messages/wit/extension.wit"),
   "--world-name", "extension",
   // The engine links WASI's CLI interfaces but not its HTTP ones.
   "--disable", "http", "fetch-event",

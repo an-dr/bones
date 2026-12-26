@@ -411,7 +411,7 @@ fn edit_distance(a: &str, b: &str) -> usize {
 const LAYOUTS: &str = concat!(
     "https://github.com/an-dr/bones/blob/abi-v",
     env!("CARGO_PKG_VERSION"),
-    "/wit/docs/wire-format.md"
+    "/crates/bones-engine-messages/wit/docs/wire-format.md"
 );
 
 /// How many leading payload bytes [`explain`] shows.

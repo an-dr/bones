@@ -78,8 +78,8 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 ## Reference
 
 - [Glossary](glossary.md) — the words the rest of the documentation assumes.
-- [Wire format](../../wit/docs/wire-format.md) — every core topic's fields.
-- [Extension contract](../../wit/extension.wit) — the WIT world extensions implement.
+- [Wire format](../../crates/bones-engine-messages/wit/docs/wire-format.md) — every core topic's fields.
+- [Extension contract](../../crates/bones-engine-messages/wit/extension.wit) — the WIT world extensions implement.
 - [bones-engine-messages](../../crates/bones-engine-messages/README.md) and [bones-engine-test](../../crates/bones-engine-test/README.md) — the libraries a product depends on directly.
 
 
@@ -138,7 +138,7 @@ A message has two shapes:
 
 What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
 
-Messages the engine defines are **typed**: the types are in the `bones-engine-messages` crate, and every field of every topic is listed in the [wire format](../../wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
+Messages the engine defines are **typed**: the types are in the `bones-engine-messages` crate, and every field of every topic is listed in the [wire format](../../crates/bones-engine-messages/wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
 
 The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
 
@@ -210,7 +210,7 @@ An engine upgrade does not break your extensions unless the ABI line moved too.
 
 **ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-[`wit/extension.wit`](../../wit/README.md) defines the WASM host imports and guest exports. `bones-engine-module-wasm` generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
+[`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. `bones-engine-module-wasm` generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
 ## Presentation
 

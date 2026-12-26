@@ -24,7 +24,7 @@ const USER_FACING: [&str; 5] = [
     "crates/bones-engine-messages/src/",
     "crates/bones-engine-test/src/",
     "apps/bones-engine-develop/src/",
-    "wit/wire-format.json",
+    "crates/bones-engine-messages/wit/wire-format.json",
 ];
 
 /// The user guide.

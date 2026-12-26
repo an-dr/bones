@@ -23,8 +23,9 @@ pub const NOT_IN_GUIDE: [(&str, &str); 0] = [];
 
 /// Every topic and endpoint the wire format specifies.
 pub fn wire_names(root: &Path) -> Vec<String> {
-    let text = std::fs::read_to_string(root.join("wit/wire-format.json"))
-        .unwrap_or_else(|error| panic!("reading wit/wire-format.json: {error}"));
+    let text =
+        std::fs::read_to_string(root.join("crates/bones-engine-messages/wit/wire-format.json"))
+            .unwrap_or_else(|error| panic!("reading wit/wire-format.json: {error}"));
     let spec: Value = serde_json::from_str(&text)
         .unwrap_or_else(|error| panic!("parsing wit/wire-format.json: {error}"));
     let mut names = Vec::new();
