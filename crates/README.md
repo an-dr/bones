@@ -75,7 +75,7 @@ A product's launcher selects and starts an installed version through `bones_exec
 
 ## The shared contract
 
-[bones-messages](bones-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). Its default build stays small for native users; the optional `guest` feature adds WIT bindings, typed bus helpers, and inbound decoding for Rust WASM guests (ADR-055). The contract itself — the WIT package, the wire format, and the bindings generated from them — is the crate [bones-engine-wit](../wit/README.md), in `wit/`. Both sit on the ABI line.
+[bones-messages](bones-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). Its default build stays small for native users; the optional `guest` feature adds WIT bindings, typed bus helpers, and inbound decoding for Rust WASM guests (ADR-055). The contract itself — the WIT package, the wire format, and the Rust guest bindings generated from them — is the crate [bones-engine-wit](../wit/README.md), in `wit/`. Both sit on the ABI line.
 
 ## Rules
 

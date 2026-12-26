@@ -72,7 +72,7 @@ Not published: `xtask`, the examples, and the guide crates. Every other crate co
 
 #### Work
 
-- [ ] Release the ABI line before publishing, as 3.1.0 or later. The log message for a payload that does not decode links to `wit/docs/wire-format.md` at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
+- [ ] Release the ABI line before any engine release (Git tag or crates.io), as 3.1.0 or later. The log message for a payload that does not decode links to `wit/docs/wire-format.md` at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
 - [ ] Rename the crates in one mechanical commit. Decide whether folders are renamed too: today the folder name matches the crate name.
 - [ ] Review the features of `bones-engine`: the defaults (now `presentation`, `audio`, `game-core`), and whether a `game` feature should enable all game parts at once.
 - [ ] Publish the tool and its libraries first: `versioning`, `messages`, `build`, `execs`, `develop`. They need neither the kernel nor SDL. Use a pre-release version, because the projects the tool creates cannot build until the engine is published.

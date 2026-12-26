@@ -26,7 +26,7 @@ The altitude test: **an ordinary refactoring must not require a documentation up
 - [architecture/](architecture/index.md) — the system: parts, structure, messaging, upgrading.
 - [glossary](../user-guide/glossary.md) — host, guest, embedder, native module, service, and where new code goes.
 - [use-cases/](use-cases/index.md) — what bones is used for, starting with [bones-develop](use-cases/bones-develop.md).
-- [contributing/building.md](contributing/building.md) and [contributing/testing.md](contributing/testing.md) — the toolchain and the gates a change must pass.
+- [contributing/building.md](contributing/building.md), [contributing/testing.md](contributing/testing.md), and [contributing/wire-format.md](contributing/wire-format.md) — the toolchain, the gates a change must pass, and maintaining the wire format.
 - [agent-plugins/bones-dev](../../agent-plugins/bones-dev/skills/bones-dev/SKILL.md) — the skill an agent loads to work on the engine: the wire format, the gates, and the invariants.
 - [tests/agent/](../../tests/agent/README.md) — the benchmark that measures how well agents build on each release.
 
