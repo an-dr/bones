@@ -23,7 +23,7 @@ All feature-flagged and individually optional; embedders may add their own.
 
 | Module         | Responsibility                                                                                                                                                                                                                                                                                                          | Uses (kernel infrastructure + services)                                                                                             |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| wasm           | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020)                                                                                     | bus; `registry` service; contract (`bones-engine-messages`)                                                                                          |
+| wasm           | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020)                                                                                     | bus; `registry` service; contract (`bones-engine-messages`)                                                                         |
 | lua            | The Lua guest host (ADR-051): guests as folders of Luau source, each on its own bus endpoint, with the wasm host's lifecycle, watchdog, quarantine, hot reload, and deny-lists                                                                                                                                          | bus                                                                                                                                 |
 | renderer       | Executes gfx batches, presents; provides `draw-target`                                                                                                                                                                                                                                                                  | bus; `window-surface` service                                                                                                       |
 | ui             | egui integration: widget specs → draw data, events back                                                                                                                                                                                                                                                                 | bus; `draw-target` service                                                                                                          |
@@ -43,26 +43,26 @@ All feature-flagged and individually optional; embedders may add their own.
 | window-manager | The desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, one backend per desktop, each reporting which capabilities it allows (ADR-053)                                                                                                                                        | bus; `registry` service                                                                                                             |
 | ai             | The operations of bones-ai on `ai/request` and `ai/result`, run in order on one worker thread; native code fixes the plugins and the workspace (ADR-065)                                                                                                                                                                | bus                                                                                                                                 |
 | tray           | The application's tray icon on SDL's tray API: shows the menu set over `tray/menu` and publishes the picked entry on `tray/selected`; nothing where the desktop has no tray (ADR-052)                                                                                                                                   | bus                                                                                                                                 |
-| install        | Places and updates an application, rolls back, registers it with the desktop, and manages autostart for one composition-fixed identity over `install/*` (ADR-068). Download support is optional.                                                                                                                        | bus; `registry` service; `bones-engine-lib-deployment`                                                                                                 |
+| install        | Places and updates an application, rolls back, registers it with the desktop, and manages autostart for one composition-fixed identity over `install/*` (ADR-068). Download support is optional.                                                                                                                        | bus; `registry` service; `bones-engine-lib-deployment`                                                                              |
 | devtools       | An opt-in, loopback-only HTTP channel for end-to-end tests and agents driving the real application: injects page messages and any other message, records bus traffic, reports extension states and the log, and issues runtime extension commands                                                                       | bus                                                                                                                                 |
 
 ## Capabilities a module also offers directly
 
-Two modules carry a capability that an application also calls outside the kernel, so they export plain functions beside the module:
+Two modules carry a capability that an application also calls outside the kernel, so `bones-engine` exports it beside the module:
 
 - **instance** — `claim` runs in `main` before the kernel exists, because a second instance that has opened a window has already failed.
-- **install** — registration and autostart functions run from an application's `--install` step, which starts no kernel.
+- **install** — `Installation` runs an application's `--install` step, which starts no kernel. It belongs to `bones-engine-lib-deployment`, and `bones_engine::install` re-exports it.
 
-Both stay in the module: every caller is a bones application that links the kernel anyway.
+`claim` stays in its module, because every caller is a bones application that links the kernel anyway. Installation is a library of its own, because the launcher shares its version folders and must not link the engine (ADR-068).
 
 ## Kernel libraries
 
 Plain libraries in `bones-engine`'s `src/support/`, reached through its `launch`, `watch`, and `consent` features, with no bus module:
 
-| Library                          | Responsibility                                                                                                                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| launch   | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
-| watch     | Watch folders and report debounced changes on its own thread                                                                                                                                    |
+| Library | Responsibility                                                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| launch  | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
+| watch   | Watch folders and report debounced changes on its own thread                                                                                                                                    |
 | consent | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
 
 They have no module on purpose: their consumers are an application's native code, and a guest-facing "start any program" action would widen the trust boundary ADR-034 draws with no caller asking for it.
@@ -71,29 +71,29 @@ They have no module on purpose: their consumers are an application's native code
 
 The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-| Artifact            | Content                                                                                                 | Audience                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Application         | Product-owned executable composing `bones-engine` modules.                                              | Product users.                           |
-| Launcher            | Product-owned stable entry point, built from generated source.                                          | Installed product users.                 |
-| Kernel              | `bones-engine`, the public Rust composition and module API.                                             | Application authors.                     |
-| Deployment          | `bones-engine-lib-deployment`, the launcher runtime, and installing and updating an application.        | Application authors, and other programs. |
-| Build mechanics     | `bones-engine`'s `build` feature, Cargo artifact discovery for native pairs and WASM guests.                               | Developer tools.                         |
-| Guest API           | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings.          | WASM guest authors.                      |
-| Developer tools     | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                              | Product developers and agents.           |
-| Test harness        | `bones-engine`'s `test` feature, a built WASM guest on a headless kernel.                                                  | Guest authors.                           |
+| Artifact        | Content                                                                                               | Audience                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Application     | Product-owned executable composing `bones-engine` modules.                                            | Product users.                           |
+| Launcher        | Product-owned stable entry point, built from generated source.                                        | Installed product users.                 |
+| Kernel          | `bones-engine`, the public Rust composition and module API.                                           | Application authors.                     |
+| Deployment      | `bones-engine-lib-deployment`, the launcher runtime, and installing and updating an application.      | Application authors, and other programs. |
+| Build mechanics | `bones-engine`'s `build` feature, Cargo artifact discovery for native pairs and WASM guests.          | Developer tools.                         |
+| Guest API       | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings. | WASM guest authors.                      |
+| Developer tools | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                            | Product developers and agents.           |
+| Test harness    | `bones-engine`'s `test` feature, a built WASM guest on a headless kernel.                             | Guest authors.                           |
 
 ### How each one is obtained
 
-The engine and ABI have independent immutable Git tags ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. No crate is on crates.io yet. Each is ready to be: it reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between crates a version. `xtask` and the examples are `publish = false`.
+Every crate has immutable Git tags of its version line; the engine's and the ABI's are the two an application meets ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. The five crates are also made for crates.io: each reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between them a version. `xtask` and the examples are `publish = false`.
 
 ```toml
 [dependencies]
-bones-engine = { git = "https://github.com/an-dr/bones", tag = "v6.0.0" }
+bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0-pre.1" }
 ```
 
 ```toml
 # In a Rust WASM guest, on the separate ABI line.
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
 ```
 
 `bones-develop new` writes the matching app and launcher dependencies, adding guest and check dependencies for a WASM starter. Its `build` command puts the product artifacts in `dist/`. `cargo xtask dist` bundles developer tools, WIT, and product agent guidance; it does not produce a stock application binary.

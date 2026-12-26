@@ -3,7 +3,7 @@
  <!-- Embedded tileset (no external .tsx reference - game-core's tiled::Loader
       only resolves this map's own virtual path, see tiles/tile_draw.rs).
       Image path resolved relative to extensions/game_core_demo/src/assets/
-      by the extension embedding it (bones_messages::game_core::TilesetImage,
+      by the extension embedding it (bones_engine_messages::game_core::TilesetImage,
       matched to this tileset by `name`), never opened by game-core itself
       (tiled::Image only records the declared path/size from the XML). 32x32
       is this asset pack's real native tile size (not 16x16 - see this

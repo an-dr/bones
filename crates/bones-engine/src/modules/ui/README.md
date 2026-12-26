@@ -4,7 +4,7 @@ egui integration ([ADR-005](../../../../../docs/developer-guide/adr/ADR-005-egui
 
 **Using it:** [Widget UI](../../../../../docs/user-guide/app/ui.md) in the user guide.
 
-Every widget is drawn through a registry of kinds. `src/standard/` holds the standard ones; an embedder adds its own by implementing `Kind` and calling `Ui::register`, and the re-exported `egui` is the version to draw with.
+Every widget is drawn through a registry of kinds. `standard/` holds the standard ones; an embedder adds its own by implementing `Kind` and calling `Ui::register`, and the re-exported `egui` is the version to draw with.
 
 - Immediate-mode behaviour, the widget vocabulary, and input claiming: [docs/developer-guide/design/presentation.md](../../../../../docs/developer-guide/design/presentation.md).
 - Message field layouts: [wit/docs/wire-format.md](../../../../bones-engine-messages/wit/docs/wire-format.md).

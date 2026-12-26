@@ -4,27 +4,27 @@ Detailed design of the module system. Decisions: [ADR-011](../adr/ADR-011-native
 
 ## What a module is
 
-A native Rust crate compiled into the engine binary and registered in the composition root. A module registers a **name** that becomes its bus endpoint, in the same namespace as extensions and under the same uniqueness rule — on the bus, modules and extensions are indistinguishable. The topic vocabulary is the contract; whether `renderer` or `game-core` is native or WASM is a build decision invisible to everyone else.
+A native Rust module: a folder of `bones-engine` behind a feature, or a type in the application's own code, registered in the composition root. A module registers a **name** that becomes its bus endpoint, in the same namespace as extensions and under the same uniqueness rule — on the bus, modules and extensions are indistinguishable. The topic vocabulary is the contract; whether `renderer` or `game-core` is native or WASM is a build decision invisible to everyone else.
 
 ## Module or extension?
 
-| | Native module | WASM extension |
-| --- | --- | --- |
-| OS APIs, threads, native performance | yes | no |
-| Hot reload, sandboxing, any language | no | yes |
-| Trust required | full | none |
-| Talks via | bus + service traits | bus only |
+|                                      | Native module        | WASM extension |
+| ------------------------------------ | -------------------- | -------------- |
+| OS APIs, threads, native performance | yes                  | no             |
+| Hot reload, sandboxing, any language | no                   | yes            |
+| Trust required                       | full                 | none           |
+| Talks via                            | bus + service traits | bus only       |
 
 Rule of thumb: hot *infrastructure* native, hot *content* WASM — e.g. a native game-core module with WASM level extensions.
 
 ## Module contract
 
-A `Module` (crate: `bus`) requires `Handler` as a supertrait — a module is a bus endpoint exactly like an extension, so `dispatch` and `tick` need no separate hook: they already ride `Handler::handle` and a `core/tick` subscription, the same as any extension.
+A `Module` (in `bones_engine::bus`) requires `Handler` as a supertrait — a module is a bus endpoint exactly like an extension, so `dispatch` and `tick` need no separate hook: they already ride `Handler::handle` and a `core/tick` subscription, the same as any extension.
 
 - `name()` — the bus endpoint id, checked unique at registration.
 - `init(ctx) -> Result<(), String>` — request subscriptions (applied by the caller after registration, mirroring how a WASM extension's own `init` requests them) and provide/consume services.
 - `handle(&mut self, envelope)` (`Handler`) — bus deliveries, same semantics as extensions (per-module serialization included).
-- `filter_event(event) -> bool` — first look at one raw platform event before it becomes an `input/*` message (ADR-008); returning `true` claims it so nothing below sees it. Offered in reverse registration order, so the module composed last — the one drawn on top — is asked first (ADR-031). Default: claims nothing. Feature-gated with `platform`, since a headless build has no event source.
+- `filter_event(event) -> bool` — first look at one raw platform event before it becomes an `input/*` message (ADR-008); returning `true` claims it so nothing below sees it. Offered in reverse registration order, so the module composed last — the one drawn on top — is asked first (ADR-031). Default: claims nothing. Behind the `presentation` feature, since a headless build has no event source.
 - `render()`, `present()` — frame-phase hooks, both default no-op; a module overrides only the phases it needs.
 - `respond(sender, payload)` — answers a direct `send` (ADR-010) addressed to this module by name, the same capability WASM extensions already have. Default: no reply. `persistence` is the first module to use this (an extension's own `init` loading its prior save synchronously), and `files` the second (reading a granted directory); most modules have nothing to answer.
 - `shutdown()` — called once after extensions stop during orderly application shutdown.
@@ -33,15 +33,15 @@ A `Module` (crate: `bus`) requires `Handler` as a supertrait — a module is a b
 
 The kernel infrastructure's **runner** owns the loop skeleton. Modules hook named phases; within one phase, registration order breaks ties.
 
-| Phase | Kernel infrastructure work | Typical module hooks |
-| --- | --- | --- |
-| `input` | Platform pumps events → bus messages | every module's `filter_event`, topmost first, first claim wins |
-| `before tick` | — | `before_tick`: the wasm module applies hot reloads and runtime commands, so the coming tick runs against the new code |
-| `dispatch` | Bus delivers to subscribers | ui consumes `ui/*` specs (`Handler::handle`) |
-| `tick` | `on-tick(dt)` to tick subscribers | game-core simulation (`Handler::handle` on `core/tick`) |
-| `after tick` | — | `after_tick`: the wasm module quarantines an extension that faulted during this tick, this frame rather than the next |
-| `render` | — | renderer composites gfx batches, then ui draws above them |
-| `present` | — | renderer presents the frame |
+| Phase         | Kernel infrastructure work           | Typical module hooks                                                                                                  |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `input`       | Platform pumps events → bus messages | every module's `filter_event`, topmost first, first claim wins                                                        |
+| `before tick` | —                                    | `before_tick`: the wasm module applies hot reloads and runtime commands, so the coming tick runs against the new code |
+| `dispatch`    | Bus delivers to subscribers          | ui consumes `ui/*` specs (`Handler::handle`)                                                                          |
+| `tick`        | `on-tick(dt)` to tick subscribers    | game-core simulation (`Handler::handle` on `core/tick`)                                                               |
+| `after tick`  | —                                    | `after_tick`: the wasm module quarantines an extension that faulted during this tick, this frame rather than the next |
+| `render`      | —                                    | renderer composites gfx batches, then ui draws above them                                                             |
+| `present`     | —                                    | renderer presents the frame                                                                                           |
 
 While `frame-control` holds the simulation paused, the loop still pumps input, dispatches the bus, and runs `render` and `present`. The window stays responsive, a request such as a capture reaches its module, and a screenshot shows the paused frame. It skips the tick and the `before tick` and `after tick` hooks, so a runtime extension command waits for the next step. Each requested step runs one full frame with `dt` equal to the configured tick period rather than the time measured since the last frame, so a stepped run is repeatable.
 
@@ -57,20 +57,20 @@ Each running frame publishes the ordered game phases input, pre-physics, physics
 
 The bus carries *behavior*; **services** carry in-process plumbing that must not be per-frame message traffic. The registry is `TypeId`-keyed. `consume` transfers ownership and removes a service; `get` borrows without claiming it. Web borrows the SDL window and retains a cloned handle so its native child views can follow the live client area after renderer consumes the original handle. Providers register during engine construction or module `init`, and consumers look up by type. The allowed services are enumerated here — adding one is a design change, not a convenience:
 
-| Service | Provider | Consumers | Carries |
-| --- | --- | --- | --- |
-| window-surface | platform (kernel infrastructure), via `Kernel::build` | renderer, web | `sdl3::video::Window` |
-| bus | kernel infrastructure, via `Kernel::build` | game-core, actions, effects, game-ui, gameplay, area, states, inspector | `bus::Bus` |
-| game components | game-core | gameplay, area, inspector, and native game modules | Shared named JSON components with optional validated native values |
-| game queries | game-core | gameplay, inspector | Ray, rectangle, circle, and radius queries over colliders and map geometry (ADR-063) |
-| draw-target | renderer, via its own `init` | ui, game-ui, inspector | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
-| ui | ui, via its own `init` | any native module showing widgets | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed |
-| window-control | platform (kernel infrastructure), via `Kernel::build` | instance | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035) |
-| frame-control | kernel infrastructure, via `Kernel::build` | devtools | `FrameControl`: pause the simulation, resume it, or step it a number of frames at the fixed tick period |
+| Service         | Provider                                              | Consumers                                                               | Carries                                                                                                        |
+| --------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| window-surface  | platform (kernel infrastructure), via `Kernel::build` | renderer, web                                                           | `sdl3::video::Window`                                                                                          |
+| bus             | kernel infrastructure, via `Kernel::build`            | game-core, actions, effects, game-ui, gameplay, area, states, inspector | `bus::Bus`                                                                                                     |
+| game components | game-core                                             | gameplay, area, inspector, and native game modules                      | Shared named JSON components with optional validated native values                                             |
+| game queries    | game-core                                             | gameplay, inspector                                                     | Ray, rectangle, circle, and radius queries over colliders and map geometry (ADR-063)                           |
+| draw-target     | renderer, via its own `init`                          | ui, game-ui, inspector                                                  | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
+| ui              | ui, via its own `init`                                | any native module showing widgets                                       | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed       |
+| window-control  | platform (kernel infrastructure), via `Kernel::build` | instance                                                                | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035)     |
+| frame-control   | kernel infrastructure, via `Kernel::build`            | devtools                                                                | `FrameControl`: pause the simulation, resume it, or step it a number of frames at the fixed tick period        |
 
 `window-surface` is provided by the builder — web borrows it and `renderer`'s `init` consumes it. `bus` is provided by the builder unconditionally: unlike `renderer`/`ui`/`web`, which get a `Bus` handle from their own builder sugar, a module injected via the generic `.module(...)` path (game-core is the first that needs to publish) has no other way to reach one. `window-control` exists because `window-surface` cannot serve a module that only needs to act on the window: the renderer consumes the window outright, and the window cannot leave the frame thread. `window-control` is a cloneable handle that carries the capability without the window, read with `get` and never consumed, so any number of modules can hold one; its calls run on the frame thread, which is where every module hook already runs. `draw-target` is the first service one *module* provides to another: `renderer` registers it during its own `init`, and every module that draws above the gfx scene, `ui` among them, borrows it with `get` and keeps its own `share`, so neither builder nor consumer names the other's crate (ADR-031). Each share has its own texture namespace, so consumers cannot overwrite each other's textures.
 
-Modules never depend on each other's crates — only on kernel infrastructure crates and on services (which the kernel infrastructure or a providing module defines by registering a value of a given type). This is what lets an embedder swap the SDL renderer for its own: `.without_renderer()` drops the renderer `.window(...)` brings, and any module providing the same service types slots in under an unchanged consumer.
+Modules never name each other — only the kernel infrastructure and services (which the infrastructure or a providing module defines by registering a value of a given type); `cargo xtask lint` enforces it. This is what lets an embedder swap the SDL renderer for its own: `.without_renderer()` drops the renderer `.window(...)` brings, and any module providing the same service types slots in under an unchanged consumer.
 
 ## Trust model
 

@@ -58,4 +58,4 @@ Without it, the update has the same effect, but reports the old name as withdraw
 - A tool's folder is the default one; a tool configured to keep its files elsewhere is not found.
 - A skill containing a link is refused, since following it could copy files that are no part of the skill.
 
-Run `cargo test -p bones-ai` from the repository root.
+Run `cargo test -p bones-engine-lib-ai` from the repository root.

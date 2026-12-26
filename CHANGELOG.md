@@ -1,24 +1,60 @@
 # Changelog
 
-Two independent version lines (ADR-029), so each entry says which one it belongs to:
+Each published crate has its own version line (ADR-029, ADR-067), so each entry says which one it belongs to:
 
-- **engine** — `bones-engine` and its tools, tagged `v<version>`. What an embedder links.
-- **ABI** — `bones:extension`, `bones-engine-wit`, and `bones-engine-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
+- **engine** — `bones-engine`, tagged `v<version>`. What an application links.
+- **ABI** — `bones:extension` and `bones-engine-messages`, tagged `abi-v<version>`. What a `.wasm` extension is built against.
+- **develop** — `bones-engine-develop`, tagged `develop-v<version>`. The `bones-develop` command.
+- **lib-deployment** and **lib-ai** — `bones-engine-lib-deployment` and `bones-engine-lib-ai`, tagged `lib-deployment-v<version>` and `lib-ai-v<version>`. Libraries that work without the engine.
 
-An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library.
+An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library. Through engine 6.3.0, the engine line covered the developer tool and both libraries as well.
 
 ## engine 7.0.0-pre.1 - 2026-12-26
 
 ### Changed
 
-- **Renamed all engine crates to `bones-engine-*` for crates.io.** `bones-kernel` is now `bones-engine`, `bones-game-engine-*` are `bones-engine-game-*`, and every other crate carries the `bones-engine-` prefix; the `bones-develop` and `bones-ai` CLI binary names are unchanged.
-- **Trimmed `bones-engine` default features.** Only `presentation` is enabled by default; `audio` and `game-core` are now opt-in.
-- **The crates are ready for crates.io.** Dependencies between them carry versions, engine crates pin each other exactly, and each crate has a description and the licence text.
+- **`bones-kernel` is now `bones-engine`, and it is the only engine crate.** Every `bones-module-*`, `bones-game-engine-*`, and plain library crate is a part of it, behind the feature it already had (ADR-067). An application that depended on `bones-kernel` alone changes the name; one that named an internal crate uses `bones_engine`'s export of it.
+- **`bones-build` and `bones-test` are the features `build` and `test`.** `bones_build::` becomes `bones_engine::build::` and `bones_test::` becomes `bones_engine::test::`; the harness's `render` feature is `test-render`. Depend on it with `default-features = false`, and enable the test features only where tests are: `test-render` turns off a safety check of SDL.
+- **A launcher links `bones-engine-lib-deployment`** in place of `bones-execs`: `bones_execs::launcher` becomes `bones_engine_lib_deployment::launcher`.
+- **Only `presentation` is enabled by default.** Add `audio` and `game-core`, or `game` for the whole game engine, where an application relied on them.
 - **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
 
 ### Added
 
-- **`game` umbrella feature on `bones-engine`** enables all 2D game engine parts plus `audio` (`area-scripts` stays opt-in).
+- **`game` feature**, which enables all parts of the game engine and `audio`; `area-scripts` stays opt-in.
+
+## ABI 3.1.0-pre.2 - 2026-12-26
+
+The contract itself is unchanged since 3.0.0: an extension needs no rebuild.
+
+### Changed
+
+- **The contract is a folder of `bones-engine-messages`.** `bones-engine-wit`, new in 3.1.0-pre.1, is gone; `crates/bones-engine-messages/wit/` holds the WIT package, wire format, and vectors, and still works when copied alone. The Rust guest bindings stay at `bones_engine_messages::guest`.
+
+## develop 1.0.0-pre.1 - 2026-12-26
+
+### Changed
+
+- **`bones-develop` is the crate `bones-engine-develop`, with its own version.** Install it with `cargo install --git https://github.com/an-dr/bones bones-engine-develop`.
+- **It works with engine 7.0 and newer.** In a project on an older engine, every command stops and links to the repository, where that release has its own tools; `doctor` reports it.
+- **`new` and `add` pin the newest release they support**, and the newest pre-release while 7.0 has none.
+- **A new project's launcher is a package of its own**, `launcher/`, beside `app/`, so it carries none of the application's features.
+
+### Fixed
+
+- **`self-update` installs the crate under its current name.**
+
+## lib-deployment 1.0.0-pre.1 - 2026-12-26
+
+### Added
+
+- **`bones-engine-lib-deployment`, how an application installs and updates itself, as a library** (ADR-068). It holds the launcher of `bones-execs`, the version rules of `bones-versioning`, and, with its `install` feature, the placement, updates, rollback, and desktop registration of the engine's install module. A program that does not run on bones can use it alone.
+
+## lib-ai 1.0.0-pre.1 - 2026-12-26
+
+### Changed
+
+- **`bones-ai` is the crate `bones-engine-lib-ai`, with its own version.** The command stays `bones-ai`.
 
 ## ABI 3.1.0-pre.1 - 2026-12-26
 

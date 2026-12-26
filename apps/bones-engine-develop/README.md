@@ -11,15 +11,15 @@ The developer tool for products built on bones. It creates an application packag
 
 ## Modules
 
-| Module | Owns |
-| --- | --- |
-| `new_project`, `kind`, `dependencies` | Project files, kinds, and dependency pins. |
-| `scaffold` | The generated application and launcher packages. |
-| `source`, `sources`, `home`, `repository`, `submodule` | Release source and local checkout discovery. |
-| `supported` | Which engine releases the tool works with, and the newest of them. |
-| `project`, `dev`, `screenshot`, `doctor` | Product build, development loop, captures, and diagnosis. |
-| `add`, `upgrade`, `self_update` | Existing-crate setup, release changes, and tool updates. |
-| `mcp`, `devtools_client`, `catalogue` | Agent tools, app devtools transport, and message descriptions. |
+| Module                                                 | Owns                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------ |
+| `new_project`, `kind`, `dependencies`                  | Project files, kinds, and dependency pins.                         |
+| `scaffold`                                             | The generated application and launcher packages.                   |
+| `source`, `sources`, `home`, `repository`, `submodule` | Release source and local checkout discovery.                       |
+| `supported`                                            | Which engine releases the tool works with, and the newest of them. |
+| `project`, `dev`, `screenshot`, `doctor`               | Product build, development loop, captures, and diagnosis.          |
+| `add`, `upgrade`, `self_update`                        | Existing-crate setup, release changes, and tool updates.           |
+| `mcp`, `devtools_client`, `catalogue`                  | Agent tools, app devtools transport, and message descriptions.     |
 
 ## Tests
 

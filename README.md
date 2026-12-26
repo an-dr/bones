@@ -28,7 +28,7 @@ The [`bones-ai`](crates/bones-engine-lib-ai/README.md) command does the same for
 
 ### Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. [bones-engine-test](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
 
 ## What bones is
 
@@ -76,18 +76,23 @@ cargo xtask dist --no-archive
 
 The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-packages` lists development packages. [Build instructions](docs/developer-guide/contributing/building.md) and [test gates](docs/developer-guide/contributing/testing.md) cover the repository workflow.
 
-## Two version lines
+## Five crates
 
-The engine Rust API and the optional guest ABI have independent tags ([ADR-029](docs/developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)):
+An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-067](docs/developer-guide/adr/ADR-067-bones-is-published-as-five-crates.md)). Each crate is released on a version line of its own:
 
-| Line                                                      | What it covers                       | Moves when                              |
-| --------------------------------------------------------- | ------------------------------------ | --------------------------------------- |
-| **engine** — `bones-engine` | the Rust API and application tooling | the library or tooling contract changes |
-| **ABI** — `bones:extension`, `bones-engine-messages`             | the WASM guest contract              | the guest contract changes              |
+| Crate                                                                         | What it is                                                             | Tags                |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------- |
+| [`bones-engine`](crates/bones-engine/README.md)                               | the engine line: kernel, modules, game engine, and the test harness    | `v*`                |
+| [`bones-engine-messages`](crates/bones-engine-messages/README.md)             | the ABI line: the contract of WASM guests, moving only when it changes | `abi-v*`            |
+| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates; works without the engine      | `lib-deployment-v*` |
+| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | AI tool setup and the `bones-ai` command; works without the engine     | `lib-ai-v*`         |
+| [`bones-engine-develop`](apps/bones-engine-develop/README.md)                 | the `bones-develop` command, for engine 7.0 and newer                  | `develop-v*`        |
+
+An engine upgrade does not break a guest unless the ABI line moved too. A Rust guest depends on:
 
 ```toml
 [dependencies]
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.0.0", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for what has moved.
@@ -124,7 +129,7 @@ The documentation is split by who reads it ([docs/index.md](docs/index.md)):
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and land a change, and [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) for cutting a release — pushing a `v*` tag is the whole of it.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and land a change, and [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) for cutting a release.
 
 ## Built with AI
 

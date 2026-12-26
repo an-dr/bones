@@ -1979,7 +1979,7 @@ Published by the os module: the answer to an `os/request`, naming who asked and 
 
 ## `install/*`
 
-Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-054). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
+Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
 
 ### `install/request`
 

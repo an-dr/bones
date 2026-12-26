@@ -15,17 +15,17 @@ The AI instructions follow the same split: the `bones-user` plugin carries the u
 
 ## Where a fact goes
 
-| Fact                                                                              | Home                                                                                              |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                       |
-| A message's fields and their encoding                                             | [wit/wire-format.json](../../crates/bones-engine-messages/wit/README.md), rendered as `docs/wire-format.md`                    |
+| Fact                                                                              | Home                                                                                                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| How to use a module, a tool, or an extension host, with examples                  | a [user guide](../user-guide/index.md) page                                                                        |
+| A message's fields and their encoding                                             | [wit/wire-format.json](../../crates/bones-engine-messages/wit/README.md), rendered as `docs/wire-format.md`        |
 | The API of a library a product depends on directly                                | that crate's README: `bones-engine`, `bones-engine-messages`, `bones-engine-lib-ai`, `bones-engine-lib-deployment` |
-| What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                |
-| What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                  |
-| What the parts are and where the boundaries fall                                  | [architecture/](architecture/index.md)                                                            |
-| One subsystem's behaviour contract                                                | a [design](index.md#detailed-design) document                                                     |
-| Why a lasting architectural choice was made                                       | an [ADR](adr/index.md)                                                                            |
-| Why one piece of code is written the way it is                                    | a doc comment beside it                                                                           |
+| What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                                 |
+| What must keep working for whom                                                   | a [use case](use-cases/index.md)                                                                                   |
+| What the parts are and where the boundaries fall                                  | [architecture/](architecture/index.md)                                                                             |
+| One subsystem's behaviour contract                                                | a [design](index.md#detailed-design) document                                                                      |
+| Why a lasting architectural choice was made                                       | an [ADR](adr/index.md)                                                                                             |
+| Why one piece of code is written the way it is                                    | a doc comment beside it                                                                                            |
 
 A module reached through `bones-engine`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page shows its fields, defaults, and topics, and the crate README links to it.
 

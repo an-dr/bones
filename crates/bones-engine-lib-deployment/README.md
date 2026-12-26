@@ -2,11 +2,13 @@
 
 Ships a desktop application that upgrades itself: a small permanent launcher, one folder per installed version, and the installation, update, rollback, and desktop registration around them ([ADR-068](../../docs/developer-guide/adr/ADR-068-deployment-is-a-library.md)). It works without the engine, so any Rust program can use it. In a bones application, `bones-engine`'s `install` feature puts it on the bus; [installing and updating](../../docs/user-guide/app/install.md) in the user guide shows that.
 
-| Feature    | Provides                                                                      | Used by                               |
-| ---------- | ----------------------------------------------------------------------------- | ------------------------------------- |
-| always on  | `launcher`, `folders`, `versions`: which version is installed, and starting it | the launcher                          |
-| `install`  | `install`: placement, update checks, staging, rollback, desktop registration  | the application                       |
-| `download` | `install`, with release downloads over HTTPS                                  | an application that updates from a URL |
+| Feature    | Provides                                                                       | Used by                                |
+| ---------- | ------------------------------------------------------------------------------ | -------------------------------------- |
+| always on  | `launcher`, `folders`, `versions`: which version is installed, and starting it | the launcher                           |
+| `install`  | `install`: placement, update checks, staging, rollback, desktop registration   | the application                        |
+| `download` | `install`, with release downloads over HTTPS                                   | an application that updates from a URL |
+
+The example needs `features = ["download"]`:
 
 ```rust
 use bones_engine_lib_deployment::install::{AppIdentity, InstallConfig, Installation, ReleaseSource};
@@ -25,6 +27,22 @@ if let Some(version) = installation.stage()? {
     println!("{version} starts next time");
 }
 ```
+
+With `install` alone, give `InstallConfig::fetch` a `Fetch` of your own. Placement, rollback, and registration need none.
+
+## Release manifest
+
+A release is a ZIP per platform and a JSON manifest beside it. `ReleaseSource::GitHub` reads `myapp-<platform>.json` from the latest release, for `windows-x64`, `windows-arm64`, and `linux-x64`; `ReleaseSource::Url` reads the manifest at that address.
+
+```json
+{
+  "version": "1.3.0",
+  "url": "https://github.com/me/myapp/releases/download/v1.3.0/myapp-windows-x64.zip",
+  "sha256": "<the ZIP's SHA-256 in hexadecimal>"
+}
+```
+
+All three are required.
 
 ## The launcher
 
@@ -54,7 +72,7 @@ with `winresource` as a build dependency. Linux takes the icon from the desktop 
 
 - A folder is named by its SemVer version, with an optional `~instance` that tells two builds of one version apart: `1.2.3-rc.1+build.7~abcdef`. Anything else in the installation is ignored.
 - SemVer precedence decides which is newest, so build metadata does not count. Equal versions are ordered by modification time, then by path.
-- Versions need `major.minor.patch`. `versions` re-exports the `semver` types and never touches the filesystem.
+- Versions need `major.minor.patch`. `versions` re-exports `Version` and `Error` from `semver`, and never touches the filesystem.
 - **The layout is a compatibility promise.** An installed launcher starts what a newer application writes. `tests/stored_layout.rs` holds both halves to a stored layout; add a layout there, never edit one.
 
 ## Working on it

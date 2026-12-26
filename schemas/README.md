@@ -2,8 +2,8 @@
 
 JSON Schemas of the files a game writes by hand, made from the Rust types that read them. A field's name, type, default, and meaning are written once, in the type's doc comments, and appear here and in the user guide's reference tables.
 
-| Schema                                     | Format                                                       | Made from                                                   |
-| ------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| Schema                                     | Format                                                       | Made from                                                  |
+| ------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------- |
 | [area.schema.json](area.schema.json)       | an area's `area.json`, with its prefabs and placements       | `bones-engine::area`, `AreaFile` and the types it holds    |
 | [game-ui.schema.json](game-ui.schema.json) | a game-ui screen document, with its nodes, styles, and theme | `bones-engine::game_ui`, `Document` and the types it holds |
 

@@ -6,7 +6,7 @@ The game's state stack: menu, play, pause, cutscene, with hooks when each begins
 
 ## Working on it
 
-- `src/stack` is the stack as a plain type and the pause bits it combines; `src/module` is the bus side, which sends the pause messages to game-core, gameplay, effects, and audio.
+- `stack` is the stack as a plain type and the pause bits it combines; `module` is the bus side, which sends the pause messages to game-core, gameplay, effects, and audio.
 - Showing a state's screen is not this module's work: the state's owner hears `states/changed` and shows it through game-ui.
 
 Run `cargo test -p bones-engine --lib --features game-states game_engine::states`.
