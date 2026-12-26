@@ -1,5 +1,7 @@
 # ADR-066: The extension contract is a self-contained crate on the ABI line
 
+Superseded by [ADR-067](ADR-067-bones-is-published-as-five-crates.md).
+
 Supersedes [ADR-041](ADR-041-the-wire-format-is-specified-as-structured-data.md).
 
 ## Problem
