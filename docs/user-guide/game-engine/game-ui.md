@@ -223,7 +223,7 @@ fn the_pause_menu_focuses_resume() {
 
 <!-- /generated -->
 
-[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine_game_ui::schema_json()` returns the same.
+[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_ui::schema_json()` returns the same.
 
 #### Transition
 
@@ -326,4 +326,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decisions: [ADR-056](../../developer-guide/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
-- [The crate](../../../crates/bones-engine/bones-engine-module-game-engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
+- [The module](../../../crates/bones-engine/src/modules/game_engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.

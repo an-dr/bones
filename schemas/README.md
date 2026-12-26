@@ -4,8 +4,8 @@ JSON Schemas of the files a game writes by hand, made from the Rust types that r
 
 | Schema                                     | Format                                                       | Made from                                                   |
 | ------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------- |
-| [area.schema.json](area.schema.json)       | an area's `area.json`, with its prefabs and placements       | `bones-engine-game-area`, `AreaFile` and the types it holds |
-| [game-ui.schema.json](game-ui.schema.json) | a game-ui screen document, with its nodes, styles, and theme | `bones-engine-game-ui`, `Document` and the types it holds   |
+| [area.schema.json](area.schema.json)       | an area's `area.json`, with its prefabs and placements       | `bones-engine::area`, `AreaFile` and the types it holds    |
+| [game-ui.schema.json](game-ui.schema.json) | a game-ui screen document, with its nodes, styles, and theme | `bones-engine::game_ui`, `Document` and the types it holds |
 
 ## Use one in an editor
 
@@ -19,4 +19,4 @@ An area file refuses fields it does not know, `$schema` included, so name the sc
 
 ## Change one
 
-Change the type or its doc comment, then run `cargo xtask schemas` and `cargo xtask guide`. Each crate's tests fail while its committed schema differs from its types, and the workspace tests fail while a guide table differs from its schema.
+Change the type or its doc comment, then run `cargo xtask schemas` and `cargo xtask guide`. The engine's tests fail while a committed schema differs from its types, and the workspace tests fail while a guide table differs from its schema.
