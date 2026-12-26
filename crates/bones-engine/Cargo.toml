@@ -9,8 +9,6 @@ repository.workspace = true
 [features]
 default = ["presentation"]
 presentation = [
-    "bones-engine-kernel-infra/platform",
-    "bones-engine-kernel-infra/presentation",
     "dep:ab_glyph",
     "dep:arboard",
     "dep:dirs",
@@ -117,7 +115,6 @@ test = ["wasm", "build"]
 test-render = ["test", "presentation", "dep:png", "dep:sdl3", "sdl3/test-mode"]
 
 [dependencies]
-bones-engine-kernel-infra.workspace = true
 bones-engine-messages.workspace = true
 bones-engine-lib-ai = { workspace = true, optional = true }
 bones-engine-lib-deployment = { workspace = true, features = ["install"], optional = true }
@@ -146,6 +143,7 @@ native-tls = { version = "0.2", optional = true }
 notify = { version = "8.2", optional = true }
 open = { version = "5.3", optional = true }
 png = { version = "0.18", optional = true }
+pubsub-bus = "3.2.0"
 rapier2d = { version = "0.22", optional = true }
 # The native window behind SDL's: a web panel's parent, and what a capture of
 # the whole window reads.
@@ -234,6 +232,10 @@ name = "slots"
 required-features = ["area", "game-input", "game-ui", "devtools"]
 
 [[example]]
+name = "platform_smoke"
+required-features = ["presentation"]
+
+[[example]]
 name = "ui_smoke"
 required-features = ["presentation"]
 
@@ -258,13 +260,12 @@ name = "typescript_guest"
 required-features = ["test"]
 
 [dev-dependencies]
-# tests/game_extensions.rs extends the engine from outside its crates.
+# tests/game_extensions.rs extends the engine from outside its crate.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3.20"
 # test-mode: cargo test runs tests on worker threads, not the process's
-# main thread; SDL refuses to init anywhere else unless this is set. Reaches
-# bones-engine-kernel-infra's platform module through this crate's own default features.
+# main thread; SDL refuses to init anywhere else unless this is set.
 sdl3 = { version = "0.18.4", features = ["build-from-source-static", "test-mode"] }
 # Update archives and signatures for the install tests.
 base64 = "0.22"

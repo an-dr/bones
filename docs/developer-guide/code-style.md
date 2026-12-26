@@ -128,7 +128,7 @@ For a flat file with no submodule split (a true single-type file), the same rule
 
 ## READMEs
 
-Every crate under `crates/` has a `README.md` at its root, and every module of `bones-engine` one in its folder. Keep it short and behavioral, matching the tone of existing ones (`crates/bones-engine/src/modules/renderer/README.md`, `crates/bones-engine/bones-engine-kernel-infra/README.md`): what it is for, its wire contract or public shape if it has one, and any non-obvious constraint a caller needs to know before depending on it — not a restatement of what the code already says via doc comments.
+Every crate under `crates/` has a `README.md` at its root, and every module of `bones-engine` one in its folder. Keep it short and behavioral, matching the tone of existing ones (`crates/bones-engine/src/modules/renderer/README.md`, `crates/bones-engine/src/infra/README.md`): what it is for, its wire contract or public shape if it has one, and any non-obvious constraint a caller needs to know before depending on it — not a restatement of what the code already says via doc comments.
 
 ## What this document is not
 
