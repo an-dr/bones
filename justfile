@@ -37,7 +37,7 @@ build-test-extensions:
 check-packages:
     cargo xtask check-packages
 
-# Check that the generated files of wit/ are current.
+# Check that the generated files of crates/bones-engine-messages/wit/ are current.
 [group('test')]
 check-wit:
     cargo wit check
@@ -91,7 +91,7 @@ bundle-tools *args:
 [group('update')]
 update-all: update-wit update-schemas update-guide update-plugin-docs update-shipped-copies
 
-# Update the generated files of the contract package, wit/.
+# Update the generated files of the contract, crates/bones-engine-messages/wit/.
 [group('update')]
 update-wit:
     cargo wit update

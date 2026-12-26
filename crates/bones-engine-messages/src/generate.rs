@@ -1,4 +1,4 @@
-//! The files of this directory made from others: what `cargo wit update`
+//! The files of `wit/` made from others: what `cargo wit update`
 //! writes, `cargo wit check` compares, and the tests hold current (ADR-041).
 //!
 //! Before anything is rendered, the specification is checked against itself
@@ -24,13 +24,13 @@ use crate::json::Catalogue;
 /// A failure, as a message the developer can act on.
 pub type Result<T = ()> = std::result::Result<T, String>;
 
-/// The specification, relative to this directory.
+/// The specification, relative to `wit/`.
 const SPEC: &str = "wire-format.json";
 const VECTORS: &str = "vectors/vectors.txt";
 
-/// This directory, as it was when the crate was compiled.
+/// `wit/`, as it was when the crate was compiled.
 pub fn directory() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/wit"))
 }
 
 /// The specification in `directory`, parsed but not checked.

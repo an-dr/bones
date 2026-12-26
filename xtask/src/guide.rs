@@ -21,7 +21,7 @@ use crate::files::write_file;
 use crate::metadata::CONTRACT;
 use crate::process::repo_root;
 use crate::Result;
-use bones_engine_wit::generate::{self, Spec};
+use bones_engine_messages::generate::{self, Spec};
 
 mod blocks;
 mod schema;

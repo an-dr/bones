@@ -14,8 +14,7 @@ use crate::Result;
 
 const RELEASE_README: &str = include_str!("../templates/README.md");
 
-/// What a guest author outside Rust needs of `wit/`: the contract, not the
-/// crate that ships it to Rust.
+/// What a guest author outside Rust needs: the files of `wit/`.
 const CONTRACT_FILES: [&str; 4] = [
     "README.md",
     "extension.wit",
@@ -25,11 +24,6 @@ const CONTRACT_FILES: [&str; 4] = [
 
 /// The folders of the contract, copied whole.
 const CONTRACT_FOLDERS: [&str; 3] = ["docs", "typescript", "vectors"];
-
-/// Entries in `wit/` that belong only to the `bones-engine-wit` Rust crate
-/// and are intentionally omitted from the language-neutral `dist/wit/` bundle.
-#[cfg(test)]
-const CRATE_ONLY: [&str; 3] = ["Cargo.toml", "LICENSE", "src"];
 
 const USAGE: &str = "usage: cargo xtask dist [--no-archive]";
 
@@ -223,7 +217,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_wit_entry_is_copied_or_named_crate_only() {
+    fn every_wit_entry_is_copied() {
         let wit = repo_root().join(CONTRACT);
         let entries =
             std::fs::read_dir(&wit).unwrap_or_else(|err| panic!("{}: {err}", wit.display()));
@@ -233,14 +227,11 @@ mod tests {
             let name = name.to_string_lossy();
             let is_dir = entry.path().is_dir();
             let accounted = if is_dir {
-                CONTRACT_FOLDERS.contains(&name.as_ref()) || CRATE_ONLY.contains(&name.as_ref())
+                CONTRACT_FOLDERS.contains(&name.as_ref())
             } else {
-                CONTRACT_FILES.contains(&name.as_ref()) || CRATE_ONLY.contains(&name.as_ref())
+                CONTRACT_FILES.contains(&name.as_ref())
             };
-            assert!(
-                accounted,
-                "wit/{name} is neither copied by dist nor listed in CRATE_ONLY"
-            );
+            assert!(accounted, "wit/{name} is not copied by dist");
         }
     }
 }

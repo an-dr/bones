@@ -53,12 +53,10 @@ Not published: `xtask`, the examples, and the guide crates.
 
 #### Work
 
-- [ ] Move `wit/` into `bones-engine-messages`.
 - [ ] Create `bones-engine-lib-ai` and `bones-engine-lib-deployment`. The launcher becomes its own package in a generated project, and the application generator moves into `bones-engine-develop`.
 - [ ] Merge the internal crates into `bones-engine`. A test in `cargo xtask test` rejects imports between modules, and every feature is compiled alone. Measure rebuild time after the first module, before merging the rest.
 - [ ] Release the ABI line before any engine release (Git tag or crates.io). The log message for a payload that does not decode links to the wire format page at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
 - [ ] Publish the five crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.
-- [ ] Delete the crates published under names that are no longer used: `bones-engine-ai`, `-build`, `-game-components`, `-kernel-launch`, and `-kernel-watch`.
 - [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it.
 - [ ] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
 

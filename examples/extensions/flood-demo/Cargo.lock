@@ -16,14 +16,7 @@ checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
 
 [[package]]
 name = "bones-engine-messages"
-version = "3.0.0"
-dependencies = [
- "bones-engine-wit",
-]
-
-[[package]]
-name = "bones-engine-wit"
-version = "3.0.0"
+version = "3.1.0-pre.2"
 dependencies = [
  "wit-bindgen",
 ]

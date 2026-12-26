@@ -17,5 +17,4 @@ mlua = { version = "0.10", features = ["luau", "send", "serialize"] }
 serde_json = "1"
 
 [dev-dependencies]
-bones-engine-wit.workspace = true
 tempfile = "3.20"

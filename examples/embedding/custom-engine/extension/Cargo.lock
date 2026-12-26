@@ -15,17 +15,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
 
 [[package]]
-name = "bones-engine-wit"
-version = "3.0.0"
+name = "bones-engine-messages"
+version = "3.1.0-pre.2"
 dependencies = [
- "wit-bindgen",
-]
-
-[[package]]
-name = "bones-messages"
-version = "3.0.0"
-dependencies = [
- "bones-engine-wit",
  "wit-bindgen",
 ]
 
@@ -60,14 +52,14 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 name = "host-facts-messages"
 version = "0.0.0"
 dependencies = [
- "bones-messages",
+ "bones-engine-messages",
 ]
 
 [[package]]
 name = "host-probe"
 version = "0.0.0"
 dependencies = [
- "bones-messages",
+ "bones-engine-messages",
  "host-facts-messages",
 ]
 

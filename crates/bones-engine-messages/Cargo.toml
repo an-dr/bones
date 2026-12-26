@@ -1,26 +1,36 @@
 [package]
 name = "bones-engine-messages"
-# The ABI version line, shared with wit/extension.wit's `bones:extension` package and
-# deliberately independent of the engine's [workspace.package] version: this
-# moves only when the guest contract changes.
-version = "3.1.0-pre.1"
+# The ABI version line, deliberately independent of the engine's
+# [workspace.package] version: this moves only when the contract changes.
+version = "3.1.0-pre.2"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/an-dr/bones"
 readme = "README.md"
-description = "Typed core messages and payload codecs for the bones engine bus, shared byte-for-byte by the native host and WASM guests."
+description = "The contract between the bones engine and its extensions: typed core messages and their codecs, the WIT package, the wire format, and Rust guest bindings."
 
 [features]
 # The bindings and typed bus helpers of a Rust WASM extension.
-guest = ["dep:bones-engine-wit", "bones-engine-wit/guest"]
+guest = ["dep:wit-bindgen"]
 # The wire format as JSON fields (`json::Catalogue`), for tools and guest hosts
 # whose guests read tables. Off by default: the typed messages need nothing.
-json = ["dep:bones-engine-wit", "bones-engine-wit/json"]
+json = ["dep:serde_json"]
+# The generated files of `wit/`, and the `cargo wit` program that keeps them
+# current.
+generate = ["json", "dep:schemars", "dep:serde"]
+
+[[bin]]
+name = "wit"
+required-features = ["generate"]
 
 [dependencies]
-bones-engine-wit = { workspace = true, optional = true }
+# Derives wire-format.schema.json from the types that read the specification.
+schemars = { version = "1", optional = true }
+serde = { version = "1.0", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
+wit-bindgen = { version = "0.59.0", optional = true }
 
 [dev-dependencies]
-# The specification and its vectors, which the tests check the codec against.
-bones-engine-wit.workspace = true
+# Reads the specification, which the tests check the codec against.
 serde_json = "1.0"
+tempfile = "3.20"

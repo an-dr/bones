@@ -6,8 +6,8 @@
 //! - Each row names the topics, their fields, and the specification's
 //!   description; the byte layouts stay in `wire-format.md`, linked below.
 
-use bones_engine_wit::generate::model::{Entry, FieldType, Payload};
-use bones_engine_wit::generate::Spec;
+use bones_engine_messages::generate::model::{Entry, FieldType, Payload};
+use bones_engine_messages::generate::Spec;
 
 use crate::Result;
 
