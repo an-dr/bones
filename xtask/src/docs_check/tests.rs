@@ -43,3 +43,13 @@ fn the_wire_format_is_user_facing() {
         ["crates/bones-engine-messages/wit/wire-format.json"]
     );
 }
+
+#[test]
+fn the_libraries_and_the_tool_are_user_facing() {
+    let changed = [
+        "apps/bones-engine-develop/src/upgrade.rs",
+        "crates/bones-engine-lib-ai/src/lib.rs",
+        "crates/bones-engine-lib-deployment/src/launcher.rs",
+    ];
+    assert_eq!(unexplained_changes(&changed), changed);
+}

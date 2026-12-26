@@ -6,7 +6,8 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use crate::Result;
 
 /// Each `crate::`, `self::`, or `super::` path in `text`, resolved from the
-/// crate root, with its line. `text` is the file of `module`.
+/// crate root, with its line. `text` is the file of `module`. `crate as name`
+/// counts as the whole crate, because paths through `name` are not followed.
 pub fn named_in(module: &[String], text: &str) -> Result<Vec<(usize, Vec<String>)>> {
     let tokens: TokenStream = text
         .parse()
@@ -31,8 +32,14 @@ fn scan(tokens: TokenStream, module: &[String], named: &mut Vec<(usize, Vec<Stri
             at += 3;
             continue;
         }
-        let continues_a_path = at > 0 && is_colon(tokens.get(at - 1));
-        if !continues_a_path && separator(&tokens, at + 1) {
+        if ident(tokens.get(at)).as_deref() == Some("crate")
+            && ident(tokens.get(at + 1)).as_deref() == Some("as")
+        {
+            named.push((tokens[at].span().start().line, Vec::new()));
+        }
+        // These keywords only ever start a path, so what stands before one
+        // does not matter: `field: crate::x` has a colon there too.
+        if separator(&tokens, at + 1) {
             let start = match ident(tokens.get(at)).as_deref() {
                 Some("crate") => Some(Vec::new()),
                 Some("self") => Some(module.to_vec()),
