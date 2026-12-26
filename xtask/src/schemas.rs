@@ -2,8 +2,8 @@
 //! the Rust types that read each data format.
 //!
 //! Each schema is written by its crate's own test, which otherwise checks
-//! the committed file against the types on every run. The user guide's field tables are made from these files
-//! (`cargo xtask guide`), so run that next.
+//! the committed file against the types on every run. The user guide's field
+//! tables are made from these files (`cargo xtask guide`), so run that next.
 
 use crate::process::{cargo, repo_root, run_step};
 use crate::Result;

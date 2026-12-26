@@ -14,8 +14,6 @@ use crate::prereq::{self, Check};
 use crate::process::{cargo, repo_root, run_step};
 use crate::Result;
 
-const GUEST_TARGET: &str = "wasm32-wasip2";
-
 pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {
         return Err("usage: cargo xtask check-packages".to_string());
@@ -39,7 +37,7 @@ pub fn run(args: &[String]) -> Result {
         &root,
         "for an extension",
         &guest,
-        &[&features[..], &["--target", GUEST_TARGET]].concat(),
+        &[&features[..], &["--target", bones_build::TARGET]].concat(),
     )?;
     check_contract_alone(&root)?;
 

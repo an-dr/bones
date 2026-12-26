@@ -79,10 +79,14 @@ fn a_malformed_core_payload_is_an_error() {
 #[test]
 fn an_explanation_names_the_topic_the_bytes_and_the_specification() {
     let text = explain("gfx/draw-rect", &[1, 2, 3], &DecodeError::Truncated);
+    let url = format!(
+        "https://github.com/an-dr/bones/blob/abi-v{}/wit/docs/wire-format.md",
+        crate::ABI_VERSION
+    );
     assert!(text.contains("'gfx/draw-rect'"), "{text}");
     assert!(text.contains("3 bytes"), "{text}");
     assert!(text.contains("010203"), "{text}");
-    assert!(text.contains("wit/docs/wire-format.md"), "{text}");
+    assert!(text.contains(&url), "{text}");
 }
 
 #[test]
