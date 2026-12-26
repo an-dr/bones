@@ -72,13 +72,12 @@ Not published: `xtask`, the examples, and the guide crates. Every other crate co
 
 #### Work
 
-- [ ] Release the ABI line before any engine release (Git tag or crates.io), as 3.1.0 or later. The log message for a payload that does not decode links to `wit/docs/wire-format.md` at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
-- [ ] Rename the crates in one mechanical commit. Decide whether folders are renamed too: today the folder name matches the crate name.
+- [ ] Release the ABI line before any engine release (Git tag or crates.io), starting with `3.1.0-pre.1` (`abi-v3.1.0-pre.1`) for the pre-release and `3.1.0` for the final release. The log message for a payload that does not decode links to `wit/docs/wire-format.md` at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
+- [ ] Rename the remaining 35 crates in one mechanical commit (`bones-engine-wit` already has its final name). Decide whether folders are renamed too: today the folder name matches the crate name.
 - [ ] Review the features of `bones-engine`: the defaults (now `presentation`, `audio`, `game-core`), and whether a `game` feature should enable all game parts at once.
-- [ ] Publish the tool and its libraries first: `versioning`, `messages`, `build`, `execs`, `develop`. They need neither the kernel nor SDL. Use a pre-release version, because the projects the tool creates cannot build until the engine is published.
-- [ ] Publish the rest. crates.io limits how fast one account adds new crates: ask for a higher limit or spread the first release. Later releases use `cargo publish --workspace`.
+- [ ] Publish the crates as pre-releases (`3.1.0-pre.1` on the ABI line, `7.0.0-pre.1` on the engine line): start with the non-kernel crates (`bones-engine-wit`, `versioning`, `messages`, `build`, `execs`, `develop`), then publish the rest. crates.io limits how fast one account adds new crates: ask for a higher limit or spread the first release. Later releases use `cargo publish --workspace`.
 - [ ] Add a CI job that builds a new project from the packaged crates.
-- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md), and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it. The two version lines stay: messages on the ABI line, the rest on the engine line.
+- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md), and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it. The two version lines stay: `bones-engine-wit` and `bones-engine-messages` on the ABI line ([ADR-066](adr/ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md)), the rest on the engine line.
 - [ ] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
 
 #### bones-develop
@@ -172,15 +171,14 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 
 ### Order
 
-1. Consolidate the game engine ADRs, at any time.
-2. Trial the WIT route, and write the portable library ADR.
-3. Rename the crates.
-4. Make `bones-ai` portable, and use it in Commits.
-5. Move `bones-develop` to crates.io versions, and publish the tool and its libraries as a pre-release.
-6. Publish the engine crates, the final tool, and the npm package.
-7. Review the guides last, against the final names.
+1. Rename the remaining 35 crates, settle `bones-engine` features, and publish pre-releases (`3.1.0-pre.1` on the ABI line and `7.0.0-pre.1` on the engine line).
+2. Move `bones-develop` to crates.io versions and add the packaged-project CI job.
+3. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
+4. Consolidate the game engine ADRs, at any time.
+5. Publish the final `7.0.0` engine crates, `3.1.0` ABI crates, and the npm package.
+6. Review the guides last, against the final names.
 
-Names and crate boundaries must be settled before step 5: a published version can be withdrawn from new use, but not replaced.
+Names and crate boundaries must be settled before step 1 publishes: a published version can be withdrawn from new use, but not replaced.
 
 ### Also to decide
 
