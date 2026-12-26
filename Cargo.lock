@@ -455,11 +455,11 @@ dependencies = [
  "bones-engine-lib-deployment",
  "bones-engine-messages",
  "bones-engine-module-game-engine",
- "bones-engine-module-web",
  "cosmic-protocols",
  "dirs",
  "egui",
  "epaint_default_fonts",
+ "gtk",
  "kira",
  "libc",
  "mlua",
@@ -484,6 +484,7 @@ dependencies = [
  "windows 0.61.3",
  "windows-sys 0.61.2",
  "winreg",
+ "wry",
  "x11rb",
  "zbus",
  "zip",
@@ -662,20 +663,6 @@ dependencies = [
  "bones-engine-game-ui",
  "bones-engine-kernel-infra",
  "serde",
-]
-
-[[package]]
-name = "bones-engine-module-web"
-version = "7.0.0-pre.1"
-dependencies = [
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "gtk",
- "raw-window-handle",
- "sdl3",
- "send_wrapper",
- "serde_json",
- "wry",
 ]
 
 [[package]]

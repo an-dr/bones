@@ -5,18 +5,6 @@ use std::time::{Duration, Instant};
 
 use super::*;
 
-mod sdl_thread;
-
-macro_rules! sdl_test {
-    ($(#[$attr:meta])* fn $name:ident() $body:block) => {
-        $(#[$attr])*
-        #[test]
-        fn $name() {
-            sdl_thread::run(move || $body)
-        }
-    };
-}
-
 sdl_test! {
 #[cfg(not(target_os = "windows"))]
 fn backend_captures_an_sdl_parent_window() {
@@ -235,10 +223,9 @@ fn wait_for_message_matching(
         for _ in events.poll_iter() {}
         backend.update().unwrap();
         for event in backend.drain_events() {
-            if let BackendEvent::PageMessage { json, .. } = event {
-                if matches(&json) {
-                    return Some(json);
-                }
+            let BackendEvent::PageMessage { json, .. } = event;
+            if matches(&json) {
+                return Some(json);
             }
         }
         std::thread::sleep(Duration::from_millis(10));

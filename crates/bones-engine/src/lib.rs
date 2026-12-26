@@ -89,6 +89,11 @@
 #[allow(unused_imports)]
 use bones_engine_kernel_infra as infra;
 
+// First, so the modules below see its macro.
+#[cfg(all(test, feature = "web"))]
+#[macro_use]
+mod sdl_test;
+
 mod kernel;
 mod modules;
 mod support;

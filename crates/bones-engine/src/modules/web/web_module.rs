@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use bones_engine_kernel_infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-use bones_engine_kernel_infra::logging::Logger;
+use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use crate::infra::logging::Logger;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::web::{
     ClosePanel, Command, Navigate, PageMessage, PanelClosed, PanelFailed, PanelOpened, SendJson,
@@ -9,7 +9,7 @@ use bones_engine_messages::web::{
 };
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::{Backend, BackendEvent};
+use crate::modules::web::{Backend, BackendEvent};
 
 /// Owns the web protocol independently of a concrete browser runtime.
 pub struct Web {
@@ -142,14 +142,6 @@ impl Web {
                         owner: &owner,
                         panel: &panel,
                         json: &json,
-                    });
-                }
-                BackendEvent::Closed { owner, panel }
-                    if self.panels.remove(&(owner.clone(), panel.clone())) =>
-                {
-                    self.publish(PanelClosed {
-                        owner: &owner,
-                        panel: &panel,
                     });
                 }
                 _ => {}

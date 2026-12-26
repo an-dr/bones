@@ -103,7 +103,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - [Design: audio](../../developer-guide/design/audio.md) — the effect and music split, buses, amplitude, quiet failure.
 - Decision: [ADR-018](../../developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-audio/README.md) — working on audio.
+- [The module](../../../crates/bones-engine/src/modules/audio/README.md) — working on audio.
 
 
 # docs/user-guide/app/composing.md
@@ -481,7 +481,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — batches, layers, capture, and input routing.
 - Decisions: [ADR-002](../../developer-guide/adr/ADR-002-engine-owned-rendering.md), [ADR-008](../../developer-guide/adr/ADR-008-layered-input-focus.md).
-- [The renderer crate](../../../crates/bones-engine/bones-engine-module-renderer/README.md) — working on the renderer.
+- [The renderer module](../../../crates/bones-engine/src/modules/renderer/README.md) — working on the renderer.
 
 
 # docs/user-guide/app/install.md
@@ -746,7 +746,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - [Design: desktop capabilities](../../developer-guide/design/os.md) — correlation, outstanding work, the backend seam.
 - Decisions: [ADR-034](../../developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-os/README.md) — working on the module.
+- [The module](../../../crates/bones-engine/src/modules/os/README.md) — working on the module.
 
 
 # docs/user-guide/app/single-instance.md
@@ -836,7 +836,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-035](../../developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-single-instance/README.md) — the handshake and platform mechanism.
+- [The module](../../../crates/bones-engine/src/modules/single_instance/README.md) — the handshake and platform mechanism.
 
 
 # docs/user-guide/app/tray.md
@@ -938,7 +938,7 @@ The icon is a PNG of any size; the platform scales it.
 ## Go deeper
 
 - Decision: [ADR-052](../../developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
-- [The crate](../../../crates/bones-engine/src/modules/tray/README.md) — working on the tray module.
+- [The module](../../../crates/bones-engine/src/modules/tray/README.md) — working on the tray module.
 
 
 # docs/user-guide/app/ui.md
@@ -1136,7 +1136,7 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — immediate mode, input claiming, the desktop look.
 - Decisions: [ADR-005](../../developer-guide/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-ui/README.md) — working on the widget layer.
+- [The module](../../../crates/bones-engine/src/modules/ui/README.md) — working on the widget layer.
 
 
 # docs/user-guide/app/web.md
@@ -1245,7 +1245,7 @@ Opening sends directly to the `web` endpoint, so a kernel built without web pane
 
 - [Design: presentation](../../developer-guide/design/presentation.md#web--panels) — panel lifecycle, the page bridge, the backend seam.
 - Decision: [ADR-006](../../developer-guide/adr/ADR-006-wry-web-panels.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-web/README.md) — working on web panels.
+- [The module](../../../crates/bones-engine/src/modules/web/README.md) — working on web panels.
 
 
 # docs/user-guide/app/window-manager.md
@@ -1349,4 +1349,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - Decision: [ADR-053](../../developer-guide/adr/ADR-053-window-management-is-mechanism-in-a-module.md).
-- [The crate](../../../crates/bones-engine/bones-engine-module-window-manager/README.md) — working on the module and its backends.
+- [The module](../../../crates/bones-engine/src/modules/window_manager/README.md) — working on the module and its backends.

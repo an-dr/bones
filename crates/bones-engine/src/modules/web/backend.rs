@@ -1,6 +1,6 @@
 use bones_engine_messages::web::PanelSource;
 
-use crate::BackendEvent;
+use crate::modules::web::BackendEvent;
 
 /// Browser-runtime boundary used by the web protocol core.
 pub trait Backend: Send {

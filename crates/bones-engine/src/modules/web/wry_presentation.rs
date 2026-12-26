@@ -1,8 +1,8 @@
-use bones_engine_kernel_infra::bus::{Bus, ModuleRegistration, Registry, ServiceRegistry};
-use bones_engine_kernel_infra::logging::Logger;
-use bones_engine_kernel_infra::platform::Platform;
+use crate::infra::bus::{Bus, ModuleRegistration, Registry, ServiceRegistry};
+use crate::infra::logging::Logger;
+use crate::infra::platform::Platform;
 
-use crate::{Web, WryBackend};
+use crate::modules::web::{Web, WryBackend};
 
 /// A detachable SDL window and wry-backed `web` module on an existing bus.
 ///

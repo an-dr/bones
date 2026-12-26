@@ -1,11 +1,11 @@
 use std::sync::{Arc, Mutex};
 
-use bones_engine_kernel_infra::bus::{Envelope, Handler, Module, ModuleContext, ServiceRegistry};
-use bones_engine_kernel_infra::logging::{Logger, RecordingSink};
+use crate::infra::bus::{Envelope, Handler, Module, ModuleContext, ServiceRegistry};
+use crate::infra::logging::{Logger, RecordingSink};
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::web::{
-    ClosePanel, Command, Navigate, OpenPanel, PageMessage, PanelClosed, PanelFailed, PanelOpened,
-    PanelSource, SendJson,
+    ClosePanel, Command, Navigate, OpenPanel, PageMessage, PanelFailed, PanelOpened, PanelSource,
+    SendJson,
 };
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
@@ -251,7 +251,7 @@ fn owner_lifecycle_and_module_shutdown_close_owned_panels() {
 }
 
 #[test]
-fn backend_page_and_close_events_route_only_for_live_panels() {
+fn backend_page_messages_route_only_for_live_panels() {
     let (mut web, state, bus, events) = setup();
     command(
         &mut web,
@@ -267,13 +267,9 @@ fn backend_page_and_close_events_route_only_for_live_panels() {
             panel: "status".to_string(),
             json: r#"{"ready":true}"#.to_string(),
         },
-        BackendEvent::Closed {
-            owner: "dashboard".to_string(),
-            panel: "status".to_string(),
-        },
         BackendEvent::PageMessage {
             owner: "dashboard".to_string(),
-            panel: "status".to_string(),
+            panel: "never-opened".to_string(),
             json: r#"{"stale":true}"#.to_string(),
         },
     ]);
@@ -292,13 +288,6 @@ fn backend_page_and_close_events_route_only_for_live_panels() {
         })
         .collect();
     assert_eq!(page_messages, vec![r#"{"ready":true}"#]);
-    assert_eq!(
-        events
-            .iter()
-            .filter(|event| event.topic == PanelClosed::TOPIC)
-            .count(),
-        1
-    );
 }
 
 #[test]

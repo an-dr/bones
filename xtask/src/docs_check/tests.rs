@@ -3,19 +3,19 @@ use super::*;
 #[test]
 fn kernel_code_without_a_guide_page_is_reported() {
     let changed = [
-        "crates/bones-engine/bones-engine-module-audio/src/audio.rs",
+        "crates/bones-engine/src/modules/audio/audio_module.rs",
         "CHANGELOG.md",
     ];
     assert_eq!(
         unexplained_changes(&changed),
-        ["crates/bones-engine/bones-engine-module-audio/src/audio.rs"]
+        ["crates/bones-engine/src/modules/audio/audio_module.rs"]
     );
 }
 
 #[test]
 fn a_guide_page_in_the_same_range_explains_it() {
     let changed = [
-        "crates/bones-engine/bones-engine-module-audio/src/audio.rs",
+        "crates/bones-engine/src/modules/audio/audio_module.rs",
         "docs/user-guide/app/audio.md",
     ];
     assert!(unexplained_changes(&changed).is_empty());
@@ -24,9 +24,9 @@ fn a_guide_page_in_the_same_range_explains_it() {
 #[test]
 fn tests_readmes_examples_and_tools_are_not_user_facing() {
     let changed = [
-        "crates/bones-engine/bones-engine-module-audio/src/tests.rs",
+        "crates/bones-engine/src/modules/audio/tests.rs",
         "crates/bones-engine/tests/game_extensions.rs",
-        "crates/bones-engine/bones-engine-module-audio/README.md",
+        "crates/bones-engine/src/modules/audio/README.md",
         "crates/bones-engine/examples/settings.rs",
         "xtask/src/main.rs",
     ];
