@@ -446,6 +446,7 @@ dependencies = [
 name = "bones-engine"
 version = "7.0.0-pre.1"
 dependencies = [
+ "ab_glyph",
  "anyhow",
  "arboard",
  "base64",
@@ -454,11 +455,11 @@ dependencies = [
  "bones-engine-lib-deployment",
  "bones-engine-messages",
  "bones-engine-module-game-engine",
- "bones-engine-module-renderer",
- "bones-engine-module-ui",
  "bones-engine-module-web",
  "cosmic-protocols",
  "dirs",
+ "egui",
+ "epaint_default_fonts",
  "kira",
  "libc",
  "mlua",
@@ -466,6 +467,7 @@ dependencies = [
  "notify",
  "open",
  "png",
+ "raw-window-handle",
  "rfd",
  "sdl3",
  "send_wrapper",
@@ -481,6 +483,7 @@ dependencies = [
  "wayland-protocols",
  "windows 0.61.3",
  "windows-sys 0.61.2",
+ "winreg",
  "x11rb",
  "zbus",
  "zip",
@@ -659,36 +662,6 @@ dependencies = [
  "bones-engine-game-ui",
  "bones-engine-kernel-infra",
  "serde",
-]
-
-[[package]]
-name = "bones-engine-module-renderer"
-version = "7.0.0-pre.1"
-dependencies = [
- "ab_glyph",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "epaint_default_fonts",
- "png",
- "raw-window-handle",
- "sdl3",
- "send_wrapper",
- "windows-sys 0.61.2",
- "x11rb",
-]
-
-[[package]]
-name = "bones-engine-module-ui"
-version = "7.0.0-pre.1"
-dependencies = [
- "arboard",
- "bones-engine-kernel-infra",
- "bones-engine-messages",
- "dirs",
- "egui",
- "open",
- "sdl3",
- "winreg",
 ]
 
 [[package]]

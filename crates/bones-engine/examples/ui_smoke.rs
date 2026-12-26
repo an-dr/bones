@@ -1,85 +1,63 @@
-//! Opens a real window, feeds it one fixed `ui/spec` (mimicking the "notes"
-//! example), and renders it for a few seconds with mouse/keyboard routed
-//! through egui.
+//! Opens a real window and shows one widget window in it, with mouse and
+//! keyboard routed through egui, until it is closed.
 //! Run with: cargo run -p bones-engine --example ui_smoke
-//!
-//! Lives here rather than in the ui crate because it composes two modules,
-//! and `bones-engine` is the one crate allowed to name more than one
-//! `bones-module-*` type — the ui crate itself no longer knows the
-//! renderer exists (it reaches the surface through `draw-target`).
 
-use bones_engine_kernel_infra::bus::{
-    Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry,
-};
-use bones_engine_kernel_infra::logging::Logger;
-use bones_engine_kernel_infra::platform::Platform;
-use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
-use bones_engine_messages::{EncodeMessage, Message};
-use bones_engine_module_renderer::Renderer;
-use bones_engine_module_ui::Ui;
+use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_engine::messages::ui::kinds::{Button, Label, TextEdit};
+use bones_engine::messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_engine::messages::{EncodeMessage, Message};
+use bones_engine::Kernel;
 
-fn main() -> Result<(), String> {
-    let mut platform = Platform::new("ui smoke test", 480, 320)?;
-    let window = platform.take_window().expect("window should be available");
+/// Publishes the same `ui/spec` every frame, as the notes example does.
+struct Notes {
+    bus: Option<Bus>,
+}
 
-    let bus = Bus::new();
-    let mut renderer = Renderer::new(bus.clone(), Logger::default());
-    let mut services = ServiceRegistry::new();
-    services.provide(window)?;
-    let mut ctx = ModuleContext::new(&mut services);
-    renderer.init(&mut ctx)?;
-
-    let mut ui = Ui::new(bus.clone(), Logger::default());
-    // Takes the `draw-target` service the renderer's own `init` provided
-    // one line above — the same hand-off `Kernel::build` performs.
-    ui.init(&mut ctx)?;
-
-    let spec = Spec {
-        root: Root::Window {
-            title: "notes".into(),
-        },
-        body: Node::container(
-            Layout::Vertical,
-            vec![
-                TextEdit::new("buy milk").node(1),
-                Button::new("Add").node(2),
-                Label {
-                    text: "existing note".into(),
-                }
-                .node(0),
-            ],
-        ),
-    };
-
-    for frame in 0..240 {
-        ui.handle(&Envelope {
-            topic: Spec::TOPIC.to_string(),
-            sender: "notes".to_string(),
-            correlation: None,
-            payload: spec.encode(),
-        });
-
-        platform.poll_events_with(&bus, "platform", |event| ui.feed_event(event));
-        if platform.quit_requested() {
-            break;
+impl Handler for Notes {
+    fn handle(&mut self, _tick: &Envelope) {
+        let spec = Spec {
+            root: Root::Window {
+                title: "notes".into(),
+            },
+            body: Node::container(
+                Layout::Vertical,
+                vec![
+                    TextEdit::new("buy milk").node(1),
+                    Button::new("Add").node(2),
+                    Label {
+                        text: "existing note".into(),
+                    }
+                    .node(0),
+                ],
+            ),
+        };
+        if let Some(bus) = &self.bus {
+            bus.publish(Envelope {
+                topic: Spec::TOPIC.to_string(),
+                sender: self.name().to_string(),
+                correlation: None,
+                payload: spec.encode(),
+            });
         }
+    }
+}
 
-        renderer.handle(&Envelope {
-            topic: "gfx/clear".to_string(),
-            sender: "smoke".to_string(),
-            correlation: None,
-            payload: vec![30, 30, 60, 255],
-        });
-        ui.update();
-        renderer.present();
-
-        if frame % 60 == 0 {
-            println!("frame {frame}");
-        }
-        std::thread::sleep(std::time::Duration::from_millis(16));
+impl Module for Notes {
+    fn name(&self) -> &str {
+        "notes"
     }
 
-    println!("rendered without error");
-    Ok(())
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        ctx.subscribe("core/tick");
+        self.bus = ctx.get_service::<Bus>().cloned();
+        Ok(())
+    }
+}
+
+fn main() -> bones_engine::Result<()> {
+    Kernel::new()
+        .window("ui smoke test", 480, 320)
+        .ui()
+        .module(Notes { bus: None })
+        .run()
 }

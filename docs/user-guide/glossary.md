@@ -28,7 +28,7 @@
 
 **ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
-[`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. `bones-engine-module-wasm` generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
+[`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. The `wasm` module generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
 ## Presentation
 

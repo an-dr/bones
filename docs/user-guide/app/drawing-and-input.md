@@ -190,4 +190,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — batches, layers, capture, and input routing.
 - Decisions: [ADR-002](../../developer-guide/adr/ADR-002-engine-owned-rendering.md), [ADR-008](../../developer-guide/adr/ADR-008-layered-input-focus.md).
-- [The renderer crate](../../../crates/bones-engine/bones-engine-module-renderer/README.md) — working on the renderer.
+- [The renderer module](../../../crates/bones-engine/src/modules/renderer/README.md) — working on the renderer.
