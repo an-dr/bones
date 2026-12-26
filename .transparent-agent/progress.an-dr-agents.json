@@ -21,20 +21,20 @@
         ],
         "outOfScope": "Updating bones-develop to emit crates.io dependencies, adding the packaged-project CI job, writing the distribution ADR, portable bones-ai/npm, and final 7.0.0/3.1.0 release."
       },
-      "currentIncrementId": "35af96efc2e5484594632d45eeaba953",
-      "commitBaseline": "8268207fdae648393f262492df9e87de2d5cea91",
+      "currentIncrementId": "c546c890b8b64f9e8d6042048a6603ab",
+      "commitBaseline": "651593298b5d94ecd0fd20da05003444a52cd3e5",
       "increments": [
         {
           "id": "35af96efc2e5484594632d45eeaba953",
           "number": 1,
-          "status": "verified",
+          "status": "completed",
           "scope": "release",
           "description": "Rename the 35 remaining crates and folders to bones-engine-*, update all references, and mark internal crate descriptions"
         },
         {
           "id": "c546c890b8b64f9e8d6042048a6603ab",
           "number": 2,
-          "status": "planned",
+          "status": "verified",
           "scope": "kernel",
           "description": "Set bones-engine default features to presentation only, add game umbrella feature, and update callers and docs"
         },
@@ -288,6 +288,26 @@
           "at": "2026-12-26T15:08:04.3830610Z",
           "action": "add-note",
           "detail": "Notebook #1 (result)."
+        },
+        {
+          "at": "2026-12-26T15:08:10.3494480Z",
+          "action": "advance",
+          "detail": "Advanced from COMMIT to BUILD."
+        },
+        {
+          "at": "2026-12-26T15:08:11.5977050Z",
+          "action": "advance",
+          "detail": "Advanced from BUILD to VERIFY."
+        },
+        {
+          "at": "2026-12-26T15:11:10.9975090Z",
+          "action": "advance",
+          "detail": "Advanced from VERIFY to COMMIT."
+        },
+        {
+          "at": "2026-12-26T15:11:25.8993960Z",
+          "action": "add-note",
+          "detail": "Notebook #2 (result)."
         }
       ],
       "handoff": {
@@ -302,6 +322,12 @@
           "at": "2026-12-26T15:08:04.3830610Z",
           "kind": "result",
           "text": "Increment 1 mechanical rename verified: cargo xtask lint (0 warnings), cargo xtask fixtures (11 WASM guests), xtask (42 tests), bones-engine-develop, and bones-engine-messages (158+1 tests) all pass."
+        },
+        {
+          "number": 2,
+          "at": "2026-12-26T15:11:25.8993960Z",
+          "kind": "result",
+          "text": "Increment 2 verified: bones-engine builds with --no-default-features, default (presentation), and --features game; --workspace --tests and xtask (42 tests) pass."
         }
       ],
       "plan": [
@@ -316,12 +342,12 @@
         {
           "name": "release: Rename the 35 remaining crates and folders to bones-engine-*, update all references, and mark internal crate descriptions",
           "incrementId": "35af96efc2e5484594632d45eeaba953",
-          "state": "current"
+          "state": "done"
         },
         {
           "name": "kernel: Set bones-engine default features to presentation only, add game umbrella feature, and update callers and docs",
           "incrementId": "c546c890b8b64f9e8d6042048a6603ab",
-          "state": "next"
+          "state": "current"
         },
         {
           "name": "release: Bump versions to 7.0.0-pre.1 and 3.1.0-pre.1, update CHANGELOG.md, and verify test and check-packages",
@@ -337,7 +363,7 @@
       "presented": false,
       "finishedAt": null,
       "createdAt": "2026-12-26T14:08:35.4775190Z",
-      "updatedAt": "2026-12-26T15:08:04.3830610Z"
+      "updatedAt": "2026-12-26T15:11:25.8993960Z"
     }
   },
   "items": [
@@ -375,9 +401,9 @@
     {
       "kind": "progress",
       "label": "Build iterations",
-      "done": 0,
+      "done": 1,
       "total": 4,
-      "text": "release"
+      "text": "kernel"
     },
     {
       "label": "Branch",
@@ -416,6 +442,26 @@
       "text": "result: Increment 1 mechanical rename verified: cargo xtask lint (0 warnings), cargo xtask fixtures (11 WASM guests), xtask (42 tests), bones-engine-develop, and bones-engine-messages (158+1 tests) all pass."
     },
     {
+      "label": "Notebook",
+      "text": "result: Increment 2 verified: bones-engine builds with --no-default-features, default (presentation), and --features game; --workspace --tests and xtask (42 tests) pass."
+    },
+    {
+      "label": "Recent",
+      "text": "15:11 UTC Notebook #2 (result)."
+    },
+    {
+      "label": "Recent",
+      "text": "15:11 UTC Advanced from VERIFY to COMMIT."
+    },
+    {
+      "label": "Recent",
+      "text": "15:08 UTC Advanced from BUILD to VERIFY."
+    },
+    {
+      "label": "Recent",
+      "text": "15:08 UTC Advanced from COMMIT to BUILD."
+    },
+    {
       "label": "Recent",
       "text": "15:08 UTC Notebook #1 (result)."
     },
@@ -430,22 +476,6 @@
     {
       "label": "Recent",
       "text": "15:05 UTC Updated the handoff's files."
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Advanced from DOCS to BUILD."
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Advanced from SPLIT to DOCS."
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Planned the steps that are left."
-    },
-    {
-      "label": "Recent",
-      "text": "15:03 UTC Inserted increment 4: release"
     }
   ]
 }
