@@ -43,7 +43,7 @@ All feature-flagged and individually optional; embedders may add their own.
 | window-manager | The desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, one backend per desktop, each reporting which capabilities it allows (ADR-053)                                                                                                                                        | bus; `registry` service                                                                                                             |
 | ai             | The operations of bones-ai on `ai/request` and `ai/result`, run in order on one worker thread; native code fixes the plugins and the workspace (ADR-065)                                                                                                                                                                | bus                                                                                                                                 |
 | tray           | The application's tray icon on SDL's tray API: shows the menu set over `tray/menu` and publishes the picked entry on `tray/selected`; nothing where the desktop has no tray (ADR-052)                                                                                                                                   | bus                                                                                                                                 |
-| install        | Places and updates an application, rolls back, registers it with the desktop, and manages autostart for one composition-fixed identity over `install/*` (ADR-054). Download support is optional.                                                                                                                        | bus; `registry` service; versioning                                                                                                 |
+| install        | Places and updates an application, rolls back, registers it with the desktop, and manages autostart for one composition-fixed identity over `install/*` (ADR-068). Download support is optional.                                                                                                                        | bus; `registry` service; `bones-engine-lib-deployment`                                                                                                 |
 | devtools       | An opt-in, loopback-only HTTP channel for end-to-end tests and agents driving the real application: injects page messages and any other message, records bus traffic, reports extension states and the log, and issues runtime extension commands                                                                       | bus                                                                                                                                 |
 
 ## Capabilities a module also offers directly
@@ -104,7 +104,8 @@ bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.
 graph TD
   Product["product app"] --> Kernel["bones-engine"]
   Product --> Execs["bones-engine-execs"]
-  Execs --> Versioning["bones-engine-versioning"]
+  Execs --> Deployment["bones-engine-lib-deployment"]
+  Kernel --> Deployment
   Develop["bones-develop"] --> Generator
   Develop --> Build["bones-engine-build"]
   Guest["WASM guest"] --> Messages["bones-engine-messages"]
@@ -113,7 +114,7 @@ graph TD
 
 - Native modules depend on kernel infrastructure and services, not on another module's crate ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
-- `bones-engine-build` and `bones-engine-execs` link no kernel crate. The launcher depends on versioning but never on the kernel.
+- `bones-engine-build` and `bones-engine-execs` link no kernel crate. The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
 - `bones-ai` links no kernel crate, so a program that does not run the kernel can use it ([ADR-065](../adr/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md)).
 - A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
 - The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
@@ -131,7 +132,7 @@ bones/
 │   ├── bones-engine-build/           WASM and native Cargo build helpers
 │   ├── bones-engine-test/            headless guest checks
 │   ├── bones-engine-lib-ai/          AI support: skills, servers, and instructions in each tool or folder
-│   └── bones-engine-versioning/      pure version semantics
+│   └── bones-engine-lib-deployment/  the launcher and version folders, and installing and updating an application
 └── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
 ```
 

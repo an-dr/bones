@@ -41,7 +41,7 @@ demo-app --install      # copy this build into the install location, then regist
 demo-app --unregister   # remove the registration; the installed files stay
 ```
 
-`--install` uses `InstallModule::install` to place the files — a fresh install, or a new version folder beside an existing one — then the same module's plain `register` function adds the installed launcher to the application list and as "Open in Bones Demo App" on folders. It registers on the real desktop, so run `--unregister` afterwards.
+`--install` uses `Installation::install` to place the files — a fresh install, or a new version folder beside an existing one — then the same module's plain `register` function adds the installed launcher to the application list and as "Open in Bones Demo App" on folders. It registers on the real desktop, so run `--unregister` afterwards.
 
 ## Identity
 
