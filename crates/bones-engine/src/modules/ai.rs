@@ -1,4 +1,4 @@
-//! The `ai` native module: `bones-ai`'s operations on the bus (ADR-065).
+//! The `ai` native module: `bones-ai`'s operations on the bus (ADR-069).
 //!
 //! - It answers `ai/request` on `ai/result`.
 //! - What may be installed and which workspace is meant are the

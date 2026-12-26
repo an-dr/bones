@@ -1,4 +1,4 @@
-//! Sets up AI coding tools with a product's skills and MCP servers (ADR-065).
+//! Sets up AI coding tools with a product's skills and MCP servers (ADR-069).
 //!
 //! - A [`Plugin`] is what a product ships; a [`SkillsFolder`] is where a tool
 //!   or a workspace looks for skills.

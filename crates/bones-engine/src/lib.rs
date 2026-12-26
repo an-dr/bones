@@ -289,7 +289,7 @@ pub mod window_manager {
 }
 
 /// Letting the user's AI agents work with the application, by installing the
-/// instructions it ships (ADR-065): compose [`AiModule`](ai::AiModule) with
+/// instructions it ships (ADR-069): compose [`AiModule`](ai::AiModule) with
 /// `.module(...)`, and ask over `ai/request`.
 #[cfg(feature = "ai")]
 pub mod ai {

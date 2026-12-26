@@ -74,7 +74,7 @@ area-scripts = ["area", "lua"]
 instance = ["dep:libc", "dep:windows"]
 install = ["dep:bones-engine-lib-deployment"]
 install-download = ["install", "bones-engine-lib-deployment/download"]
-# Letting the user's AI agents work with the application (ADR-065).
+# Letting the user's AI agents work with the application (ADR-069).
 ai = ["dep:bones-engine-lib-ai"]
 # A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.
 tray = ["presentation", "dep:png", "dep:sdl3", "dep:send_wrapper"]

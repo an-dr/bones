@@ -1,5 +1,5 @@
 //! `ai/*`: setting up the user's AI coding tools with the application's
-//! plugins (ADR-065).
+//! plugins (ADR-069).
 //!
 //! - The payloads carry JSON documents, the same ones the `bones-ai` command
 //!   reads and prints; the user guide's AI setup page describes them.
