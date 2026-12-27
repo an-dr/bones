@@ -3,6 +3,9 @@
   "version": "1.0.0-pre.1",
   "description": "Portable WebAssembly build of bones-engine-lib-ai: install AI coding tool skills, MCP servers, and AGENTS.md sections from Node or TypeScript.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
@@ -23,7 +26,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@bytecodealliance/jco": "1.40.0",
+    "@bytecodealliance/jco": "^1.44.0",
     "typescript": "5.8.2"
   },
   "repository": {
