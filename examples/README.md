@@ -32,7 +32,7 @@ Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete 
 | Example                                                        | Proves                                                                                                                                             |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [custom-engine](embedding/custom-engine/README.md)             | An application executable with a native module and its own message vocabulary, spoken by a WASM guest                                              |
-| [self-updating-app](embedding/self-updating-app/README.md)     | An application that replaces itself through the kernel's `install` module and a launcher that starts the current version, including rollback       |
+| [self-updating-app](embedding/self-updating-app/README.md)     | An application that replaces itself through the kernel's `deployment` module and a launcher that starts the current version, including rollback    |
 | [single-instance-app](embedding/single-instance-app/README.md) | One window per user: a second start hands its arguments to the running instance, which receives them as `instance/launched` and comes to the front |
 
 `custom-engine` is three crates rather than one, and that is the lesson rather than an accident: the vocabulary has to compile for the native host *and* for `wasm32-wasip2`, so it cannot live in either the binary or the guest. `self-updating-app` is two packages, an application and its launcher, so the launcher carries none of the application's features.

@@ -9,7 +9,7 @@ The next breaking release. It starts from engine 6.3.0 and ABI 3.0.0, and every 
 ### Goals
 
 1. **bones on crates.io**: an app adds `bones-engine` like any Rust dependency, and the developer tool installs with `cargo install`. No submodule.
-2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-engine-lib-ai`, called `bones-ai` below after its command, is the first and only one.
+2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-engine-lib-ai` (`@bones-engine/lib-ai` on npm) is the first and only one.
 3. **Documentation**: review it all, and rework what needs it.
 4. **Testing**: prove the published packages, not only the repository.
 
@@ -30,7 +30,7 @@ An existing Rust project adds the engine alone:
 
 ```toml
 [dependencies]
-bones-engine = { version = "7", features = ["web", "install"] }
+bones-engine = { version = "7", features = ["web", "deployment"] }
 ```
 
 ### 1. bones on crates.io
@@ -44,7 +44,7 @@ An application adds `bones-engine` and turns on the modules it needs as features
 | `bones-engine`                | engine, `v*`  | every application; the `build` and `test` features replace two crates              |
 | `bones-engine-messages`       | ABI, `abi-v*` | authors of WASM extensions; contains the `wit/` contract                           |
 | `bones-engine-develop`        | its own       | the developer tool; its command stays `bones-develop`                              |
-| `bones-engine-lib-ai`         | its own       | setting up AI tools, with the `bones-ai` command                                   |
+| `bones-engine-lib-ai`         | its own       | setting up AI tools (portable Rust + `@bones-engine/lib-ai` WASM/TS)               |
 | `bones-engine-lib-deployment` | its own       | the launcher, version folders, install, update, rollback, and desktop registration |
 
 The first three are the main crates. A `bones-engine-lib-*` crate is an optional library: it works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
@@ -88,22 +88,21 @@ One separate `bones-engine-lib-*` crate per library, never part of `bones-engine
 
 #### Rust to TypeScript
 
-The contract is language-neutral, and only the last step is for TypeScript: a WIT interface describes the library and its host, and `jco` generates the JavaScript and the types. This is a proposal until the trial below succeeds. If it fails, use a small JSON boundary like the one in Commits (`crates/core-wasm`).
+Decided in [ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md): a WIT interface (`crates/bones-engine-lib-ai/wit/world.wit`) describes the library and its host, an optional `wasm` feature maps Rust types exhaustively to WIT, and `jco transpile` generates the JavaScript glue and TypeScript `.d.ts` definitions for `@bones-engine/lib-ai` with zero runtime npm dependencies.
 
 There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, which handles asynchronous Git calls.
 
 #### Work
 
-- [ ] Trial: one real `bones-ai` operation through WIT and `jco` in Node. Check package size, Windows paths, folder links, and how long the extension host waits.
-- [ ] Write the ADR and the glossary entry for portable libraries, and update the structure page. The ADR also covers how TypeScript gets the library.
-- [ ] Put the file access of `bones-ai` behind an interface, with the present behaviour as the default. It is spread over about 16 source files.
-- [ ] Handle what is not plain file access: the home folder (`operations/setup.rs`), folder links (`directory_link.rs`), and Windows paths, which Rust does not understand when built for WASM.
-- [ ] Links: proposed as an optional host capability. A host without it reports them as unsupported; copying works everywhere.
-- [ ] Fix the WASM build: `std::os::unix` is used on every non-Windows target.
-- [ ] Generate the TypeScript types from the Rust ones, so they cannot drift.
-- [ ] Run the tests against the WASM build in CI, on Windows and Linux.
-- [ ] Decide the npm package name, and check that it is free.
-- [ ] Use the package in the Commits extension, and delete its three native programs and their CI job.
+- [x] Trial: one real `bones-ai` operation through WIT and `jco` in Node. Check package size, Windows paths, folder links, and how long the extension host waits.
+- [x] Write the ADR ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)) and the glossary entries for portable libraries and bridge modules, and update the structure page.
+- [x] Put the file access of `bones-engine-lib-ai` behind a `Host` interface, with `NativeHost` as the default, and drop the obsolete `bones-ai` CLI.
+- [x] Handle what is not plain file access: the home folder, optional folder links capability (reporting unsupported when absent while copying works everywhere), and Windows paths on WASM (`portable_path`).
+- [x] Fix the WASM build (`wasm32-wasip2`, gating native-only deps and OS links).
+- [x] Generate the TypeScript types from the Rust/WIT contract (`@bones-engine/lib-ai`, checked with `tsc --noEmit`).
+- [x] Run the tests against the WASM build in CI, on Windows and Linux.
+- [x] Decide the npm package name (`@bones-engine/lib-ai`) and verify it is free.
+- [ ] Follow-up in `an-dr/commits`: use `@bones-engine/lib-ai` in the Commits extension, and delete its three native programs and their CI job.
 
 ### 3. Documentation
 

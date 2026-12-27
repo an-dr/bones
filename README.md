@@ -24,7 +24,7 @@ Your application can teach its users' AI agents to work with it, and an AI agent
 | **Instructions for agents**                                         | permanent or temporary sections in `AGENTS.md` and `CLAUDE.md`, without disturbing the rest of the file           |
 | **Health check**                                                    | finds broken links, invalid skills, and leftovers, each with its fix                                              |
 
-The [`bones-ai`](crates/bones-engine-lib-ai/README.md) command does the same for editor extensions, scripts, and installers, without the kernel.
+The portable library [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md) (and its WebAssembly npm package `@bones-engine/lib-ai`) does the same for editor extensions, scripts, and other programs without the kernel.
 
 ### Building with an AI agent
 
@@ -34,7 +34,7 @@ bones is designed for AI-assisted product development ([ADR-044](docs/developer-
 
 An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
-Applications built with bones upgrade themselves. `bones-develop new` generates editable source for two programs with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional install module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. Both come from the library [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md), which also works without bones. A product can also use the kernel without the launcher or install module.
+Applications built with bones upgrade themselves. `bones-develop new` generates editable source for two programs with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional deployment bridge module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. Both come from the library [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md), which also works without bones. A product can also use the kernel without the launcher or deployment module.
 
 ```mermaid
 flowchart LR
@@ -87,12 +87,12 @@ bones is three main crates: the engine, the messages for extensions, and the dev
 | [`bones-engine-messages`](crates/bones-engine-messages/README.md) | the ABI line: the contract of WASM guests, moving only when it changes | `abi-v*`     |
 | [`bones-engine-develop`](apps/bones-engine-develop/README.md)     | the `bones-develop` command, for engine 7.0 and newer                  | `develop-v*` |
 
-The libraries are optional and work without the engine. The engine's `install` and `ai` features use them:
+The libraries are optional and work without the engine. The engine's `deployment` and `ai` bridge modules expose them on the bus:
 
-| Library                                                                       | What it is                               | Tags                |
-| ----------------------------------------------------------------------------- | ---------------------------------------- | ------------------- |
-| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates  | `lib-deployment-v*` |
-| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | AI tool setup and the `bones-ai` command | `lib-ai-v*`         |
+| Library                                                                       | What it is                                                  | Tags                |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------- |
+| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates                     | `lib-deployment-v*` |
+| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | portable AI tool setup (Rust crate + `@bones-engine/lib-ai`) | `lib-ai-v*`         |
 
 An engine upgrade does not break a guest unless the ABI line moved too. A Rust guest depends on:
 

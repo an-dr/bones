@@ -18,7 +18,7 @@ Which folder may name which is checked by `cargo xtask lint`; the rules are in [
 - Root — `Kernel`, `BuiltKernel`, `Runner`, `read_tick_dt`, and the `Error`/`Result` pair the fallible calls return.
 - `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-040).
 - `window_manager` (with `window-manager`) — `WindowManager`, the window management module, and `native_backend`; compose it with `.module(...)` (ADR-053).
-- `ai` (with `ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also brings everything in [bones-ai](../bones-engine-lib-ai/README.md) (ADR-069).
+- `ai` (with `ai`, bridge module `modules/bridge_ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also re-exports [bones-engine-lib-ai](../bones-engine-lib-ai/README.md) (ADR-069, ADR-071).
 - `tray` (with `tray`) — `Tray`, the tray icon module; compose it with `.module(...)` after `.window(...)` (ADR-052).
 - `lua` (with `lua`) — `LuaHost`, the Lua side of the extension subsystem, and `LuaControl`; compose it with `.module(...)` (ADR-051).
 - `exit`, `display` — `ExitRequest` and `DisplayInfo`, the `exit-request` and `display-info` services.
@@ -29,7 +29,7 @@ Which folder may name which is checked by `cargo xtask lint`; the rules are in [
 - `messages` — the typed core messages, re-exported from `bones-engine-messages`.
 - `audio`, `game_core` — the optional native modules, behind features of the same name.
 - `window_control` — `WindowControl`, the `window-control` service a module reads to bring the window to the front without owning it.
-- `instance`, `install`, `devtools` — application-shell builder methods behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.install(config)` for placement, registration, and updates, and `.devtools_from_env(variable)`. `install-download` adds built-in HTTPS release downloads.
+- `instance`, `deployment`, `devtools` — application-shell builder methods behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.deployment(config)` (bridge module `modules/bridge_deployment`, ADR-071) for placement, registration, and updates, and `.devtools_from_env(variable)`. `deployment-download` adds built-in HTTPS release downloads.
 - `os` (with `os`) — `OsModule` and the `OsBackend` seam a test or an application replaces; `.os()` registers the system one.
 - `web` (with `web`) — `WryPresentation`, which opens web panels on an engine that runs without a window; `.web()` adds them to an application that has one.
 - `build`, `test` (with `build`, `test`) — building an application and its extensions from a build script or tool, and running a built extension in a product's tests. Neither belongs in a shipped application.

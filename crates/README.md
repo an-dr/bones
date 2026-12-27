@@ -13,7 +13,7 @@ Optional libraries, which work without the engine:
 | Library                                                              | Holds                                                                     | Release tag         |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------- |
 | [bones-engine-lib-deployment](bones-engine-lib-deployment/README.md) | The launcher, version folders, and installing and updating an application | `lib-deployment-v*` |
-| [bones-engine-lib-ai](bones-engine-lib-ai/README.md)                 | A product's skills in the user's AI tools, and the `bones-ai` command     | `lib-ai-v*`         |
+| [bones-engine-lib-ai](bones-engine-lib-ai/README.md)                 | Portable AI tool setup (Rust crate + `@bones-engine/lib-ai` npm package)  | `lib-ai-v*`         |
 
 ## The engine
 
@@ -36,12 +36,12 @@ Each is a folder behind a feature, so a disabled one never compiles. `cargo xtas
 | [web](bones-engine/src/modules/web/README.md)                         | wry panels and the bus/page JSON bridge                                                                                                           |
 | [os](bones-engine/src/modules/os/README.md)                           | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
 | [single-instance](bones-engine/src/modules/single_instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
-| [install](bones-engine/src/modules/install/README.md)                 | `bones-engine-lib-deployment` on the bus: installation, registration, and self-update over `install/*`                                            |
+| [bridge_deployment](bones-engine/src/modules/bridge_deployment/README.md) | Bridge module putting `bones-engine-lib-deployment` on `deployment/*`; the `deployment` feature (ADR-071)                                        |
 | [devtools](bones-engine/src/modules/devtools/README.md)               | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
 | [wasm](bones-engine/src/modules/wasm/README.md)                       | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
 | [lua](bones-engine/src/modules/lua/README.md)                         | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the `lua` feature                      |
 | [window-manager](bones-engine/src/modules/window_manager/README.md)   | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the `window-manager` feature                                            |
-| [ai](bones-engine/src/modules/ai/README.md)                           | Teaches the user's AI agents to work with the application, through the skills it ships, and follows their progress; the `ai` feature              |
+| [bridge_ai](bones-engine/src/modules/bridge_ai/README.md)             | Bridge module putting `bones-engine-lib-ai` on `ai/*`; the `ai` feature (ADR-071)                                                                 |
 | [tray](bones-engine/src/modules/tray/README.md)                       | The application's tray icon on SDL's tray API; the `tray` feature                                                                                 |
 
 The parts of the game engine, each also registrable alone:
