@@ -1,0 +1,34 @@
+{
+  "name": "@bones-engine/lib-ai",
+  "version": "1.0.0-pre.1",
+  "description": "Portable WebAssembly build of bones-engine-lib-ai: install AI coding tool skills, MCP servers, and AGENTS.md sections from Node or TypeScript.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/lib-ai.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.40.0",
+    "typescript": "5.8.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/an-dr/bones.git",
+    "directory": "crates/bones-engine-lib-ai/npm"
+  }
+}
