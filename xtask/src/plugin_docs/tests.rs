@@ -55,9 +55,10 @@ fn no_reference_is_left_behind() {
 
 #[test]
 fn the_skill_points_at_every_reference() {
-    let skill =
-        std::fs::read_to_string(repo_root().join("agent-plugins/bones-user/skills/bones/SKILL.md"))
-            .unwrap();
+    let skill = std::fs::read_to_string(
+        repo_root().join("apps/bones-engine-develop/bones-user/skills/bones/SKILL.md"),
+    )
+    .unwrap();
     for file in TOPICS.iter().map(|topic| topic.file).chain(HAND_WRITTEN) {
         assert!(
             skill.contains(&format!("references/{file}")),

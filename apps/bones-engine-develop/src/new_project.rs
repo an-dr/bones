@@ -17,13 +17,12 @@ const APP: &str = include_str!("../templates/common/app.rs");
 const NATIVE_APP: &str = include_str!("../templates/common/native.rs");
 /// Where a checkout has the product rules and the MCP servers of the
 /// `bones-user` agent plugin.
-pub const RULES_PATH: &str = "agent-plugins/bones-user/skills/bones/references/rules.md";
-pub const PLUGIN_MCP_PATH: &str = "agent-plugins/bones-user/mcp.json";
-/// The rules as this build has them, from which a project's `AGENTS.md` is
-/// made. `cargo xtask copies` writes `templates/plugin/` from the plugin.
-pub const RULES: &str = include_str!("../templates/plugin/rules.md");
+pub const RULES_PATH: &str = "apps/bones-engine-develop/bones-user/skills/bones/references/rules.md";
+pub const PLUGIN_MCP_PATH: &str = "apps/bones-engine-develop/bones-user/mcp.json";
+/// The rules as this build has them, from which a project's `AGENTS.md` is made.
+pub const RULES: &str = include_str!("../bones-user/skills/bones/references/rules.md");
 /// The MCP servers, from which a project's `.mcp.json` is made.
-pub const PLUGIN_MCP: &str = include_str!("../templates/plugin/mcp.json");
+pub const PLUGIN_MCP: &str = include_str!("../bones-user/mcp.json");
 const GITIGNORE: &str = include_str!("../templates/common/gitignore");
 
 pub fn run(args: &[String]) -> Result {

@@ -15,7 +15,7 @@ use crate::process::repo_root;
 use crate::Result;
 
 /// Where the references live, relative to the repository root.
-pub const DIR: &str = "agent-plugins/bones-user/skills/bones/references";
+pub const DIR: &str = "apps/bones-engine-develop/bones-user/skills/bones/references";
 
 /// The reference files in `DIR` that this generator does not write.
 pub const HAND_WRITTEN: [&str; 1] = ["rules.md"];

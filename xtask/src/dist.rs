@@ -66,7 +66,7 @@ pub fn run(args: &[String]) -> Result {
     // Product guidance travels with the tool, without the repository.
     println!("==> Copying the agent plugin...");
     copy_dir(
-        &root.join("agent-plugins/bones-user"),
+        &root.join("apps/bones-engine-develop/bones-user"),
         &dist.join("agent-plugins/bones-user"),
     )?;
     copy_file(

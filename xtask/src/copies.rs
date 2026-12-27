@@ -1,7 +1,6 @@
 //! `cargo xtask copies`: refreshes the files that must exist twice, because
 //! a published crate holds only its own folder.
 //!
-//! - `bones-develop` ships two files of the `bones-user` agent plugin.
 //! - `bones-engine`'s `wasm` module compiles its host bindings from a copy of
 //!   `wit/extension.wit`.
 //! - Every crate for crates.io ships the licence text. Cargo can take it from
@@ -19,20 +18,10 @@ use crate::process::repo_root;
 use crate::Result;
 
 /// Files copied into publishable crates, relative to the repository root.
-const CHECKED_COPIES: [(&str, &str); 3] = [
-    (
-        "agent-plugins/bones-user/skills/bones/references/rules.md",
-        "apps/bones-engine-develop/templates/plugin/rules.md",
-    ),
-    (
-        "agent-plugins/bones-user/mcp.json",
-        "apps/bones-engine-develop/templates/plugin/mcp.json",
-    ),
-    (
-        "crates/bones-engine-messages/wit/extension.wit",
-        "crates/bones-engine/src/modules/wasm/wit/extension.wit",
-    ),
-];
+const CHECKED_COPIES: [(&str, &str); 1] = [(
+    "crates/bones-engine-messages/wit/extension.wit",
+    "crates/bones-engine/src/modules/wasm/wit/extension.wit",
+)];
 
 pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {
