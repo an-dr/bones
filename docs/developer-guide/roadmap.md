@@ -39,13 +39,13 @@ bones-engine = { version = "7", features = ["web", "install"] }
 
 An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). The launcher and installation are one library ([ADR-068](adr/ADR-068-deployment-is-a-library.md)), and AI setup another ([ADR-069](adr/ADR-069-ai-setup-is-an-optional-library.md)).
 
-| Crate                         | Version line  | First version | For                                                                                |
-| ----------------------------- | ------------- | ------------- | ---------------------------------------------------------------------------------- |
-| `bones-engine`                | engine, `v*`  | `7.0.0-pre.1` | every application; the `build` and `test` features replace two crates              |
-| `bones-engine-messages`       | ABI, `abi-v*` | `3.1.0-pre.2` | authors of WASM extensions; contains the `wit/` contract                           |
-| `bones-engine-develop`        | its own       | `1.0.0-pre.1` | the developer tool; its command stays `bones-develop`                              |
-| `bones-engine-lib-ai`         | its own       | `1.0.0-pre.1` | setting up AI tools, with the `bones-ai` command                                   |
-| `bones-engine-lib-deployment` | its own       | `1.0.0-pre.1` | the launcher, version folders, install, update, rollback, and desktop registration |
+| Crate                         | Version line  | For                                                                                |
+| ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `bones-engine`                | engine, `v*`  | every application; the `build` and `test` features replace two crates              |
+| `bones-engine-messages`       | ABI, `abi-v*` | authors of WASM extensions; contains the `wit/` contract                           |
+| `bones-engine-develop`        | its own       | the developer tool; its command stays `bones-develop`                              |
+| `bones-engine-lib-ai`         | its own       | setting up AI tools, with the `bones-ai` command                                   |
+| `bones-engine-lib-deployment` | its own       | the launcher, version folders, install, update, rollback, and desktop registration |
 
 The first three are the main crates. A `bones-engine-lib-*` crate is an optional library: it works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
 
@@ -53,20 +53,14 @@ Not published: `xtask`, the examples, and the guide crates.
 
 #### Work
 
-- [x] Merge the internal crates into `bones-engine`. A test in `cargo xtask test` rejects imports between modules, and every feature is compiled alone. Measure rebuild time after the first module, before merging the rest.
-- [ ] Release the ABI line before any engine release (Git tag or crates.io). The log message for a payload that does not decode links to the wire format page at the `abi-v` tag of the build, and `abi-v3.0.0` was tagged before that page existed. The version in `extension.wit` stays, so no extension breaks.
-- [ ] Publish the crates as pre-releases, in this order: messages, the two libraries, engine, develop. crates.io accepts five new crates at once, then one every ten minutes.
-- [ ] Write an ADR that replaces the distribution rules: Git tags as the way to get bones. Check [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) and [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) against it.
-- [x] Write the migration guide from 6.x: old and new crate names, and leaving the submodule.
+- [ ] Write the ADR on how people get bones: from crates.io. No current ADR says it: [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) chose Git tags and is superseded, and [ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md), which superseded it, does not name a source. The new ADR also replaces the part of [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) that makes a Git tag the release.
 
 #### bones-develop
 
 - The app's `Cargo.toml` decides the engine version. The tool reads it and never overrides it.
-- [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags.
-- [x] Make `new` and `add` choose the newest supported engine, and a pre-release when there is no stable one.
-- [ ] Use the built-in templates for the tool's own version; download sources only for an older one.
-- [x] Support engine 7.0 and newer only. For an older project every command stops and links to the repository; `doctor` reports it.
-- [ ] Make `self-update` run `cargo install bones-engine-develop`.
+- [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags, and read them back wherever a command looks up the engine of a project. A pre-release is written exactly, such as `=7.0.0-pre.1`, because Cargo never chooses one by itself.
+- [ ] Use the templates built into the tool for the engine version it was released with, and download sources only for another one. Today `new` downloads the sources every time a tag is not cached yet.
+- [ ] Make `self-update` run `cargo install bones-engine-develop` instead of installing from Git. While there is no stable version, it names the newest pre-release.
 - [ ] Decide whether `--submodule` stays for offline work or goes. `--bones-path` stays.
 - [ ] Write a one-line install script for PowerShell and for sh: check for Rust and the other prerequisites, run `cargo install`, then `doctor`. It explains what is missing and installs no system software itself.
 
@@ -133,9 +127,9 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 - [ ] Review the user guide page by page: is it correct, findable, and free of repetition? Longest pages first: `area.md`, `gameplay.md`, `game-ui.md`.
 - [ ] Review the developer guide: architecture, design pages, and use cases.
 - [ ] Add a page on using `bones-ai` from TypeScript.
-- [ ] Update the agent plugins with the new names and install steps.
-- [ ] Make docs.rs show the whole engine. No crate has docs.rs settings, so it would document the default features only: no audio, game engine, Lua, WASM, or install. Set the features to document, label each item with the feature it needs, and check that docs.rs can build SDL and the web panels.
-- [ ] Add publishing to crates.io to the [release guide](contributing/releasing.md): the order of the crates, what to do when an upload fails midway (a version cannot be uploaded twice), and the tag of each version line.
+- [ ] Update the agent plugins with the install steps from crates.io.
+- [ ] Make docs.rs show the whole engine. No crate has docs.rs settings, so [its page](https://docs.rs/bones-engine) documents the default features only: no audio, game engine, Lua, WASM, or install. Set the features to document, label each item with the feature it needs, and check that docs.rs can build the web panels.
+- [ ] Add publishing to crates.io to the [release guide](contributing/releasing.md): the order of the crates, and what to do when an upload fails midway, since a version cannot be uploaded twice.
 - [ ] State in the install instructions that a pre-release needs its version named: `cargo install bones-engine-develop --version <version>`.
 
 ### 4. Testing
@@ -162,15 +156,12 @@ After the documentation and before the final 7.0.0, because a published version 
 
 ### Order
 
-1. Bring the workspace down to three main crates and two libraries, and publish them as pre-releases.
-2. Move `bones-develop` to crates.io versions.
-3. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
-4. Consolidate the game engine ADRs, at any time.
-5. Review the guides against the final names.
-6. Add the tests of the published packages.
-7. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
-
-Names and crate boundaries must be settled before step 1 publishes: a published version can be withdrawn from new use, but not replaced.
+1. Move `bones-develop` to crates.io versions.
+2. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
+3. Consolidate the game engine ADRs, at any time.
+4. Review the guides against the final names.
+5. Add the tests of the published packages.
+6. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
 
 ### Also to decide
 
@@ -189,7 +180,7 @@ Rust authors get the contract from the `bones-engine-messages` crate. Authors in
 
 ## Android
 
-bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. There is no Android release of the `bones` executable. An Android user installs apps rather than dropping files into a folder, and since extensions are optional ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)), the binary-plus-extensions model is not one the engine has to offer there. Other ABIs and Play Store signing are out of scope for the first version.
+bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Other ABIs and Play Store signing are out of scope for the first version.
 
 - **Packaging.** SDL3 ships Android support — a Java `SDLActivity` plus a native `SDL_main` — and the engine already sits on SDL3, so an application's APK is SDL's activity loading the application as `libmain.so`. A `bones-android` crate provides the `SDL_main` glue around the same `Kernel` builder an embedder uses on the desktop.
 - **Modules.** Only what works on Android out of the box: renderer, input, egui UI, kira audio, game-core, and persistence. wry web panels stay desktop-only — wry needs its own Android activity and cannot share SDL's. Tray, self-update, single-instance, desktop registration, and the OS module are desktop concepts. The `wasm` module is the application's choice, as on the desktop.
@@ -206,13 +197,13 @@ Completion artifact: the example APK on an arm64 device, adding an extension at 
 
 ## Supply-chain checks and the rest of the platform matrix
 
-[CI](../../.github/workflows/ci.yml) runs `cargo xtask test` on Windows and Linux, x64 and ARM64, and builds every release variant there. Three gaps remain, and they are separable:
+[CI](../../.github/workflows/ci.yml) runs `cargo xtask test` on Windows and Linux, x64 and ARM64, and builds the developer tool and a sample application there. Three gaps remain, and they are separable:
 
 - **A dependency advisory and licence scan.** It matters more than usual here because the engine links its whole dependency tree statically and ships generated third-party notices.
 - **An MSRV policy**, or an explicit, documented decision that the policy is current-stable-only. Today there is neither.
-- **Web panels on Linux, and macOS.** The wry web-panel tests are gated to Windows, so the Linux `-web` builds are compiled but their panels have never been exercised by a test. macOS has no runner at all.
+- **macOS.** It has no CI runner at all, so nothing is compiled or tested there.
 
-Completion artifact: CI running an advisory and licence scan on every push, the wry tests running on Linux, and a `rust-version` in `[workspace.package]` or a documented policy that CI enforces.
+Completion artifact: CI running an advisory and licence scan on every pull request, `cargo xtask test` running on macOS, and a `rust-version` in `[workspace.package]` or a documented policy that CI enforces.
 
 ## Message rustdoc checked against the specification
 
