@@ -16,6 +16,8 @@ path = "src/main.rs"
 [dependencies]
 # Builds extensions and finds their .wasm (ADR-043).
 bones-engine = { workspace = true, features = ["build"] }
+# Installs and removes the bundled bones-user plugin (ADR-069, ADR-070).
+bones-engine-lib-ai = { workspace = true }
 # The deployment library's version constant for generated launchers (ADR-068).
 bones-engine-lib-deployment = { workspace = true }
 # The public ABI surface only (ADR-043): never the kernel.
@@ -23,6 +25,4 @@ bones-engine-messages = { workspace = true, features = ["json"] }
 # Compares engine versions.
 semver = "1.0"
 serde_json = "1.0"
-
-[dev-dependencies]
 tempfile = "3.20"
