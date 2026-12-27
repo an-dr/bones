@@ -1,49 +1,35 @@
-//! Links to folders. On Windows a junction, because a symbolic link there
-//! needs a privilege ordinary users do not have.
+//! Links to folders, delegated to the [`Host`] implementation.
+//!
+//! On native Windows a link is a junction; on Unix a symlink; on hosts without
+//! folder-link support, creating or removing a link reports `Unsupported`.
 
-use std::io;
 use std::path::{Path, PathBuf};
 
-pub fn is_link(path: &Path) -> bool {
-    std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_symlink())
+use crate::host::{self, Host, HostResult};
+use crate::portable_path::{self, path_str};
+
+pub fn is_link(host: &dyn Host, path: &Path) -> bool {
+    host::is_link(host, &path_str(path))
 }
 
 /// Where the link at `path` points, whether or not that exists.
-pub fn target(path: &Path) -> Option<PathBuf> {
-    std::fs::read_link(path).ok()
+pub fn target(host: &dyn Host, path: &Path) -> Option<PathBuf> {
+    host.read_link(&path_str(path))
+        .ok()
+        .flatten()
+        .map(PathBuf::from)
 }
 
-pub fn create(target: &Path, link: &Path) -> io::Result<()> {
-    #[cfg(windows)]
-    return junction::create(target, link);
-    #[cfg(not(windows))]
-    std::os::unix::fs::symlink(target, link)
+pub fn create(host: &dyn Host, target: &Path, link: &Path) -> HostResult<()> {
+    host.create_dir_link(&path_str(target), &path_str(link))
 }
 
 /// Removes the link and leaves what it points to.
-pub fn remove(link: &Path) -> io::Result<()> {
-    #[cfg(windows)]
-    return std::fs::remove_dir(link);
-    #[cfg(not(windows))]
-    std::fs::remove_file(link)
+pub fn remove(host: &dyn Host, link: &Path) -> HostResult<()> {
+    host.remove_dir_link(&path_str(link))
 }
 
 /// Whether two paths name the same place, also when neither exists any more.
-pub fn same_path(left: &Path, right: &Path) -> bool {
-    comparable(left) == comparable(right)
-}
-
-fn comparable(path: &Path) -> PathBuf {
-    // The parent can still be resolved when the folder itself is gone.
-    let resolved = std::fs::canonicalize(path).ok().or_else(|| {
-        let parent = std::fs::canonicalize(path.parent()?).ok()?;
-        Some(parent.join(path.file_name()?))
-    });
-    let path = resolved.unwrap_or_else(|| path.to_path_buf());
-    if cfg!(windows) {
-        let text = path.to_string_lossy().to_lowercase();
-        PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(&text))
-    } else {
-        path
-    }
+pub fn same_path(host: &dyn Host, left: &Path, right: &Path) -> bool {
+    portable_path::same_path(host, &path_str(left), &path_str(right))
 }

@@ -41,7 +41,7 @@ impl Fixture {
     }
 
     fn config(&self, tool: Tool) -> PathBuf {
-        Config::path(tool, self.root.path()).unwrap()
+        Config::path(&crate::NativeHost, tool, self.root.path()).unwrap()
     }
 
     fn write(&self, tool: Tool, text: &str) {
@@ -162,7 +162,7 @@ fn the_users_own_and_edited_entries_are_kept() {
 
         // Without the ledger nothing proves it was ours.
         let home = fixture.root.path();
-        let folder = tool.skills_path(home);
+        let folder = tool.skills_path_with(&crate::NativeHost, home);
         std::fs::remove_file(folder.parent().unwrap().join(".bones-ai-servers.json")).unwrap();
         assert_eq!(fixture.register(tool), Action::KeptForeign, "{tool:?}");
         assert_eq!(fixture.unregister(tool), Action::KeptForeign, "{tool:?}");

@@ -1,6 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use super::frontmatter::Frontmatter;
+use crate::host::{self, Host};
+use crate::portable_path::{self, path_str};
 use crate::{Error, Result};
 
 /// A folder with a `SKILL.md` that an AI tool loads by its name.
@@ -17,9 +19,17 @@ pub struct Skill {
 impl Skill {
     /// Reads the skill in `path`. The error says what keeps a tool from
     /// loading it.
+    #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     pub fn read(path: &Path) -> Result<Self> {
-        let file = path.join("SKILL.md");
-        let text = std::fs::read_to_string(&file).map_err(Error::io(&file, "reading"))?;
+        Self::read_with(&crate::NativeHost, path)
+    }
+
+    /// [`read`](Self::read) using an explicit [`Host`].
+    pub fn read_with(host: &dyn Host, path: &Path) -> Result<Self> {
+        let dir_str = path_str(path);
+        let file_str = portable_path::join(&dir_str, "SKILL.md", host.path_style());
+        let file = PathBuf::from(&file_str);
+        let text = host::read_to_string(host, &file_str).map_err(Error::host(&file, "reading"))?;
         let header = Frontmatter::parse(&text)
             .ok_or_else(|| Error::new(&file, "has no header between two --- lines"))?;
         let name = header
@@ -31,8 +41,8 @@ impl Skill {
                 format!("the name '{name}' is invalid; use at most 64 lowercase letters, digits, and single hyphens"),
             ));
         }
-        let folder = path.file_name().map(|name| name.to_string_lossy());
-        if folder.as_deref() != Some(name) {
+        let folder = portable_path::file_name(&dir_str, host.path_style());
+        if folder != Some(name) {
             return Err(Error::new(
                 &file,
                 format!("the name '{name}' differs from its folder's; make them the same"),

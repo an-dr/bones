@@ -9,8 +9,12 @@ mod receipt;
 mod state;
 
 pub use change::{Action, Change};
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub use inspect::inspect;
+pub use inspect::inspect_with;
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub use install::{install, uninstall};
+pub use install::{install_with, uninstall_with};
 pub use installed_skill::InstalledSkill;
 pub(crate) const RECEIPT: &str = receipt::Receipt::FILE;
 

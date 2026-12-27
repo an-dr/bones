@@ -7,18 +7,23 @@ license.workspace = true
 repository.workspace = true
 readme = "README.md"
 description = "Set up AI coding tools: place a product's skills in each tool or in one repository, keep the copies current, and remove them without touching the user's own."
+exclude = ["npm/"]
 
-[[bin]]
-name = "bones-ai"
-path = "src/main.rs"
+[features]
+default = ["native"]
+# Native filesystem, home directory, and folder-link implementation (`NativeHost`).
+native = ["dep:dirs"]
+# WIT Component Model exports for `wasm32-wasip2` (`@bones-engine/lib-ai`).
+wasm = ["dep:wit-bindgen"]
 
 [dependencies]
-dirs = "6.0.0"
+dirs = { version = "6.0.0", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 # Raw values keep the user's own JSON as written.
 serde_json = { version = "1.0", features = ["raw_value"] }
 sha2 = "0.10"
 toml_edit = "0.25"
+wit-bindgen = { version = "0.59.0", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 junction = "1.2"

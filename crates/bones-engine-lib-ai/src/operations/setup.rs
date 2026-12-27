@@ -1,25 +1,59 @@
+use std::fmt;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use super::{Description, Outcome, PluginDescription, Request, Response, Target, ToolDescription};
+use crate::host::Host;
 use crate::{
-    check_tools, check_workspace, inspect, inspect_servers, install, install_in_workspace,
+    check_tools_with, check_workspace_with, inspect_servers_with, inspect_with,
+    install_in_workspace_with, install_with,
     instructions::{place_instructions, remove_instructions},
-    register_servers, uninstall, uninstall_from_workspace, unregister_servers, Action, Error,
-    Options, Plugin, Result, SkillsFolder, Tool,
+    register_servers_with, uninstall_from_workspace_with, uninstall_with, unregister_servers_with,
+    Action, Error, Options, Plugin, Result, SkillsFolder, Tool,
 };
 
 /// What requests act on, fixed by the application: which plugins may be
 /// installed, for which user, and in which workspace.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone)]
 pub struct Setup {
+    host: Arc<dyn Host>,
     plugins: Vec<PathBuf>,
     home: Option<PathBuf>,
     workspace: Option<PathBuf>,
 }
 
+impl fmt::Debug for Setup {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Setup")
+            .field("plugins", &self.plugins)
+            .field("home", &self.home)
+            .field("workspace", &self.workspace)
+            .finish_non_exhaustive()
+    }
+}
+
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
+impl Default for Setup {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Setup {
+    /// Creates a setup backed by [`NativeHost`](crate::NativeHost).
+    #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     pub fn new() -> Self {
-        Self::default()
+        Self::with_host(Arc::new(crate::NativeHost))
+    }
+
+    /// Creates a setup backed by an explicit [`Host`], for WASM or custom hosts.
+    pub fn with_host(host: Arc<dyn Host>) -> Self {
+        Self {
+            host,
+            plugins: Vec::new(),
+            home: None,
+            workspace: None,
+        }
     }
 
     /// Offers the plugin, or the single skill, in the folder `path`. It is
@@ -95,9 +129,9 @@ impl Setup {
                 self.uninstall(plugin, target, *remove_edited)
             })),
             Request::Check {} => {
-                let mut findings = check_tools(&self.home_path()?);
+                let mut findings = check_tools_with(self.host.as_ref(), &self.home_path()?);
                 if let Some(root) = &self.workspace {
-                    findings.extend(check_workspace(root));
+                    findings.extend(check_workspace_with(self.host.as_ref(), root));
                 }
                 Response::Findings(findings)
             }
@@ -105,6 +139,7 @@ impl Setup {
     }
 
     fn describe(&self) -> Result<Description> {
+        let host = self.host.as_ref();
         let home = self.home_path()?;
         let plugins = self.offered()?;
         Ok(Description {
@@ -124,7 +159,7 @@ impl Setup {
                 .collect(),
             tools: Tool::ALL
                 .into_iter()
-                .map(|tool| ToolDescription::of(tool, &home))
+                .map(|tool| ToolDescription::of(host, tool, &home))
                 .collect(),
             workspace: self.workspace.clone(),
         })
@@ -135,16 +170,21 @@ impl Setup {
         plugin: &Plugin,
         target: Target,
     ) -> Result<Parts<crate::InstalledSkill, crate::InstalledServer>> {
+        let host = self.host.as_ref();
         Ok(match target {
             Target::Workspace => {
-                let folder = SkillsFolder::of_workspace(self.workspace_path()?)?;
-                (inspect(plugin, &folder)?, Ok(Vec::new()))
+                let folder = SkillsFolder::of_workspace_with(host, self.workspace_path()?)?;
+                (inspect_with(host, plugin, &folder)?, Ok(Vec::new()))
             }
             Target::Tool(tool) => {
                 let home = self.home_path()?;
                 (
-                    inspect(plugin, &SkillsFolder::of_tool_in(tool, &home))?,
-                    inspect_servers(plugin, tool, &home),
+                    inspect_with(
+                        host,
+                        plugin,
+                        &SkillsFolder::of_tool_in_with(host, tool, &home),
+                    )?,
+                    inspect_servers_with(host, plugin, tool, &home),
                 )
             }
         })
@@ -156,22 +196,28 @@ impl Setup {
         target: Target,
         options: Options,
     ) -> Result<Parts<crate::Change, crate::Change>> {
+        let host = self.host.as_ref();
         let overwrite = options.overwrite_edited;
         Ok(match target {
             Target::Workspace => {
                 let root = self.workspace_path()?;
                 (
-                    install_in_workspace(plugin, root, overwrite)?,
+                    install_in_workspace_with(host, plugin, root, overwrite)?,
                     Ok(Vec::new()),
                 )
             }
             Target::Tool(tool) => {
                 let home = self.home_path()?;
                 (
-                    install(plugin, &SkillsFolder::of_tool_in(tool, &home), options)?,
+                    install_with(
+                        host,
+                        plugin,
+                        &SkillsFolder::of_tool_in_with(host, tool, &home),
+                        options,
+                    )?,
                     all(
-                        register_servers(plugin, tool, &home, overwrite),
-                        place_instructions(plugin, tool, &home),
+                        register_servers_with(host, plugin, tool, &home, overwrite),
+                        place_instructions(host, plugin, tool, &home),
                     ),
                 )
             }
@@ -184,18 +230,24 @@ impl Setup {
         target: Target,
         edited: bool,
     ) -> Result<Parts<crate::Change, crate::Change>> {
+        let host = self.host.as_ref();
         Ok(match target {
             Target::Workspace => (
-                uninstall_from_workspace(plugin, self.workspace_path()?, edited)?,
+                uninstall_from_workspace_with(host, plugin, self.workspace_path()?, edited)?,
                 Ok(Vec::new()),
             ),
             Target::Tool(tool) => {
                 let home = self.home_path()?;
                 (
-                    uninstall(plugin, &SkillsFolder::of_tool_in(tool, &home), edited)?,
+                    uninstall_with(
+                        host,
+                        plugin,
+                        &SkillsFolder::of_tool_in_with(host, tool, &home),
+                        edited,
+                    )?,
                     all(
-                        unregister_servers(plugin, tool, &home, edited),
-                        remove_instructions(plugin, tool, &home),
+                        unregister_servers_with(host, plugin, tool, &home, edited),
+                        remove_instructions(host, plugin, tool, &home),
                     ),
                 )
             }
@@ -203,7 +255,11 @@ impl Setup {
     }
 
     fn offered(&self) -> Result<Vec<Plugin>> {
-        self.plugins.iter().map(|path| Plugin::read(path)).collect()
+        let host = self.host.as_ref();
+        self.plugins
+            .iter()
+            .map(|path| Plugin::read_with(host, path))
+            .collect()
     }
 
     fn chosen(&self, names: &[String]) -> Result<Vec<Plugin>> {
@@ -224,8 +280,11 @@ impl Setup {
     }
 
     fn present_targets(&self) -> Result<Vec<Target>> {
+        let host = self.host.as_ref();
         let home = self.home_path()?;
-        let tools = Tool::ALL.into_iter().filter(|tool| tool.is_present(&home));
+        let tools = Tool::ALL
+            .into_iter()
+            .filter(|tool| tool.is_present_with(host, &home));
         let workspace = self.workspace.as_ref().map(|_| Target::Workspace);
         Ok(tools.map(Target::Tool).chain(workspace).collect())
     }
@@ -233,7 +292,7 @@ impl Setup {
     fn home_path(&self) -> Result<PathBuf> {
         self.home
             .clone()
-            .or_else(dirs::home_dir)
+            .or_else(|| self.host.home_dir().map(PathBuf::from))
             .ok_or_else(|| Error::new(Path::new("~"), "the home folder is unknown; set HOME"))
     }
 

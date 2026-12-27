@@ -1,6 +1,8 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use crate::host::HostError;
+
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// What went wrong, and at which path.
@@ -18,11 +20,8 @@ impl Error {
         }
     }
 
-    /// For `map_err`: an I/O failure while `doing` something to `path`.
-    pub(crate) fn io<'a>(
-        path: &'a Path,
-        doing: &'a str,
-    ) -> impl FnOnce(std::io::Error) -> Self + 'a {
+    /// For `map_err`: a host failure while `doing` something to `path`.
+    pub(crate) fn host<'a>(path: &'a Path, doing: &'a str) -> impl FnOnce(HostError) -> Self + 'a {
         move |error| Self::new(path, format!("{doing} failed: {error}"))
     }
 }

@@ -36,7 +36,7 @@ fn broken_links_and_unloadable_skills_are_found() {
     std::fs::write(headerless.join("SKILL.md"), "no header").unwrap();
     let target = home.path().join("target");
     std::fs::create_dir(&target).unwrap();
-    directory_link::create(&target, &folder.path().join("gone")).unwrap();
+    directory_link::create(&crate::NativeHost, &target, &folder.path().join("gone")).unwrap();
     std::fs::remove_dir(&target).unwrap();
     assert_eq!(
         kinds(&check_tools(home.path())),

@@ -1,5 +1,8 @@
 use std::path::{Path, PathBuf};
 
+use crate::host::{self, Host};
+use crate::portable_path::{self, path_str};
+
 /// An AI coding tool that loads skills from a folder in the user's home.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Tool {
@@ -47,7 +50,15 @@ impl Tool {
 
     /// Whether the tool has been used by the owner of `home`: each creates its
     /// own folder on first run.
+    #[cfg(all(feature = "native", not(target_arch = "wasm32")))]
     pub fn is_present(self, home: &Path) -> bool {
+        self.is_present_with(&crate::NativeHost, home)
+    }
+
+    /// [`is_present`](Self::is_present) using an explicit [`Host`].
+    pub fn is_present_with(self, host: &dyn Host, home: &Path) -> bool {
+        let home_str = path_str(home);
+        let style = host.path_style();
         let folders: &[&str] = match self {
             // Not `.gemini` alone, which Gemini CLI creates too.
             Self::Antigravity => &[
@@ -60,11 +71,13 @@ impl Tool {
             Self::CopilotCli => &[".copilot"],
             Self::DeepSeekHarness => &[".dsh"],
         };
-        folders.iter().any(|folder| home.join(folder).is_dir())
+        folders
+            .iter()
+            .any(|folder| host::is_dir(host, &portable_path::join(&home_str, folder, style)))
     }
 
     /// The file the tool loads at the start of every session.
-    pub(crate) fn instructions_path(self, home: &Path) -> PathBuf {
+    pub(crate) fn instructions_path_with(self, host: &dyn Host, home: &Path) -> PathBuf {
         let path = match self {
             Self::Antigravity => ".gemini/config/AGENTS.md",
             Self::ClaudeCode => ".claude/CLAUDE.md",
@@ -72,10 +85,14 @@ impl Tool {
             Self::CopilotCli => ".copilot/copilot-instructions.md",
             Self::DeepSeekHarness => ".dsh/AGENTS.md",
         };
-        with_native_separators(&home.join(path))
+        PathBuf::from(portable_path::join(
+            &path_str(home),
+            path,
+            host.path_style(),
+        ))
     }
 
-    pub(crate) fn skills_path(self, home: &Path) -> PathBuf {
+    pub(crate) fn skills_path_with(self, host: &dyn Host, home: &Path) -> PathBuf {
         let path = match self {
             Self::Antigravity => ".gemini/config/skills",
             Self::ClaudeCode => ".claude/skills",
@@ -83,12 +100,10 @@ impl Tool {
             Self::CopilotCli => ".copilot/skills",
             Self::DeepSeekHarness => ".dsh/skills",
         };
-        with_native_separators(&home.join(path))
+        PathBuf::from(portable_path::join(
+            &path_str(home),
+            path,
+            host.path_style(),
+        ))
     }
-}
-
-/// The same path without the `/` that joining leaves in it on Windows, since
-/// the user gets to read it.
-fn with_native_separators(path: &Path) -> PathBuf {
-    path.components().collect()
 }

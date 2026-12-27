@@ -1,7 +1,9 @@
 use std::path::Path;
 
 use super::{FoundSection, Lifetime, Section};
+use crate::host::Host;
 use crate::plugin::is_skill_name;
+use crate::portable_path::path_str;
 use crate::{edit, Action, Error, Result};
 
 pub(super) const BEGIN: &str = "<!-- ai-section:begin id=";
@@ -9,13 +11,25 @@ pub(super) const END: &str = "<!-- ai-section:end id=";
 const MARKER: &str = "<!-- ai-section:";
 
 /// The sections in the file at `path`, in order; none when it does not exist.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn read_sections(path: &Path) -> Result<Vec<FoundSection>> {
-    find(path, &edit::read(path)?.unwrap_or_default())
+    read_sections_with(&crate::NativeHost, path)
+}
+
+/// [`read_sections`] using an explicit [`Host`].
+pub fn read_sections_with(host: &dyn Host, path: &Path) -> Result<Vec<FoundSection>> {
+    find(path, &edit::read(host, path)?.unwrap_or_default())
 }
 
 /// Puts `section` in the file: in place of the one with its id, or else at
 /// the end. Creates the file when there is none. The rest keeps its bytes.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn set_section(path: &Path, section: &Section) -> Result<Action> {
+    set_section_with(&crate::NativeHost, path, section)
+}
+
+/// [`set_section`] using an explicit [`Host`].
+pub fn set_section_with(host: &dyn Host, path: &Path, section: &Section) -> Result<Action> {
     if !is_skill_name(&section.id) {
         return Err(Error::new(
             path,
@@ -28,7 +42,7 @@ pub fn set_section(path: &Path, section: &Section) -> Result<Action> {
     if section.text.contains(MARKER) {
         return Err(Error::new(path, "a section cannot hold a section marker"));
     }
-    let mut text = edit::read(path)?.unwrap_or_default();
+    let mut text = edit::read(host, path)?.unwrap_or_default();
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let rendered = section.render().replace('\n', newline);
     let found = find(path, &text)?
@@ -52,14 +66,20 @@ pub fn set_section(path: &Path, section: &Section) -> Result<Action> {
             Action::Installed
         }
     };
-    edit::write(path, &text)?;
+    edit::write(host, path, &text)?;
     Ok(action)
 }
 
 /// Takes the section `id` out of the file, and deletes the file when nothing
 /// else is in it.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn remove_section(path: &Path, id: &str) -> Result<Action> {
-    let Some(mut text) = edit::read(path)? else {
+    remove_section_with(&crate::NativeHost, path, id)
+}
+
+/// [`remove_section`] using an explicit [`Host`].
+pub fn remove_section_with(host: &dyn Host, path: &Path, id: &str) -> Result<Action> {
+    let Some(mut text) = edit::read(host, path)? else {
         return Ok(Action::Unchanged);
     };
     let Some(found) = find(path, &text)?.into_iter().find(|found| found.id == id) else {
@@ -74,9 +94,10 @@ pub fn remove_section(path: &Path, id: &str) -> Result<Action> {
     }
     text.replace_range(start..found.range.end, "");
     if text.trim().is_empty() {
-        std::fs::remove_file(path).map_err(Error::io(path, "removing"))?;
+        host.remove_file(&path_str(path))
+            .map_err(Error::host(path, "removing"))?;
     } else {
-        edit::write(path, &text)?;
+        edit::write(host, path, &text)?;
     }
     Ok(Action::Removed)
 }

@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::host::{self, Host};
+use crate::portable_path::{self, path_str};
 use crate::{Error, Result};
 
 /// An MCP server a plugin declares in its `mcp.json`.
@@ -45,12 +47,15 @@ struct File {
 
 impl McpServer {
     /// The servers of the plugin in `plugin`; none when it has no `mcp.json`.
-    pub(crate) fn read_all(plugin: &Path) -> Result<Vec<Self>> {
-        let path = plugin.join("mcp.json");
-        if !path.is_file() {
+    pub(crate) fn read_all(host: &dyn Host, plugin: &Path) -> Result<Vec<Self>> {
+        let plugin_str = path_str(plugin);
+        let style = host.path_style();
+        let path_s = portable_path::join(&plugin_str, "mcp.json", style);
+        if !host::is_file(host, &path_s) {
             return Ok(Vec::new());
         }
-        let text = std::fs::read_to_string(&path).map_err(Error::io(&path, "reading"))?;
+        let path = PathBuf::from(&path_s);
+        let text = host::read_to_string(host, &path_s).map_err(Error::host(&path, "reading"))?;
         let file: File = serde_json::from_str(&text)
             .map_err(|error| Error::new(&path, format!("is not a valid mcp.json: {error}")))?;
         Ok(file
@@ -61,7 +66,7 @@ impl McpServer {
                 if let Transport::Stdio { command, cwd, .. } = &mut transport {
                     for value in [Some(command), cwd.as_mut()].into_iter().flatten() {
                         if let Some(relative) = value.strip_prefix("./") {
-                            *value = plugin.join(relative).to_string_lossy().into_owned();
+                            *value = portable_path::join(&plugin_str, relative, style);
                         }
                     }
                 }
