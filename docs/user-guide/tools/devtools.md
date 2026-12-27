@@ -19,7 +19,7 @@ curl -s -X POST --data-binary '{"command":"refresh"}' 'localhost:8642/page-messa
 curl -s 'localhost:8642/messages?topic=git/&limit=20'
 ```
 
-In a `bones-develop` project, `bones-develop dev` starts the application with devtools on port 8642 for you.
+In a `bones-develop` project, `bones-develop watch` starts the application with devtools on port 8642 for you.
 
 ## How to
 

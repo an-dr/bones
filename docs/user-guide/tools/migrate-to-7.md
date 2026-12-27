@@ -63,7 +63,7 @@ A type of an internal crate that `bones_engine` does not export is private in bo
 ```sh
 cargo test
 bones-develop doctor
-bones-develop dev
+bones-develop watch
 ```
 
 Then run `bones-develop upgrade <tag>` with the tag you pinned: it changes no pin and refreshes `AGENTS.md` and `.mcp.json`.

@@ -6,7 +6,7 @@ use std::time::Duration;
 
 /// The variable naming the channel's port, as the engine reads it.
 pub const PORT_VAR: &str = "BONES_DEVTOOLS_PORT";
-/// The port `bones-develop dev` and `launch` open when none is given.
+/// The port `bones-develop watch` and `launch` open when none is given.
 pub const DEFAULT_PORT: u16 = 8642;
 
 /// Longer than the channel's own five-second waits for `/step` and
@@ -57,7 +57,7 @@ impl DevtoolsClient {
     pub fn request(&self, method: &str, target: &str, body: &[u8]) -> Result<Reply, String> {
         let mut stream = TcpStream::connect(("127.0.0.1", self.port)).map_err(|error| {
             format!(
-                "no devtools channel on port {}: {error}; start the engine with the launch tool or bones-develop dev",
+                "no devtools channel on port {}: {error}; start the engine with the launch tool or bones-develop watch",
                 self.port
             )
         })?;

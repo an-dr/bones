@@ -17,7 +17,7 @@ Because every exchange is a message, an extension can be killed, reloaded, or re
 ```sh
 bones-develop new pong --kind game
 cd pong
-bones-develop dev
+bones-develop watch
 ```
 
 Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
