@@ -150,7 +150,7 @@ pub fn wait_until_ready(_project: &Project, client: &DevtoolsClient, child: &mut
         std::thread::sleep(Duration::from_millis(200));
     }
     Err(
-        "the application started but its devtools channel never answered; check logs with bones-develop dev"
+        "the application started but its devtools channel never answered; check logs with bones-develop watch"
             .to_string(),
     )
 }

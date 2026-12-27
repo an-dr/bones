@@ -52,16 +52,17 @@ The shared [wire format](crates/bones-engine-messages/wit/README.md) describes e
 Install the tools and create a project:
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-engine-develop
+cargo install bones-engine-develop
+bones-develop doctor
 bones-develop new my-app
 cd my-app
-bones-develop dev
+bones-develop watch
 cargo test
 ```
 
-The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop dev` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/user-guide/tools/bones-develop.md) and [migration guide](docs/user-guide/tools/migrate-to-app-executables.md).
+The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop watch` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/user-guide/tools/bones-develop.md) and [migration guide](docs/user-guide/tools/migrate-to-app-executables.md).
 
-For an existing Rust application, `bones-develop add` adds a pinned `bones-engine` dependency. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
+For an existing Rust application, add `bones-engine` directly with `cargo add bones-engine`. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
 
 ## Developer tools
 

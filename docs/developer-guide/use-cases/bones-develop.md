@@ -1,6 +1,6 @@
 # Use cases: bones-develop
 
-`bones-develop` creates, runs, builds, and upgrades products that own their application executable and launcher. The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
+`bones-develop` creates, runs, packages, and debugs products that own their application executable and launcher ([ADR-070](../adr/ADR-070-bones-is-distributed-through-crates-io.md)). The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
 
 ## Getting bones
 
@@ -8,8 +8,8 @@
 
 - **Actor**: product developer, AI agent.
 - **Goal**: get the tools onto a machine.
-- **Flow**: install `bones-develop` from a source tag.
-- **Success**: the tool runs and a product can select the same release; no stock application binary is installed.
+- **Flow**: install `bones-engine-develop` from crates.io with `cargo install bones-engine-develop` and check the machine with `bones-develop doctor`.
+- **Success**: the tool runs, missing prerequisites are reported with fixes, and no stock application binary is installed.
 
 ### UC-DEV-12: Build a product before a demo
 
@@ -18,19 +18,19 @@
 - **Flow**: build the app, launcher, and optional guest with `bones-develop build`.
 - **Success**: the product's `dist/` contains the executable pair and guest files, ready for installation or packaging.
 
-### UC-DEV-16: Work from a mirror, fork, or local source
+### UC-DEV-15: Try unreleased bones
 
-- **Actor**: product developer, CI.
-- **Goal**: use a bones source other than the default repository.
-- **Flow**: select `BONES_REPOSITORY` or create the project from a checkout path.
-- **Success**: templates, dependencies, and agent files come from the selected source.
+- **Actor**: bones maintainer, early adopter.
+- **Goal**: build a product against a local unreleased bones checkout.
+- **Flow**: create a project with `bones-develop new <name> --bones-path <checkout>` (or override dependencies with Cargo path / `[patch.crates-io]`).
+- **Success**: the app, launcher, guest, and checks depend on that local checkout, and agents read `apps/bones-engine-develop/bones-user/` from it.
 
-### UC-DEV-18: Keep the tool current
+### UC-DEV-16: Install or remove the bundled AI plugin
 
-- **Actor**: product developer.
-- **Goal**: use a newer or chosen `bones-develop` release.
-- **Flow**: run the tool's self-update command.
-- **Success**: the new tool runs; a failed reinstall leaves the old one usable.
+- **Actor**: product developer, AI agent.
+- **Goal**: give local AI tools or a workspace the `bones-user` skill and MCP server without cloning the bones repository.
+- **Flow**: run `bones-develop plugin install` (workspace by default, or `--global` / `--tool <id>`) and `bones-develop plugin remove` or `status`.
+- **Success**: the bundled `bones-user` skill is installed, inspectable, and cleanly removable without touching user-edited copies.
 
 ## Creating a product
 
@@ -38,15 +38,8 @@
 
 - **Actor**: product developer.
 - **Goal**: start a product with an editable native app and launcher, adding a WASM starter only when requested.
-- **Flow**: create the default app project or select a game, egui, or web kind.
-- **Success**: the app builds and runs without a guest runtime by default; guest starters pin the matching ABI and pass their headless checks.
-
-### UC-DEV-03: Vendor bones with the product
-
-- **Actor**: product developer.
-- **Goal**: build against a bones commit kept in the product repository.
-- **Flow**: create a project with a bones submodule.
-- **Success**: the app, launcher, and guest use path dependencies into the submodule and build without a shared engine cache.
+- **Flow**: create the default app project or select a game, egui, or web kind with `bones-develop new`.
+- **Success**: the project is generated offline with crates.io version pins; the app builds and runs without a guest runtime by default; guest starters pin the matching ABI and pass their headless checks.
 
 ### UC-DEV-04: Compose native modules in the application
 
@@ -59,17 +52,17 @@
 
 - **Actor**: application developer.
 - **Goal**: use `bones-engine` in an existing executable.
-- **Flow**: add a pinned kernel dependency, then compose it in the program's `main`.
+- **Flow**: add `bones-engine` from crates.io with `cargo add bones-engine`, then compose it in the program's `main`.
 - **Success**: the program builds and controls its own modules and identity.
 
 ## Developing a product
 
-### UC-DEV-07: Rebuild and hot-reload a guest
+### UC-DEV-07: Watch, restart, and hot-reload
 
 - **Actor**: product developer.
-- **Goal**: see a WASM guest change while the application runs.
-- **Flow**: start the product dev loop and edit the guest.
-- **Success**: the guest rebuilds and reloads in the running product app.
+- **Goal**: see app and WASM guest changes automatically while developing.
+- **Flow**: start `bones-develop watch` and edit `app/` or `extension/`.
+- **Success**: app edits rebuild and restart the application; guest edits rebuild and hot-reload the `.wasm` in the running app.
 
 ### UC-DEV-08: Take a screenshot
 
@@ -90,30 +83,14 @@
 - **Actor**: product developer, AI agent.
 - **Goal**: learn why a product does not build or run.
 - **Flow**: run `bones-develop doctor`.
-- **Success**: missing prerequisites and mismatched pins are named with fixes.
+- **Success**: missing prerequisites (Cargo, C compiler, CMake, Linux dev packages, WASM target) and mismatched pins are named with fixes.
 
 ### UC-DEV-11: Work on several engine versions
 
 - **Actor**: product developer.
 - **Goal**: work on old and new products side by side.
-- **Flow**: build each project from its own pinned dependencies.
+- **Flow**: build each project from its own `Cargo.toml` dependencies.
 - **Success**: their app builds do not replace each other.
-
-## Keeping a project current
-
-### UC-DEV-13: Move to a newer release
-
-- **Actor**: product developer.
-- **Goal**: adopt a newer bones API and matching guest ABI.
-- **Flow**: run `bones-develop upgrade <tag>`.
-- **Success**: app, launcher, check, and guest pins move together; agent files match the selected release.
-
-### UC-DEV-15: Try unreleased bones
-
-- **Actor**: bones maintainer, early adopter.
-- **Goal**: build a product against an unreleased checkout.
-- **Flow**: create a project with `--bones-path <checkout>`.
-- **Success**: the app, launcher, guest, and checks depend on that checkout.
 
 ## Maintaining bones
 
