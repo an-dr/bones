@@ -24,7 +24,10 @@ pub use envelope::Envelope;
 pub use handler::Handler;
 #[cfg(feature = "presentation")]
 pub use module::{offer_event, PlatformEvent};
-pub use module::{Module, ModuleContext, ModuleRegistration, ServiceRegistry};
+pub use module::{
+    Bridge, BridgeContext, BridgeModule, BridgePersistence, BridgePublisher, Module, ModuleContext,
+    ModuleRegistration, ServiceRegistry,
+};
 pub use registry::Registry;
 pub use respond::Respond;
 pub use send_error::SendError;
