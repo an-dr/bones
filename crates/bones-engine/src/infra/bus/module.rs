@@ -5,6 +5,7 @@
 //! never needs `runner` itself — only `bus`, which every module already uses
 //! for `Handler`.
 
+mod bridge_module;
 mod module_context;
 mod module_registration;
 mod module_trait;
@@ -14,6 +15,7 @@ mod offer_event;
 mod platform_event;
 mod service_registry;
 
+pub use bridge_module::{Bridge, BridgeContext, BridgeModule, BridgePersistence, BridgePublisher};
 pub use module_context::ModuleContext;
 pub use module_registration::ModuleRegistration;
 pub use module_trait::Module;
