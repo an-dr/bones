@@ -1,0 +1,230 @@
+package bones:lib-ai@1.0.0;
+
+interface host {
+    enum path-style {
+        posix,
+        windows,
+    }
+
+    enum entry-kind {
+        file,
+        dir,
+        link,
+    }
+
+    record dir-entry {
+        name: string,
+        kind: entry-kind,
+    }
+
+    enum host-error-kind {
+        not-found,
+        already-exists,
+        unsupported,
+        io,
+    }
+
+    record host-error {
+        kind: host-error-kind,
+        message: string,
+    }
+
+    get-path-style: func() -> path-style;
+    home-dir: func() -> option<string>;
+    stat: func(path: string) -> result<option<entry-kind>, host-error>;
+    symlink-stat: func(path: string) -> result<option<entry-kind>, host-error>;
+    read-bytes: func(path: string) -> result<list<u8>, host-error>;
+    write-bytes: func(path: string, content: list<u8>) -> result<_, host-error>;
+    copy-permissions: func(source: string, destination: string) -> result<_, host-error>;
+    create-dir-all: func(path: string) -> result<_, host-error>;
+    read-dir: func(path: string) -> result<list<dir-entry>, host-error>;
+    remove-file: func(path: string) -> result<_, host-error>;
+    remove-dir: func(path: string) -> result<_, host-error>;
+    remove-dir-all: func(path: string) -> result<_, host-error>;
+    rename: func(source: string, destination: string) -> result<_, host-error>;
+    canonicalize: func(path: string) -> result<string, host-error>;
+    absolute: func(path: string) -> result<string, host-error>;
+    read-link: func(path: string) -> result<option<string>, host-error>;
+    create-dir-link: func(target: string, link: string) -> result<_, host-error>;
+    remove-dir-link: func(link: string) -> result<_, host-error>;
+}
+
+interface api {
+    enum tool {
+        antigravity,
+        claude,
+        codex,
+        copilot,
+        deepseek,
+    }
+
+    variant target {
+        tool(tool),
+        workspace,
+    }
+
+    enum method {
+        copy,
+        link,
+    }
+
+    enum action {
+        installed,
+        updated,
+        removed,
+        unchanged,
+        kept-edited,
+        kept-foreign,
+        unsupported,
+    }
+
+    variant state {
+        missing,
+        current,
+        outdated,
+        edited,
+        renamed(string),
+        withdrawn,
+        provided,
+        other-version(option<string>),
+        foreign,
+        unsupported,
+    }
+
+    record change {
+        name: string,
+        action: action,
+    }
+
+    record installed-skill {
+        name: string,
+        path: string,
+        state: state,
+        method: option<method>,
+    }
+
+    record installed-server {
+        name: string,
+        state: state,
+    }
+
+    record installed-outcome {
+        plugin: string,
+        target: target,
+        skills: list<installed-skill>,
+        servers: list<installed-server>,
+        error: option<string>,
+    }
+
+    record changed-outcome {
+        plugin: string,
+        target: target,
+        skills: list<change>,
+        servers: list<change>,
+        error: option<string>,
+    }
+
+    record plugin-description {
+        name: string,
+        version: option<string>,
+        description: string,
+        skills: list<string>,
+        servers: list<string>,
+    }
+
+    record tool-description {
+        id: string,
+        name: string,
+        present: bool,
+    }
+
+    record description {
+        plugins: list<plugin-description>,
+        tools: list<tool-description>,
+        workspace: option<string>,
+    }
+
+    enum finding-kind {
+        broken-link,
+        differing-skill,
+        invalid-skill,
+        leftover-section,
+        broken-section,
+    }
+
+    record finding {
+        kind: finding-kind,
+        path: string,
+        problem: string,
+        fix: string,
+        section: option<string>,
+    }
+
+    enum lifetime {
+        permanent,
+        temporary,
+    }
+
+    record section {
+        id: string,
+        lifetime: lifetime,
+        text: string,
+    }
+
+    record found-section {
+        id: string,
+        lifetime: lifetime,
+        line: u32,
+    }
+
+    record setup-config {
+        plugins: list<string>,
+        home: option<string>,
+        workspace: option<string>,
+    }
+
+    record inspect-options {
+        plugins: option<list<string>>,
+        targets: option<list<target>>,
+    }
+
+    record install-options {
+        plugins: list<string>,
+        targets: list<target>,
+        method: method,
+        overwrite-edited: bool,
+    }
+
+    record uninstall-options {
+        plugins: list<string>,
+        targets: list<target>,
+        remove-edited: bool,
+    }
+
+    variant request {
+        describe,
+        inspect(inspect-options),
+        install(install-options),
+        uninstall(uninstall-options),
+        check,
+    }
+
+    variant response {
+        description(description),
+        installed(list<installed-outcome>),
+        changed(list<changed-outcome>),
+        findings(list<finding>),
+        error(string),
+    }
+
+    perform: func(config: setup-config, request: request) -> response;
+    perform-json: func(config: setup-config, request-json: string) -> string;
+    read-sections: func(path: string) -> result<list<found-section>, string>;
+    set-section: func(path: string, section: section) -> result<action, string>;
+    remove-section: func(path: string, id: string) -> result<action, string>;
+}
+
+world lib-ai {
+    import host;
+    export api;
+}
