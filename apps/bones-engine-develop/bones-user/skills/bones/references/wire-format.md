@@ -19,7 +19,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `ai/*`, `os/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -1984,13 +1984,13 @@ Published by the os module: the answer to an `os/request`, naming who asked and 
 | `value` | `str` | the answer: clipboard text, a chosen path, or for a fetch `{content-type};base64,{data}` |
 | `error` | `str` | why the action failed; empty unless it did |
 
-## `install/*`
+## `deployment/*`
 
-Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
+Request and result for the application's deployment on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068, ADR-071). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
 
-### `install/request`
+### `deployment/request`
 
-Asks the install module to act on the application it runs in; answered on `install/result` with the same id.
+Asks the deployment bridge module to act on the application it runs in; answered on `deployment/result` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2005,9 +2005,9 @@ Asks the install module to act on the application it runs in; answered on `insta
 - **unregister** removes every part of it.
 - **registration-status** reports whether every part is present.
 
-### `install/result`
+### `deployment/result`
 
-Published by the install module: how one request ended, with its id.
+Published by the deployment bridge module: how one request ended, with its id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

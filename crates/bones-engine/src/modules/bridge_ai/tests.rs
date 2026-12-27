@@ -9,7 +9,7 @@ use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 use serde_json::Value;
 use tempfile::TempDir;
 
-use crate::modules::ai::{AiModule, Workspace};
+use crate::modules::bridge_ai::{AiModule, Workspace};
 
 /// The module on a real bus, in a temporary home.
 struct Fixture {

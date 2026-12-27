@@ -2,7 +2,7 @@ use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 
 use super::Action;
 
-/// Asks the `install` module to act on the application it runs in.
+/// Asks the `deployment` bridge module to act on the application it runs in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Request {
     /// Echoed back on the matching [`super::Result`].
@@ -12,7 +12,7 @@ pub struct Request {
 }
 
 impl Message for Request {
-    const TOPIC: &'static str = "install/request";
+    const TOPIC: &'static str = "deployment/request";
 }
 
 impl EncodeMessage for Request {

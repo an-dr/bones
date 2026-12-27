@@ -13,6 +13,7 @@ pub mod area;
 pub mod audio;
 pub mod catalogue;
 pub mod codec;
+pub mod deployment;
 pub mod effects;
 pub mod extension_control;
 pub mod files;
@@ -27,7 +28,6 @@ pub mod gfx;
 pub mod guest;
 pub mod input;
 pub mod inspector;
-pub mod install;
 pub mod instance;
 #[cfg(feature = "json")]
 pub mod json;

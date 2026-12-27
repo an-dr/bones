@@ -97,7 +97,7 @@ use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
-    .extension_permissions("plugin", Permissions::deny(["os/*", "install/*"]));
+    .extension_permissions("plugin", Permissions::deny(["os/*", "deployment/*"]));
 ```
 
 <!-- /generated -->

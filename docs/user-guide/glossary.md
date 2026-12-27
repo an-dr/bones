@@ -4,13 +4,17 @@
 
 **Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional deployment bridge module handles installation and updates.
 
 **Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
 
 **Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-engine` composition root selects modules on top of it.
 
-**Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, install, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
+**Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, deployment, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
+
+**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+
+**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
 **Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 

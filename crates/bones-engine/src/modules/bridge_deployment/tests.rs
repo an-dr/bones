@@ -7,13 +7,13 @@ use crate::infra::bus::{
     Bus, Envelope, Handler, Module, ModuleContext, ModuleRegistration, Registry, ServiceRegistry,
 };
 use crate::infra::persistence::Persistence;
-use crate::modules::install::{Fetch, ReleaseSource};
+use crate::modules::bridge_deployment::{Fetch, ReleaseSource};
 use base64::Engine;
-use bones_engine_messages::install::{Action, Outcome, Request, Result as InstallResult};
+use bones_engine_messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
 use bones_engine_messages::persistence::Save;
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::modules::install::{AppIdentity, InstallConfig, InstallModule};
+use crate::modules::bridge_deployment::{AppIdentity, DeploymentModule, InstallConfig};
 
 /// The install location is read from one process-wide variable, so the tests
 /// that set it take turns.
@@ -82,7 +82,7 @@ fn release(version: &str, delay: Duration) -> Arc<StubFetch> {
 
 struct Harness {
     bus: Bus,
-    module: InstallModule,
+    module: DeploymentModule,
     results: Arc<Mutex<Vec<Envelope>>>,
     _guest: crate::infra::bus::Endpoint,
     _persistence: Option<ModuleRegistration>,
@@ -103,7 +103,7 @@ fn harness(fetch: Arc<StubFetch>, current: &str, state_dir: Option<&std::path::P
         )
         .unwrap()
     });
-    let mut module = InstallModule::new(
+    let mut module = DeploymentModule::new(
         InstallConfig::new(
             host_identity(),
             ReleaseSource::Url(MANIFEST_URL.into()),
@@ -117,7 +117,7 @@ fn harness(fetch: Arc<StubFetch>, current: &str, state_dir: Option<&std::path::P
     let guest = bus.register("guest", move |envelope: &Envelope| {
         sink.lock().unwrap().push(envelope.clone());
     });
-    guest.subscribe(InstallResult::TOPIC);
+    guest.subscribe(DeploymentResult::TOPIC);
     Harness {
         bus,
         module,
@@ -148,7 +148,7 @@ impl Harness {
                 assert_eq!(results.len(), before + 1, "one request, one result");
                 let envelope = &results[before];
                 assert_eq!(envelope.correlation, Some(u64::from(request_id)));
-                assert_eq!(envelope.sender, "install");
+                assert_eq!(envelope.sender, "deployment");
                 return (envelope.payload.clone(), handled);
             }
             drop(results);
@@ -172,7 +172,7 @@ fn a_check_never_blocks_the_frame_and_answers_once_correlated() {
         "handle took {handled:?}"
     );
     assert_eq!(
-        InstallResult::decode(&payload).unwrap().outcome,
+        DeploymentResult::decode(&payload).unwrap().outcome,
         Outcome::Available { version: "2.0.0" }
     );
 }
@@ -184,7 +184,7 @@ fn a_check_against_the_running_version_is_up_to_date() {
     let (payload, _) = harness.ask(1, Action::Check);
 
     assert_eq!(
-        InstallResult::decode(&payload).unwrap().outcome,
+        DeploymentResult::decode(&payload).unwrap().outcome,
         Outcome::UpToDate
     );
 }
@@ -200,7 +200,7 @@ fn a_failed_fetch_is_reported_rather_than_dropped() {
     let (payload, _) = harness.ask(1, Action::Check);
 
     assert!(matches!(
-        InstallResult::decode(&payload).unwrap().outcome,
+        DeploymentResult::decode(&payload).unwrap().outcome,
         Outcome::Failed { .. }
     ));
 }
@@ -215,7 +215,7 @@ fn staging_puts_the_release_in_its_own_version_folder() {
     let (payload, _) = harness.ask(3, Action::Stage);
 
     assert_eq!(
-        InstallResult::decode(&payload).unwrap().outcome,
+        DeploymentResult::decode(&payload).unwrap().outcome,
         Outcome::Staged { version: "2.0.0" }
     );
     assert_eq!(
@@ -240,7 +240,7 @@ fn a_run_outside_an_install_reports_no_previous_version_and_records_none() {
     harness.bus.dispatch();
 
     assert_eq!(
-        InstallResult::decode(&payload).unwrap().outcome,
+        DeploymentResult::decode(&payload).unwrap().outcome,
         Outcome::LastApplied {
             previous: None,
             current: "1.0.0"
@@ -266,7 +266,7 @@ fn an_installed_run_reports_the_version_that_ran_before_it() {
     // What the previous run saved.
     harness.bus.publish(Envelope {
         topic: Save::TOPIC.into(),
-        sender: "install".into(),
+        sender: "deployment".into(),
         correlation: None,
         payload: Save { bytes: b"1.0.0" }.encode(),
     });
@@ -280,49 +280,64 @@ fn an_installed_run_reports_the_version_that_ran_before_it() {
         previous: Some("1.0.0"),
         current: "1.1.0",
     };
-    assert_eq!(InstallResult::decode(&first).unwrap().outcome, expected);
+    assert_eq!(DeploymentResult::decode(&first).unwrap().outcome, expected);
     // The answer is the run's, not the request's: asking twice changes nothing.
-    assert_eq!(InstallResult::decode(&again).unwrap().outcome, expected);
+    assert_eq!(DeploymentResult::decode(&again).unwrap().outcome, expected);
     // This run is recorded for the next one.
     assert_eq!(
-        std::fs::read(state.path().join("install.bin")).unwrap(),
+        std::fs::read(state.path().join("deployment.bin")).unwrap(),
         b"1.1.0"
     );
 }
 
 #[test]
-fn an_installed_run_reads_the_previous_upgrader_state() {
+fn an_installed_run_reads_legacy_install_and_upgrader_state_in_order() {
     let _lock = INSTALL_DIR_LOCK.lock().unwrap();
     let running = std::env::current_exe().unwrap();
     let install_dir = running.parent().unwrap().parent().unwrap();
     std::env::set_var(host_identity().install_env_var, install_dir);
-    let state = tempfile::tempdir().unwrap();
-    std::fs::write(state.path().join("upgrader.bin"), b"1.0.0").unwrap();
-    let mut harness = harness(
-        release("1.0.0", Duration::ZERO),
-        "1.1.0",
-        Some(state.path()),
-    );
 
-    let (payload, _) = harness.ask(1, Action::LastApplied);
-    assert_eq!(
-        InstallResult::decode(&payload).unwrap().outcome,
-        Outcome::LastApplied {
-            previous: Some("1.0.0"),
-            current: "1.1.0"
+    for (files, expected_prev) in [
+        (vec![("upgrader.bin", b"0.9.0".as_slice())], "0.9.0"),
+        (vec![("install.bin", b"1.0.0".as_slice())], "1.0.0"),
+        (
+            vec![
+                ("upgrader.bin", b"0.9.0".as_slice()),
+                ("install.bin", b"1.0.0".as_slice()),
+            ],
+            "1.0.0",
+        ),
+    ] {
+        let state = tempfile::tempdir().unwrap();
+        for (name, bytes) in files {
+            std::fs::write(state.path().join(name), bytes).unwrap();
         }
-    );
-    harness.bus.dispatch();
-    assert_eq!(
-        std::fs::read(state.path().join("install.bin")).unwrap(),
-        b"1.1.0"
-    );
+        let mut harness = harness(
+            release("1.0.0", Duration::ZERO),
+            "1.1.0",
+            Some(state.path()),
+        );
+
+        let (payload, _) = harness.ask(1, Action::LastApplied);
+        assert_eq!(
+            DeploymentResult::decode(&payload).unwrap().outcome,
+            Outcome::LastApplied {
+                previous: Some(expected_prev),
+                current: "1.1.0"
+            }
+        );
+        harness.bus.dispatch();
+        assert_eq!(
+            std::fs::read(state.path().join("deployment.bin")).unwrap(),
+            b"1.1.0"
+        );
+    }
 }
 
-#[cfg(not(feature = "install-download"))]
+#[cfg(not(feature = "deployment-download"))]
 #[test]
 fn release_check_without_a_transport_explains_the_missing_feature() {
-    let mut module = InstallModule::new(InstallConfig::new(
+    let mut module = DeploymentModule::new(InstallConfig::new(
         host_identity(),
         ReleaseSource::Url(MANIFEST_URL.into()),
         "1.0.0",
@@ -336,7 +351,7 @@ fn release_check_without_a_transport_explains_the_missing_feature() {
     let guest = bus.register("guest", move |envelope: &Envelope| {
         sink.lock().unwrap().push(envelope.payload.clone());
     });
-    guest.subscribe(InstallResult::TOPIC);
+    guest.subscribe(DeploymentResult::TOPIC);
     module.handle(&Envelope {
         topic: Request::TOPIC.into(),
         sender: "guest".into(),
@@ -354,8 +369,8 @@ fn release_check_without_a_transport_explains_the_missing_feature() {
         std::thread::sleep(Duration::from_millis(5));
     }
     let payload = results.lock().unwrap()[0].clone();
-    let result = InstallResult::decode(&payload).unwrap();
+    let result = DeploymentResult::decode(&payload).unwrap();
     assert!(
-        matches!(result.outcome, Outcome::Failed { reason } if reason.contains("install-download"))
+        matches!(result.outcome, Outcome::Failed { reason } if reason.contains("deployment-download"))
     );
 }

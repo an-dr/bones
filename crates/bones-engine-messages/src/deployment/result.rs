@@ -40,13 +40,13 @@ impl Result<'_> {
 }
 
 impl Message for Result<'_> {
-    const TOPIC: &'static str = "install/result";
+    const TOPIC: &'static str = "deployment/result";
 }
 
 impl EncodeMessage for Result<'_> {
     fn encode(&self) -> Vec<u8> {
         self.try_encode()
-            .expect("previous version exceeds what install/result can frame")
+            .expect("previous version exceeds what deployment/result can frame")
     }
 }
 
@@ -88,7 +88,7 @@ impl<'a> DecodeMessage<'a> for Result<'a> {
             }
             tag => {
                 return Err(DecodeError::InvalidTag {
-                    message: "install result",
+                    message: "deployment result",
                     tag,
                 })
             }

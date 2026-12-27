@@ -9,8 +9,8 @@
 //! - [`closest`] names the core topic a misspelt one most likely meant.
 
 use crate::{
-    actions, ai, area, audio, effects, extension_control, game_core, game_ui, gameplay, gfx, input,
-    inspector, install, instance, lifecycle, os, tray,
+    actions, ai, area, audio, deployment, effects, extension_control, game_core, game_ui, gameplay,
+    gfx, input, inspector, instance, lifecycle, os, tray,
 };
 use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
@@ -187,8 +187,8 @@ pub const TOPICS: &[&str] = &[
     os::Request::TOPIC,
     os::Result::TOPIC,
     os::Reply::TOPIC,
-    install::Request::TOPIC,
-    install::Result::TOPIC,
+    deployment::Request::TOPIC,
+    deployment::Result::TOPIC,
     persistence::Save::TOPIC,
 ];
 
@@ -363,8 +363,8 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         os::Request::TOPIC => check::<os::Request>(payload),
         os::Result::TOPIC => check::<os::Result>(payload),
         os::Reply::TOPIC => check::<os::Reply>(payload),
-        install::Request::TOPIC => check::<install::Request>(payload),
-        install::Result::TOPIC => check::<install::Result>(payload),
+        deployment::Request::TOPIC => check::<deployment::Request>(payload),
+        deployment::Result::TOPIC => check::<deployment::Result>(payload),
         persistence::Save::TOPIC => check::<persistence::Save>(payload),
         _ => return None,
     };

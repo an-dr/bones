@@ -1,5 +1,5 @@
-//! `install/*`: the application's installation on this machine, on a page's
-//! or guest's behalf (ADR-068): placing it, keeping it updated, and
+//! `deployment/*`: the application's deployment on this machine, on a page's
+//! or guest's behalf (ADR-068, ADR-071): placing it, keeping it updated, and
 //! registering it with the desktop.
 //!
 //! What is installed, from where releases come, and under which names it is
@@ -22,9 +22,9 @@ pub use outcome::Outcome;
 pub use request::Request;
 pub use result::Result;
 
-/// The bus endpoint name the `install` native module registers under, and
-/// the sender of every `install/result`.
-pub const ENDPOINT: &str = "install";
+/// The bus endpoint name the `deployment` bridge module registers under, and
+/// the sender of every `deployment/result`.
+pub const ENDPOINT: &str = "deployment";
 
 #[cfg(test)]
 mod tests;

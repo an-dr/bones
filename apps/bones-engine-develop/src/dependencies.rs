@@ -29,7 +29,7 @@ impl Dependencies {
                 "bones-engine = {{ version = \"{engine}\", default-features = false, features = [\"test\"] }}"
             ),
             kernel: format!(
-                "bones-engine = {{ version = \"{engine}\", features = [\"wasm\", \"devtools\", \"install\"] }}"
+                "bones-engine = {{ version = \"{engine}\", features = [\"wasm\", \"devtools\", \"deployment\"] }}"
             ),
             launcher: format!("bones-engine-lib-deployment = \"{deployment}\""),
         }
@@ -53,7 +53,7 @@ impl Dependencies {
                 path("crates/bones-engine")
             ),
             kernel: format!(
-                "bones-engine = {{ path = \"{}\", features = [\"wasm\", \"devtools\", \"install\"] }}",
+                "bones-engine = {{ path = \"{}\", features = [\"wasm\", \"devtools\", \"deployment\"] }}",
                 path("crates/bones-engine")
             ),
             launcher: format!(

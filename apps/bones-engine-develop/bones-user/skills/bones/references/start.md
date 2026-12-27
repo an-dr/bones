@@ -187,13 +187,17 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional install module handles installation and updates.
+**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional deployment bridge module handles installation and updates.
 
 **Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
 
 **Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-engine` composition root selects modules on top of it.
 
-**Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, install, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
+**Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, deployment, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
+
+**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+
+**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
 **Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 
@@ -308,7 +312,7 @@ The app depends on `bones-engine`, the launcher on `bones-engine-lib-deployment`
 
 # Move from bones 6 to bones 7
 
-Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Messages, extension files, and saved data keep working, and an extension built for bones 6 loads in bones 7 without a rebuild.
+Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Extension files and saved data keep working, and most core messages are unchanged; the one wire break is `install/*` moving to `deployment/*` in ABI `4.0.0-pre.1`, so extensions that exchange update messages rebuild against the new ABI.
 
 `bones-develop` 1.0 works with bones 7 only, and `bones-develop upgrade` cannot cross this step. Do it by hand once; `upgrade` works again afterwards. A project without an `app/` folder is older still: follow [Migrate to application executables](migrate-to-app-executables.md) instead.
 
@@ -335,7 +339,7 @@ Run this outside your project. The result has the dependency lines, with matchin
 | any other, such as `bones-module-*` | `bones-engine` with the module's feature                                                 |
 
 - **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
-- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v3.1…`). Copy both from the reference project.
+- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v4.0…`). Copy both from the reference project.
 - **A submodule** keeps working: check out the engine tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. Bones has no submodules of its own any more.
 
 ## 3. Give the launcher its own package
@@ -351,18 +355,22 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 ## 4. Rename in the source
 
-| In bones 6                                              | In bones 7                                                     |
-| ------------------------------------------------------- | -------------------------------------------------------------- |
-| `bones_kernel::`                                        | `bones_engine::`                                               |
-| `bones_messages::`                                      | `bones_engine_messages::`                                      |
-| `bones_test::App`, `bones_test::build`                  | `bones_engine::test::App`, `bones_engine::test::build`         |
-| `bones_test::messages::`                                | `bones_engine::messages::`                                     |
-| `bones_build::`                                         | `bones_engine::build::`                                        |
-| `bones_execs::launcher::`                               | `bones_engine_lib_deployment::launcher::`                      |
-| `bones_ai::`                                            | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine |
-| `InstallModule::new(config).install()`, `.rollback()` … | `Installation::new(config).install()`, `.rollback()` …         |
+| In bones 6                                                    | In bones 7                                                              |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `bones_kernel::`                                              | `bones_engine::`                                                        |
+| `bones_messages::`                                            | `bones_engine_messages::`                                               |
+| `bones_test::App`, `bones_test::build`                        | `bones_engine::test::App`, `bones_engine::test::build`                  |
+| `bones_test::messages::`                                      | `bones_engine::messages::`                                              |
+| `bones_build::`                                               | `bones_engine::build::`                                                 |
+| `bones_execs::launcher::`                                     | `bones_engine_lib_deployment::launcher::`                               |
+| `bones_ai::`                                                  | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine          |
+| `bones-ai` CLI executable                                     | removed; use `bones-engine-lib-ai` in Rust or `@bones-engine/lib-ai`    |
+| `InstallModule` / `InstallModule::new(config).install()`      | `DeploymentModule` for the bus; `Installation::new(config).install()` … |
+| `bones_engine_messages::install::` / `Inbound::InstallResult` | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`     |
+| `install/request`, `install/result`, endpoint `"install"`     | `deployment/request`, `deployment/result`, endpoint `"deployment"`      |
+| `Permissions::deny(["install/*"])`                            | `Permissions::deny(["deployment/*"])`                                   |
 
-`Installation`, in `bones_engine::install`, does the work that needs no running kernel. `.install(config)` on the builder is unchanged.
+`Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
 A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
@@ -385,7 +393,7 @@ Projects created before applications owned their executables have `extension/` a
 
 1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate). It pins the newest bones 7.
 2. Copy its `app/` and `launcher/` packages into the existing project. Add `"app"` and `"launcher"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets, and replace the bones dependencies of the first two with those of the temporary project: `bones-engine-messages` with its `guest` feature, and `bones-engine` with `test`. [Move from bones 6 to bones 7](migrate-to-7.md) lists the renamed paths in their source.
-3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.install(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
+3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.deployment(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
 4. In `app/src/main.rs`, set the product's installation identity and release source. The generated default supports local `--install` and `--rollback`, and has no remote release feed.
 5. Run `cargo test`, `bones-develop build`, and `bones-develop watch`. `build` places the app, launcher, and extension in `dist/`; run the app there with `--install` to install that build.
 

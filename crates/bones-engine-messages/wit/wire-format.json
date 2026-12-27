@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `install/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -2479,12 +2479,12 @@
       ]
     },
     {
-      "name": "install/*",
-      "description": "Request and result for the application's installation on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.",
+      "name": "deployment/*",
+      "description": "Request and result for the application's deployment on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068, ADR-071). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.",
       "entries": [
         {
-          "topics": ["install/request"],
-          "description": "Asks the install module to act on the application it runs in; answered on `install/result` with the same id.",
+          "topics": ["deployment/request"],
+          "description": "Asks the deployment bridge module to act on the application it runs in; answered on `deployment/result` with the same id.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
@@ -2503,8 +2503,8 @@
           "notes": "- **check** reads the release manifest and reports whether it is newer than the running version.\n- **stage** downloads and verifies a newer release into its own version folder; the launcher starts it next time.\n- **install** copies the running build into the install location — the \"install this portable copy\" action.\n- **last-applied** reports the version that ran before this one, so an application can say it was just updated.\n- **register** writes the application's desktop registration: its entry in the application list and, when configured, its folder action.\n- **unregister** removes every part of it.\n- **registration-status** reports whether every part is present."
         },
         {
-          "topics": ["install/result"],
-          "description": "Published by the install module: how one request ended, with its id.",
+          "topics": ["deployment/result"],
+          "description": "Published by the deployment bridge module: how one request ended, with its id.",
           "payload": {
             "fields": [
               { "name": "request_id", "type": "u32", "meaning": "the request this answers" }

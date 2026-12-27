@@ -18,6 +18,10 @@ use bones_engine_messages::area::{
     Unloaded as AreaUnloaded,
 };
 use bones_engine_messages::audio::{LoadSound, PlayMusic, PlaySound, SetMusicVolume, StopMusic};
+use bones_engine_messages::deployment::{
+    Action as InstallAction, Outcome as InstallOutcome, Request as InstallRequest,
+    Result as InstallResult,
+};
 use bones_engine_messages::extension_control::{Load, Reload, Unload};
 use bones_engine_messages::game_core::{
     BodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap, PhysicsWorlds,
@@ -40,10 +44,6 @@ use bones_engine_messages::gfx::{
 use bones_engine_messages::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, MouseWheel,
-};
-use bones_engine_messages::install::{
-    Action as InstallAction, Outcome as InstallOutcome, Request as InstallRequest,
-    Result as InstallResult,
 };
 use bones_engine_messages::instance::Launched;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};

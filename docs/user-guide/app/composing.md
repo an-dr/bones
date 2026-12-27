@@ -141,7 +141,7 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                                                |
 | `.module(module)`                                     | any module: audio, [AI support](../ai/setup.md), tray, window manager, Lua host, your own |
 | `.single_instance(primary)`                           | [one instance per user](single-instance.md)                                               |
-| `.install(config)`, `.app_id(id)`                     | [installation and updates](install.md)                                                    |
+| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](install.md)                                                    |
 | `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port                          |
 | `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                                                  |
 | `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                                               |
@@ -161,7 +161,7 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `game`                                                                                                                    | all 2D game engine parts plus `audio` (leaves `area-scripts` opt-in)       |
 | `game-core`, `game-ui`, `gameplay`, `area`, `area-scripts`, `game-input`, `game-effects`, `game-states`, `game-inspector` | individual game engine parts                                               |
 | `tray`, `window-manager`                                                                                                  | the tray icon; the desktop's windows                                       |
-| `instance`, `install`, `install-download`                                                                                 | single instance; installation and updates                                  |
+| `instance`, `deployment`, `deployment-download`                                                                           | single instance; installation and updates                                  |
 | `ai`                                                                                                                      | [AI support](../ai/setup.md) and agents' progress                          |
 | `devtools`                                                                                                                | the local control channel                                                  |
 | `launch`, `watch`, `consent`                                                                                              | libraries: start programs, watch folders, ask the user what a guest may do |

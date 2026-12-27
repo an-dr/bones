@@ -1,16 +1,16 @@
 //! The engine's own modules. Each joins the bus and knows only the kernel
 //! infrastructure; none names another module (ADR-011).
 
-#[cfg(feature = "ai")]
-pub(crate) mod ai;
 #[cfg(feature = "audio")]
 pub(crate) mod audio;
+#[cfg(feature = "ai")]
+pub(crate) mod bridge_ai;
+#[cfg(feature = "deployment")]
+pub(crate) mod bridge_deployment;
 #[cfg(feature = "devtools")]
 pub(crate) mod devtools;
 #[cfg(feature = "game-core")]
 pub(crate) mod game_engine;
-#[cfg(feature = "install")]
-pub(crate) mod install;
 #[cfg(feature = "lua")]
 pub(crate) mod lua;
 #[cfg(feature = "os")]

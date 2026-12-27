@@ -1,11 +1,11 @@
 use crate::ai::Result as AiResult;
+use crate::deployment::Result as DeploymentResult;
 use crate::game::Event as GameEvent;
 use crate::game_core::{Collision, EntityTransform};
 use crate::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp, MouseDown, MouseMove, MouseUp, MouseWheel,
 };
-use crate::install::Result as InstallResult;
 use crate::instance::Launched;
 use crate::lifecycle::LifecycleEvent;
 use crate::os::{Reply as OsReply, Result as OsResult};
@@ -140,8 +140,8 @@ pub enum Inbound<'a> {
     WmOverlayClicked(WmOverlayClicked<'a>),
     /// `window-manager/menu-chosen`.
     WmMenuChosen(WmMenuChosen<'a>),
-    /// `install/result`.
-    InstallResult(InstallResult<'a>),
+    /// `deployment/result`.
+    DeploymentResult(DeploymentResult<'a>),
     /// `os/result`.
     OsResult(OsResult<'a>),
     /// Caller-aware OS completion on os/reply.
@@ -218,7 +218,7 @@ impl<'a> Inbound<'a> {
             WmHotkeyPressed::TOPIC => as_(payload, Self::WmHotkeyPressed),
             WmOverlayClicked::TOPIC => as_(payload, Self::WmOverlayClicked),
             WmMenuChosen::TOPIC => as_(payload, Self::WmMenuChosen),
-            InstallResult::TOPIC => as_(payload, Self::InstallResult),
+            DeploymentResult::TOPIC => as_(payload, Self::DeploymentResult),
             OsResult::TOPIC => as_(payload, Self::OsResult),
             OsReply::TOPIC => as_(payload, Self::OsReply),
             _ => Ok(Self::Other { topic, payload }),

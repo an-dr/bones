@@ -61,14 +61,14 @@ fn os_reply_preserves_the_caller_identity() {
 }
 
 #[test]
-fn install_result_decodes_to_its_variant() {
-    let result = InstallResult {
+fn deployment_result_decodes_to_its_variant() {
+    let result = DeploymentResult {
         request_id: 7,
-        outcome: crate::install::Outcome::Registered { registered: true },
+        outcome: crate::deployment::Outcome::Registered { registered: true },
     };
     let bytes = result.encode();
     assert_eq!(
-        Inbound::decode(InstallResult::TOPIC, &bytes),
-        Ok(Inbound::InstallResult(result))
+        Inbound::decode(DeploymentResult::TOPIC, &bytes),
+        Ok(Inbound::DeploymentResult(result))
     );
 }

@@ -4,7 +4,7 @@ use bones_engine::Kernel;
 
 fn main() -> bones_engine::Result<()> {
     // guide: compose
-    use bones_engine::install::{AppIdentity, InstallConfig, ReleaseSource};
+    use bones_engine::deployment::{AppIdentity, InstallConfig, ReleaseSource};
 
     const IDENTITY: AppIdentity = AppIdentity {
         install_dir_name: ".myapp",           // under the user's home
@@ -19,7 +19,7 @@ fn main() -> bones_engine::Result<()> {
         app: "myapp".into(),
     };
     Kernel::new()
-        .install(InstallConfig::new(
+        .deployment(InstallConfig::new(
             IDENTITY,
             source,
             env!("CARGO_PKG_VERSION"),
