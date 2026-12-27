@@ -99,3 +99,19 @@ fn a_section_cannot_break_out_of_its_markers() {
     assert!(set_section(&file.path, &section("one mode=x", "1")).is_err());
     assert!(!file.path.exists());
 }
+
+#[test]
+fn temporary_section_includes_removal_notice() {
+    let file = file("");
+    let temp = Section {
+        id: "wip".to_string(),
+        lifetime: Lifetime::Temporary,
+        text: "## WIP".to_string(),
+    };
+    assert_eq!(set_section(&file.path, &temp).unwrap(), Action::Installed);
+    let text = std::fs::read_to_string(&file.path).unwrap();
+    assert!(
+        text.contains("This section is temporary. Before the work is finished, remove it"),
+        "expected temporary notice in: {text:?}"
+    );
+}

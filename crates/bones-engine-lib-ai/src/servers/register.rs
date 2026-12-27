@@ -3,17 +3,30 @@ use std::path::{Path, PathBuf};
 use super::config::{entry, Config};
 use super::ledger::Ledger;
 use super::InstalledServer;
+use crate::host::Host;
+use crate::portable_path::{self, path_str};
 use crate::{Action, Change, Plugin, Result, State, Tool};
 
 /// How `tool` stands against the MCP servers of `plugin`, then those left
 /// over from an earlier version of it. `home` is the user's home folder.
 /// Changes nothing.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn inspect_servers(plugin: &Plugin, tool: Tool, home: &Path) -> Result<Vec<InstalledServer>> {
-    let Some(path) = Config::path(tool, home) else {
+    inspect_servers_with(&crate::NativeHost, plugin, tool, home)
+}
+
+/// [`inspect_servers`] using an explicit [`Host`].
+pub fn inspect_servers_with(
+    host: &dyn Host,
+    plugin: &Plugin,
+    tool: Tool,
+    home: &Path,
+) -> Result<Vec<InstalledServer>> {
+    let Some(path) = Config::path(host, tool, home) else {
         return Ok(unsupported(plugin));
     };
-    let ledger = Ledger::read(&ledger_folder(tool, home))?;
-    Ok(states(plugin, tool, &Config::read(path)?, &ledger))
+    let ledger = Ledger::read(host, &ledger_folder(host, tool, home))?;
+    Ok(states(plugin, tool, &Config::read(host, path)?, &ledger))
 }
 
 /// Makes the MCP servers in the configuration of `tool` match `plugin`, as
@@ -21,34 +34,59 @@ pub fn inspect_servers(plugin: &Plugin, tool: Tool, home: &Path) -> Result<Vec<I
 ///
 /// The tool may rewrite the same file while it runs; register servers while
 /// it does not.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn register_servers(
     plugin: &Plugin,
     tool: Tool,
     home: &Path,
     overwrite_edited: bool,
 ) -> Result<Vec<Change>> {
-    change(plugin, tool, home, overwrite_edited, true)
+    register_servers_with(&crate::NativeHost, plugin, tool, home, overwrite_edited)
+}
+
+/// [`register_servers`] using an explicit [`Host`].
+pub fn register_servers_with(
+    host: &dyn Host,
+    plugin: &Plugin,
+    tool: Tool,
+    home: &Path,
+    overwrite_edited: bool,
+) -> Result<Vec<Change>> {
+    change(host, plugin, tool, home, overwrite_edited, true)
 }
 
 /// Removes the MCP servers registered for `plugin`. Entries the user edited
 /// go only with `remove_edited`.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn unregister_servers(
     plugin: &Plugin,
     tool: Tool,
     home: &Path,
     remove_edited: bool,
 ) -> Result<Vec<Change>> {
-    change(plugin, tool, home, remove_edited, false)
+    unregister_servers_with(&crate::NativeHost, plugin, tool, home, remove_edited)
+}
+
+/// [`unregister_servers`] using an explicit [`Host`].
+pub fn unregister_servers_with(
+    host: &dyn Host,
+    plugin: &Plugin,
+    tool: Tool,
+    home: &Path,
+    remove_edited: bool,
+) -> Result<Vec<Change>> {
+    change(host, plugin, tool, home, remove_edited, false)
 }
 
 fn change(
+    host: &dyn Host,
     plugin: &Plugin,
     tool: Tool,
     home: &Path,
     overwrite_edited: bool,
     register: bool,
 ) -> Result<Vec<Change>> {
-    let Some(path) = Config::path(tool, home) else {
+    let Some(path) = Config::path(host, tool, home) else {
         return Ok(unsupported(plugin)
             .into_iter()
             .map(|server| Change {
@@ -57,8 +95,8 @@ fn change(
             })
             .collect());
     };
-    let mut ledger = Ledger::read(&ledger_folder(tool, home))?;
-    let mut config = Config::read(path)?;
+    let mut ledger = Ledger::read(host, &ledger_folder(host, tool, home))?;
+    let mut config = Config::read(host, path)?;
     let mut changes = Vec::new();
     for found in states(plugin, tool, &config, &ledger) {
         let wanted = plugin
@@ -87,8 +125,8 @@ fn change(
     if changes.iter().any(|change| change.action.wrote()) {
         // The configuration first: should the ledger fail, an entry of ours
         // counts as the user's and is kept, never the reverse.
-        config.write()?;
-        ledger.write()?;
+        config.write(host)?;
+        ledger.write(host)?;
     }
     Ok(changes)
 }
@@ -150,7 +188,9 @@ fn unsupported(plugin: &Plugin) -> Vec<InstalledServer> {
 }
 
 /// The tool's own folder, so that removing the tool removes the ledger.
-fn ledger_folder(tool: Tool, home: &Path) -> PathBuf {
-    let skills = tool.skills_path(home);
-    skills.parent().unwrap_or(home).to_path_buf()
+fn ledger_folder(host: &dyn Host, tool: Tool, home: &Path) -> PathBuf {
+    let skills = tool.skills_path_with(host, home);
+    portable_path::parent(&path_str(&skills), host.path_style())
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home.to_path_buf())
 }

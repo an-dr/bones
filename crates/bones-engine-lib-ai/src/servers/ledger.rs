@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+use crate::host::{Host, HostErrorKind};
+use crate::portable_path::{self, path_str};
 use crate::{edit, Error, Result};
 
 /// Which servers in one tool's configuration were registered here, and as
@@ -30,9 +32,13 @@ struct Record {
 const FORMAT: u32 = 1;
 
 impl Ledger {
-    pub fn read(folder: &Path) -> Result<Self> {
-        let path = folder.join(".bones-ai-servers.json");
-        let content = match edit::read(&path)? {
+    pub fn read(host: &dyn Host, folder: &Path) -> Result<Self> {
+        let path = PathBuf::from(portable_path::join(
+            &path_str(folder),
+            ".bones-ai-servers.json",
+            host.path_style(),
+        ));
+        let content = match edit::read(host, &path)? {
             None => Content {
                 format: FORMAT,
                 servers: BTreeMap::new(),
@@ -80,17 +86,17 @@ impl Ledger {
         }
     }
 
-    pub fn write(&self) -> Result<()> {
+    pub fn write(&self, host: &dyn Host) -> Result<()> {
         if self.content.servers.is_empty() {
-            return match std::fs::remove_file(&self.path) {
-                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
-                    Err(Error::io(&self.path, "removing")(error))
+            return match host.remove_file(&path_str(&self.path)) {
+                Err(error) if error.kind != HostErrorKind::NotFound => {
+                    Err(Error::host(&self.path, "removing")(error))
                 }
                 _ => Ok(()),
             };
         }
         let text = serde_json::to_string_pretty(&self.content).expect("a ledger is plain data");
-        edit::write(&self.path, &(text + "\n"))
+        edit::write(host, &self.path, &(text + "\n"))
     }
 }
 

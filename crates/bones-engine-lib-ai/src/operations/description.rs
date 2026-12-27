@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use serde::Serialize;
 
+use crate::host::Host;
 use crate::Tool;
 
 /// What there is to choose from.
@@ -30,11 +31,11 @@ pub struct ToolDescription {
 }
 
 impl ToolDescription {
-    pub(super) fn of(tool: Tool, home: &std::path::Path) -> Self {
+    pub(super) fn of(host: &dyn Host, tool: Tool, home: &std::path::Path) -> Self {
         Self {
             id: tool.id(),
             name: tool.name(),
-            present: tool.is_present(home),
+            present: tool.is_present_with(host, home),
         }
     }
 }

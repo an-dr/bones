@@ -1,6 +1,6 @@
 //! Every operation as one request and one response that are plain JSON: what
-//! the kernel's `ai` module takes from the bus and the `bones-ai` command
-//! prints.
+//! the kernel's `ai` bridge module takes from the bus and `@bones-engine/lib-ai`
+//! exposes over WASM.
 
 mod description;
 mod outcome;

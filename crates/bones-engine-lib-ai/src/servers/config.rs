@@ -4,6 +4,8 @@ use serde_json::{json, Map, Value};
 
 use super::json_config::JsonConfig;
 use super::toml_config::TomlConfig;
+use crate::host::Host;
+use crate::portable_path::{self, path_str};
 use crate::{edit, McpServer, Result, Tool, Transport};
 
 /// One tool's configuration file, in its own format.
@@ -21,27 +23,30 @@ enum Format {
 impl Config {
     /// Where `tool` keeps its MCP servers, or `None` when it has no file this
     /// crate can edit.
-    pub fn path(tool: Tool, home: &Path) -> Option<PathBuf> {
-        Some(home.join(match tool {
+    pub fn path(host: &dyn Host, tool: Tool, home: &Path) -> Option<PathBuf> {
+        let rel = match tool {
             Tool::Antigravity => ".gemini/config/mcp_config.json",
             Tool::ClaudeCode => ".claude.json",
             Tool::Codex => ".codex/config.toml",
             Tool::CopilotCli => ".copilot/mcp-config.json",
             // Servers are plugins in its composition; there is no list of them.
             Tool::DeepSeekHarness => return None,
-        }))
+        };
+        Some(PathBuf::from(portable_path::join(
+            &path_str(home),
+            rel,
+            host.path_style(),
+        )))
     }
 
-    pub fn read(path: PathBuf) -> Result<Self> {
-        let text = edit::read(&path)?.unwrap_or_default();
-        let format = if path
-            .extension()
-            .is_some_and(|extension| extension == "toml")
-        {
-            Format::Toml(TomlConfig::parse(&path, &text)?)
-        } else {
-            Format::Json(JsonConfig::parse(&path, &text)?)
-        };
+    pub fn read(host: &dyn Host, path: PathBuf) -> Result<Self> {
+        let text = edit::read(host, &path)?.unwrap_or_default();
+        let format =
+            if portable_path::extension(&path_str(&path), host.path_style()) == Some("toml") {
+                Format::Toml(TomlConfig::parse(&path, &text)?)
+            } else {
+                Format::Json(JsonConfig::parse(&path, &text)?)
+            };
         Ok(Self { path, format })
     }
 
@@ -59,12 +64,12 @@ impl Config {
         }
     }
 
-    pub fn write(self) -> Result<()> {
+    pub fn write(self, host: &dyn Host) -> Result<()> {
         let text = match self.format {
             Format::Json(config) => config.render(),
             Format::Toml(config) => config.render(),
         };
-        edit::write(&self.path, &text)
+        edit::write(host, &self.path, &text)
     }
 }
 

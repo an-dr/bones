@@ -1,7 +1,9 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::host::{self, Host};
+use crate::portable_path::{self, path_str};
 use crate::{Error, Result};
 
 /// Written into every copy: proof of who placed it, and what it held then.
@@ -22,15 +24,18 @@ impl Receipt {
 
     /// `None` when there is none this version understands; the folder then
     /// counts as someone else's.
-    pub fn read(skill: &Path) -> Option<Self> {
-        let text = std::fs::read_to_string(skill.join(Self::FILE)).ok()?;
+    pub fn read(host: &dyn Host, skill: &Path) -> Option<Self> {
+        let path_s = portable_path::join(&path_str(skill), Self::FILE, host.path_style());
+        let text = host::read_to_string(host, &path_s).ok()?;
         let receipt: Self = serde_json::from_str(&text).ok()?;
         (receipt.format == Self::FORMAT).then_some(receipt)
     }
 
-    pub fn write(&self, skill: &Path) -> Result<()> {
-        let path = skill.join(Self::FILE);
+    pub fn write(&self, host: &dyn Host, skill: &Path) -> Result<()> {
+        let path_s = portable_path::join(&path_str(skill), Self::FILE, host.path_style());
+        let path = PathBuf::from(&path_s);
         let text = serde_json::to_string_pretty(self).expect("a receipt is plain data");
-        std::fs::write(&path, text + "\n").map_err(Error::io(&path, "writing"))
+        host.write_bytes(&path_s, (text + "\n").as_bytes())
+            .map_err(Error::host(&path, "writing"))
     }
 }

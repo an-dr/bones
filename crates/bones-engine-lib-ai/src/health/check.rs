@@ -2,19 +2,30 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::{Finding, FindingKind};
+use crate::host::{self, Host};
+use crate::portable_path::{self, path_str};
 use crate::setup::RECEIPT;
-use crate::{content_hash, directory_link, read_sections, Lifetime, Skill, SkillsFolder, Tool};
+use crate::{
+    content_hash, directory_link, read_sections_with, Lifetime, Skill, SkillsFolder, Tool,
+};
 
 /// What is wrong with the skills of every tool in the user's `home`.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn check_tools(home: &Path) -> Vec<Finding> {
+    check_tools_with(&crate::NativeHost, home)
+}
+
+/// [`check_tools`] using an explicit [`Host`].
+pub fn check_tools_with(host: &dyn Host, home: &Path) -> Vec<Finding> {
     let mut findings = Vec::new();
     let mut seen: BTreeMap<String, (Tool, String)> = BTreeMap::new();
     for tool in Tool::ALL {
-        let folder = SkillsFolder::of_tool_in(tool, home);
-        for path in check_skills(folder.path(), &mut findings) {
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let name = name.into_owned();
-            let Ok(hash) = content_hash::of_folder(&path, &[RECEIPT]) else {
+        let folder = SkillsFolder::of_tool_in_with(host, tool, home);
+        for path in check_skills(host, folder.path(), &mut findings) {
+            let name = portable_path::file_name(&path_str(&path), host.path_style())
+                .unwrap_or_default()
+                .to_string();
+            let Ok(hash) = content_hash::of_folder(host, &path, &[RECEIPT]) else {
                 continue;
             };
             match seen.get(&name) {
@@ -34,12 +45,21 @@ pub fn check_tools(home: &Path) -> Vec<Finding> {
 }
 
 /// What is wrong with the AI files of the workspace at `root`.
+#[cfg(all(feature = "native", not(target_arch = "wasm32")))]
 pub fn check_workspace(root: &Path) -> Vec<Finding> {
+    check_workspace_with(&crate::NativeHost, root)
+}
+
+/// [`check_workspace`] using an explicit [`Host`].
+pub fn check_workspace_with(host: &dyn Host, root: &Path) -> Vec<Finding> {
+    let root_str = path_str(root);
+    let style = host.path_style();
     let mut findings = Vec::new();
-    check_skills(&root.join(".ai").join("skills"), &mut findings);
+    let skills_dir = PathBuf::from(portable_path::join(&root_str, ".ai/skills", style));
+    check_skills(host, &skills_dir, &mut findings);
     for name in ["AGENTS.md", "CLAUDE.md"] {
-        let path = root.join(name);
-        let sections = match read_sections(&path) {
+        let path = PathBuf::from(portable_path::join(&root_str, name, style));
+        let sections = match read_sections_with(host, &path) {
             Ok(sections) => sections,
             Err(error) => {
                 findings.push(Finding {
@@ -71,22 +91,22 @@ pub fn check_workspace(root: &Path) -> Vec<Finding> {
 
 /// Reports what is wrong in one skills folder and gives the skills that are
 /// fine.
-fn check_skills(folder: &Path, findings: &mut Vec<Finding>) -> Vec<PathBuf> {
-    let mut paths: Vec<PathBuf> = std::fs::read_dir(folder)
+fn check_skills(host: &dyn Host, folder: &Path, findings: &mut Vec<Finding>) -> Vec<PathBuf> {
+    let folder_str = path_str(folder);
+    let style = host.path_style();
+    let mut paths: Vec<PathBuf> = host
+        .read_dir(&folder_str)
         .into_iter()
         .flatten()
-        .flatten()
-        .map(|entry| entry.path())
         // Tools keep folders of their own there, such as Codex's `.system`.
-        .filter(|path| {
-            let name = path.file_name().unwrap_or_default();
-            !name.to_string_lossy().starts_with('.')
-        })
+        .filter(|entry| !entry.name.starts_with('.'))
+        .map(|entry| PathBuf::from(portable_path::join(&folder_str, &entry.name, style)))
         .collect();
     paths.sort();
     paths.retain(|path| {
-        if directory_link::is_link(path) && !path.exists() {
-            let target = directory_link::target(path).unwrap_or_default();
+        let path_s = path_str(path);
+        if directory_link::is_link(host, path) && !host::exists(host, &path_s) {
+            let target = directory_link::target(host, path).unwrap_or_default();
             findings.push(Finding {
                 kind: FindingKind::BrokenLink,
                 path: path.clone(),
@@ -96,10 +116,10 @@ fn check_skills(folder: &Path, findings: &mut Vec<Finding>) -> Vec<PathBuf> {
             });
             return false;
         }
-        if !path.is_dir() || !is_meant_as_skill(path) {
+        if !host::is_dir(host, &path_s) || !is_meant_as_skill(host, &path_s) {
             return false;
         }
-        let read = Skill::read(path);
+        let read = Skill::read_with(host, path);
         if let Err(error) = &read {
             findings.push(Finding {
                 kind: FindingKind::InvalidSkill,
@@ -117,8 +137,9 @@ fn check_skills(folder: &Path, findings: &mut Vec<Finding>) -> Vec<PathBuf> {
 /// Whether a folder is a skill, or one installed here that lost its
 /// `SKILL.md`. Any other folder belongs to the tool, such as Claude Code's
 /// `synced`, which holds the skills of the user's account.
-fn is_meant_as_skill(folder: &Path) -> bool {
+fn is_meant_as_skill(host: &dyn Host, folder: &str) -> bool {
+    let style = host.path_style();
     ["SKILL.md", RECEIPT]
         .iter()
-        .any(|file| folder.join(file).symlink_metadata().is_ok())
+        .any(|file| host::symlink_exists(host, &portable_path::join(folder, file, style)))
 }

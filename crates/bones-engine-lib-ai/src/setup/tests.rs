@@ -225,7 +225,7 @@ fn the_same_skill_from_elsewhere_is_told_from_a_stranger() {
     let manifest = r#"{"name": "demo", "version": "0.9.0"}"#;
     std::fs::write(checkout.join("plugin.json"), manifest).unwrap();
     std::fs::create_dir_all(fixture.folder.path()).unwrap();
-    directory_link::create(&skill, &fixture.installed("one")).unwrap();
+    directory_link::create(&crate::NativeHost, &skill, &fixture.installed("one")).unwrap();
 
     assert_eq!(fixture.states()[0].1, State::Provided);
     assert_eq!(fixture.install(OVERWRITE)[0].1, Action::Unchanged);
@@ -238,7 +238,10 @@ fn the_same_skill_from_elsewhere_is_told_from_a_stranger() {
 
     std::fs::write(checkout.join("plugin.json"), r#"{"name": "other"}"#).unwrap();
     assert_eq!(fixture.states()[0].1, State::Foreign);
-    assert!(directory_link::is_link(&fixture.installed("one")));
+    assert!(directory_link::is_link(
+        &crate::NativeHost,
+        &fixture.installed("one")
+    ));
 }
 
 #[test]
@@ -247,9 +250,12 @@ fn a_link_to_another_place_is_not_ours() {
     let checkout = fixture.root.path().join("checkout/one");
     std::fs::create_dir_all(&checkout).unwrap();
     std::fs::create_dir_all(fixture.folder.path()).unwrap();
-    directory_link::create(&checkout, &fixture.installed("one")).unwrap();
+    directory_link::create(&crate::NativeHost, &checkout, &fixture.installed("one")).unwrap();
     assert_eq!(fixture.install(OVERWRITE)[0].1, Action::KeptForeign);
-    assert!(directory_link::is_link(&fixture.installed("one")));
+    assert!(directory_link::is_link(
+        &crate::NativeHost,
+        &fixture.installed("one")
+    ));
 }
 
 #[test]
@@ -272,9 +278,15 @@ fn a_skill_changes_between_copy_and_link() {
     let fixture = Fixture::new();
     fixture.install(COPY);
     assert_eq!(fixture.install(LINK)[0].1, Action::Updated);
-    assert!(directory_link::is_link(&fixture.installed("one")));
+    assert!(directory_link::is_link(
+        &crate::NativeHost,
+        &fixture.installed("one")
+    ));
     assert_eq!(fixture.install(COPY)[0].1, Action::Updated);
-    assert!(!directory_link::is_link(&fixture.installed("one")));
+    assert!(!directory_link::is_link(
+        &crate::NativeHost,
+        &fixture.installed("one")
+    ));
     assert!(fixture.source("one").join("SKILL.md").exists());
 }
 
@@ -282,13 +294,13 @@ fn a_skill_changes_between_copy_and_link() {
 fn a_skill_holding_a_link_is_refused_and_the_installed_one_stays() {
     let fixture = Fixture::new();
     let outward = fixture.source("one").join("out");
-    directory_link::create(fixture.root.path(), &outward).unwrap();
+    directory_link::create(&crate::NativeHost, fixture.root.path(), &outward).unwrap();
     assert!(install(&fixture.plugin(), &fixture.folder, COPY).is_err());
     assert_eq!(entries(fixture.folder.path()), 0, "no staging folder stays");
 
-    directory_link::remove(&outward).unwrap();
+    directory_link::remove(&crate::NativeHost, &outward).unwrap();
     fixture.install(COPY);
-    directory_link::create(fixture.root.path(), &outward).unwrap();
+    directory_link::create(&crate::NativeHost, fixture.root.path(), &outward).unwrap();
     let error = install(&fixture.plugin(), &fixture.folder, COPY).unwrap_err();
     assert!(error.problem.contains("is a link"), "{error}");
     assert!(fixture.installed("one").join("SKILL.md").exists());
@@ -309,7 +321,7 @@ fn a_workspace_holds_copies_and_nothing_leaves_it() {
     let outside = fixture.root.path().join("outside");
     std::fs::create_dir(&outside).unwrap();
     std::fs::remove_dir_all(root.join(".ai")).unwrap();
-    directory_link::create(&outside, &root.join(".ai")).unwrap();
+    directory_link::create(&crate::NativeHost, &outside, &root.join(".ai")).unwrap();
     assert!(install(&fixture.plugin(), &folder, COPY).is_err());
     assert!(uninstall(&fixture.plugin(), &folder, false).is_err());
     assert_eq!(entries(&outside), 0);
