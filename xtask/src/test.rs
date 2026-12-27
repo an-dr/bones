@@ -34,6 +34,7 @@ pub fn run() -> Result {
     )?;
     check_kernel_without_wasm(&root)?;
     check_each_feature_alone(&root)?;
+    check_portable_libraries_wasm(&root)?;
     run_in_standalone_crates(&root, "Running tests", &["test", "--all-features"])?;
 
     run_step(
@@ -101,6 +102,30 @@ fn check_each_feature_alone(root: &Path) -> Result {
         )?;
     }
     Ok(())
+}
+
+/// Portable libraries must compile cleanly to `wasm32-wasip2` without their
+/// native default features (ADR-071).
+fn check_portable_libraries_wasm(root: &Path) -> Result {
+    run_step(
+        "Checking bones-engine-lib-ai for wasm32-wasip2",
+        &mut cargo(
+            root,
+            &[
+                "clippy",
+                "-p",
+                "bones-engine-lib-ai",
+                "--target",
+                bones_engine::build::TARGET,
+                "--no-default-features",
+                "--features",
+                "wasm",
+                "--",
+                "-D",
+                "warnings",
+            ],
+        ),
+    )
 }
 
 /// The names in a manifest's `[features]` table, `default` aside.

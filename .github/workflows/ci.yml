@@ -178,11 +178,46 @@ jobs:
       - name: Through the extension host
         run: cargo test -p bones-engine --no-default-features --features test --test typescript_guest -- --ignored
 
+  # Portable library WASM build and TypeScript/Node tests on Windows and Linux (ADR-071).
+  portable-lib-ai:
+    name: Portable lib-ai WASM (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, runner: windows-latest }
+          - { name: linux-x64, runner: ubuntu-24.04 }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: wasm32-wasip2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: portable-lib-ai
+      - name: Build, test, and typecheck @bones-engine/lib-ai
+        working-directory: crates/bones-engine-lib-ai/npm
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm run typecheck
+
   # Build the developer tool bundle and an application-owned executable pair
   # on every supported platform. A release remains source-only.
   build:
     name: Build (${{ matrix.name }})
-    needs: [test, packages]
+    needs: [test, packages, portable-lib-ai]
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
