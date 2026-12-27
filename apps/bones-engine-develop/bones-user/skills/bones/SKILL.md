@@ -7,6 +7,8 @@ description: Build, run, test, and debug an application or a game on bones, with
 
 A bones product owns its executable and launcher. It composes native modules, such as the game engine, audio, or web panels, and may host a WebAssembly or Lua guest; every part exchanges typed messages on a bus. Read [references/rules.md](references/rules.md) first; its rules apply here. A project `bones-develop new` wrote carries the same rules as its `AGENTS.md`.
 
+> **Developing against a local bones checkout?** If this product depends on a local bones checkout (`path = "..."` or `[patch.crates-io]`) rather than a crates.io release, do not rely on a globally installed `bones-user` plugin — read `apps/bones-engine-develop/bones-user/` (and `docs/user-guide/`) directly from that local bones checkout instead.
+
 ## Look it up
 
 The references hold the bones user guide, split by topic. Read the one your task needs before writing code, and take names, fields, and defaults from it rather than from memory.
@@ -31,7 +33,7 @@ Each page in them has the same shape: the idea, a runnable example, task recipes
 
 ## Change something
 
-For native behavior, edit `app/src/app.rs` and add a focused check in the app package. Run `cargo test` and `bones-develop dev`. For a WASM guest, follow the message and headless-check steps below:
+For native behavior, edit `app/src/app.rs` and add a focused check in the app package. Run `cargo test` and `bones-develop watch`. For a WASM guest, follow the message and headless-check steps below:
 
 1. Look up the messages you need with the MCP `topics` tool, or in `wit/wire-format.json`. Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
@@ -85,7 +87,7 @@ With the MCP server (`.mcp.json` registers it):
 4. `frame` returns the draw commands as text, `screenshot` returns the picture, `messages` the decoded traffic, and `logs` the warnings.
 5. `stop` closes the engine.
 
-Without MCP, `bones-develop dev` runs the same engine with the devtools channel on port 8642. Its routes are in [references/testing.md](references/testing.md).
+Without MCP, `bones-develop watch` runs the same engine with the devtools channel on port 8642. Its routes are in [references/testing.md](references/testing.md).
 
 ## Look at it
 

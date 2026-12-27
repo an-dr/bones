@@ -11,8 +11,10 @@ use serde_json::{Map, Value};
 
 use crate::Result;
 
-/// Where the plugins live, relative to the repository root.
+/// Where the repository's engine-development plugins live.
 pub const DIR: &str = "agent-plugins";
+/// Standalone plugins shipped inside crates (relative to the repository root).
+pub const EXTRA_PLUGINS: [&str; 1] = ["apps/bones-engine-develop/bones-user"];
 
 const PLUGIN_SCHEMA: &str = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
 const MCP_SCHEMA: &str = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
@@ -54,6 +56,16 @@ pub fn check(root: &Path) -> Result {
         plugins += 1;
         let name = entry.file_name().to_string_lossy().into_owned();
         let mut report = |problem: String| problems.push(format!("{DIR}/{name}: {problem}"));
+        check_plugin(&path, &name, &mut report);
+    }
+    for relative in EXTRA_PLUGINS {
+        let path = root.join(relative);
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        plugins += 1;
+        let mut report = |problem: String| problems.push(format!("{relative}: {problem}"));
         check_plugin(&path, &name, &mut report);
     }
     if plugins == 0 {

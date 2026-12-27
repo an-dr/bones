@@ -3,7 +3,7 @@
 Follow the globally installed base agent policy when available. Two audiences, two skills:
 
 - **Changing bones itself** — its crates, the wire format, the tools, its documentation: load the [bones-dev skill](agent-plugins/bones-dev/skills/bones-dev/SKILL.md). It works from the [developer guide](docs/developer-guide/index.md).
-- **Building a product on bones**: use the [bones-user skill](agent-plugins/bones-user/skills/bones/SKILL.md). It carries the [user guide](docs/user-guide/index.md) as its references.
+- **Building a product on bones**: use the [bones-user skill](apps/bones-engine-develop/bones-user/skills/bones/SKILL.md). It carries the [user guide](docs/user-guide/index.md) as its references.
 
 Documentation follows the same split ([documentation](docs/developer-guide/documentation.md)): a change users can see updates its user guide page in the same change.
 
