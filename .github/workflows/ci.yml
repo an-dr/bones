@@ -219,7 +219,8 @@ jobs:
 
   # A v* tag publishes a GitHub Release of its source: the tag's notes from
   # CHANGELOG.md, then .github/release-notes.md with the tag filled in (how to
-  # install this release's bones-develop), and GitHub's source archives.
+  # install this release's bones-develop), and GitHub's source archives. A
+  # version with a hyphen is a pre-release, which GitHub never shows as latest.
   release:
     name: GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -239,6 +240,11 @@ jobs:
             /^## / { if (found) exit; found = ($0 ~ "^## engine " v "( |$)") ; next }
             found' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "CHANGELOG.md has no '## engine $version' section"; exit 1; }
-          manual="https://github.com/an-dr/bones/blob/$GITHUB_REF_NAME/docs/user-guide/tools/bones-develop.md"
+          # The changelog links to files of the repository, and a release page
+          # is not one: make those links absolute, at the tag.
+          files="https://github.com/an-dr/bones/blob/$GITHUB_REF_NAME"
+          sed -i -E "s|\]\(([^):#][^):]*)\)|]($files/\1)|g" notes.md
+          manual="$files/docs/user-guide/tools/bones-develop.md"
           sed -e "s|{tag}|$GITHUB_REF_NAME|g" -e "s|{manual}|$manual|g" .github/release-notes.md >> notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "bones $GITHUB_REF_NAME" --notes-file notes.md
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease="$prerelease" --title "bones $GITHUB_REF_NAME" --notes-file notes.md
