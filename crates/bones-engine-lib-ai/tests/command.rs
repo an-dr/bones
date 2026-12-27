@@ -22,7 +22,8 @@ fn run(arguments: &[&str], input: &str) -> (i32, Value) {
 }
 
 fn plugin() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../agent-plugins/bones-user");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../apps/bones-engine-develop/bones-user");
     path.to_str().unwrap().to_string()
 }
 

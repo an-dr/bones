@@ -45,10 +45,11 @@ fn a_skill_a_tool_could_not_load_says_why() {
 
 #[test]
 fn the_plugins_of_this_repository_are_readable() {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../agent-plugins");
-    let user = Plugin::read(&root.join("bones-user")).unwrap();
+    let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let user = Plugin::read(&repo.join("apps/bones-engine-develop/bones-user")).unwrap();
     assert_eq!(user.name, "bones-user");
     assert_eq!(user.skills[0].name, "bones");
+    let root = repo.join("agent-plugins");
     let lone = Plugin::read(&root.join("bones-dev/skills/bones-dev")).unwrap();
     assert_eq!((lone.name.as_str(), lone.skills.len()), ("bones-dev", 1));
     assert!(Plugin::read(&root).is_err());
