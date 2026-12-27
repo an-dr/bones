@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use crate::catalogue::Catalogue;
 use crate::devtools_client::{DevtoolsClient, Reply};
 use crate::project::Project;
-use crate::{base64, dev, hex};
+use crate::{base64, hex, watch};
 
 /// The tools, the channel they call, and the engine `launch` started.
 pub struct Tools {
@@ -162,13 +162,13 @@ impl Tools {
         let project = Project::find()?;
         project.build()?;
         let window = match offscreen {
-            true => dev::Window::Offscreen,
-            false => dev::Window::Visible,
+            true => watch::Window::Offscreen,
+            false => watch::Window::Visible,
         };
         let port = self.client.port.to_string();
-        let mut child = dev::start(&project, &port, dev::Output::StderrOnly, window)?;
+        let mut child = watch::start(&project, &port, watch::Output::StderrOnly, window)?;
         self.catalogue = crate::catalogue::for_project(&project);
-        let ready = dev::wait_until_ready(&project, &self.client, &mut child);
+        let ready = watch::wait_until_ready(&project, &self.client, &mut child);
         self.engine = Some(child);
         ready?;
         Ok(vec![text(&format!(
@@ -180,7 +180,7 @@ impl Tools {
     /// Stops the engine `launch` started, if it still runs.
     pub fn stop_engine(&mut self) {
         if let Some(engine) = self.engine.take() {
-            dev::stop(&self.client, engine);
+            watch::stop(&self.client, engine);
         }
     }
 

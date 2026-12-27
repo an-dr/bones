@@ -13,7 +13,7 @@ fn scratch(name: &str) -> PathBuf {
     .unwrap();
     std::fs::write(
         dir.join("extension/Cargo.toml"),
-        "[package]\nname = \"pong-game\"\n\n[dependencies]\nbones-messages = { git = \"x\", tag = \"abi-v1.3.0\" }\n",
+        "[package]\nname = \"pong-game\"\n\n[dependencies]\nbones-engine-messages = { version = \"=3.1.0-pre.2\", features = [\"guest\"] }\n",
     )
     .unwrap();
     dir
@@ -24,7 +24,7 @@ fn a_project_is_found_from_a_directory_inside_it() {
     let root = scratch("find");
     let project = Project::find_from(&root.join("extension/src")).unwrap();
     assert_eq!(project.name, "pong-game");
-    assert_eq!(project.pinned_abi().as_deref(), Some("1.3.0"));
+    assert_eq!(project.pinned_abi().as_deref(), Some("=3.1.0-pre.2"));
     assert!(project
         .installed_wasm()
         .ends_with(".bones/extensions/pong_game.wasm"));
@@ -38,17 +38,24 @@ fn outside_a_project_says_how_to_make_one() {
 }
 
 #[test]
-fn the_engine_tag_comes_from_the_checks_manifest_not_the_abi_pin() {
+fn engine_version_is_read_from_table_and_string_dependencies() {
     let root = scratch("pinned-engine");
     let project = Project::find_from(&root).unwrap();
-    assert_eq!(project.pinned_engine(), None, "abi-v is not an engine tag");
-    std::fs::create_dir_all(root.join("checks")).unwrap();
+    assert_eq!(project.pinned_engine(), None);
+
     std::fs::write(
-        root.join("checks/Cargo.toml"),
-        "[dev-dependencies]\nbones-test = { git = \"x\", tag = \"v3.1.0\" }\n",
+        root.join("app/Cargo.toml"),
+        "[package]\nname = \"pong-game-app\"\n\n[dependencies]\nbones-engine = \"7.0.0\"\n",
     )
     .unwrap();
-    assert_eq!(project.pinned_engine().as_deref(), Some("v3.1.0"));
+    assert_eq!(project.pinned_engine().as_deref(), Some("7.0.0"));
+
+    std::fs::write(
+        root.join("app/Cargo.toml"),
+        "[package]\nname = \"pong-game-app\"\n\n[dependencies]\nbones-engine = { version = \"=7.0.0-pre.1\", features = [\"install\"] }\n",
+    )
+    .unwrap();
+    assert_eq!(project.pinned_engine().as_deref(), Some("=7.0.0-pre.1"));
     std::fs::remove_dir_all(root).ok();
 }
 
@@ -61,10 +68,9 @@ fn a_project_on_an_older_engine_is_refused() {
         std::fs::write(root.join("app/Cargo.toml"), manifest).unwrap();
         project.check_supported()
     };
-    assert_eq!(
-        app("bones-engine = { git = \"x\", tag = \"v7.0.0-pre.1\" }"),
-        Ok(())
-    );
+    assert_eq!(app("bones-engine = { version = \"=7.0.0-pre.1\" }"), Ok(()));
+    assert_eq!(app("bones-engine = \"7.0.0\""), Ok(()));
+    assert!(app("bones-engine = \"6.3.0\"").is_err());
     assert!(app("bones-engine = { git = \"x\", tag = \"v6.3.0\" }").is_err());
     assert!(app("bones-kernel = { path = \"../bones/crates/bones-kernel\" }").is_err());
     std::fs::remove_dir_all(root).ok();

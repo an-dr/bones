@@ -1,31 +1,24 @@
-//! `bones-develop`: the developer tools that ship beside the engine (ADR-043).
+//! `bones-develop`: the offline developer tools for products built on bones
+//! (ADR-043, ADR-070).
 //!
 //! Each subcommand lives in its own module; this file only dispatches and
 //! reports a failure as one message with what to do about it.
 
-mod add;
 mod base64;
 mod catalogue;
 mod dependencies;
-mod dev;
 mod devtools_client;
 mod doctor;
 mod hex;
-mod home;
 mod kind;
 mod mcp;
 mod new_project;
 mod project;
-mod repository;
 mod scaffold;
 mod screenshot;
-mod self_update;
-mod source;
-mod sources;
-mod submodule;
 mod supported;
-mod upgrade;
 mod versions;
+mod watch;
 
 use std::process::ExitCode;
 
@@ -36,22 +29,17 @@ const USAGE: &str = "\
 usage: bones-develop <command>
 
 commands:
-  new <name> [--kind app|game|egui|web|embed] [--tag <tag>] [--submodule [<path>] | --bones-path <checkout>]
-                 write a project that builds and passes its checks, pinned to the newest
-                 release unless told otherwise; --submodule vendors bones at that tag (./bones)
-  add [--tag <tag>] [--submodule [<path>]]
-                 make the program in this crate an embedder: bones-engine pinned to a tag
-  doctor         check this machine and project, and say how to fix what is missing
+  new <name> [--kind app|game|egui|web|embed] [--bones-path <checkout>]
+                 write a project that builds and passes its checks, pinning crates.io
+                 versions (or a local checkout with --bones-path)
+  watch [--devtools <port>]
+                 run the app, restart on app edits, and hot-reload the extension on save
   build          build and package the app, launcher, and extension in dist/
-  dev [--devtools <port>]
-                 run the app, rebuild and hot-reload the extension on every change
   screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]
                  build, run offscreen, press keys, step frames, save the frame as a PNG;
                  --window: a visible window, captured whole with its web panels
   mcp            serve the devtools channel to an AI agent over MCP on stdio
-  upgrade <tag>  move the project and its agent files to another bones tag
-  self-update [--tag <tag>]
-                 reinstall bones-develop with cargo install
+  doctor         check this machine and project, and say how to fix what is missing
 
 Every project owns its executable; see app/src/app.rs for module composition.";
 
@@ -65,21 +53,23 @@ fn main() -> ExitCode {
     }
     let result = match args.first().map(String::as_str) {
         Some("new") => new_project::run(rest),
-        Some("add") => add::run(rest),
-        Some("self-update") => self_update::run(rest),
-        Some("upgrade") => upgrade::run(rest),
-        Some("doctor") => doctor::run(),
+        Some("watch") => watch::run(rest),
         Some("build") => project::Project::find().and_then(|project| {
             let artifacts = project.build_product()?;
             println!("App: {}", artifacts.app.display());
             println!("Launcher: {}", artifacts.launcher.display());
             Ok(())
         }),
-        Some("dev") => dev::run(rest),
         Some("screenshot") => screenshot::run(rest),
         Some("mcp") => mcp::run(),
+        Some("doctor") => doctor::run(),
         Some("--version") => {
-            println!("bones-develop {} (ABI {})", versions::TOOL, versions::ABI);
+            println!(
+                "bones-develop {} (engine {}, ABI {})",
+                versions::TOOL,
+                versions::ENGINE,
+                versions::ABI
+            );
             Ok(())
         }
         _ => {

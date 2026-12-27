@@ -475,6 +475,9 @@ pub mod game_engine {
     pub use crate::modules::game_engine::GameEngine;
 }
 
+/// The engine's crate version, matching `Cargo.toml`.
+pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
 /// (ADR-019, ADR-022), and the component store and world queries it shares
 /// with native modules (ADR-061).

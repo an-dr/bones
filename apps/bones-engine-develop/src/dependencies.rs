@@ -1,7 +1,5 @@
 use std::path::Path;
 
-use crate::repository;
-
 /// The dependency lines a new project's manifests carry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Dependencies {
@@ -16,20 +14,24 @@ pub struct Dependencies {
 }
 
 impl Dependencies {
-    /// The engine tag `tag` and the ABI tag of the line it implements.
-    pub fn tagged(tag: &str, abi: &str) -> Self {
-        let engine = format!("tag = \"{tag}\"");
-        let abi = format!("tag = \"abi-v{abi}\"");
-        let repository = repository::url();
+    /// Crates.io version pins for the engine, ABI, and deployment library
+    /// (ADR-070). A pre-release is pinned exactly with `=`, because Cargo never
+    /// selects a pre-release on its own; a release uses a compatible version.
+    pub fn crates_io(engine: &str, abi: &str, deployment: &str) -> Self {
+        let engine = pin(engine);
+        let abi = pin(abi);
+        let deployment = pin(deployment);
         Self {
-            guest: format!("bones-engine-messages = {{ git = \"{repository}\", {abi}, features = [\"guest\"] }}"),
+            guest: format!(
+                "bones-engine-messages = {{ version = \"{abi}\", features = [\"guest\"] }}"
+            ),
             test: format!(
-                "bones-engine = {{ git = \"{repository}\", {engine}, default-features = false, features = [\"test\"] }}"
+                "bones-engine = {{ version = \"{engine}\", default-features = false, features = [\"test\"] }}"
             ),
             kernel: format!(
-                "bones-engine = {{ git = \"{repository}\", {engine}, features = [\"wasm\", \"devtools\", \"install\"] }}"
+                "bones-engine = {{ version = \"{engine}\", features = [\"wasm\", \"devtools\", \"install\"] }}"
             ),
-            launcher: format!("bones-engine-lib-deployment = {{ git = \"{repository}\", {engine} }}"),
+            launcher: format!("bones-engine-lib-deployment = \"{deployment}\""),
         }
     }
 
@@ -59,6 +61,15 @@ impl Dependencies {
                 path("crates/bones-engine-lib-deployment")
             ),
         }
+    }
+}
+
+/// Formats `version` as a Cargo requirement: exact (`=...`) for pre-releases,
+/// compatible (`...`) for stable releases.
+pub fn pin(version: &str) -> String {
+    match version.contains('-') {
+        true => format!("={version}"),
+        false => version.to_string(),
     }
 }
 
