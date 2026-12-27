@@ -24,7 +24,7 @@ debug = false
 # The version here is the engine line, which `bones-engine` and the unpublished
 # members inherit. The other published crates set their own (ADR-067).
 [workspace.package]
-version = "7.0.0-pre.1"
+version = "7.0.0-pre.2"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/an-dr/bones"
@@ -36,11 +36,11 @@ repository = "https://github.com/an-dr/bones"
 # release takes any compatible version. Change a version here with the crate's
 # own; cargo refuses to build when one is missed.
 [workspace.dependencies]
-bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.1", default-features = false }
+bones-engine = { path = "crates/bones-engine", version = "=7.0.0-pre.2", default-features = false }
 
 # The libraries that work without the engine, each on its own version line
 # (ADR-067).
-bones-engine-lib-ai = { path = "crates/bones-engine-lib-ai", version = "=1.0.0-pre.1" }
+bones-engine-lib-ai = { path = "crates/bones-engine-lib-ai", version = "=1.0.0-pre.2" }
 bones-engine-lib-deployment = { path = "crates/bones-engine-lib-deployment", version = "=1.0.0-pre.1" }
 
 # The ABI line moves on its own (ADR-029), only with the guest contract.

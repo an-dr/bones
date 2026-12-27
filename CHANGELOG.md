@@ -9,17 +9,27 @@ bones is three main crates and optional libraries (ADR-067). Each has its own ve
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library. Through engine 6.3.0, the engine line covered the developer tool and both libraries as well.
 
-## Unreleased
+## engine 7.0.0-pre.2 - 2026-12-27
 
 ### Changed
 
-- **engine — bridge modules and `deployment` capability naming (ADR-071).** `bones-engine` renames features `install` / `install-download` to `deployment` / `deployment-download`, `InstallModule` to `DeploymentModule`, `Kernel::install` to `Kernel::deployment`, and internal bridge folders to `modules/bridge_ai` and `modules/bridge_deployment`. Bridge modules now implement `BridgeModule` wrapped in the sealed `Bridge<B>` adapter, enforced by `cargo xtask lint`.
-- **ABI 4.0.0-pre.1 — `install/*` topics renamed to `deployment/*`.** `install/request` and `install/result` become `deployment/request` and `deployment/result`, `bones_engine_messages::install` becomes `bones_engine_messages::deployment`, `Inbound::InstallResult` becomes `Inbound::DeploymentResult`, and the endpoint name becomes `"deployment"`. Applications sandboxing guests must deny `deployment/*` instead of `install/*`.
-- **lib-ai — portable across native and `wasm32-wasip2`, `bones-ai` CLI removed (ADR-071).** All OS and filesystem calls go behind `Host` (with `NativeHost` behind the default `native` feature) and `PathStyle`-aware path helpers; the standalone `bones-ai` executable is removed in favour of the Rust crate, `bones-engine`'s `ai` bridge module, and `@bones-engine/lib-ai`.
+- **Bridge modules and `deployment` capability naming (ADR-071).** `bones-engine` renames features `install` / `install-download` to `deployment` / `deployment-download`, `InstallModule` to `DeploymentModule`, `Kernel::install` to `Kernel::deployment`, and internal bridge folders to `modules/bridge_ai` and `modules/bridge_deployment`. Bridge modules now implement `BridgeModule` wrapped in the sealed `Bridge<B>` adapter, enforced by `cargo xtask lint`.
+
+## ABI 4.0.0-pre.1 - 2026-12-27
+
+### Changed
+
+- **`install/*` topics renamed to `deployment/*`.** `install/request` and `install/result` become `deployment/request` and `deployment/result`, `bones_engine_messages::install` becomes `bones_engine_messages::deployment`, `Inbound::InstallResult` becomes `Inbound::DeploymentResult`, and the endpoint name becomes `"deployment"`. Applications sandboxing guests must deny `deployment/*` instead of `install/*`.
+
+## lib-ai 1.0.0-pre.2 - 2026-12-27
+
+### Changed
+
+- **Portable across native and `wasm32-wasip2`; `bones-ai` CLI removed (ADR-071).** All OS and filesystem calls go behind `Host` (with `NativeHost` behind the default `native` feature) and `PathStyle`-aware path helpers; the standalone `bones-ai` executable is removed in favour of the Rust crate, `bones-engine`'s `ai` bridge module, and `@bones-engine/lib-ai`.
 
 ### Added
 
-- **lib-ai — `@bones-engine/lib-ai` WebAssembly/TypeScript package.** Ships the `bones:lib-ai@1.0.0` WIT contract, `wasm` feature adapter, zero-dependency Node/WASM package under `crates/bones-engine-lib-ai/npm/`, and WIT-generated TypeScript definitions.
+- **`@bones-engine/lib-ai` WebAssembly/TypeScript package.** Ships the `bones:lib-ai@1.0.0` WIT contract, `wasm` feature adapter, zero-dependency Node/WASM package under `crates/bones-engine-lib-ai/npm/`, and WIT-generated TypeScript definitions.
 
 ## engine 7.0.0-pre.1 - 2026-12-26
 

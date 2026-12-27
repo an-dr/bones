@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine"
-version = "7.0.0-pre.1"
+version = "7.0.0-pre.2"
 dependencies = [
  "ab_glyph",
  "anyhow",

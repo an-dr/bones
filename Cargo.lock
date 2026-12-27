@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine"
-version = "7.0.0-pre.1"
+version = "7.0.0-pre.2"
 dependencies = [
  "ab_glyph",
  "anyhow",
@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-lib-ai"
-version = "1.0.0-pre.1"
+version = "1.0.0-pre.2"
 dependencies = [
  "dirs",
  "junction",
@@ -1502,7 +1502,7 @@ checksum = "af9673d8203fcb076b19dfd17e38b3d4ae9f44959416ea532ce72415a6020365"
 
 [[package]]
 name = "extension-host"
-version = "7.0.0-pre.1"
+version = "7.0.0-pre.2"
 dependencies = [
  "bones-engine",
  "serde",
@@ -6475,7 +6475,7 @@ checksum = "ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd"
 
 [[package]]
 name = "xtask"
-version = "7.0.0-pre.1"
+version = "7.0.0-pre.2"
 dependencies = [
  "bones-engine",
  "bones-engine-messages",
