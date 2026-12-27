@@ -1,24 +1,21 @@
-//! `bones-develop new`: writes a project that builds and passes its checks.
+//! `bones-develop new`: writes a project that builds and passes its checks,
+//! completely offline using built-in templates and crates.io version pins
+//! (ADR-070).
 
 use std::path::{Path, PathBuf};
 
 use crate::dependencies::Dependencies;
 use crate::kind::Kind;
-use crate::source::Source;
-use crate::{home, repository, scaffold, sources, submodule, supported, Result};
+use crate::{scaffold, supported, versions, Result};
 
 const USAGE: &str =
-    "usage: bones-develop new <name> [--kind app|game|egui|web|embed] [--tag <tag>] [--submodule [<path>] | --bones-path <checkout>]";
+    "usage: bones-develop new <name> [--kind app|game|egui|web|embed] [--bones-path <checkout>]";
 
 const WORKSPACE: &str = include_str!("../templates/common/workspace.Cargo.toml");
 const EXTENSION_MANIFEST: &str = include_str!("../templates/common/extension.Cargo.toml");
 const CHECKS_MANIFEST: &str = include_str!("../templates/common/checks.Cargo.toml");
 const APP: &str = include_str!("../templates/common/app.rs");
 const NATIVE_APP: &str = include_str!("../templates/common/native.rs");
-/// Where a checkout has the product rules and the MCP servers of the
-/// `bones-user` agent plugin.
-pub const RULES_PATH: &str = "apps/bones-engine-develop/bones-user/skills/bones/references/rules.md";
-pub const PLUGIN_MCP_PATH: &str = "apps/bones-engine-develop/bones-user/mcp.json";
 /// The rules as this build has them, from which a project's `AGENTS.md` is made.
 pub const RULES: &str = include_str!("../bones-user/skills/bones/references/rules.md");
 /// The MCP servers, from which a project's `.mcp.json` is made.
@@ -28,8 +25,7 @@ const GITIGNORE: &str = include_str!("../templates/common/gitignore");
 pub fn run(args: &[String]) -> Result {
     let request = Request::parse(args)?;
     let root = PathBuf::from(&request.name);
-    // With --submodule, parsing made the folder to hold the submodule.
-    if root.exists() && !request.created {
+    if root.exists() {
         return Err(format!(
             "{} already exists; choose another name or remove it",
             root.display()
@@ -44,16 +40,14 @@ pub fn run(args: &[String]) -> Result {
     );
     println!();
     println!("  cd {}", request.name);
-    println!("  bones-develop dev  # run it and rebuild on every save");
-    println!("  cargo test         # check the project");
+    println!("  bones-develop watch  # run it and rebuild on every save");
+    println!("  cargo test           # check the project");
     Ok(())
 }
 
 /// `result`, removing the project folder this command created when it failed.
 fn or_remove<T>(root: &Path, result: Result<T>) -> Result<T> {
     if result.is_err() {
-        // The failure is what the user needs; a folder that cannot be removed
-        // is named by the next run.
         let _ = std::fs::remove_dir_all(root);
     }
     result
@@ -74,28 +68,15 @@ fn write_files(root: &Path, files: Vec<(&'static str, String)>) -> Result {
 
 /// Every file of the project, relative to its root, with placeholders filled.
 fn files(request: &Request) -> Vec<(&'static str, String)> {
-    let from_source = |path: &str, compiled: &str| match &request.source {
-        Some(source) => source.template(path, compiled),
-        None => compiled.to_string(),
-    };
-    let template = |(path, compiled): (&str, &str)| request.fill(&from_source(path, compiled));
-    let plugin = |path: &str, compiled: &str| match &request.source {
-        Some(source) => source.read(path, compiled),
-        None => compiled.to_string(),
-    };
+    let from_compiled = |_path: &str, compiled: &str| compiled.to_string();
+    let template = |(_path, compiled): (&str, &str)| request.fill(compiled);
     let mut files = vec![
         (
             "Cargo.toml",
-            excluding(
-                &template(("common/workspace.Cargo.toml", WORKSPACE)),
-                request.vendored.as_deref(),
-            ),
+            template(("common/workspace.Cargo.toml", WORKSPACE)),
         ),
-        ("AGENTS.md", agents_md(&plugin(RULES_PATH, RULES))),
-        (
-            ".mcp.json",
-            project_mcp(&plugin(PLUGIN_MCP_PATH, PLUGIN_MCP), &request.cli),
-        ),
+        ("AGENTS.md", agents_md(RULES)),
+        (".mcp.json", project_mcp(PLUGIN_MCP, &request.cli)),
         (".gitignore", template(("common/gitignore", GITIGNORE))),
     ];
     if let (Some(extension), Some(check)) = (request.kind.extension(), request.kind.check()) {
@@ -129,7 +110,7 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
         &kernel,
         &request.dependencies.launcher,
         app,
-        from_source,
+        from_compiled,
     ));
     files
 }
@@ -138,7 +119,7 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
 /// they come from and where the rest of the plugin is.
 pub fn agents_md(rules: &str) -> String {
     format!(
-        "<!-- Generated by bones-develop from the bones-user agent plugin (agent-plugins/bones-user in the bones repository); its skill and MCP server go further. -->\n\n{rules}"
+        "<!-- Generated by bones-develop from the bones-user agent plugin (apps/bones-engine-develop/bones-user in the bones repository); its skill and MCP server go further. -->\n\n{rules}"
     )
 }
 
@@ -146,7 +127,6 @@ pub fn agents_md(rules: &str) -> String {
 /// from a project, with `command` set to this `bones-develop`, wherever
 /// cargo installed it.
 pub fn project_mcp(plugin_mcp: &str, cli: &str) -> String {
-    // A checkout's file that does not parse falls back to the compiled copy.
     let plugin: serde_json::Value = serde_json::from_str(plugin_mcp)
         .or_else(|_| serde_json::from_str(PLUGIN_MCP))
         .expect("the plugin's mcp.json is valid JSON");
@@ -165,23 +145,14 @@ pub fn project_mcp(plugin_mcp: &str, cli: &str) -> String {
     text.push('\n');
     text
 }
-// Private to this file: the parsed command line, never named outside it
-// (docs/developer-guide/code-style.md's exception).
+
 /// What `bones-develop new` was asked for.
 struct Request {
     name: String,
     kind: Kind,
     dependencies: Dependencies,
-    /// The checkout the project's files come from: the tag's source, or the
-    /// local checkout; `None` uses the compiled-in copies.
-    source: Option<Source>,
-    /// What the project pins, for the summary: a tag or a path.
+    /// What the project pins, for the summary: a crates.io version or a path.
     pin: String,
-    /// Whether parsing already created the project folder, for a submodule.
-    created: bool,
-    /// The submodule's path, which the workspace must exclude: cargo makes
-    /// every path dependency inside a workspace's folder one of its members.
-    vendored: Option<String>,
     /// This `bones-develop`, for `.mcp.json`.
     cli: String,
 }
@@ -196,20 +167,11 @@ impl Request {
             ));
         }
         let mut kind = Kind::App;
-        let mut tag = None;
         let mut checkout = None;
-        let mut vendored = None;
-        let mut args = args.peekable();
         while let Some(arg) = args.next() {
-            if arg == "--submodule" {
-                let path = args.next_if(|value| !value.starts_with("--"));
-                vendored = Some(path.cloned().unwrap_or_else(|| "bones".to_string()));
-                continue;
-            }
             let value = args.next().ok_or_else(|| USAGE.to_string())?;
             match arg.as_str() {
                 "--kind" => kind = Kind::parse(value).ok_or_else(|| USAGE.to_string())?,
-                "--tag" => tag = Some(value.clone()),
                 "--bones-path" => {
                     let path = Path::new(value)
                         .canonicalize()
@@ -219,59 +181,19 @@ impl Request {
                 _ => return Err(USAGE.to_string()),
             }
         }
-        if let Some(tag) = &tag {
-            supported::check_tag(tag)?;
-        }
-        let mut created = false;
-        let vendored_path = vendored.clone();
-        let (dependencies, source, pin) = match (checkout, tag) {
-            (Some(_), _) if vendored.is_some() => {
-                return Err("--submodule and --bones-path exclude each other".into())
-            }
-            (Some(_), Some(_)) => return Err("--tag and --bones-path exclude each other".into()),
-            (None, tag) if vendored.is_some() => {
-                let path = vendored.unwrap_or_default();
-                let tag = match tag {
-                    Some(tag) => tag,
-                    None => newest_tag()?,
-                };
-                let root = PathBuf::from(&name);
-                if root.exists() {
-                    return Err(format!(
-                        "{} already exists; choose another name or remove it",
-                        root.display()
-                    ));
-                }
-                std::fs::create_dir_all(&root)
-                    .map_err(|error| format!("creating {}: {error}", root.display()))?;
-                created = true;
-                let vendored = submodule::ensure_repository(&root)
-                    .and_then(|()| submodule::add(&root, &path, &repository::url(), &tag));
-                let checkout = or_remove(&root, vendored)?;
-                // Path dependencies resolve from each crate's folder, one below the root.
+        let (dependencies, pin) = match checkout {
+            Some(checkout) => {
+                check_checkout_supported(&checkout)?;
                 (
-                    Dependencies::local(&Path::new("..").join(&path)),
-                    Source::at(&checkout),
-                    format!("{tag} in the submodule {path}"),
+                    Dependencies::local(&checkout),
+                    checkout.display().to_string(),
                 )
             }
-            (Some(checkout), None) => (
-                Dependencies::local(&checkout),
-                Source::at(&checkout),
-                checkout.display().to_string(),
+            None => (
+                Dependencies::crates_io(versions::ENGINE, versions::ABI, versions::DEPLOYMENT),
+                format!("bones-engine {}", versions::ENGINE),
             ),
-            (None, tag) => {
-                let tag = match tag {
-                    Some(tag) => tag,
-                    None => newest_tag()?,
-                };
-                let source =
-                    Source::at(&sources::source(&home::home()?, &repository::url(), &tag)?);
-                let abi = source.abi()?;
-                (Dependencies::tagged(&tag, &abi), source, tag)
-            }
         };
-        source.check_supported()?;
         let cli = std::env::current_exe()
             .map(|exe| strip_verbatim(&exe).to_string_lossy().replace('\\', "/"))
             .unwrap_or_else(|_| "bones-develop".to_string());
@@ -279,10 +201,7 @@ impl Request {
             name,
             kind,
             dependencies,
-            source: Some(source),
             pin,
-            created,
-            vendored: vendored_path,
             cli,
         })
     }
@@ -316,35 +235,20 @@ impl Request {
     }
 }
 
-/// The workspace manifest with `vendored` excluded, so the submodule's
-/// crates stay members of bones' own workspace.
-fn excluding(workspace: &str, vendored: Option<&str>) -> String {
-    let Some(path) = vendored else {
-        return workspace.to_string();
-    };
-    let exclude = format!("exclude = [\"{}\"]", path.replace('\\', "/"));
-    let mut lines: Vec<String> = workspace.lines().map(str::to_string).collect();
-    match lines.iter().position(|line| line.starts_with("members")) {
-        Some(at) => lines.insert(at + 1, exclude),
-        None => lines.push(exclude),
-    }
-    lines.join(
-        "
-",
-    ) + "
-"
-}
-
-/// The repository's newest release this tool works with.
-pub fn newest_tag() -> Result<String> {
-    supported::newest(&sources::remote_tags()?)
-        .cloned()
-        .ok_or_else(|| {
-            format!(
-                "{} has no release this bones-develop works with; pass --tag",
-                repository::url()
-            )
-        })
+/// Verifies that a local bones checkout's root `Cargo.toml` has a supported
+/// engine version.
+fn check_checkout_supported(checkout: &Path) -> Result {
+    let manifest_path = checkout.join("Cargo.toml");
+    let manifest = std::fs::read_to_string(&manifest_path)
+        .map_err(|error| format!("reading {}: {error}", manifest_path.display()))?;
+    let version = manifest
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("version = \""))
+        .and_then(|rest| rest.strip_suffix('"'))
+        .ok_or_else(|| format!("{} has no version", manifest_path.display()))?;
+    let version = semver::Version::parse(version)
+        .map_err(|error| format!("{}: version {version}: {error}", checkout.display()))?;
+    supported::check(&version)
 }
 
 /// Whether `name` is a valid package name that is also a valid extension

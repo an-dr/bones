@@ -4,55 +4,40 @@ fn request(kind: Kind) -> Request {
     Request {
         name: "pong".to_string(),
         kind,
-        dependencies: Dependencies::tagged("v7.0.0", "3.1.0"),
-        source: None,
-        pin: "v7.0.0".to_string(),
-        created: false,
-        vendored: None,
+        dependencies: Dependencies::crates_io("7.0.0-pre.1", "3.1.0-pre.2", "1.0.0-pre.1"),
+        pin: "bones-engine 7.0.0-pre.1".to_string(),
         cli: "C:/tools/bones-develop.exe".to_string(),
     }
 }
 
 #[test]
-fn an_older_tag_is_refused() {
-    let args = ["pong", "--tag", "v6.3.0"].map(String::from);
-    let error = Request::parse(&args).err().unwrap();
-    assert!(error.contains("older than 7.0"), "{error}");
+fn parse_defaults_to_crates_io_pins_offline() {
+    let parsed = Request::parse(&["pong".to_string()]).unwrap();
+    assert_eq!(parsed.name, "pong");
+    assert_eq!(parsed.kind, Kind::App);
+    assert!(parsed.dependencies.kernel.contains("version = \""));
+    assert!(!parsed.dependencies.kernel.contains("git = "));
+}
+
+#[test]
+fn parse_rejects_removed_flags() {
+    assert!(Request::parse(&["pong".into(), "--submodule".into()]).is_err());
+    assert!(Request::parse(&["pong".into(), "--tag".into(), "v7.0.0".into()]).is_err());
 }
 
 #[test]
 fn a_failure_removes_the_folder_this_command_created() {
     let project = tempfile::tempdir().unwrap();
     let root = project.path().join("pong");
-    // A file where the second one needs a folder.
     let files = vec![("app", String::new()), ("app/Cargo.toml", String::new())];
     assert!(or_remove(&root, write_files(&root, files)).is_err());
     assert!(!root.exists());
 }
 
 #[test]
-fn an_upgrade_moves_every_pin_a_new_project_has() {
-    for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
-        let project = tempfile::tempdir().unwrap();
-        let files = files(&request(kind));
-        write_files(project.path(), files.clone()).unwrap();
-        crate::upgrade::repin_manifests(project.path(), "v7.1.0", "3.2.0").unwrap();
-        for (path, before) in files {
-            let after = std::fs::read_to_string(project.path().join(path)).unwrap();
-            let moved = before
-                .replace("tag = \"v7.0.0\"", "tag = \"v7.1.0\"")
-                .replace("tag = \"abi-v3.1.0\"", "tag = \"abi-v3.2.0\"");
-            assert_eq!(after, moved, "{kind:?} {path}");
-        }
-    }
-}
-
-#[test]
 fn every_placeholder_is_filled_in_every_kind() {
     for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
         for (path, contents) in files(&request(kind)) {
-            // `{{` alone is ordinary Rust inside format!; a placeholder is a
-            // lowercase word between double braces.
             for placeholder in [
                 "{{name}}",
                 "{{guest_dep}}",
@@ -185,16 +170,6 @@ fn the_project_mcp_config_is_the_plugin_server_in_project_form() {
         "C:/x/bones-develop.exe"
     );
     assert_eq!(mcp["mcpServers"]["bones"]["args"][0], "mcp");
-}
-
-#[test]
-fn a_submodule_is_excluded_from_the_project_workspace() {
-    let workspace = "[workspace]\nmembers = [\"extension\", \"checks\"]\n";
-    assert_eq!(excluding(workspace, None), workspace);
-    assert_eq!(
-        excluding(workspace, Some(r"vendor\bones")),
-        "[workspace]\nmembers = [\"extension\", \"checks\"]\nexclude = [\"vendor/bones\"]\n"
-    );
 }
 
 /// The whole way a product takes: the default project's own files, built as

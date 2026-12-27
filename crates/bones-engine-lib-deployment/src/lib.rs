@@ -13,6 +13,9 @@
 
 #![warn(missing_docs)]
 
+/// The deployment library's crate version, matching `Cargo.toml`.
+pub const DEPLOYMENT_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub mod folders;
 #[cfg(feature = "install")]
 pub mod install;

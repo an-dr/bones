@@ -1,5 +1,5 @@
-//! `bones-develop dev`: build the guest, run the product app, and hot-reload
-//! the new `.wasm` on every change (design/extensions.md).
+//! `bones-develop watch`: build the guest, run the product app, restart on
+//! app edits, and hot-reload the `.wasm` on guest changes (design/extensions.md).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ use crate::devtools_client::DevtoolsClient;
 use crate::project::Project;
 use crate::Result;
 
-const USAGE: &str = "usage: bones-develop dev [--devtools <port>]";
+const USAGE: &str = "usage: bones-develop watch [--devtools <port>]";
 const DEFAULT_DEVTOOLS_PORT: &str = "8642";
 /// How often the sources are looked at.
 const POLL: Duration = Duration::from_millis(300);

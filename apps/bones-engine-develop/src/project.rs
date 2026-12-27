@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
 
-use crate::source::Source;
 use crate::{supported, Result};
 
 /// A project `bones-develop new` laid out with an `app/` package.
@@ -33,8 +32,8 @@ impl Project {
             return Err(supported::too_old("this project's engine"));
         }
         match (self.engine_checkout(), self.pinned_engine()) {
-            (Some(checkout), _) => Source::at(&checkout).check_supported(),
-            (None, Some(tag)) => supported::check_tag(&tag),
+            (Some(checkout), _) => check_checkout(&checkout),
+            (None, Some(version)) => supported::check_spec(&version),
             (None, None) => Ok(()),
         }
     }
@@ -66,31 +65,30 @@ impl Project {
         self.root.join("extension/Cargo.toml").is_file()
     }
 
-    /// The ABI tag the extension pins, or `None` for a path dependency.
+    /// The ABI version the extension pins (crates.io version or legacy `abi-v*`
+    /// tag), or `None` for a path dependency.
     pub fn pinned_abi(&self) -> Option<String> {
         let manifest = read(&self.root.join("extension/Cargo.toml")).ok()?;
-        let start = manifest.find("tag = \"abi-v")? + "tag = \"abi-v".len();
-        let end = manifest[start..].find('"')? + start;
-        Some(manifest[start..end].to_string())
+        dependency_version(&manifest, "bones-engine-messages")
+            .or_else(|| legacy_tag(&manifest, "abi-v"))
     }
 
-    /// The engine tag (`v...`) the project's manifests pin, if they pin one
-    /// rather than a local checkout.
+    /// The engine version the project's manifests pin (crates.io version or
+    /// legacy `v*` tag), if they pin one rather than a local checkout.
     pub fn pinned_engine(&self) -> Option<String> {
-        ["checks/Cargo.toml", "app/Cargo.toml"]
+        ["app/Cargo.toml", "checks/Cargo.toml"]
             .iter()
             .find_map(|manifest| {
                 let manifest = read(&self.root.join(manifest)).ok()?;
-                let start = manifest.find("tag = \"v")? + "tag = \"".len();
-                let end = manifest[start..].find('"')? + start;
-                Some(manifest[start..end].to_string())
+                dependency_version(&manifest, "bones-engine")
+                    .or_else(|| legacy_tag(&manifest, "v").map(|v| format!("v{v}")))
             })
     }
 
-    /// The bones checkout the project's path dependencies point into, such as
-    /// its submodule, when it depends on one rather than on tags.
+    /// The bones checkout the project's path dependencies point into, when it
+    /// depends on one rather than on crates.io.
     pub fn engine_checkout(&self) -> Option<PathBuf> {
-        ["checks/Cargo.toml", "app/Cargo.toml"]
+        ["app/Cargo.toml", "checks/Cargo.toml"]
             .iter()
             .find_map(|relative| {
                 let manifest_path = self.root.join(relative);
@@ -101,7 +99,6 @@ impl Project {
                     let crate_dir = &line[start..end];
                     let checkout = crate_dir.strip_suffix("/crates/bones-engine")?;
                     let dir = manifest_path.parent()?.join(checkout).canonicalize().ok()?;
-                    // Windows' canonical form has a verbatim prefix that reads badly.
                     let text = dir.to_string_lossy();
                     let dir =
                         PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(&text).to_string());
@@ -180,6 +177,41 @@ impl Project {
         }
         Ok(bones_engine::build::NativeArtifacts { app, launcher })
     }
+}
+
+/// Parses a crates.io version pin for `crate_name` from a manifest, supporting
+/// both `crate_name = "7.0.0"` and `crate_name = { version = "=7.0.0-pre.1", ... }`.
+fn dependency_version(manifest: &str, crate_name: &str) -> Option<String> {
+    let prefix = format!("{crate_name} =");
+    manifest.lines().find_map(|line| {
+        let rest = line.trim().strip_prefix(&prefix)?.trim();
+        if let Some(quoted) = rest.strip_prefix('"') {
+            let end = quoted.find('"')?;
+            return Some(quoted[..end].to_string());
+        }
+        let at = rest.find("version = \"")? + "version = \"".len();
+        let end = rest[at..].find('"')? + at;
+        Some(rest[at..end].to_string())
+    })
+}
+
+/// Fallback for legacy Git tag pins (`tag = "v..."` / `tag = "abi-v..."`).
+fn legacy_tag(manifest: &str, prefix: &str) -> Option<String> {
+    let needle = format!("tag = \"{prefix}");
+    let start = manifest.find(&needle)? + needle.len();
+    let end = manifest[start..].find('"')? + start;
+    Some(manifest[start..end].to_string())
+}
+
+/// Checks that a local bones checkout's root `Cargo.toml` has a supported version.
+fn check_checkout(checkout: &Path) -> Result {
+    let manifest = read(&checkout.join("Cargo.toml"))?;
+    let version = manifest
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("version = \""))
+        .and_then(|rest| rest.strip_suffix('"'))
+        .ok_or_else(|| format!("{} has no version", checkout.join("Cargo.toml").display()))?;
+    supported::check_spec(version)
 }
 
 /// The `name = "…"` of a manifest's `[package]`.

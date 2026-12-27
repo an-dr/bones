@@ -501,6 +501,7 @@ name = "bones-engine-develop"
 version = "1.0.0-pre.1"
 dependencies = [
  "bones-engine",
+ "bones-engine-lib-deployment",
  "bones-engine-messages",
  "semver",
  "serde_json",

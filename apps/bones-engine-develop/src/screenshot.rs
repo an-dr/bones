@@ -12,9 +12,9 @@ use std::path::PathBuf;
 use serde_json::{json, Map};
 
 use crate::catalogue::Catalogue;
-use crate::dev::{self, Output, Window};
 use crate::devtools_client::{DevtoolsClient, Reply};
 use crate::project::Project;
+use crate::watch::{self, Output, Window};
 use crate::{hex, Result};
 
 const USAGE: &str = "usage: bones-develop screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]";
@@ -34,7 +34,7 @@ pub fn run(args: &[String]) -> Result {
     let project = Project::find()?;
     project.build()?;
     let client = DevtoolsClient {
-        port: dev::free_port()?,
+        port: watch::free_port()?,
     };
     let port = client.port.to_string();
     let window = match options.window {
@@ -42,10 +42,10 @@ pub fn run(args: &[String]) -> Result {
         false => Window::Offscreen,
     };
     let catalogue = crate::catalogue::for_project(&project);
-    let mut child = dev::start(&project, &port, Output::StderrOnly, window)?;
-    let taken = dev::wait_until_ready(&project, &client, &mut child)
+    let mut child = watch::start(&project, &port, Output::StderrOnly, window)?;
+    let taken = watch::wait_until_ready(&project, &client, &mut child)
         .and_then(|()| capture(&client, &options, &catalogue));
-    dev::stop(&client, child);
+    watch::stop(&client, child);
     let (png, shows) = taken?;
     std::fs::write(&options.out, &png)
         .map_err(|error| format!("writing {}: {error}", options.out.display()))?;

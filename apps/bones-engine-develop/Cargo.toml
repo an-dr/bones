@@ -16,9 +16,11 @@ path = "src/main.rs"
 [dependencies]
 # Builds extensions and finds their .wasm (ADR-043).
 bones-engine = { workspace = true, features = ["build"] }
+# The deployment library's version constant for generated launchers (ADR-068).
+bones-engine-lib-deployment = { workspace = true }
 # The public ABI surface only (ADR-043): never the kernel.
 bones-engine-messages = { workspace = true, features = ["json"] }
-# Compares release tags, pre-releases included.
+# Compares engine versions.
 semver = "1.0"
 serde_json = "1.0"
 
