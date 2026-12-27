@@ -1,14 +1,24 @@
 # Every gate `cargo xtask test` enforces, on every platform bones claims, plus
-# the commit attribution check and the user guide warning -- on every push to
-# any branch and every pull request. The workflow only calls xtask: the logic
-# lives there, so a local run and a CI run are the same command. The Rust
-# version comes from rust-toolchain.toml, which a local checkout reads too,
-# and every action is pinned to a commit.
+# the commit attribution check and the user guide warning. The workflow only
+# calls xtask: the logic lives there, so a local run and a CI run are the same
+# command. The Rust version comes from rust-toolchain.toml, which a local
+# checkout reads too, and every action is pinned to a commit.
 name: CI
 
+# One run per change: a branch is tested by its pull request, not also by its
+# push, so a branch without one is not tested. Of the tags, only an engine
+# release (v*) runs, because it publishes.
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+
+# A newer push to a pull request replaces the run of the older one. A run
+# that has started on main or on a release tag always finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read-only by default; the release job asks for write access itself.
 permissions:
@@ -29,10 +39,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ steps.rust.outputs.channel }}
-      # The commits this event adds. A pull request: its own. A branch push:
-      # everything the branch adds over main, which survives force-pushes. A
-      # push to main: the new commits, or the head alone when "before" is
-      # absent or no longer in history.
+      # The commits this event adds. A pull request: its own. A release tag:
+      # everything it adds over main. A push to main: the new commits, or the
+      # head alone when "before" is absent or no longer in history.
       - name: The commits this event adds
         id: range
         shell: bash

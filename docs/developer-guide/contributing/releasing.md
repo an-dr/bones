@@ -8,7 +8,7 @@ Every version line is released independently ([ADR-029](../adr/ADR-029-the-two-v
 4. **Update [CHANGELOG.md](../../../CHANGELOG.md)** and commit.
 5. **Tag and push the tag** — `v<version>` for the engine line, `abi-v<version>` for the ABI line, and `develop-v<version>`, `lib-ai-v<version>`, or `lib-deployment-v<version>` for the crate of that name. Only an engine tag starts with `v`, because CI and `bones-develop` read every `v*` tag as an engine release.
 
-A pushed `v*` tag is the whole manual release step: [CI](../../../.github/workflows/ci.yml) tests the tagged commit and builds the developer tools and a sample application pair on Windows and Linux x64 and ARM64. It publishes a GitHub Release whose notes are the tag's `## engine <version>` section of `CHANGELOG.md`. It uploads no binaries; GitHub attaches the source archives. Any other tag publishes nothing.
+A pushed `v*` tag is the whole manual release step: [CI](../../../.github/workflows/ci.yml) tests the tagged commit and builds the developer tools and a sample application pair on Windows and Linux x64 and ARM64. It publishes a GitHub Release whose notes are the tag's `## engine <version>` section of `CHANGELOG.md`. It uploads no binaries; GitHub attaches the source archives. Any other tag publishes nothing and starts no CI run, so tag a commit whose pull request passed.
 
 An application pins the engine tag in its native dependencies and the ABI tag in optional guest dependencies. `cargo xtask dist` at a tag bundles the developer tool, WIT contract, and product agent guidance for the machine it runs on. Each product builds its own executable pair.
 
