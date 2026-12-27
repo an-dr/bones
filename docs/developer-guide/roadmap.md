@@ -22,7 +22,7 @@ cargo install bones-engine-develop
 bones-develop doctor
 bones-develop new pong
 cd pong
-bones-develop dev
+bones-develop watch
 bones-develop build
 ```
 
@@ -51,20 +51,7 @@ The first three are the main crates. A `bones-engine-lib-*` crate is an optional
 
 Not published: `xtask`, the examples, and the guide crates.
 
-#### Work
-
-- [ ] Write the ADR on how people get bones: from crates.io. No current ADR says it: [ADR-047](adr/ADR-047-bones-develop-installs-engines-by-tag.md) chose Git tags and is superseded, and [ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md), which superseded it, does not name a source. The new ADR also replaces the part of [ADR-046](adr/ADR-046-releases-publish-source-not-binary-archives.md) that makes a Git tag the release.
-
-#### bones-develop
-
-- The app's `Cargo.toml` decides the engine version. The tool reads it and never overrides it.
-- [ ] Write crates.io versions from `new`, `add`, and `upgrade`, instead of Git tags, and read them back wherever a command looks up the engine of a project. A pre-release is written exactly, such as `=7.0.0-pre.1`, because Cargo never chooses one by itself.
-- [ ] Use the templates built into the tool for the engine version it was released with, and download sources only for another one. Today `new` downloads the sources every time a tag is not cached yet.
-- [ ] Make `self-update` run `cargo install bones-engine-develop` instead of installing from Git. While there is no stable version, it names the newest pre-release.
-- [ ] Decide whether `--submodule` stays for offline work or goes. `--bones-path` stays.
-- [ ] Write a one-line install script for PowerShell and for sh: check for Rust and the other prerequisites, run `cargo install`, then `doctor`. It explains what is missing and installs no system software itself.
-
-Not planned: a launcher for `bones-develop`, a `~/.bones-engine` installation, and a crate that finds bones. Cargo covers all three.
+Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-070](adr/ADR-070-bones-is-distributed-through-crates-io.md).
 
 ### 2. Portable libraries
 
@@ -142,7 +129,7 @@ After the documentation and before the final 7.0.0, because a published version 
 
 ### Not in v7
 
-**Proposed for 6.x**, because Commits needs them and they may not need a breaking change. Commits' `techdebt.md` lists the last three as "To upstream".
+**Proposed for 7.x**, because Commits needs them and they can land without another breaking release. Commits' `techdebt.md` lists the last three as "To upstream".
 
 | Addition                                                                         | Why                                                                                                        |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -156,12 +143,11 @@ After the documentation and before the final 7.0.0, because a published version 
 
 ### Order
 
-1. Move `bones-develop` to crates.io versions.
-2. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
-3. Consolidate the game engine ADRs, at any time.
-4. Review the guides against the final names.
-5. Add the tests of the published packages.
-6. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
+1. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
+2. Consolidate the game engine ADRs, at any time.
+3. Review the guides against the final names.
+4. Add the tests of the published packages.
+5. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
 
 ### Also to decide
 
