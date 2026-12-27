@@ -3,11 +3,12 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry};
-use bones_engine_messages::install::{Action, Outcome, Request, Result as InstallResult};
+use bones_engine_messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::modules::install::{
-    AppIdentity, InstallConfig, InstallModule, Installation, Integration, Locations, ReleaseSource,
+use crate::modules::bridge_deployment::{
+    AppIdentity, DeploymentModule, InstallConfig, Installation, Integration, Locations,
+    ReleaseSource,
 };
 
 /// Scratch locations, so nothing reaches the real desktop. On Windows the
@@ -64,7 +65,7 @@ impl Drop for Scratch {
             executable: PathBuf::new(),
             ..integration(Path::new(""))
         };
-        let _ = crate::modules::install::unregister(&application, &self.locations());
+        let _ = crate::modules::bridge_deployment::unregister(&application, &self.locations());
     }
 }
 
@@ -80,7 +81,7 @@ fn integration(executable: &Path) -> Integration<'static> {
     }
 }
 
-fn module(integration: Integration<'static>, locations: Option<Locations>) -> InstallModule {
+fn module(integration: Integration<'static>, locations: Option<Locations>) -> DeploymentModule {
     let config = InstallConfig::new(
         AppIdentity {
             install_dir_name: ".bones-app",
@@ -92,11 +93,11 @@ fn module(integration: Integration<'static>, locations: Option<Locations>) -> In
         "1.0.0",
     )
     .integration(integration);
-    InstallModule::new(Installation::new(config).with_locations(locations))
+    DeploymentModule::new(Installation::new(config).with_locations(locations))
 }
 
 /// Sends each action in turn over a real bus and collects the outcomes.
-fn run(module: InstallModule, actions: &[Action]) -> Vec<(u32, Result<bool, String>)> {
+fn run(module: DeploymentModule, actions: &[Action]) -> Vec<(u32, Result<bool, String>)> {
     let bus = Bus::new();
     let mut services = ServiceRegistry::new();
     services.provide(bus.clone()).unwrap();
@@ -105,7 +106,7 @@ fn run(module: InstallModule, actions: &[Action]) -> Vec<(u32, Result<bool, Stri
     let results = Arc::new(Mutex::new(Vec::new()));
     let sink = Arc::clone(&results);
     let endpoint = bus.register("guest", move |envelope: &Envelope| {
-        let result = InstallResult::decode(&envelope.payload).unwrap();
+        let result = DeploymentResult::decode(&envelope.payload).unwrap();
         assert_eq!(envelope.correlation, Some(u64::from(result.request_id)));
         sink.lock().unwrap().push((
             result.request_id,
@@ -116,7 +117,7 @@ fn run(module: InstallModule, actions: &[Action]) -> Vec<(u32, Result<bool, Stri
             },
         ));
     });
-    endpoint.subscribe(InstallResult::TOPIC);
+    endpoint.subscribe(DeploymentResult::TOPIC);
 
     for (index, action) in actions.iter().enumerate() {
         let request_id = index as u32 + 1;

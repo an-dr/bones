@@ -62,12 +62,18 @@ fn forbidden_names(root: &Path) -> Result<Vec<String>> {
         let module = module_of(file.strip_prefix(&source).map_err(|e| e.to_string())?);
         let text = std::fs::read_to_string(&file)
             .map_err(|error| format!("reading {}: {error}", file.display()))?;
+        let display = file
+            .strip_prefix(root)
+            .unwrap_or(&file)
+            .to_string_lossy()
+            .replace('\\', "/");
         for (line, violation) in violations_in(&module, &text)
             .map_err(|error| format!("reading {}: {error}", file.display()))?
         {
-            let file = file.strip_prefix(root).unwrap_or(&file);
-            let file = file.to_string_lossy().replace('\\', "/");
-            violations.push(format!("{file}:{line}: {violation}"));
+            violations.push(format!("{display}:{line}: {violation}"));
+        }
+        for (line, violation) in bridge_violations_in(&module, &text) {
+            violations.push(format!("{display}:{line}: {violation}"));
         }
     }
     Ok(violations)
@@ -160,8 +166,78 @@ fn may_name(from: &[String], target: &[String]) -> bool {
     }
 }
 
+/// An optional library `bones_engine_lib_<name>` may be imported inside
+/// `bones-engine` only by its matching `modules/bridge_<name>` bridge module
+/// (ADR-071). Bridge modules must implement `BridgeModule`, never `Module` or
+/// `Handler` directly.
+fn bridge_violations_in(module: &[String], text: &str) -> Vec<(usize, String)> {
+    let part = part_of(module);
+    let is_bridge_module =
+        part.len() == 2 && part[0] == "modules" && part[1].starts_with("bridge_");
+    let mut violations = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("//") {
+            continue;
+        }
+        if is_bridge_module && implements_raw_module_or_handler(trimmed) {
+            violations.push((
+                index + 1,
+                format!(
+                    "`{}` implements `Module` or `Handler` directly; implement `BridgeModule` wrapped in `Bridge` instead (ADR-071)",
+                    part.join("::")
+                ),
+            ));
+        }
+        let mut rest = trimmed;
+        while let Some(pos) = rest.find("bones_engine_lib_") {
+            let after = &rest[pos + "bones_engine_lib_".len()..];
+            let lib_name: String = after
+                .chars()
+                .take_while(|ch| ch.is_ascii_alphanumeric() || *ch == '_')
+                .collect();
+            if !lib_name.is_empty() {
+                let expected = format!("bridge_{lib_name}");
+                let allowed = part.len() == 2 && part[0] == "modules" && part[1] == expected;
+                if !allowed {
+                    let owner = if part.is_empty() {
+                        "crate root".to_string()
+                    } else {
+                        part.join("::")
+                    };
+                    violations.push((
+                        index + 1,
+                        format!(
+                            "`{owner}` names `bones_engine_lib_{lib_name}` outside `modules/{expected}` (ADR-071)"
+                        ),
+                    ));
+                }
+            }
+            rest = after;
+        }
+    }
+    violations
+}
+
+/// Detects `impl ... Module for` or `impl ... Handler for` (including qualified
+/// paths like `bus::Module` and generic `impl<T>`) by token scanning.
+fn implements_raw_module_or_handler(line: &str) -> bool {
+    let tokens: Vec<&str> = line
+        .split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
+        .filter(|tok| !tok.is_empty())
+        .collect();
+    if tokens.first() != Some(&"impl") {
+        return false;
+    }
+    let Some(for_pos) = tokens.iter().position(|&tok| tok == "for") else {
+        return false;
+    };
+    for_pos >= 2 && matches!(tokens[for_pos - 1], "Module" | "Handler")
+}
+
 /// The `bones-engine-lib-*` packages of `metadata` that depend on
-/// `bones-engine`, for any target and in tests too.
+/// `bones-engine` or `bones-engine-messages`, for any target and in tests too
+/// (ADR-071).
 fn libraries_on_the_engine(metadata: &serde_json::Value) -> Vec<String> {
     packages(metadata)
         .filter(|package| {
@@ -169,7 +245,12 @@ fn libraries_on_the_engine(metadata: &serde_json::Value) -> Vec<String> {
                 .as_array()
                 .into_iter()
                 .flatten()
-                .any(|dependency| dependency["name"] == "bones-engine")
+                .any(|dependency| {
+                    matches!(
+                        dependency["name"].as_str(),
+                        Some("bones-engine" | "bones-engine-messages")
+                    )
+                })
         })
         .filter_map(|package| package["name"].as_str())
         .filter(|name| name.starts_with("bones-engine-lib-"))

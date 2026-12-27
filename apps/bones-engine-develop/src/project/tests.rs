@@ -52,7 +52,7 @@ fn engine_version_is_read_from_table_and_string_dependencies() {
 
     std::fs::write(
         root.join("app/Cargo.toml"),
-        "[package]\nname = \"pong-game-app\"\n\n[dependencies]\nbones-engine = { version = \"=7.0.0-pre.1\", features = [\"install\"] }\n",
+        "[package]\nname = \"pong-game-app\"\n\n[dependencies]\nbones-engine = { version = \"=7.0.0-pre.1\", features = [\"deployment\"] }\n",
     )
     .unwrap();
     assert_eq!(project.pinned_engine().as_deref(), Some("=7.0.0-pre.1"));

@@ -19,7 +19,7 @@ fn permissions() -> Kernel {
 
     let kernel = Kernel::new()
         .extensions_dir("extensions")
-        .extension_permissions("plugin", Permissions::deny(["os/*", "install/*"]));
+        .extension_permissions("plugin", Permissions::deny(["os/*", "deployment/*"]));
     // guide: end
     kernel
 }

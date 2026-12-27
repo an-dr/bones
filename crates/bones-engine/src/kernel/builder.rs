@@ -431,17 +431,19 @@ impl Kernel {
     }
 
     /// Installs, updates, and registers the composition-fixed application
-    /// over `install/*` (ADR-068). A guest chooses only the action.
-    #[cfg(feature = "install")]
+    /// over `deployment/*` (ADR-068, ADR-071). A guest chooses only the action.
+    #[cfg(feature = "deployment")]
     #[allow(unused_mut)] // app_id is only present with presentation.
-    pub fn install(mut self, config: crate::modules::install::InstallConfig) -> Self {
+    pub fn deployment(mut self, config: crate::modules::bridge_deployment::InstallConfig) -> Self {
         #[cfg(feature = "presentation")]
         if self.app_id.is_none() {
             if let Some(integration) = &config.integration {
                 self.app_id = Some(integration.id.to_string());
             }
         }
-        self.module(crate::modules::install::InstallModule::new(config))
+        self.module(crate::modules::bridge_deployment::DeploymentModule::new(
+            config,
+        ))
     }
 
     /// Opens the loopback devtools channel when the environment variable

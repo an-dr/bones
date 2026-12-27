@@ -126,9 +126,13 @@ fn a_library_on_the_engine_is_found() {
             { "name": "bones-engine", "rename": "engine", "kind": "dev", "target": "cfg(windows)" },
         ]},
         { "name": "bones-engine-lib-b", "dependencies": [{ "name": "bones-engine-messages" }] },
+        { "name": "bones-engine-lib-c", "dependencies": [{ "name": "serde" }] },
         { "name": "bones-engine-develop", "dependencies": [{ "name": "bones-engine" }] },
     ]});
-    assert_eq!(libraries_on_the_engine(&metadata), ["bones-engine-lib-a"]);
+    assert_eq!(
+        libraries_on_the_engine(&metadata),
+        ["bones-engine-lib-a", "bones-engine-lib-b"]
+    );
 }
 
 #[test]
@@ -155,5 +159,48 @@ fn a_forbidden_name_in_a_file_is_reported_with_its_place() {
         [format!(
             "{SOURCE}/modules/tray/icon.rs:2: `modules::tray` names `crate::modules::lua::Lua`"
         )]
+    );
+}
+
+#[test]
+fn optional_library_imports_stay_inside_their_bridge_module() {
+    let text = "use bones_engine_lib_ai::Setup;\n";
+    assert_eq!(
+        bridge_violations_in(
+            &["modules", "bridge_ai", "ai_module"].map(String::from),
+            text
+        ),
+        []
+    );
+    assert_eq!(bridge_violations_in(&[], text).len(), 1);
+    assert_eq!(
+        bridge_violations_in(&["modules", "tray", "icon"].map(String::from), text).len(),
+        1
+    );
+    assert_eq!(
+        bridge_violations_in(&["modules", "bridge_deployment"].map(String::from), text).len(),
+        1
+    );
+    for forbidden_impl in [
+        "impl Module for AiBridge {}\n",
+        "impl bus::Module for AiBridge {}\n",
+        "impl<T> crate::infra::bus::Handler for Wrapper<T> {}\n",
+    ] {
+        assert_eq!(
+            bridge_violations_in(
+                &["modules", "bridge_ai", "ai_module"].map(String::from),
+                forbidden_impl
+            )
+            .len(),
+            1,
+            "{forbidden_impl}"
+        );
+    }
+    assert_eq!(
+        bridge_violations_in(
+            &["modules", "bridge_ai", "ai_module"].map(String::from),
+            "impl BridgeModule for AiBridge {}\n"
+        ),
+        []
     );
 }

@@ -40,7 +40,7 @@ fn request_refuses_an_unknown_action() {
     assert_eq!(
         Request::decode(&[1, 0, 0, 0, 7]),
         Err(DecodeError::InvalidTag {
-            message: "install action",
+            message: "deployment action",
             tag: 7
         })
     );
@@ -116,7 +116,7 @@ fn result_refuses_an_unknown_outcome_and_trailing_bytes() {
     assert_eq!(
         Result::decode(&[1, 0, 0, 0, 7]),
         Err(DecodeError::InvalidTag {
-            message: "install result",
+            message: "deployment result",
             tag: 7
         })
     );
@@ -128,6 +128,6 @@ fn result_refuses_an_unknown_outcome_and_trailing_bytes() {
 
 #[test]
 fn topics_are_the_documented_names() {
-    assert_eq!(Request::TOPIC, "install/request");
-    assert_eq!(Result::TOPIC, "install/result");
+    assert_eq!(Request::TOPIC, "deployment/request");
+    assert_eq!(Result::TOPIC, "deployment/result");
 }

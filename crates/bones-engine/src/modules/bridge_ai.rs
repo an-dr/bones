@@ -1,4 +1,4 @@
-//! The `ai` native module: `bones-ai`'s operations on the bus (ADR-069).
+//! The `ai` bridge module: `bones-engine-lib-ai`'s operations on the bus (ADR-069, ADR-071).
 //!
 //! - It answers `ai/request` on `ai/result`.
 //! - What may be installed and which workspace is meant are the
@@ -9,6 +9,7 @@ mod worker;
 mod workspace;
 
 pub use ai_module::AiModule;
+pub use bones_engine_lib_ai::*;
 pub use workspace::Workspace;
 
 #[cfg(test)]

@@ -72,8 +72,8 @@ area-scripts = ["area", "lua"]
 # desktop, self-updating, or drivable from development tools -- not something an engine
 # is by default.
 instance = ["dep:libc", "dep:windows"]
-install = ["dep:bones-engine-lib-deployment"]
-install-download = ["install", "bones-engine-lib-deployment/download"]
+deployment = ["dep:bones-engine-lib-deployment"]
+deployment-download = ["deployment", "bones-engine-lib-deployment/download"]
 # Letting the user's AI agents work with the application (ADR-069).
 ai = ["dep:bones-engine-lib-ai"]
 # A tray icon with a menu, on SDL's tray API (ADR-052); needs a window.

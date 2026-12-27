@@ -1,6 +1,6 @@
 //! Product-owned application composition. Edit this to add native modules.
 
-use bones_engine::install::{InstallConfig, Installation, ReleaseSource};
+use bones_engine::deployment::{InstallConfig, Installation, ReleaseSource};
 use bones_engine::Kernel;
 
 pub fn run(config: InstallConfig) -> Result<(), String> {
@@ -31,7 +31,7 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
         .saves_dir(saves)
         .devtools_from_env("BONES_DEVTOOLS_PORT")
         .offscreen_from_env("BONES_OFFSCREEN")
-        .install(config)
+        .deployment(config)
         .run()
         .map_err(|error| error.to_string())
 }

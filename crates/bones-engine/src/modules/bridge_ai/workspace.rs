@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-/// The workspace the [`AiModule`](crate::modules::ai::AiModule) acts on and follows,
+/// The workspace the [`AiModule`](crate::modules::bridge_ai::AiModule) acts on and follows,
 /// held by the application's native code and shared with the module.
 #[derive(Debug, Clone, Default)]
 pub struct Workspace(Arc<Mutex<Option<PathBuf>>>);

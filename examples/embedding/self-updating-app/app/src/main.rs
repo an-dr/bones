@@ -12,9 +12,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bones_engine::bus::Envelope;
-use bones_engine::install::{Fetch, InstallConfig, Installation, ReleaseSource};
-use bones_engine::install::{Integration, Locations};
-use bones_engine::messages::install::{Action, Outcome, Request, Result as InstallResult};
+use bones_engine::deployment::{Fetch, InstallConfig, Installation, ReleaseSource};
+use bones_engine::deployment::{Integration, Locations};
+use bones_engine::messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_engine::Kernel;
 mod app_identity;
@@ -40,7 +40,7 @@ const ICON_PNG: &[u8] = &[
 
 /// Reads a `file://` URL, so the example needs no network and no server.
 ///
-/// A real host enables `install-download` and leaves `InstallConfig::fetch`
+/// A real host enables `deployment-download` and leaves `InstallConfig::fetch`
 /// unset to get the module's HTTPS download. The trait is one method wide so a test
 /// or a file share is just as easy.
 struct FileFetch;
@@ -133,9 +133,9 @@ fn run() {
     }
 }
 
-/// Asks the engine's `install` module to stage a newer release, exactly as
-/// a page or an extension would: publish `install/request`, then wait for
-/// the `install/result` carrying the same id.
+/// Asks the engine's `deployment` module to stage a newer release, exactly as
+/// a page or an extension would: publish `deployment/request`, then wait for
+/// the `deployment/result` carrying the same id.
 ///
 /// Staging rather than replacing is what makes this safe: the running app is
 /// never overwritten, and the launcher picks the newest version folder on the
@@ -143,7 +143,7 @@ fn run() {
 /// costs the update, not the installation.
 fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, String> {
     let engine = Kernel::new()
-        .install(
+        .deployment(
             InstallConfig::new(app_identity(), ReleaseSource::Url(manifest_url), VERSION)
                 .fetch(Arc::new(FileFetch)),
         )
@@ -155,7 +155,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
     let guest = bus.register("demo-guest", move |envelope: &Envelope| {
         sink.lock().unwrap().push(envelope.payload.clone());
     });
-    guest.subscribe(InstallResult::TOPIC);
+    guest.subscribe(DeploymentResult::TOPIC);
 
     bus.publish(Envelope {
         topic: Request::TOPIC.into(),
@@ -171,7 +171,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
     loop {
         bus.dispatch();
         if let Some(payload) = answers.lock().unwrap().first() {
-            let result = InstallResult::decode(payload).map_err(|error| error.to_string())?;
+            let result = DeploymentResult::decode(payload).map_err(|error| error.to_string())?;
             return match result.outcome {
                 Outcome::Staged { version } => Ok(Some(version.to_string())),
                 Outcome::UpToDate => Ok(None),
@@ -180,7 +180,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
             };
         }
         if Instant::now() > deadline {
-            return Err("the install module did not answer".into());
+            return Err("the deployment module did not answer".into());
         }
         std::thread::sleep(Duration::from_millis(10));
     }
@@ -191,7 +191,7 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
 fn install() -> Result<String, String> {
     let fresh = install_module().install()?;
     let (integration, locations) = registration()?;
-    bones_engine::install::register(&integration, &locations)?;
+    bones_engine::deployment::register(&integration, &locations)?;
     Ok(format!(
         "installed {VERSION} ({}) and registered {}",
         if fresh {
@@ -205,7 +205,7 @@ fn install() -> Result<String, String> {
 
 fn unregister() -> Result<String, String> {
     let (integration, locations) = registration()?;
-    bones_engine::install::unregister(&integration, &locations)?;
+    bones_engine::deployment::unregister(&integration, &locations)?;
     Ok(String::from(
         "unregistered; the installed files are untouched",
     ))

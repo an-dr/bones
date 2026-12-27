@@ -389,25 +389,25 @@ os/reply 0600656469746f7205000000010600636f706965640000 requester=editor;request
 
 os/reply 060076696577657205000000000000040062757379 requester=viewer;request_id=5;accepted=0;value=;error=busy
 
-install/request 0300000004 request_id=3;action=4
+deployment/request 0300000004 request_id=3;action=4
 
-install/result 030000000601 request_id=3;tag=6;registered=1
+deployment/result 030000000601 request_id=3;tag=6;registered=1
 
-install/request 0100000000 request_id=1;action=0
+deployment/request 0100000000 request_id=1;action=0
 
-install/request 0200000003 request_id=2;action=3
+deployment/request 0200000003 request_id=2;action=3
 
-install/result 0100000000312e322e30 request_id=1;tag=0;version=1.2.0
+deployment/result 0100000000312e322e30 request_id=1;tag=0;version=1.2.0
 
-install/result 0100000001 request_id=1;tag=1
+deployment/result 0100000001 request_id=1;tag=1
 
-install/result 0200000002312e322e30 request_id=2;tag=2;version=1.2.0
+deployment/result 0200000002312e322e30 request_id=2;tag=2;version=1.2.0
 
-install/result 030000000301 request_id=3;tag=3;fresh=true
+deployment/result 030000000301 request_id=3;tag=3;fresh=true
 
-install/result 0400000004010500312e312e30312e322e30 request_id=4;tag=4;has_previous=true;previous=1.1.0;current=1.2.0
+deployment/result 0400000004010500312e312e30312e322e30 request_id=4;tag=4;has_previous=true;previous=1.1.0;current=1.2.0
 
-install/result 05000000056f66666c696e65 request_id=5;tag=5;reason=offline
+deployment/result 05000000056f66666c696e65 request_id=5;tag=5;reason=offline
 
 web 0004006d61696e003c703e68693c2f703e tag=0;panel=main;source_kind=0;source=<p>hi</p>
 

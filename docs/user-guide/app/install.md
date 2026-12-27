@@ -2,7 +2,7 @@
 
 Ship an application outside a store: it installs itself for the current user, appears in the desktop's application list, checks for a newer release, downloads it safely, and can roll back when a release is broken.
 
-**Kernel feature:** `install` (plus `install-download` for built-in HTTPS) · **Builder:** `.install(config)` · **Example:** [self-updating-app](../../../examples/embedding/self-updating-app/README.md)
+**Kernel feature:** `deployment` (plus `deployment-download` for built-in HTTPS) · **Builder:** `.deployment(config)` · **Example:** [self-updating-app](../../../examples/embedding/self-updating-app/README.md)
 
 ## The idea
 
@@ -38,7 +38,7 @@ The application fixes who it is and where its releases come from when it builds 
 <!-- generated: snippet examples/guide/app/src/install.rs#compose -->
 
 ```rust
-use bones_engine::install::{AppIdentity, InstallConfig, ReleaseSource};
+use bones_engine::deployment::{AppIdentity, InstallConfig, ReleaseSource};
 
 const IDENTITY: AppIdentity = AppIdentity {
     install_dir_name: ".myapp",           // under the user's home
@@ -53,7 +53,7 @@ let source = ReleaseSource::GitHub {
     app: "myapp".into(),
 };
 Kernel::new()
-    .install(InstallConfig::new(
+    .deployment(InstallConfig::new(
         IDENTITY,
         source,
         env!("CARGO_PKG_VERSION"),
@@ -71,23 +71,23 @@ Keep the launcher in a package of its own and build it with its own `cargo` comm
 
 ### Check for and stage an update
 
-Publish `install/request` with an action and your own id; the answer comes back on `install/result` with the same id, once the work off the frame thread finishes:
+Publish `deployment/request` with an action and your own id; the answer comes back on `deployment/result` with the same id, once the work off the frame thread finishes:
 
 <!-- generated: snippet examples/guide/guest/src/install.rs#request -->
 
 ```rust
-use bones_engine_messages::install::{Action, Request};
+use bones_engine_messages::deployment::{Action, Request};
 
 bus::publish(&Request {
     request_id: 1,
     action: Action::Check,
 });
-// install/result, id 1: Outcome::Available { version } → ask the player, then
+// deployment/result, id 1: Outcome::Available { version } → ask the player, then
 bus::publish(&Request {
     request_id: 2,
     action: Action::Stage,
 });
-// install/result, id 2: Outcome::Staged { version } → "restart to update"
+// deployment/result, id 2: Outcome::Staged { version } → "restart to update"
 ```
 
 <!-- /generated -->
@@ -127,18 +127,18 @@ Start the previous version with `myapp --previous`, and let its application remo
 
 `LastApplied` tells the first run after an update, to show what changed.
 
-<!-- generated: topics install/ -->
+<!-- generated: topics deployment/ -->
 
-| Topic             | Fields                                                                                                | What it does                                                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `install/request` | `request_id`, `action`                                                                                | Asks the install module to act on the application it runs in; answered on `install/result` with the same id. |
-| `install/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the install module: how one request ended, with its id.                                         |
+| Topic                | Fields                                                                                                | What it does                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `deployment/request` | `request_id`, `action`                                                                                | Asks the deployment bridge module to act on the application it runs in; answered on `deployment/result` with the same id. |
+| `deployment/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the deployment bridge module: how one request ended, with its id.                                            |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 <!-- /generated -->
 
-Startup code that runs before the kernel uses the same operations as methods of `install::Installation`, made from the same `InstallConfig`: `check`, `stage`, `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
+Startup code that runs before the kernel uses the same operations as methods of `deployment::Installation`, made from the same `InstallConfig`: `check`, `stage`, `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
 
 ## Limits
 

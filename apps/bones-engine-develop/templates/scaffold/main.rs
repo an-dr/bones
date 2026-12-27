@@ -2,7 +2,7 @@
 
 mod app;
 
-use bones_engine::install::{AppIdentity, InstallConfig, Installation, ReleaseSource};
+use bones_engine::deployment::{AppIdentity, InstallConfig, Installation, ReleaseSource};
 
 fn identity() -> AppIdentity {
     AppIdentity {

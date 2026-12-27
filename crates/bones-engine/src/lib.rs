@@ -145,8 +145,9 @@ pub mod lua {
 /// The message bus, and the traits a native module implements to join it.
 pub mod bus {
     pub use crate::infra::bus::{
-        BudgetLimits, Bus, DropCounters, Endpoint, EndpointBudget, Envelope, Handler, Module,
-        ModuleContext, ModuleRegistration, Registry, Respond, SendError, ServiceRegistry,
+        Bridge, BridgeContext, BridgeModule, BridgePersistence, BridgePublisher, BudgetLimits, Bus,
+        DropCounters, Endpoint, EndpointBudget, Envelope, Handler, Module, ModuleContext,
+        ModuleRegistration, Registry, Respond, SendError, ServiceRegistry,
     };
 
     /// The raw platform event a module's `filter_event` hook is offered, and
@@ -289,12 +290,11 @@ pub mod window_manager {
 }
 
 /// Letting the user's AI agents work with the application, by installing the
-/// instructions it ships (ADR-069): compose [`AiModule`](ai::AiModule) with
-/// `.module(...)`, and ask over `ai/request`.
+/// instructions it ships (ADR-069, ADR-071): compose [`AiModule`](ai::AiModule)
+/// with `.module(...)`, and ask over `ai/request`.
 #[cfg(feature = "ai")]
 pub mod ai {
-    pub use crate::modules::ai::{AiModule, Workspace};
-    pub use bones_engine_lib_ai::*;
+    pub use crate::modules::bridge_ai::*;
 }
 
 /// The application's tray icon (ADR-052): compose
@@ -305,12 +305,12 @@ pub mod tray {
     pub use crate::modules::tray::Tray;
 }
 
-/// Application installation (ADR-068): `bones-engine-lib-deployment`, whose
-/// `Installation` a startup step uses without a kernel, and the module that
-/// serves it over `install/*`.
-#[cfg(feature = "install")]
-pub mod install {
-    pub use crate::modules::install::*;
+/// Application deployment (ADR-068, ADR-071): `bones-engine-lib-deployment`,
+/// whose `Installation` a startup step uses without a kernel, and the bridge
+/// module that serves it over `deployment/*`.
+#[cfg(feature = "deployment")]
+pub mod deployment {
+    pub use crate::modules::bridge_deployment::*;
 }
 
 /// What a guest may do, asked of the user: the capabilities a guest manifest

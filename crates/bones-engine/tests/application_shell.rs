@@ -126,14 +126,14 @@ fn devtools_redacting_keeps_a_matching_payload_out_of_the_env_built_channel() {
     assert!(!response.contains("hunter2"), "{response}");
 }
 
-#[cfg(feature = "install")]
+#[cfg(feature = "deployment")]
 #[test]
-fn install_registers_its_endpoint() {
-    use bones_engine::install::{AppIdentity, InstallConfig, Integration, ReleaseSource};
+fn deployment_registers_its_endpoint() {
+    use bones_engine::deployment::{AppIdentity, InstallConfig, Integration, ReleaseSource};
     use bones_engine::Kernel;
 
     let engine = Kernel::new()
-        .install(
+        .deployment(
             InstallConfig::new(
                 AppIdentity {
                     install_dir_name: ".test-install",
@@ -157,7 +157,7 @@ fn install_registers_its_endpoint() {
         .build()
         .unwrap();
 
-    assert!(engine.registry.contains("install"));
+    assert!(engine.registry.contains("deployment"));
     assert!(!engine.registry.contains("desktop"));
     assert!(!engine.registry.contains("upgrader"));
 }

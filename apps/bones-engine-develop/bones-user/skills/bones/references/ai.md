@@ -18,7 +18,7 @@ What the instructions say is up to you:
 | dashboard      | generate a widget in the application's own format, and check that it loads             |
 | Git client     | review a change the way the client expects, and leave the comments where it reads them |
 
-**Kernel feature:** `ai` · **Builder:** `.module(AiModule::new(setup))` · **Command:** `bones-ai`
+**Kernel feature:** `ai` · **Builder:** `.module(AiModule::new(setup))` · **Libraries:** `bones-engine-lib-ai` (Rust), `@bones-engine/lib-ai` (TypeScript/WASM)
 
 ## The idea
 
@@ -169,15 +169,29 @@ remove_section(&root.join("AGENTS.md"), "my-app-review")?;
 
 ### Use it without the kernel
 
-The `bones-ai` command does the same for an editor extension, a script, or an installer, and prints the same JSON:
+A Rust program without the kernel depends on `bones-engine-lib-ai` directly and uses `Setup::new()` (backed by `NativeHost`) or `Setup::with_host(...)` for custom hosts.
 
-```sh
-cargo install --git https://github.com/an-dr/bones bones-engine-lib-ai
-bones-ai install --plugin plugins/my-app --target workspace --workspace .
-bones-ai --help
+A TypeScript or Node.js program — such as a VS Code extension — uses the WebAssembly package `@bones-engine/lib-ai`, which ships zero runtime dependencies and TypeScript types generated directly from the WIT contract ([ADR-071](../../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)). Until it is published to npm, build it from `crates/bones-engine-lib-ai/npm/` with `npm ci && npm run build` (requires Rust's `wasm32-wasip2` target and Node.js 22+):
+
+```ts
+import { createLibAi } from "@bones-engine/lib-ai";
+
+const ai = await createLibAi();
+const result = ai.perform(
+  { plugins: ["/path/to/plugins/my-app"], workspace: process.cwd() },
+  {
+    tag: "install",
+    val: {
+      plugins: ["my-app"],
+      targets: [{ tag: "workspace" }],
+      method: "copy",
+      overwriteEdited: false,
+    },
+  },
+);
 ```
 
-It exits with 0, with 1 when something failed, and with 2 on wrong usage. A Rust program can use the `bones-engine-lib-ai` crate directly.
+Pass `{ allowLinks: false }` to `createLibAi()` on hosts that should not create folder links; `method: "link"` then reports unsupported while `method: "copy"` works everywhere.
 
 ## Reference
 
@@ -238,5 +252,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- [bones-ai](../../../crates/bones-engine-lib-ai/README.md) — where each tool keeps its files, and how ownership is decided.
-- [ADR-069](../../developer-guide/adr/ADR-069-ai-setup-is-an-optional-library.md) — why it is built this way.
+- [bones-engine-lib-ai](../../../crates/bones-engine-lib-ai/README.md) — where each tool keeps its files, how ownership is decided, and the `Host` interface.
+- [ADR-069](../../developer-guide/adr/ADR-069-ai-setup-is-an-optional-library.md) and [ADR-071](../../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md) — why it is built as a portable library behind a bridge module.

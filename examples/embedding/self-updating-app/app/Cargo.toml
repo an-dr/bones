@@ -6,6 +6,6 @@ publish = false
 build = "build.rs"
 
 [dependencies]
-# Headless: the update runs through the engine's `install` module, as it
+# Headless: the update runs through the engine's `deployment` module, as it
 # would for a page or extension, but this example opens no window.
-bones-engine = { path = "../../../../crates/bones-engine", default-features = false, features = ["install"] }
+bones-engine = { path = "../../../../crates/bones-engine", default-features = false, features = ["deployment"] }

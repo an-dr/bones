@@ -15,7 +15,7 @@ bones-engine = { path = "../../../crates/bones-engine", features = [
     "tray",
     "window-manager",
     "instance",
-    "install",
+    "deployment",
     "lua",
     "wasm",
     "game",

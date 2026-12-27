@@ -1,6 +1,6 @@
 # Move from bones 6 to bones 7
 
-Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Messages, extension files, and saved data keep working, and an extension built for bones 6 loads in bones 7 without a rebuild.
+Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Extension files and saved data keep working, and most core messages are unchanged; the one wire break is `install/*` moving to `deployment/*` in ABI `4.0.0-pre.1`, so extensions that exchange update messages rebuild against the new ABI.
 
 `bones-develop` 1.0 works with bones 7 only, and `bones-develop upgrade` cannot cross this step. Do it by hand once; `upgrade` works again afterwards. A project without an `app/` folder is older still: follow [Migrate to application executables](migrate-to-app-executables.md) instead.
 
@@ -27,7 +27,7 @@ Run this outside your project. The result has the dependency lines, with matchin
 | any other, such as `bones-module-*` | `bones-engine` with the module's feature                                                 |
 
 - **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
-- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v3.1…`). Copy both from the reference project.
+- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v4.0…`). Copy both from the reference project.
 - **A submodule** keeps working: check out the engine tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. Bones has no submodules of its own any more.
 
 ## 3. Give the launcher its own package
@@ -43,18 +43,22 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 ## 4. Rename in the source
 
-| In bones 6                                              | In bones 7                                                     |
-| ------------------------------------------------------- | -------------------------------------------------------------- |
-| `bones_kernel::`                                        | `bones_engine::`                                               |
-| `bones_messages::`                                      | `bones_engine_messages::`                                      |
-| `bones_test::App`, `bones_test::build`                  | `bones_engine::test::App`, `bones_engine::test::build`         |
-| `bones_test::messages::`                                | `bones_engine::messages::`                                     |
-| `bones_build::`                                         | `bones_engine::build::`                                        |
-| `bones_execs::launcher::`                               | `bones_engine_lib_deployment::launcher::`                      |
-| `bones_ai::`                                            | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine |
-| `InstallModule::new(config).install()`, `.rollback()` … | `Installation::new(config).install()`, `.rollback()` …         |
+| In bones 6                                                    | In bones 7                                                              |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `bones_kernel::`                                              | `bones_engine::`                                                        |
+| `bones_messages::`                                            | `bones_engine_messages::`                                               |
+| `bones_test::App`, `bones_test::build`                        | `bones_engine::test::App`, `bones_engine::test::build`                  |
+| `bones_test::messages::`                                      | `bones_engine::messages::`                                              |
+| `bones_build::`                                               | `bones_engine::build::`                                                 |
+| `bones_execs::launcher::`                                     | `bones_engine_lib_deployment::launcher::`                               |
+| `bones_ai::`                                                  | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine          |
+| `bones-ai` CLI executable                                     | removed; use `bones-engine-lib-ai` in Rust or `@bones-engine/lib-ai`    |
+| `InstallModule` / `InstallModule::new(config).install()`      | `DeploymentModule` for the bus; `Installation::new(config).install()` … |
+| `bones_engine_messages::install::` / `Inbound::InstallResult` | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`     |
+| `install/request`, `install/result`, endpoint `"install"`     | `deployment/request`, `deployment/result`, endpoint `"deployment"`      |
+| `Permissions::deny(["install/*"])`                            | `Permissions::deny(["deployment/*"])`                                   |
 
-`Installation`, in `bones_engine::install`, does the work that needs no running kernel. `.install(config)` on the builder is unchanged.
+`Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
 A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 

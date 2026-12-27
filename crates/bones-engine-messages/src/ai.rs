@@ -1,8 +1,8 @@
 //! `ai/*`: setting up the user's AI coding tools with the application's
 //! plugins (ADR-069).
 //!
-//! - The payloads carry JSON documents, the same ones the `bones-ai` command
-//!   reads and prints; the user guide's AI setup page describes them.
+//! - The payloads carry JSON documents, the same ones `bones-engine-lib-ai`
+//!   accepts and returns; the user guide's AI setup page describes them.
 //! - A request chooses among the plugins and the workspace the application
 //!   fixed. It cannot name a path, a command, or a server: an installed skill
 //!   instructs an agent, so choosing its source is as powerful as running a

@@ -47,7 +47,7 @@ impl Action {
             5 => Ok(Action::Unregister),
             6 => Ok(Action::RegistrationStatus),
             tag => Err(DecodeError::InvalidTag {
-                message: "install action",
+                message: "deployment action",
                 tag,
             }),
         }

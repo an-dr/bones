@@ -1057,8 +1057,8 @@ export interface OsReply {
   error: string;
 }
 
-/** `install/request` */
-export interface InstallRequest {
+/** `deployment/request` */
+export interface DeploymentRequest {
   request_id: number;
   action: number;
 }
@@ -1241,7 +1241,7 @@ export interface Messages {
   "os/request": OsRequest;
   "os/result": OsResult;
   "os/reply": OsReply;
-  "install/request": InstallRequest;
+  "deployment/request": DeploymentRequest;
   "ai/request": AiRequest;
   "ai/result": AiResult;
   "persistence/save": PersistenceSave;
@@ -1407,7 +1407,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "os/request": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "os/reply": [["requester", "str"], ["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
-  "install/request": [["request_id", "u32"], ["action", "u8"]],
+  "deployment/request": [["request_id", "u32"], ["action", "u8"]],
   "ai/request": [["request_id", "u32"], ["request", "str-rest"]],
   "ai/result": [["requester", "str"], ["request_id", "u32"], ["result", "str-rest"]],
   "persistence/save": [["bytes", "rest"]],

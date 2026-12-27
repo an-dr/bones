@@ -353,7 +353,7 @@ use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
-    .extension_permissions("plugin", Permissions::deny(["os/*", "install/*"]));
+    .extension_permissions("plugin", Permissions::deny(["os/*", "deployment/*"]));
 ```
 
 <!-- /generated -->
@@ -464,7 +464,7 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 Enable `guest` to get the guest bindings of the [WIT package](wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
 ```toml
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
+bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v4.0.0-pre.1", features = ["guest"] }
 ```
 
 ```rust
@@ -495,7 +495,7 @@ The raw host imports are in `guest::bindings::bones::extension::host_api`; guest
 - `window_manager` — the desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, and the `Snapshot` a direct send to the `window-manager` endpoint answers with.
 - `ai` — `Request` on `ai/request` installs or inspects the instructions an application ships for its users' AI agents, and `Result` on `ai/result` answers it. The payloads are JSON documents.
 - `tray` — `Menu` on `tray/menu` sets the tray icon's tooltip and entries; `Selected` on `tray/selected` names the entry the user picked.
-- `install` — `Request` and `Result` on `install/*`: register the composition-fixed application, check and stage releases, install, or ask which version ran before this one.
+- `deployment` — `Request` and `Result` on `deployment/*`: register the composition-fixed application, check and stage releases, install, or ask which version ran before this one.
 - `web` — direct commands to the `web` endpoint for panel lifecycle, navigation, and extension-to-page JSON; `web/*` lifecycle and page-message events back to guests.
 - `input` — `KeyDown` and `KeyUp` keyboard events.
 - `gfx` — `Clear`, `LoadSprite`, `DrawSprite`, `DrawRect`, `DrawLine`, `DrawCircle`, `DrawTriangle`, and `DrawText`, plus the wildcard-friendly `Command` dispatcher used by the renderer.
