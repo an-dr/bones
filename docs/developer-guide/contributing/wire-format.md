@@ -31,7 +31,7 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 
 ```json
 {
-  "topics": ["install/result"],
+  "topics": ["deployment/result"],
   "payload": {
     "fields": [{ "name": "request_id", "type": "u32", "meaning": "the request this answers" }],
     "union": {

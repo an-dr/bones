@@ -47,7 +47,7 @@ Which source an application reads — that convention, or a URL a user configure
 
 ## Updating from inside a running application
 
-Trusted startup code calls the library's `Installation` directly. The engine's optional install module serves the same `Installation` to bus requests, off the frame thread ([ADR-068](../adr/ADR-068-deployment-is-a-library.md)). The optional HTTPS download is separate from the `os` module's fetch, because a release archive is far larger than anything a guest should fetch for itself.
+Trusted startup code calls the library's `Installation` directly. The engine's optional deployment bridge module serves the same `Installation` to bus requests, off the frame thread ([ADR-068](../adr/ADR-068-deployment-is-a-library.md), [ADR-071](../adr/ADR-071-portable-libraries-and-bridge-modules.md)). The optional HTTPS download is separate from the `os` module's fetch, because a release archive is far larger than anything a guest should fetch for itself.
 
 The module also remembers the version that ran last, so an application can tell its user it was just updated. A first run is never reported as an update, and nothing is recorded for a build running outside an install.
 
@@ -65,4 +65,4 @@ Windows treats any executable whose filename contains `update`, `install`, `setu
 
 Upgrading moves the **engine line** — an application ships a build of the engine and its modules ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). It has nothing to say about the ABI line, and this is the case worth being careful about: extensions are not part of a version folder unless the application puts them there. An upgrade that moves the ABI leaves previously installed extensions built against the old contract, and those are refused at load rather than silently mismatched. An application that ships third-party extensions owns that compatibility question; the mechanism does not answer it.
 
-Interfaces are described in the READMEs of the [library](../../../crates/bones-engine-lib-deployment/README.md) and the [install module](../../../crates/bones-engine/src/modules/install/README.md).
+Interfaces are described in the README of the [library](../../../crates/bones-engine-lib-deployment/README.md) and the user guide on [installing and updating](../../user-guide/app/install.md).

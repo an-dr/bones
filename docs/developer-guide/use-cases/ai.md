@@ -22,7 +22,7 @@ An application built on bones can teach its users' AI agents to work with it ([A
 
 - **Actor**: application developer.
 - **Goal**: the same setup from an editor extension or a script.
-- **Flow**: run the `bones-ai` command and read the JSON it prints.
+- **Flow**: link `bones-engine-lib-ai` in Rust or call `@bones-engine/lib-ai` (the WebAssembly build) from Node or TypeScript.
 - **Success**: the results are those the application gets on the bus.
 
 ### UC-AI-04: Add guidance to a folder's agent instructions

@@ -1,6 +1,6 @@
 # bones-engine-lib-ai
 
-Lets a user's AI agents work with a product: installs the skills and MCP servers it ships in their AI tools ([ADR-069](../../docs/developer-guide/adr/ADR-069-ai-setup-is-an-optional-library.md)). A plain library and the `bones-ai` command: no kernel, bus, or window. The [user guide page](../../docs/user-guide/ai/setup.md) describes the operations and their JSON.
+Lets a user's AI agents work with a product: installs the skills and MCP servers it ships in their AI tools ([ADR-069](../../docs/developer-guide/adr/ADR-069-ai-setup-is-an-optional-library.md), [ADR-071](../../docs/developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)). A portable Rust library with no kernel, bus, or window: all OS access goes through `Host` (`NativeHost` by default on native targets), so the same logic links natively and compiles to `wasm32-wasip2` for the [`@bones-engine/lib-ai`](npm/README.md) TypeScript package. The [user guide page](../../docs/user-guide/ai/setup.md) describes the operations and their JSON.
 
 | Tool               | Id            | Skills folder in the user's home |
 | ------------------ | ------------- | -------------------------------- |
@@ -20,7 +20,7 @@ Lets a user's AI agents work with a product: installs the skills and MCP servers
 | `register_servers` and its two companions          | MCP servers in one tool's configuration                                                                                |
 | `install_in_workspace`, `uninstall_from_workspace` | skills in one folder, listed in its `AGENTS.md`                                                                        |
 | `set_section`, `remove_section`, `read_sections`   | permanent and temporary sections in `AGENTS.md` or `CLAUDE.md`                                                         |
-| `Setup::perform`, `Setup::perform_json`            | any of the above but section edits, as one request with a JSON form; the command and the kernel's `ai` module share it |
+| `Setup::perform`, `Setup::perform_json`            | any of the above but section edits, as one request with a JSON form; the engine's `ai` bridge module and `@bones-engine/lib-ai` share it |
 | `check_tools`, `check_workspace`                   | what keeps a tool from loading what was set up                                                                         |
 
 ## MCP servers
@@ -58,4 +58,4 @@ Without it, the update has the same effect, but reports the old name as withdraw
 - A tool's folder is the default one; a tool configured to keep its files elsewhere is not found.
 - A skill containing a link is refused, since following it could copy files that are no part of the skill.
 
-Run `cargo test -p bones-engine-lib-ai` from the repository root.
+Run `cargo test -p bones-engine-lib-ai` from the repository root. For the WASM/TypeScript package, run `npm ci && npm run build && npm test && npm run typecheck` in `crates/bones-engine-lib-ai/npm/`.
