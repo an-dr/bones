@@ -1,6 +1,6 @@
 # Inspector
 
-A window into a running game. Point at an entity and see what it carries, what drives it, and what just happened to it: its components, its gameplay mode and health, each behaviour's own state, and its recent events. For finding out *why* an enemy does what it does by looking instead of logging.
+This page shows how to look inside a running game. Point at an entity and see its components, its gameplay mode and health, the state of each behaviour, and what recently happened to it. That answers why an enemy does what it does without adding log lines.
 
 **Kernel feature:** `game-inspector` · **Builder:** `GameEngine::new().inspector(Inspector::new())`, usually in development builds only
 

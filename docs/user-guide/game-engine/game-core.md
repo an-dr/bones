@@ -1,6 +1,6 @@
 # Game core
 
-The simulation under every game: entities with positions, sprites, colliders, and named components; physics; tilemaps; and the camera. It owns *where things are and how they collide*; what they mean is up to your game.
+This page covers the simulation under every game: entities with positions, sprites, colliders, and named components, together with physics, tile maps, and the camera. It owns where things are and how they collide. What they mean is up to your game.
 
 **Kernel feature:** `game-core` · **Builder:** `GameEngine::new()` · **Example:** [game-core-demo](../../../examples/extensions/game-core-demo/README.md)
 
@@ -12,9 +12,9 @@ You change the world by publishing **entity operations** on one topic, `game-cor
 
 ```mermaid
 flowchart LR
-    you["your game, area, gameplay"] -- "game-core/entity-op" --> core["game-core"]
-    core -- "entity-transform, collision" --> you
-    core -- "gfx/* draw commands" --> renderer["renderer"]
+    you["your game, area, gameplay"] -->|operations| core["game-core"]
+    core -->|positions, collisions| you
+    core -->|draws| renderer["renderer"]
 ```
 
 Three things make this easy to drive:
@@ -28,6 +28,8 @@ Most games never send entity operations themselves: the [area](area.md) module s
 ## Try it
 
 The game-core demo spawns a controllable sprite, pushable boxes, and walls from a tilemap, and moves the sprite from the keyboard:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example game-core-demo
@@ -180,7 +182,6 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 <!-- /generated -->
 
-
 ### Physics worlds
 
 A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RETRO`, which resolves overlaps by moving positions the way older games did, or `BOTH`. Entities in different worlds never collide. Triangles are exact in rapier2d and a bounding box in retro.
@@ -193,6 +194,6 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 
 ## Go deeper
 
-- [Design: game core](../../developer-guide/design/game-core.md) — what it guarantees, multi-world physics, pausing.
+- [Game engine design](../../developer-guide/design/game-engine.md) — what it guarantees, multi-world physics, pausing.
 - Decisions: [ADR-019](../../developer-guide/architecture/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md) (a native simulation), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (named components), [ADR-083](../../developer-guide/architecture/adr/ADR-083-physics-is-internal-to-game-core-with-several-worlds-per-entity.md) (several physics worlds).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/core/README.md) — working on game-core.

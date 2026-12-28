@@ -183,9 +183,17 @@ The state stack after a change.
 | `paused` | `u8` | what the stack pauses, as bits |
 | `stack` | `str-rest` | the names bottom to top, one per line |
 
-### `effects/pause`, `audio/pause`
+### `effects/pause`
 
-Freezes effects and particles, or holds sound effects and voices; music plays on.
+Freezes or resumes every effect and particle where it is.
+
+| Field | Type |
+| --- | --- |
+| `paused` | `bool` |
+
+### `audio/pause`
+
+Holds or resumes sound effects and voices; music plays on.
 
 | Field | Type |
 | --- | --- |

@@ -153,8 +153,13 @@
           ] }
         },
         {
-          "topics": ["effects/pause", "audio/pause"],
-          "description": "Freezes effects and particles, or holds sound effects and voices; music plays on.",
+          "topics": ["effects/pause"],
+          "description": "Freezes or resumes every effect and particle where it is.",
+          "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
+        },
+        {
+          "topics": ["audio/pause"],
+          "description": "Holds or resumes sound effects and voices; music plays on.",
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
