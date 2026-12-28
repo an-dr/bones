@@ -6,8 +6,8 @@
 //! `cargo run -p bones-engine --example quests --features game-ui,devtools`
 
 use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
+use bones_engine::game_engine::ui::{Canvas, Rect, Widget};
 use bones_engine::game_engine::GameEngine;
-use bones_engine::game_ui::{Canvas, Rect, Widget};
 use bones_engine::messages::game_ui::{Action, Hide, Language, Set, Show, Strings, Value};
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_engine::Kernel;

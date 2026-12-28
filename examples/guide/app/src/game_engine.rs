@@ -1,10 +1,10 @@
 //! Snippets of Docs: The game engine
 
-use bones_engine::area::Areas;
+use bones_engine::game_engine::area::Areas;
+use bones_engine::game_engine::input::InputActions;
+use bones_engine::game_engine::inspector::Inspector;
+use bones_engine::game_engine::states::States;
 use bones_engine::game_engine::GameEngine;
-use bones_engine::input_actions::InputActions;
-use bones_engine::inspector::Inspector;
-use bones_engine::states::States;
 use bones_engine::Kernel;
 
 use crate::BINDINGS;

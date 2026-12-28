@@ -3,7 +3,7 @@
 use bones_engine::game_engine::GameEngine;
 
 // guide: gauge
-use bones_engine::game_ui::{Canvas, Rect, Widget};
+use bones_engine::game_engine::ui::{Canvas, Rect, Widget};
 
 struct Gauge;
 
@@ -39,7 +39,7 @@ mod tests {
     }"#;
 
     // guide: test
-    use bones_engine::game_ui::Ui;
+    use bones_engine::game_engine::ui::Ui;
 
     #[test]
     fn the_pause_menu_focuses_resume() {

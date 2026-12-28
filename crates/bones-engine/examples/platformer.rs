@@ -5,9 +5,9 @@
 //! `cargo run -p bones-engine --example platformer --features area,game-input,devtools`
 //! and add `-- duo` for two players on two gamepads.
 
-use bones_engine::area::Areas;
+use bones_engine::game_engine::area::Areas;
+use bones_engine::game_engine::input::InputActions;
 use bones_engine::game_engine::GameEngine;
-use bones_engine::input_actions::InputActions;
 use bones_engine::Kernel;
 
 const BINDINGS: &str = r#"{

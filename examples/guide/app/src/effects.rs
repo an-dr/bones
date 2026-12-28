@@ -3,7 +3,7 @@
 use bones_engine::game_engine::GameEngine;
 
 // guide: flash
-use bones_engine::effects::{DrawList, Effect};
+use bones_engine::game_engine::effects::{DrawList, Effect};
 use bones_engine::messages::gfx::DrawRect;
 
 #[derive(Default)]

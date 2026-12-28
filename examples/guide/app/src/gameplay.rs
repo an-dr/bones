@@ -4,7 +4,7 @@
 use bones_engine::game_engine::GameEngine;
 
 // guide: dash
-use bones_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
+use bones_engine::game_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
 pub struct Dash {

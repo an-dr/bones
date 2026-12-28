@@ -136,7 +136,7 @@ A behaviour is a Rust type that implements `Behaviour`. This one, from a real ga
 <!-- generated: snippet examples/guide/app/src/gameplay.rs#dash -->
 
 ```rust
-use bones_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
+use bones_engine::game_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 
 #[derive(Default)]
 pub struct Dash {
