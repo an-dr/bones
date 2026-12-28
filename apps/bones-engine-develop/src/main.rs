@@ -51,8 +51,10 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest = args.get(1..).unwrap_or_default();
     let command = args.first().map(String::as_str);
-    // `--help` anywhere is a request for help, never a name or a value.
-    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
+    // `--help` is a request for help, never a name or a value, unless `--`
+    // says that plain values follow.
+    let mut options = args.iter().take_while(|arg| *arg != "--");
+    if options.any(|arg| arg == "--help" || arg == "-h") {
         let own = match command {
             Some("app") => app::help_for(rest),
             command => command.and_then(help::of),

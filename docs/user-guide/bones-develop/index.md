@@ -77,6 +77,14 @@ bones-develop app messages game-core/
 bones-develop app resume
 ```
 
+In an application with widgets, `click` and `type` fill in a form:
+
+```sh
+bones-develop app click 120 80
+bones-develop app type "Buy milk"
+bones-develop app press Return
+```
+
 Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside the project they find the port that `run` used; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`, or once `bones-develop app default 9000`. On a machine without a display, start it with `bones-develop run --offscreen`.
 
 ### Build and install it

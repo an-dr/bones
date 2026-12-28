@@ -8,7 +8,7 @@ This product owns an application executable and launcher built on bones. Its opt
 - `bones-develop run` builds the application and starts it with devtools. It watches nothing: run it again after a change in `app/`. After a change in a guest, `bones-develop build --extension` replaces it in the running application.
 - `bones-develop build` packages the app, launcher, and optional extension in `dist/`.
 - `cargo test` runs the project's tests. With a guest, `checks/` uses `bones_engine::test`; `App::request(payload)` makes a direct send to the guest and returns its reply.
-- While the application runs, `bones-develop app pause`, `step <n>`, `press <key> --frames <n>`, `messages`, `logs`, and `screenshot --out <file>.png` each do one thing to it; they build and start nothing. `bones-develop run --offscreen` runs it without a window. With a guest, `bones-engine`'s `test-render` feature gives `App::rendered` and `screenshot()`, which do the same inside a check, and `pixel(x, y)` reads the result.
+- While the application runs, `bones-develop app pause`, `step <n>`, `press <key> --frames <n>`, `type <text>`, `click <x> <y>`, `messages`, `logs`, and `screenshot --out <file>.png` each do one thing to it; they build and start nothing. `bones-develop run --offscreen` runs it without a window. With a guest, `bones-engine`'s `test-render` feature gives `App::rendered` and `screenshot()`, which do the same inside a check, and `pixel(x, y)` reads the result.
 - `bones-develop doctor` names anything missing on the machine and how to fix it.
 - The `bones` MCP server (`bones-develop mcp`, registered by `.mcp.json`) lets you launch the engine, send input, step frames, and read messages, logs, the frame as text, and a screenshot.
 

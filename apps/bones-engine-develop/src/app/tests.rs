@@ -23,6 +23,14 @@ fn plain_values_and_options_become_the_arguments_of_the_tool() {
 }
 
 #[test]
+fn after_two_dashes_everything_is_a_plain_value() {
+    let typed = line("type", &["--", "--frames"]).unwrap();
+    assert_eq!(typed, json!({ "text": "--frames" }));
+    let typed = line("type", &["--", "--"]).unwrap();
+    assert_eq!(typed, json!({ "text": "--" }));
+}
+
+#[test]
 fn a_number_before_the_command_is_the_port() {
     let args = |list: &[&str]| -> Vec<String> { list.iter().map(|arg| arg.to_string()).collect() };
     let typed = args(&["9000", "step", "5"]);
@@ -129,23 +137,23 @@ fn press_holds_the_key_for_its_frames_and_releases_it() {
     let (port, seen) = channel(&["200 OK", "200 OK", "200 OK"]);
     on(port, "press", &["Left", "--frames", "5"]).unwrap();
     let seen = seen.join().unwrap();
-    assert!(seen[0].contains("topic=input/key-down&sender=platform"));
+    assert!(seen[0].starts_with("POST /input "));
     assert!(seen[1].starts_with("POST /step?frames=5 "));
-    assert!(seen[2].contains("topic=input/key-up&sender=platform"));
+    assert!(seen[2].starts_with("POST /input "));
 }
 
 #[test]
 fn press_waits_when_the_application_is_not_paused() {
     let (port, seen) = channel(&["200 OK", "409 Conflict", "200 OK"]);
     on(port, "press", &["Left"]).unwrap();
-    assert!(seen.join().unwrap()[2].contains("input/key-up"));
+    assert!(seen.join().unwrap()[2].starts_with("POST /input "));
 }
 
 #[test]
 fn press_releases_the_key_also_when_the_step_fails() {
     let (port, seen) = channel(&["200 OK", "504 Gateway Timeout", "200 OK"]);
     assert!(on(port, "press", &["Left"]).unwrap_err().contains("504"));
-    assert!(seen.join().unwrap()[2].contains("input/key-up"));
+    assert!(seen.join().unwrap()[2].starts_with("POST /input "));
 }
 
 #[test]
@@ -153,6 +161,16 @@ fn step_on_a_running_application_says_to_pause_it() {
     let (port, _seen) = channel(&["409 Conflict"]);
     let error = on(port, "step", &[]).unwrap_err();
     assert!(error.contains("bones-develop app pause"), "{error}");
+}
+
+#[test]
+fn a_click_presses_and_releases_the_button() {
+    let (port, seen) = channel(&["200 OK", "200 OK"]);
+    on(port, "click", &["120", "80.5", "--button", "right"]).unwrap();
+    assert_eq!(seen.join().unwrap().len(), 2);
+    assert!(line("click", &["left", "3"])
+        .unwrap_err()
+        .contains("x is a position"));
 }
 
 #[test]

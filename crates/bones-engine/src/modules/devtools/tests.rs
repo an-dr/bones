@@ -30,6 +30,8 @@ pub(crate) fn state() -> State {
         extensions: Arc::new(Mutex::new(Default::default())),
         logs: None,
         frame_control: None,
+        #[cfg(feature = "presentation")]
+        window_input: None,
         frames: Default::default(),
         captures: Default::default(),
         next_capture: Default::default(),

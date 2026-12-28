@@ -84,7 +84,7 @@ Test with `Setup::home` set to a temporary folder, never with the user's own.
 With the MCP server (`.mcp.json` registers it):
 
 1. `launch` builds and starts the engine with devtools open; `"offscreen": true` keeps it off the screen.
-2. `press` holds a key for a number of frames, and `publish` sends any other message, such as `{"topic":"input/mouse-move","fields":{…}}`.
+2. `press` holds a key for a number of frames, `type` enters text into the focused field, and `click` clicks at a position of the screenshot. They go through the window, so widgets get them first. `publish` sends any other message.
 3. `pause` holds the simulation, and `step` advances it a set number of frames, so what you read next is repeatable.
 4. `frame` returns the draw commands as text, `screenshot` returns the picture, `messages` the decoded traffic, and `logs` the warnings.
 5. `stop` closes the engine.

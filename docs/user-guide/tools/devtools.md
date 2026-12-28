@@ -1,12 +1,12 @@
 # Devtools
 
-This page shows how to drive a running application from outside: send it a message as if a user had acted, read what happened, stop time, and take a picture. People use it to debug, test scripts use it for whole-application checks, and AI agents use it to prove a change.
+This page shows how to drive a running application from outside: give it input or a message, read what happened, stop time, and take a picture. People use it to debug, test scripts use it for whole-application checks, and AI agents use it to prove a change.
 
 **Kernel feature:** `devtools` · **Builder:** `.devtools_from_env("MYAPP_DEVTOOLS_PORT")` · **All routes:** [reference](../reference/devtools-api.md)
 
 ## The idea
 
-Devtools is a small HTTP server inside the application. It works with **messages** rather than with clicks: everything a user does becomes a message, so sending that message has the same effect as the click, and the recorded messages show what followed. That still works after a layout changed.
+Devtools is a small HTTP server inside the application. It drives the application in two ways. **Messages** reach the logic directly: publish what a part would hear, and read in the recording what followed. That still works after a layout changed. **Input** goes into the window as from the user, for whatever a widget has to see first.
 
 **It has no password.** Whoever can reach the port can act as the user. So the server starts only when the environment variable you named holds a port number, it answers on this machine only, and it refuses requests from browsers. Never set the variable in an installer or a shortcut.
 
@@ -32,7 +32,15 @@ MYAPP_DEVTOOLS_PORT=8642 ./myapp
 
 ### Act as the user
 
-`POST /publish?topic=input/key-down&sender=platform` with the payload as hex presses a key. For a button on a web page, `POST /page-message` sends the JSON that the page would have posted:
+`POST /input` puts keys, text, and the mouse into the window, as if the user had used it. Widgets take the input first, and what they leave becomes `input/*` messages:
+
+```sh
+curl -s localhost:8642/input -d '{"key": "Left", "down": true}'
+curl -s localhost:8642/input -d '{"text": "Hello"}'
+curl -s localhost:8642/input -d '{"button": "left", "down": true, "x": 120, "y": 80}'
+```
+
+A web page is drawn by the system and gets none of this. `POST /page-message` sends the JSON that the page would have posted:
 
 ```sh
 curl -s -X POST --data-binary '{"command":"refresh"}' 'localhost:8642/page-message?owner=dashboard_demo&panel=main'

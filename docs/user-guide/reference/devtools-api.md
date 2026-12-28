@@ -8,7 +8,7 @@ The server listens on `127.0.0.1`, at the port in the environment variable the a
 
 | Route                                                  | Does                                                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `POST /publish?topic=<topic>[&sender=<sender>]`        | publishes the body, a payload as hex; `sender=platform` stands in for real input       |
+| `POST /publish?topic=<topic>[&sender=<sender>]`        | publishes the body, a payload as hex                                                   |
 | `POST /page-message?owner=<owner>&panel=<panel>`       | publishes the JSON body as `web/page-message`, as the page would                       |
 | `POST /send?endpoint=<name>`                           | makes a direct send of the hex body and answers with the reply as hex                  |
 | `GET /messages[?topic=<prefix>&limit=<n>&format=json]` | the recorded traffic, oldest first: text lines, or `{ms, topic, sender, preview, hex}` |
@@ -22,6 +22,18 @@ The server listens on `127.0.0.1`, at the port in the environment variable the a
 | `POST /step?frames=<n>`          | while paused, runs `n` frames of fixed length and answers when they are done                           |
 | `GET /frame`                     | the last frame's draw commands as text, grouped by sender                                              |
 | `GET /screenshot[?scope=window]` | the next frame as a PNG; the header `X-Bones-Capture-Scope` says whether it shows `canvas` or `window` |
+
+## Input
+
+`POST /input` puts one input into the window and answers when the application has reacted. A paused one takes the input and reacts with the next step. The body is one of these JSON objects:
+
+| Body                                                  | Does                                                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `{"key": "Ctrl+S", "down": true}`                     | presses the key, or releases it with `false`; `Ctrl`, `Shift`, `Alt`, and `Super` may precede it |
+| `{"text": "Hello"}`                                   | types the text; a line break is the Return key                                                   |
+| `{"button": "left", "down": true, "x": 120, "y": 80}` | moves the mouse there and presses the button, or releases it; `left`, `right`, or `middle`       |
+
+A letter, a digit, or `Space` without `Ctrl`, `Alt`, or `Super` also types its character, as a keyboard does. An application without a window answers 404.
 
 ## Extensions and the application
 

@@ -20,6 +20,8 @@ pub mod runner;
 #[cfg(feature = "presentation")]
 pub mod ui_port;
 pub mod window_control;
+#[cfg(feature = "presentation")]
+pub mod window_input;
 
 #[cfg(feature = "presentation")]
 pub mod platform;

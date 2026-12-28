@@ -72,10 +72,16 @@ impl Tools {
                 "hex": string("The payload as hex, for any other topic."),
                 "sender": string("Sender name; platform for input, devtools otherwise."),
             }), &["topic"]),
-            tool("press", "Press a key, hold it for a number of frames, and release it. A paused application is stepped by as many frames.", json!({
-                "key": string("The key's name, such as Left, Space, or A."),
+            tool("press", "Press a key, hold it for a number of frames, and release it. Widgets get it first, as from the user. A paused application is stepped by as many frames.", json!({
+                "key": string("The key's name, such as Left, Space, or A; join held keys with +, as in Ctrl+A."),
                 "frames": integer("How many frames to hold it; 1 when omitted."),
             }), &["key"]),
+            tool("type", "Type a text into the focused text field, as the user would. A line break is the Return key. While paused, step afterwards to see the effect.", json!({ "text": string("The text.") }), &["text"]),
+            tool("click", "Click in the window. Positions are the pixels of a canvas screenshot. A web page does not get it. While paused, step afterwards to see the effect.", json!({
+                "x": { "type": "number", "description": "From the left edge." },
+                "y": { "type": "number", "description": "From the top edge." },
+                "button": string("left (default), right, or middle."),
+            }), &["x", "y"]),
             tool("send", "Make a direct send to an endpoint or extension and return its reply as text when it is UTF-8, else as hex.", json!({
                 "endpoint": string("The endpoint or extension name, such as calculator."),
                 "text": string("The payload as UTF-8 text, such as a JSON request."),
@@ -157,6 +163,20 @@ impl Tools {
                 })])
             }
             "publish" => self.publish(arguments),
+            "type" => {
+                let typed = argument("text").ok_or("text is required")?;
+                self.input(json!({ "text": typed }))?;
+                Ok(vec![text("typed")])
+            }
+            "click" => {
+                let at = |key: &str| arguments[key].as_f64().ok_or(format!("{key} is required"));
+                let (x, y) = (at("x")?, at("y")?);
+                let button = argument("button").unwrap_or("left");
+                for down in [true, false] {
+                    self.input(json!({ "button": button, "down": down, "x": x, "y": y }))?;
+                }
+                Ok(vec![text(&format!("clicked at {x} {y}"))])
+            }
             "press" => {
                 let key = argument("key").ok_or("key is required")?;
                 let frames = arguments.get("frames").and_then(Value::as_u64).unwrap_or(1);
@@ -257,12 +277,17 @@ impl Tools {
         )
     }
 
+    /// Gives one input to the window, where the user's input arrives.
+    fn input(&self, input: Value) -> Result<(), String> {
+        let body = input.to_string();
+        let reply = self.client.request("POST", "/input", body.as_bytes())?;
+        reply.ok().map(drop)
+    }
+
     /// Holds a key for a number of frames. A paused application is stepped by
     /// them; one that runs is given the time they take.
     fn press(&self, key: &str, frames: u64) -> Result<Vec<Value>, String> {
-        let change =
-            |topic: &str| self.publish(&json!({ "topic": topic, "fields": { "key": key } }));
-        change("input/key-down")?;
+        self.input(json!({ "key": key, "down": true }))?;
         let held = self
             .client
             .request("POST", &format!("/step?frames={frames}"), b"")
@@ -274,7 +299,7 @@ impl Tools {
                 _ => reply.ok().map(drop),
             });
         // Released also when holding it failed, so no key stays down.
-        change("input/key-up")?;
+        self.input(json!({ "key": key, "down": false }))?;
         held?;
         Ok(vec![text(&format!("held {key} for {frames} frames"))])
     }

@@ -194,6 +194,31 @@ fn a_tree_stays_until_the_next_tick_and_no_longer() {
     assert_eq!(meshes_of_a_frame(&mut ui, &target), 0);
 }
 
+/// A native owner's widgets are there while paused too, so a click on one
+/// waits for the owner instead of hitting nothing.
+#[test]
+fn a_native_tree_stays_until_the_next_tick_and_no_longer() {
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    ui.register(AlwaysClicked);
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+    let clicks = |ui: &mut Ui| {
+        ui.update();
+        port.lock().unwrap().take_events("app").len()
+    };
+    port.lock().unwrap().show("app", screen_of("go", 7));
+
+    assert_eq!(clicks(&mut ui), 1);
+    assert_eq!(clicks(&mut ui), 1, "paused: still there without a new tree");
+
+    ui.handle(&tick_envelope());
+    assert_eq!(clicks(&mut ui), 0);
+}
+
 #[test]
 fn a_tree_published_before_the_tick_of_its_frame_is_drawn() {
     let target = SharedTarget::default();
@@ -577,4 +602,57 @@ fn a_wrapping_toolbar_and_a_gallery_stay_inside_the_window() {
 
     // The test surface is 480 wide.
     assert!(widest <= 480.5, "drawn out to {widest}");
+}
+
+/// Input a tool gives to the window works a text field as the user does.
+#[test]
+fn a_click_and_typed_text_fill_a_text_field() {
+    use crate::infra::window_input::WindowInput;
+
+    let target = SharedTarget::default();
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(target.clone()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+    let form = Spec {
+        root: Root::Screen,
+        body: TextEdit::new("").node(1),
+    };
+    let window = WindowInput::default();
+    let frame = |ui: &mut Ui| {
+        for event in window.take() {
+            ui.filter_event(&event);
+        }
+        port.lock().unwrap().show("app", form.clone());
+        ui.update();
+        port.lock().unwrap().take_events("app")
+    };
+    frame(&mut ui);
+
+    for down in [true, false] {
+        window.mouse("left", down, 30.0, 20.0).unwrap();
+        frame(&mut ui);
+    }
+    window.text("Hello");
+
+    let changed = Event::Changed {
+        id: 1,
+        text: "Hello".into(),
+    };
+    assert!(frame(&mut ui).contains(&changed));
+}
+
+#[test]
+fn letting_go_of_ctrl_ends_it() {
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    let window = crate::infra::window_input::WindowInput::default();
+    window.key("Ctrl+A", true).unwrap();
+    window.key("Ctrl+A", false).unwrap();
+    for event in window.take() {
+        ui.feed_event(&event);
+    }
+    assert!(!ui.modifiers.ctrl);
 }

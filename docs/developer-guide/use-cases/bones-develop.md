@@ -68,7 +68,7 @@
 
 - **Actor**: product developer, AI agent, CI.
 - **Goal**: see what the running application shows after a certain input.
-- **Flow**: while the application runs, pause it, press keys, step frames, and take a screenshot, each with a command of its own.
+- **Flow**: while the application runs, pause it, press keys, type, click, step frames, and take a screenshot, each with a command of its own.
 - **Success**: a PNG records what the application showed at that moment; a capture of the visible window includes web pages. The application was neither built nor restarted, and goes on when resumed.
 
 ### UC-DEV-09: Let an AI agent drive the product

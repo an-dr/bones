@@ -697,6 +697,11 @@ impl Kernel {
         #[cfg(feature = "presentation")]
         if let Some(platform) = &mut platform {
             platform.provide_window(&mut services);
+            // `window-input` service: devtools gives input through it, so
+            // that takes the same way as the user's (ADR-008).
+            services
+                .provide(platform.window_input())
+                .expect("no other service registers as WindowInput");
         }
         // `bus` service: lets a `.module(...)`-injected module (game-core
         // is the first) publish, not just receive — the same no-privileged-
