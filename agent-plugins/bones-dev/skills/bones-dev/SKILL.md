@@ -5,7 +5,7 @@ description: Change or review the bones engine itself — its crates, the wire f
 
 # bones-dev
 
-bones is a native core with a message bus and optional sandboxed WebAssembly extensions. This skill is for working on the engine. The repository's `AGENTS.md` lists commit scopes, and [docs/developer-guide/index.md](../../../../docs/developer-guide/index.md) maps the documentation. The documentation is the authority: a design changes in `docs/` before its code does.
+bones is a kernel with a message bus, native modules that hold nearly every ability, and optional sandboxed WebAssembly and Lua guests. This skill is for working on the engine. The repository's `AGENTS.md` lists commit scopes, and [docs/developer-guide/index.md](../../../../docs/developer-guide/index.md) maps the documentation. The documentation is the authority: a design changes in `docs/` before its code does.
 
 ## Find your way
 
@@ -20,6 +20,10 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 | `xtask/`                                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                            |
 | `examples/`, `tests/agent/`                                                        | runnable examples, and the agent benchmark                                                                                              |
 | `agent-plugins/`                                                                   | engine-development AI plugin (`bones-dev`); `bones-user` lives in `apps/bones-engine-develop/bones-user/`                               |
+
+## Place a change
+
+Most work is work in one module of `crates/bones-engine/src/modules/`. Before adding an ability, choose its place with [where a new ability goes](../../../../docs/developer-guide/architecture/structure.md#where-a-new-ability-goes): it is a new module unless it extends what one already owns, and the kernel's infrastructure grows only by a decision of its own. Then follow [add a module](../../../../docs/developer-guide/design/modules.md#add-a-module). A module names `infra` and itself, never another module or the kernel; `cargo xtask lint` refuses the rest.
 
 ## Check a change
 
