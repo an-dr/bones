@@ -6,7 +6,7 @@ Decisions: [ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libr
 
 ## Purpose
 
-A product should start as a working application its team owns completely, and stay easy to build, watch, and inspect. The tool writes that first version and then only runs Cargo and talks to the application. Nothing generated depends on the tool.
+A product should start as a working application its team owns completely, and stay easy to build, run, and inspect. The tool writes that first version and then only runs Cargo and talks to the application. Nothing generated depends on the tool.
 
 ## Behaviour
 
@@ -18,15 +18,17 @@ A product should start as a working application its team owns completely, and st
 
 One name gives the executables, the install folder, and the variable that moves it. A name that cannot be a package or an executable is refused before any file is written. The generated versions are those this build of the tool matches.
 
-### Building and watching
+### Building and running
 
-`build` compiles both executables and the guest and puts them in `dist/`. `watch` compiles, starts the application with devtools, and looks at the sources: a change in the application restarts it, a change in the guest is built and reloaded alive. After a failed build the running version stays.
+`build` compiles both executables and the guest and puts them in `dist/`. `run` compiles, starts the application with devtools, and waits for its end.
+
+**The tool never watches the sources.** A save in the middle of an edit would start a long build that fails, and a restart would lose the state of the application. So the developer says when to build. `build --extension` compiles only the guest and puts it where the running application loads it from; the engine sees the new file and replaces the guest alive. After a failed build nothing is replaced.
 
 ### Observing
 
-The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `watch`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step.
+The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `run`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step.
 
-An application is named by its port alone, because devtools answers only on its own machine. A project can remember another port than 8642 in its `.bones/` folder, so the commands find the application without being told; a port in the command or in the environment comes first.
+An application is named by its port alone, because devtools answers only on its own machine. `run` writes the port into the project's `.bones/` folder, so the commands find the application without being told; a port in the command or in the environment comes first.
 
 There are two ways in, as gdb has its commands and gdb/mi: a command for each operation, for people and scripts, and `mcp`, which offers the same operations to an AI agent as tools. Both run the same code. It describes every core topic from the message library, so nobody has to know a message's bytes.
 
@@ -52,7 +54,7 @@ Each command is one module of the tool, and `main` only picks one and prints its
 | ----------------------------------------- | -------------------------------------------------------------------------------- |
 | A project uses an engine before 7.0       | The command stops and names the repository, where that version has its own tools |
 | Cargo, a compiler, or a target is missing | The command says what is missing and how to get it                               |
-| The build fails while watching            | The error is shown, and the old version keeps running                            |
+| The build of an extension fails           | The error is shown, and the running application keeps the old one                |
 | The application does not open devtools    | A command says that nothing answers on the port, and how to start or name one    |
 
 ## Limits

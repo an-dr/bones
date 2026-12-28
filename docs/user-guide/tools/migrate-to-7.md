@@ -117,7 +117,7 @@ An application without areas has nothing to rename.
 ```sh
 bones-develop doctor
 cargo test
-bones-develop watch
+bones-develop run
 ```
 
 `doctor` compares the versions of your packages. Then copy `AGENTS.md` and `.mcp.json` from the reference project, and put your own additions back.

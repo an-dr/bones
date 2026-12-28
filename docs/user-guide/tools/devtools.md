@@ -12,7 +12,7 @@ Devtools is a small HTTP server inside the application. It works with **messages
 
 ## Try it
 
-In a project of `bones-develop`, `bones-develop watch` opens the channel on port 8642. While it runs:
+In a project of `bones-develop`, `bones-develop run` starts the application with the channel open on port 8642. While it runs:
 
 ```sh
 curl -s localhost:8642/health

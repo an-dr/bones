@@ -26,7 +26,7 @@ An application, an extension, and a developer's machine need different things fr
 
 **Distribution.** crates.io is how every consumer gets bones, and `@bones-engine/lib-ai` comes from npm. A pre-release is pinned exactly; a release takes any compatible version. A Git tag marks each release, and an engine tag publishes its changelog section as a GitHub release, without binaries. CI builds every platform as a check.
 
-**The developer tool.** `bones-develop` does what Cargo does not: create, watch, build, and capture a project, serve devtools over MCP, manage the agent plugin it carries, and diagnose the machine. It is separate from every application, wraps no Cargo command, and needs no network. It supports engine 7 and newer, and uses the engine only for `build`, without a window or a guest runtime. What it, the test harness, and the repository's automation share is the engine's `build` feature.
+**The developer tool.** `bones-develop` does what Cargo does not: create, build, run, and inspect a project, serve devtools over MCP, manage the agent plugin it carries, and diagnose the machine. It is separate from every application, wraps no Cargo command, and needs no network. It supports engine 7 and newer, and uses the engine only for `build`, without a window or a guest runtime. What it, the test harness, and the repository's automation share is the engine's `build` feature.
 
 **Old names.** Older ADRs keep the names of their time:
 

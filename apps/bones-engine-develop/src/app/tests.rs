@@ -169,6 +169,6 @@ fn with_nothing_running_the_error_says_what_to_start() {
         listener.local_addr().unwrap().port()
     };
     let error = on(port, "pause", &[]).unwrap_err();
-    assert!(error.contains("bones-develop watch"), "{error}");
+    assert!(error.contains("bones-develop run"), "{error}");
     assert!(error.contains("app <port>"), "{error}");
 }

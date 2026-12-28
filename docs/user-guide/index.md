@@ -10,7 +10,7 @@ Five commands take you from nothing to a finished product:
 cargo install bones-engine-develop
 bones-develop new pong
 cd pong
-bones-develop watch
+bones-develop run
 bones-develop build
 ```
 

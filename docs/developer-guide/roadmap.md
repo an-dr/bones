@@ -35,7 +35,7 @@ cargo install bones-engine-develop
 bones-develop doctor
 bones-develop new pong
 cd pong
-bones-develop watch
+bones-develop run
 bones-develop build
 ```
 

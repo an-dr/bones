@@ -6,7 +6,7 @@ This page shows how to create, run, and package a product with `bones-develop`, 
 
 ## The idea
 
-`bones-develop` writes a project that is an ordinary Cargo workspace and entirely yours. Your application is a normal Rust program with a `main` function, and bones is a dependency of it. The tool then takes over what Cargo alone does not do: rebuild and restart while you edit, build the parts that go together, and look at the running application.
+`bones-develop` writes a project that is an ordinary Cargo workspace and entirely yours. Your application is a normal Rust program with a `main` function, and bones is a dependency of it. The tool then takes over what Cargo alone does not do: build the parts that go together, start them ready for inspection, and look at the running application.
 
 Nothing ties you to the tool. A project builds with `cargo build`, and bones works without `bones-develop`.
 
@@ -24,10 +24,10 @@ While bones 7 is a pre-release, add `--version <version>` with the newest from [
 ```sh
 bones-develop new pong --kind game
 cd pong
-bones-develop watch
+bones-develop run
 ```
 
-A window opens with a square that the arrow keys move. Change `SPEED` in `app/src/game.rs` and save: `watch` builds the game and starts it again.
+A window opens with a square that the arrow keys move. Change `SPEED` in `app/src/game.rs`, close the window, and run it again: the square is faster.
 
 ## How to
 
@@ -77,7 +77,7 @@ bones-develop app messages game-core/
 bones-develop app resume
 ```
 
-Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside a project they use port 8642, which `watch` opens; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`, or once `bones-develop app default 9000`.
+Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside the project they find the port that `run` used; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`, or once `bones-develop app default 9000`. On a machine without a display, start it with `bones-develop run --offscreen`.
 
 ### Build and install it
 
@@ -109,7 +109,7 @@ You do not need a new project:
 cargo add bones-engine
 ```
 
-While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
+While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `run` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
 
 ### Update
 
@@ -117,7 +117,7 @@ Install `bones-develop` again with the same command. In a project, change the ve
 
 ## Limits
 
-- `watch` restarts the application when its own source changes, so the state in memory is lost. Only extensions are replaced while it runs.
+- Nothing is rebuilt by itself. A change in the application needs a new `run`, and the state in memory is lost; only [extensions](../extensions/wasm.md) are replaced while it runs, with `build --extension`.
 - `build` builds for the machine it runs on.
 - The tool does not publish a release for you.
 

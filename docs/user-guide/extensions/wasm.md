@@ -17,10 +17,10 @@ Because every exchange is a message, an extension can be killed, reloaded, or re
 ```sh
 bones-develop new pong --extension
 cd pong
-bones-develop watch
+bones-develop run
 ```
 
-Edit `extension/src/lib.rs` and save: `watch` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
+Edit `extension/src/lib.rs`, then run `bones-develop build --extension` in a second terminal. It builds only the extension, and the running application replaces the old one without a restart. The smallest extension looks like this:
 
 <!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
 

@@ -57,12 +57,12 @@
 
 ## Developing a product
 
-### UC-DEV-07: Watch, restart, and hot-reload
+### UC-DEV-07: Run the product and replace its extension
 
 - **Actor**: product developer.
-- **Goal**: see app and WASM guest changes automatically while developing.
-- **Flow**: start `bones-develop watch` and edit `app/` or `extension/`.
-- **Success**: app edits rebuild and restart the application; guest edits rebuild and hot-reload the `.wasm` in the running app.
+- **Goal**: see a change in the application or its WASM guest when it is ready to be seen.
+- **Flow**: start `bones-develop run`. After a change in `app/`, run it again; after one in `extension/`, run `bones-develop build --extension`.
+- **Success**: nothing is built before the developer asks. The running application replaces the guest and keeps its own state.
 
 ### UC-DEV-08: Get visual feedback from the application
 
@@ -82,7 +82,7 @@
 
 - **Actor**: product developer, AI agent.
 - **Goal**: learn why a product does not build, does not start, or misbehaves.
-- **Flow**: run `bones-develop doctor` when it does not build or start. When it runs but misbehaves, start it with `bones-develop watch` and read its log and messages, pause it, and step it, through devtools or the MCP server.
+- **Flow**: run `bones-develop doctor` when it does not build or start. When it runs but misbehaves, start it with `bones-develop run` and read its log and messages, pause it, and step it, with commands or the MCP server.
 - **Success**: `doctor` names missing prerequisites (Cargo, C compiler, CMake, Linux dev packages, WASM target) and mismatched pins with fixes; the log and the recorded messages show which part did what, and a stepped run repeats.
 
 ### UC-DEV-11: Work on several engine versions

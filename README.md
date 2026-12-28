@@ -37,7 +37,7 @@ cargo run -p pong-app   # runs it
 bones-develop build     # the finished product, in dist/
 ```
 
-`new` writes an ordinary Cargo project: a small native application and its launcher, both yours to edit. Add `--kind game`, `--kind egui`, or `--kind web` to start from a game, a widget screen, or a web page. While you work, `bones-develop watch` runs the application; each time you save its code, it builds and starts it again. The [bones-develop guide](docs/user-guide/bones-develop/index.md) goes on from here.
+`new` writes an ordinary Cargo project: a small native application and its launcher, both yours to edit. Add `--kind game`, `--kind egui`, or `--kind web` to start from a game, a widget screen, or a web page. `bones-develop run` builds the application and starts it. While it runs, `bones-develop app` works on it like a debugger: it can pause it, press keys, and save a picture. The [bones-develop guide](docs/user-guide/bones-develop/index.md) goes on from here.
 
 ### In an existing Rust project
 

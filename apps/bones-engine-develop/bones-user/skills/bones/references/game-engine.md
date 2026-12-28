@@ -290,7 +290,7 @@ let kernel = Kernel::new()
 
 <!-- /generated -->
 
-6. Run it with `bones-develop watch`. F5 saves the area, the player's place, and the health; F9 brings them back, also after a restart. The [slots example](../../../crates/bones-engine/examples/slots.rs) does the same from a menu.
+6. Run it with `bones-develop run`. F5 saves the area, the player's place, and the health; F9 brings them back, also after a restart. The [slots example](../../../crates/bones-engine/examples/slots.rs) does the same from a menu.
 
 To ship it, copy `areas/` into `dist/` after `bones-develop build`. Everything beside the application is installed and updated with it.
 

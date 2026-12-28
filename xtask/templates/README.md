@@ -7,14 +7,14 @@ For {os}-{arch}. The Rust kernel line is {version}; the optional WASM guest ABI 
 ```sh
 ./{exe} new my-game --kind game
 cd my-game
-../{exe} watch
+../{exe} run
 ```
 
 The new project owns an editable app executable and a launcher. `bones-develop build` builds the product into its `dist/` folder. This archive contains no stock application executable.
 
 ## Contents
 
-- `{exe}` — project creation, builds, development loop, checks, and MCP tools.
+- `{exe}` — project creation, builds, commands for a running application, checks, and MCP tools.
 - `agent-plugins/bones-user/` — guidance for an AI agent building a product.
 - `wit/` — WIT package, wire format, and conformance vectors for WASM guests in any language.
 - `LICENSE` and `THIRD-PARTY-NOTICES.txt` — licences for this tool bundle.
