@@ -1,6 +1,6 @@
 # Use cases: bones-develop
 
-`bones-develop` creates, runs, packages, and debugs products that own their application executable and launcher ([ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
+`bones-develop` creates, runs, packages, and debugs products that own their application executable and launcher ([ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). The [manual](../../user-guide/bones-develop/index.md) gives exact commands.
 
 ## Getting bones
 

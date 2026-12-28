@@ -7,8 +7,7 @@
         "docs/user-guide/index.md",
         "docs/user-guide/concepts.md",
         "docs/user-guide/glossary.md",
-        "docs/user-guide/tools/bones-develop.md",
-        "docs/user-guide/reference/bones-develop.md",
+        "docs/user-guide/bones-develop/",
         "docs/user-guide/tools/migrate-to-7.md",
         "docs/user-guide/troubleshooting.md"
       ]

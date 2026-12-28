@@ -1,6 +1,6 @@
 # Developer tools design
 
-This page describes `bones-develop`, the build library it shares with the engine, and the agent plugins it installs. Using the tool is described in the [user guide](../../user-guide/tools/bones-develop.md). The repository's own tool, `xtask`, is described in [building](../contributing/building.md).
+This page describes `bones-develop`, the build library it shares with the engine, and the agent plugins it installs. Using the tool is described in the [user guide](../../user-guide/bones-develop/index.md). The repository's own tool, `xtask`, is described in [building](../contributing/building.md).
 
 Decisions: [ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md), [ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md), [ADR-084](../architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md).
 
@@ -40,7 +40,7 @@ The tool carries the `bones-user` plugin: a skill with rules and the user guide 
 - `bones_engine::build`, the library behind `build` and the test harness: it runs Cargo and returns the paths of what was built.
 - The templates. A generated project is an example of the public API and is compiled by the tests.
 
-Each command is one module of the tool, and `main` only picks one, prints its error, and holds the usage text. A new command therefore needs its module, an entry in that text, and a row in the [reference](../../user-guide/reference/bones-develop.md).
+Each command is one module of the tool, and `main` only picks one, prints its error, and holds the usage text. A new command therefore needs its module, an entry in that text, and a row in the [reference](../../user-guide/bones-develop/commands.md).
 
 ## Failure cases
 

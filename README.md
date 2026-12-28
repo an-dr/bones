@@ -37,7 +37,7 @@ cargo run -p pong-app   # runs it
 bones-develop build     # the finished product, in dist/
 ```
 
-`new` writes an ordinary Cargo project: a small native application and its launcher, both yours to edit. Add `--kind game`, `--kind egui`, or `--kind web` to start from a game, a widget screen, or a web page. While you work, `bones-develop watch` runs the application; each time you save its code, it builds and starts it again. The [bones-develop guide](docs/user-guide/tools/bones-develop.md) goes on from here.
+`new` writes an ordinary Cargo project: a small native application and its launcher, both yours to edit. Add `--kind game`, `--kind egui`, or `--kind web` to start from a game, a widget screen, or a web page. While you work, `bones-develop watch` runs the application; each time you save its code, it builds and starts it again. The [bones-develop guide](docs/user-guide/bones-develop/index.md) goes on from here.
 
 ### In an existing Rust project
 
@@ -68,11 +68,11 @@ fn main() -> bones_engine::Result<()> {
 | **The desktop**             | [Tray](docs/user-guide/app/tray.md), [one running copy](docs/user-guide/app/single-instance.md), [clipboard, dialogs, and network](docs/user-guide/app/os.md), [other windows and hotkeys](docs/user-guide/app/window-manager.md), [sound](docs/user-guide/app/audio.md) |
 | **Installing and updating** | [A launcher and version folders](docs/user-guide/app/deployment.md): updates arrive in the background, and a broken one can be undone                                                                                                                                    |
 | **Extensions**              | [WebAssembly and Lua](docs/user-guide/extensions/index.md), sandboxed, limited, and reloaded while the application runs                                                                                                                                                  |
-| **Developer tools**         | [Watch, screenshots, and an MCP server](docs/user-guide/tools/bones-develop.md), and [tests without a window](docs/user-guide/tools/testing.md)                                                                                                                          |
+| **Developer tools**         | [Watch, screenshots, and an MCP server](docs/user-guide/bones-develop/index.md), and [tests without a window](docs/user-guide/tools/testing.md)                                                                                                                          |
 
 ## AI ready
 
-**An agent can build your application.** A new project carries instructions and an MCP server for AI tools. With them an agent starts the application, sends input, steps frames, reads messages and logs, and looks at screenshots ([bones-develop](docs/user-guide/tools/bones-develop.md)).
+**An agent can build your application.** A new project carries instructions and an MCP server for AI tools. With them an agent starts the application, sends input, steps frames, reads messages and logs, and looks at screenshots ([bones-develop](docs/user-guide/bones-develop/index.md)).
 
 **Your application can teach its users' agents.** You ship instructions, and the agent follows them when its user asks for something they cover: a code editor with built-in agents teaches them to show their changes in the editor, and a scriptable tool to write a working script. The [`ai` module](docs/user-guide/ai/setup.md) installs these skills, and the MCP servers you ship with them, in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness, or the skills alone in one folder. It keeps them current and never touches what the user edited. The same library works without the engine, in Rust and as [`@bones-engine/lib-ai`](crates/bones-engine-lib-ai/npm/README.md) for TypeScript.
 

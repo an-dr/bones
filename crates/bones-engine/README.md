@@ -6,7 +6,7 @@ The bones engine: the kernel, its infrastructure, and every optional module, in 
 cargo add bones-engine
 ```
 
-[Composing an application](../../docs/user-guide/app/composing.md) in the user guide shows how to use it, and [bones-develop](../../docs/user-guide/tools/bones-develop.md) writes a project that does. The rest of this page is for working on the crate.
+[Composing an application](../../docs/user-guide/app/composing.md) in the user guide shows how to use it, and [bones-develop](../../docs/user-guide/bones-develop/index.md) writes a project that does. The rest of this page is for working on the crate.
 
 Everything reachable from `bones_engine` is public API; the infrastructure and the modules are private, and an embedder reaches what the crate root exports from them.
 

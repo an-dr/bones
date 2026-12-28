@@ -23,7 +23,7 @@ bones-develop build
 
 While bones 7 is a pre-release, the first one needs a version: `cargo install bones-engine-develop --version <version>`, with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions).
 
-1. [bones-develop](tools/bones-develop.md) explains the commands, the project they create, and how to add bones to a program you already have.
+1. [bones-develop](bones-develop/index.md) explains the commands, the project they create, and how to add bones to a program you already have.
 2. [Concepts](concepts.md) introduces the few ideas that every other page relies on.
 3. [Composing an application](app/composing.md) shows how to choose parts and put them together.
 4. [Native modules](extensions/modules.md) shows how to write a part of your own, which is where your application's code goes.
@@ -94,7 +94,7 @@ What bones does not have, you add in one of three ways: a native module that is 
 ## Look something up
 
 - [Glossary](glossary.md): what a word means in these pages.
-- [bones-develop commands](reference/bones-develop.md): every command, option, and MCP tool.
+- [bones-develop commands](bones-develop/commands.md), [the files of a project](bones-develop/project.md), and [MCP tools](bones-develop/mcp.md).
 - [Kernel builder](reference/kernel-builder.md): every builder call and every feature.
 - [Lua API](reference/lua-api.md), [devtools routes](reference/devtools-api.md), and [AI requests](reference/ai-requests.md).
 - [Area format](reference/area-format.md), [screen format](reference/screen-format.md), and [behaviours](reference/behaviours.md): the data a game is made of.
@@ -128,7 +128,7 @@ fn main() -> bones_engine::Result<()> {
 
 <!-- /generated -->
 
-`bones-develop new` writes this for you in `app/src/app.rs`, together with a small **launcher** that starts the newest installed version of your application ([bones-develop](tools/bones-develop.md)).
+`bones-develop new` writes this for you in `app/src/app.rs`, together with a small **launcher** that starts the newest installed version of your application ([bones-develop](bones-develop/index.md)).
 
 ## The kernel and its modules
 
@@ -199,7 +199,7 @@ An engine upgrade therefore leaves your extensions working unless it changed a m
 
 ## Where next
 
-- Starting: [bones-develop](tools/bones-develop.md) gets a project running, [composing an application](app/composing.md) adds parts to it, and [native modules](extensions/modules.md) shows how to write your own.
+- Starting: [bones-develop](bones-develop/index.md) gets a project running, [composing an application](app/composing.md) adds parts to it, and [native modules](extensions/modules.md) shows how to write your own.
 - Making a game: [the game engine](game-engine/index.md).
 - Looking up a word: the [glossary](glossary.md).
 
@@ -305,13 +305,13 @@ This page defines the words that have a particular meaning in bones. Words with 
 **Bridge module**: the module that makes a portable library reachable over the bus.
 
 
-# docs/user-guide/tools/bones-develop.md
+# docs/user-guide/bones-develop/index.md
 
 # bones-develop
 
 This page shows how to create, run, and package a product with `bones-develop`, and how to add bones to a program you already have.
 
-**Install:** `cargo install bones-engine-develop` · **All commands:** [reference](../reference/bones-develop.md)
+**Install:** `cargo install bones-engine-develop` · **All commands:** [reference](commands.md)
 
 ## The idea
 
@@ -364,7 +364,7 @@ bones-develop new pong --kind game --extension
 
 ### Find your way in the project
 
-`app/src/app.rs` says what the application is made of: this is where you add modules. `app/src/main.rs` holds its name and its command line. `launcher/` holds the small program that users start, and seldom changes. The [reference](../reference/bones-develop.md#project-files) lists every file.
+`app/src/app.rs` says what the application is made of: this is where you add modules. `app/src/main.rs` holds its name and its command line. `launcher/` holds the small program that users start, and seldom changes. The [reference](project.md) lists every file.
 
 ### Test
 
@@ -372,7 +372,7 @@ bones-develop new pong --kind game --extension
 cargo test
 ```
 
-With `--extension` this also runs the built extension [without a window](testing.md).
+With `--extension` this also runs the built extension [without a window](../tools/testing.md).
 
 ### Take a picture
 
@@ -416,7 +416,7 @@ While only pre-releases exist, Cargo adds the newest one. Then build a kernel in
 
 ### Update
 
-Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](migrate-to-7.md).
+Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](../tools/migrate-to-7.md).
 
 ## Limits
 
@@ -426,15 +426,16 @@ Install `bones-develop` again with the same command. In a project, change the ve
 
 ## Go deeper
 
-- [Devtools](devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
+- [Commands](commands.md), [the files of a project](project.md), and [MCP tools](mcp.md).
+- [Devtools](../tools/devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
 - [Developer tools design](../../developer-guide/design/developer-tools.md): how the tool works.
 
 
-# docs/user-guide/reference/bones-develop.md
+# docs/user-guide/bones-develop/commands.md
 
 # bones-develop commands
 
-This page lists the commands of `bones-develop`, their options, the files of a generated project, and the tools its MCP server offers. The [bones-develop guide](../tools/bones-develop.md) shows them in use.
+This page lists the commands of `bones-develop` with their options. The [guide](index.md) shows them in use.
 
 ## Commands
 
@@ -465,7 +466,33 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `--workspace <dir>`                                      | `plugin`     | another folder                                                            |
 | `--overwrite`                                            | `plugin`     | also replaces or removes copies the user edited                           |
 
-## Project files
+
+# docs/user-guide/bones-develop/mcp.md
+
+# MCP tools
+
+This page lists the tools that `bones-develop mcp` offers to an AI agent. A generated project registers the server in `.mcp.json`.
+
+| Tool                                     | Does                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `topics`                                 | lists the core topics with their fields, without a running application         |
+| `launch`, `stop`                         | builds and starts the project's application, in a window or in memory; ends it |
+| `publish`, `send`                        | publishes a message; asks an endpoint and returns its reply                    |
+| `messages`, `logs`                       | the recorded messages, decoded where possible; the log                         |
+| `extensions`, `load`, `unload`, `reload` | the state of each extension; changes it                                        |
+| `frame`, `screenshot`                    | the last frame's draw commands as text; a picture                              |
+| `pause`, `resume`, `step`                | holds the simulation, lets it run, or runs an exact number of frames           |
+
+The tools connect to the port in `BONES_DEVTOOLS_PORT`, or 8642.
+
+
+# docs/user-guide/bones-develop/project.md
+
+# A generated project
+
+This page lists the files that `bones-develop new` writes and the versions they name. The [commands page](commands.md) shows the options that decide between them.
+
+## Files
 
 | Path                           | Holds                                                                                         | Written       |
 | ------------------------------ | --------------------------------------------------------------------------------------------- | ------------- |
@@ -482,7 +509,7 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 
 The packages are named `<name>-app` and `<name>-launcher`; `bones-develop` finds them by these names. The generated application understands `--install`, `--rollback`, and `--version`.
 
-## Versions in a project
+## Versions
 
 | Package     | Depends on                                       |
 | ----------- | ------------------------------------------------ |
@@ -492,20 +519,6 @@ The packages are named `<name>-app` and `<name>-launcher`; `bones-develop` finds
 | `checks`    | `bones-engine` with its `test` feature           |
 
 `new` writes the versions that this `bones-develop` was built with. A pre-release is pinned exactly, such as `=7.0.0-pre.2`, because Cargo picks one only when asked; a stable release allows compatible updates. `bones-develop` 1 works with bones 7 and newer, and stops with an explanation in an older project.
-
-## MCP tools
-
-| Tool                                     | Does                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `topics`                                 | lists the core topics with their fields, without a running application         |
-| `launch`, `stop`                         | builds and starts the project's application, in a window or in memory; ends it |
-| `publish`, `send`                        | publishes a message; asks an endpoint and returns its reply                    |
-| `messages`, `logs`                       | the recorded messages, decoded where possible; the log                         |
-| `extensions`, `load`, `unload`, `reload` | the state of each extension; changes it                                        |
-| `frame`, `screenshot`                    | the last frame's draw commands as text; a picture                              |
-| `pause`, `resume`, `step`                | holds the simulation, lets it run, or runs an exact number of frames           |
-
-The tools connect to the port in `BONES_DEVTOOLS_PORT`, or 8642.
 
 
 # docs/user-guide/tools/migrate-to-7.md

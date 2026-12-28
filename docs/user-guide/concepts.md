@@ -21,7 +21,7 @@ fn main() -> bones_engine::Result<()> {
 
 <!-- /generated -->
 
-`bones-develop new` writes this for you in `app/src/app.rs`, together with a small **launcher** that starts the newest installed version of your application ([bones-develop](tools/bones-develop.md)).
+`bones-develop new` writes this for you in `app/src/app.rs`, together with a small **launcher** that starts the newest installed version of your application ([bones-develop](bones-develop/index.md)).
 
 ## The kernel and its modules
 
@@ -92,6 +92,6 @@ An engine upgrade therefore leaves your extensions working unless it changed a m
 
 ## Where next
 
-- Starting: [bones-develop](tools/bones-develop.md) gets a project running, [composing an application](app/composing.md) adds parts to it, and [native modules](extensions/modules.md) shows how to write your own.
+- Starting: [bones-develop](bones-develop/index.md) gets a project running, [composing an application](app/composing.md) adds parts to it, and [native modules](extensions/modules.md) shows how to write your own.
 - Making a game: [the game engine](game-engine/index.md).
 - Looking up a word: the [glossary](glossary.md).

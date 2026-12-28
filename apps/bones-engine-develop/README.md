@@ -6,7 +6,7 @@ The offline developer tool for products built on bones ([ADR-085](../../docs/dev
 cargo install bones-engine-develop
 ```
 
-While only pre-releases are published, add `--version <version>`. The [guide](../../docs/user-guide/tools/bones-develop.md) shows how to use it, and the [reference](../../docs/user-guide/reference/bones-develop.md) lists every command.
+While only pre-releases are published, add `--version <version>`. The [guide](../../docs/user-guide/bones-develop/index.md) shows how to use it, and the [reference](../../docs/user-guide/bones-develop/commands.md) lists every command.
 
 ## Boundaries
 
@@ -34,4 +34,4 @@ cargo test -p bones-engine-develop
 
 Unit tests cover project generation, crates.io and path dependencies, manifest parsing, bundled `bones-user` file coverage, and isolated plugin install/remove round trips. `cargo xtask test` checks the whole workspace and generated agent documentation.
 
-The [guide](../../docs/user-guide/tools/bones-develop.md), the [reference](../../docs/user-guide/reference/bones-develop.md), and the [use cases](../../docs/developer-guide/use-cases/bones-develop.md) change with user-facing commands. Regenerate the `bones-user` plugin references with `cargo xtask plugin-docs` after editing the guide.
+The [guide](../../docs/user-guide/bones-develop/index.md), the [reference](../../docs/user-guide/bones-develop/commands.md), and the [use cases](../../docs/developer-guide/use-cases/bones-develop.md) change with user-facing commands. Regenerate the `bones-user` plugin references with `cargo xtask plugin-docs` after editing the guide.

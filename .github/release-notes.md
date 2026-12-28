@@ -1,7 +1,7 @@
 
 ## Get this release
 
-Install the developer tool from crates.io, then follow the [bones-develop guide](https://github.com/an-dr/bones/blob/{tag}/docs/user-guide/tools/bones-develop.md):
+Install the developer tool from crates.io, then follow the [bones-develop guide](https://github.com/an-dr/bones/blob/{tag}/docs/user-guide/bones-develop/index.md):
 
 ```sh
 cargo install bones-engine-develop
