@@ -16,7 +16,7 @@ bones-develop build
 
 While bones 7 is a pre-release, the first one needs a version: `cargo install bones-engine-develop --version <version>`, with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions).
 
-1. [bones-develop](tools/bones-develop.md) explains the commands, the project they create, and how to add bones to a program you already have.
+1. [bones-develop](bones-develop/index.md) explains the commands, the project they create, and how to add bones to a program you already have.
 2. [Concepts](concepts.md) introduces the few ideas that every other page relies on.
 3. [Composing an application](app/composing.md) shows how to choose parts and put them together.
 4. [Native modules](extensions/modules.md) shows how to write a part of your own, which is where your application's code goes.
@@ -87,7 +87,7 @@ What bones does not have, you add in one of three ways: a native module that is 
 ## Look something up
 
 - [Glossary](glossary.md): what a word means in these pages.
-- [bones-develop commands](reference/bones-develop.md): every command, option, and MCP tool.
+- [bones-develop commands](bones-develop/commands.md), [the files of a project](bones-develop/project.md), and [MCP tools](bones-develop/mcp.md).
 - [Kernel builder](reference/kernel-builder.md): every builder call and every feature.
 - [Lua API](reference/lua-api.md), [devtools routes](reference/devtools-api.md), and [AI requests](reference/ai-requests.md).
 - [Area format](reference/area-format.md), [screen format](reference/screen-format.md), and [behaviours](reference/behaviours.md): the data a game is made of.

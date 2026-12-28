@@ -2,7 +2,7 @@
 
 This page shows how to create, run, and package a product with `bones-develop`, and how to add bones to a program you already have.
 
-**Install:** `cargo install bones-engine-develop` · **All commands:** [reference](../reference/bones-develop.md)
+**Install:** `cargo install bones-engine-develop` · **All commands:** [reference](commands.md)
 
 ## The idea
 
@@ -55,7 +55,7 @@ bones-develop new pong --kind game --extension
 
 ### Find your way in the project
 
-`app/src/app.rs` says what the application is made of: this is where you add modules. `app/src/main.rs` holds its name and its command line. `launcher/` holds the small program that users start, and seldom changes. The [reference](../reference/bones-develop.md#project-files) lists every file.
+`app/src/app.rs` says what the application is made of: this is where you add modules. `app/src/main.rs` holds its name and its command line. `launcher/` holds the small program that users start, and seldom changes. The [reference](project.md) lists every file.
 
 ### Test
 
@@ -63,7 +63,7 @@ bones-develop new pong --kind game --extension
 cargo test
 ```
 
-With `--extension` this also runs the built extension [without a window](testing.md).
+With `--extension` this also runs the built extension [without a window](../tools/testing.md).
 
 ### Take a picture
 
@@ -107,7 +107,7 @@ While only pre-releases exist, Cargo adds the newest one. Then build a kernel in
 
 ### Update
 
-Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](migrate-to-7.md).
+Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](../tools/migrate-to-7.md).
 
 ## Limits
 
@@ -117,5 +117,6 @@ Install `bones-develop` again with the same command. In a project, change the ve
 
 ## Go deeper
 
-- [Devtools](devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
+- [Commands](commands.md), [the files of a project](project.md), and [MCP tools](mcp.md).
+- [Devtools](../tools/devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
 - [Developer tools design](../../developer-guide/design/developer-tools.md): how the tool works.

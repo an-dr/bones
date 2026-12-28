@@ -244,7 +244,7 @@ Compose with `.devtools_redacting(predicate)`. A message for which it returns tr
 
 ### Let an AI agent use it
 
-`bones-develop mcp` offers the same channel to an agent as [tools](../reference/bones-develop.md#mcp-tools). A generated project registers it already.
+`bones-develop mcp` offers the same channel to an agent as [tools](../bones-develop/mcp.md). A generated project registers it already.
 
 ## Limits
 
