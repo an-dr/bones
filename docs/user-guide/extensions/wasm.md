@@ -15,7 +15,7 @@ Because every exchange is a message, an extension can be killed, reloaded, or re
 `bones-develop` makes a project with an extension, its checks, and the application that hosts it:
 
 ```sh
-bones-develop new pong --kind game
+bones-develop new pong --extension
 cd pong
 bones-develop watch
 ```

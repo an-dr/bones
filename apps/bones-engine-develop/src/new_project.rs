@@ -9,13 +9,13 @@ use crate::kind::Kind;
 use crate::{scaffold, supported, versions, Result};
 
 const USAGE: &str =
-    "usage: bones-develop new <name> [--kind app|game|egui|web|embed] [--bones-path <checkout>]";
+    "usage: bones-develop new <name> [--kind app|game|egui|web] [--extension] [--bones-path <checkout>]";
 
 const WORKSPACE: &str = include_str!("../templates/common/workspace.Cargo.toml");
 const EXTENSION_MANIFEST: &str = include_str!("../templates/common/extension.Cargo.toml");
 const CHECKS_MANIFEST: &str = include_str!("../templates/common/checks.Cargo.toml");
 const APP: &str = include_str!("../templates/common/app.rs");
-const NATIVE_APP: &str = include_str!("../templates/common/native.rs");
+const APP_WITH_EXTENSION: &str = include_str!("../templates/common/app_with_extension.rs");
 /// The rules as this build has them, from which a project's `AGENTS.md` is made.
 pub const RULES: &str = include_str!("../bones-user/skills/bones/references/rules.md");
 /// The MCP servers, from which a project's `.mcp.json` is made.
@@ -74,31 +74,28 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
         (".mcp.json", project_mcp(PLUGIN_MCP, &request.cli)),
         (".gitignore", request.fill(GITIGNORE)),
     ];
-    if let (Some(extension), Some(check)) = (request.kind.extension(), request.kind.check()) {
+    if request.extension {
+        let (extension, checks) = request.kind.extension();
         files.extend([
             ("extension/Cargo.toml", request.fill(EXTENSION_MANIFEST)),
             ("extension/src/lib.rs", request.fill(extension)),
             ("checks/Cargo.toml", request.fill(CHECKS_MANIFEST)),
-            ("checks/tests/extension.rs", request.fill(check)),
+            ("checks/tests/extension.rs", request.fill(checks)),
         ]);
     }
-    let app = request.fill(match request.kind {
-        Kind::App => NATIVE_APP,
-        _ => APP,
-    });
-    let kernel = match request.kind {
-        Kind::Web => request
-            .dependencies
-            .kernel
-            .replace("features = [", "features = [\"web\", "),
-        Kind::App => request.dependencies.kernel.replace("\"wasm\", ", ""),
-        _ => request.dependencies.kernel.clone(),
-    };
+    let starter = request.kind.starter();
+    for (path, source) in starter.map_or(&[][..], |starter| starter.files) {
+        files.push((path, source.to_string()));
+    }
     files.extend(scaffold::files(
         &request.name,
-        &kernel,
+        &request.kernel(),
         &request.dependencies.launcher,
-        app,
+        starter.map(|starter| starter.module),
+        request.fill(match request.extension {
+            true => APP_WITH_EXTENSION,
+            false => APP,
+        }),
     ));
     files
 }
@@ -138,6 +135,8 @@ pub fn project_mcp(plugin_mcp: &str, cli: &str) -> String {
 struct Request {
     name: String,
     kind: Kind,
+    /// Whether the product hosts extensions and starts with one.
+    extension: bool,
     dependencies: Dependencies,
     /// What the project pins, for the summary: a crates.io version or a path.
     pin: String,
@@ -155,8 +154,13 @@ impl Request {
             ));
         }
         let mut kind = Kind::App;
+        let mut extension = false;
         let mut checkout = None;
         while let Some(arg) = args.next() {
+            if arg == "--extension" {
+                extension = true;
+                continue;
+            }
             let value = args.next().ok_or_else(|| USAGE.to_string())?;
             match arg.as_str() {
                 "--kind" => kind = Kind::parse(value).ok_or_else(|| USAGE.to_string())?,
@@ -188,38 +192,51 @@ impl Request {
         Ok(Self {
             name,
             kind,
+            extension: extension || kind == Kind::Web,
             dependencies,
             pin,
             cli,
         })
     }
 
+    /// The application's dependency line, with the features that its kind and
+    /// an extension need.
+    fn kernel(&self) -> String {
+        let extension = self.extension.then_some("wasm");
+        let kind = match self.kind {
+            Kind::Web => Some("web"),
+            kind => kind.starter().and_then(|starter| starter.feature),
+        };
+        [extension, kind]
+            .into_iter()
+            .flatten()
+            .fold(self.dependencies.kernel.clone(), |line, feature| {
+                line.replace("features = [", &format!("features = [\"{feature}\", "))
+            })
+    }
+
     fn fill(&self, template: &str) -> String {
+        let starter = self.kind.starter();
+        let imports = starter.map_or("use bones_engine::Kernel;\n", |starter| starter.imports);
+        let calls = match self.kind {
+            Kind::Web => "        .web()\n",
+            _ => starter.map_or("", |starter| starter.calls),
+        };
+        let (members, default_members) = match self.extension {
+            true => (
+                "\"extension\", \"checks\", \"app\", \"launcher\"",
+                "\"checks\", \"app\"",
+            ),
+            false => ("\"app\", \"launcher\"", "\"app\""),
+        };
         template
             .replace("{{name}}", &self.name)
             .replace("{{guest_dep}}", &self.dependencies.guest)
             .replace("{{test_dep}}", &self.dependencies.test)
-            .replace("{{kernel_dep}}", &self.dependencies.kernel)
-            .replace(
-                "{{web_module}}",
-                if self.kind == Kind::Web { ".web()" } else { "" },
-            )
-            .replace(
-                "{{members}}",
-                if self.kind == Kind::App {
-                    "\"app\", \"launcher\""
-                } else {
-                    "\"extension\", \"checks\", \"app\", \"launcher\""
-                },
-            )
-            .replace(
-                "{{default_member}}",
-                if self.kind == Kind::App {
-                    "\"app\""
-                } else {
-                    "\"checks\""
-                },
-            )
+            .replace("{{imports}}", imports)
+            .replace("{{calls}}", calls)
+            .replace("{{members}}", members)
+            .replace("{{default_members}}", default_members)
     }
 }
 

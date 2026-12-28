@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [{{members}}]
-default-members = [{{default_member}}]
+default-members = [{{default_members}}]
 
 [profile.release]
 # Keep generated application and guest builds compact.

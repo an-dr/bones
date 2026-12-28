@@ -12,20 +12,25 @@ const LAUNCHER: &str = include_str!("../templates/scaffold/launcher.rs");
 ///   its features, and `bones-engine-lib-deployment` without any.
 /// - `app_source` is `app/src/app.rs`, which defines
 ///   `pub fn run(config: InstallConfig) -> Result<(), String>`.
+/// - `starter` is the module beside `app.rs` that holds what the application
+///   shows, for `main.rs` to declare; its file is the caller's.
 /// - One name drives both executables and the install identity, so the two
 ///   agree without a configuration file. It must pass [`is_valid_name`].
 pub fn files(
     name: &str,
     kernel: &str,
     launcher: &str,
+    starter: Option<&str>,
     app_source: String,
 ) -> Vec<(&'static str, String)> {
     let install_env = format!("{}_INSTALL_DIR", name.replace('-', "_").to_uppercase());
+    let starter = starter.map_or(String::new(), |module| format!("mod {module};\n"));
     let fill = |template: &str| {
         template
             .replace("{{install_env}}", &install_env)
             .replace("{{kernel_dep}}", kernel)
             .replace("{{launcher_dep}}", launcher)
+            .replace("{{starter}}", &starter)
             .replace("{{name}}", name)
     };
     vec![

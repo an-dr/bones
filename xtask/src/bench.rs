@@ -101,7 +101,7 @@ fn prepare(root: &Path, task: &str, workspace: &Path, local: bool) -> Result {
     if let Some((_, name)) = STARTERS.iter().find(|(starter, _)| *starter == task) {
         let mut new = Command::new(engine.join(exe_name("bones-develop")));
         new.current_dir(workspace)
-            .args(["new", name, "--kind", "game"]);
+            .args(["new", name, "--extension"]);
         if local {
             new.arg("--bones-path").arg(root);
         }

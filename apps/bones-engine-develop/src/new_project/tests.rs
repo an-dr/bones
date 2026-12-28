@@ -4,10 +4,32 @@ fn request(kind: Kind) -> Request {
     Request {
         name: "pong".to_string(),
         kind,
+        extension: kind == Kind::Web,
         dependencies: Dependencies::crates_io("7.0.0-pre.1", "3.1.0-pre.2", "1.0.0-pre.1"),
         pin: "bones-engine 7.0.0-pre.1".to_string(),
         cli: "C:/tools/bones-develop.exe".to_string(),
     }
+}
+
+fn with_extension(kind: Kind) -> Request {
+    Request {
+        extension: true,
+        ..request(kind)
+    }
+}
+
+const KINDS: [Kind; 4] = [Kind::App, Kind::Game, Kind::Egui, Kind::Web];
+
+/// Every project `new` can write.
+fn every_request() -> impl Iterator<Item = Request> {
+    KINDS
+        .into_iter()
+        .flat_map(|kind| [request(kind), with_extension(kind)])
+}
+
+fn file<'a>(files: &'a [(&'static str, String)], path: &str) -> &'a str {
+    let found = files.iter().find(|(candidate, _)| *candidate == path);
+    &found.unwrap_or_else(|| panic!("no {path}")).1
 }
 
 #[test]
@@ -15,12 +37,26 @@ fn parse_defaults_to_crates_io_pins_offline() {
     let parsed = Request::parse(&["pong".to_string()]).unwrap();
     assert_eq!(parsed.name, "pong");
     assert_eq!(parsed.kind, Kind::App);
+    assert!(!parsed.extension);
     assert!(parsed.dependencies.kernel.contains("version = \""));
     assert!(!parsed.dependencies.kernel.contains("git = "));
 }
 
 #[test]
+fn parse_takes_the_options_in_any_order() {
+    for args in [
+        ["pong", "--extension", "--kind", "game"],
+        ["pong", "--kind", "game", "--extension"],
+    ] {
+        let parsed = Request::parse(&args.map(String::from)).unwrap();
+        assert_eq!(parsed.kind, Kind::Game);
+        assert!(parsed.extension);
+    }
+}
+
+#[test]
 fn parse_rejects_removed_flags() {
+    assert!(Request::parse(&["pong".into(), "--kind".into(), "embed".into()]).is_err());
     assert!(Request::parse(&["pong".into(), "--submodule".into()]).is_err());
     assert!(Request::parse(&["pong".into(), "--tag".into(), "v7.0.0".into()]).is_err());
 }
@@ -36,32 +72,31 @@ fn a_failure_removes_the_folder_this_command_created() {
 
 #[test]
 fn every_placeholder_is_filled_in_every_kind() {
-    for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
-        for (path, contents) in files(&request(kind)) {
-            for placeholder in [
-                "{{name}}",
-                "{{guest_dep}}",
-                "{{test_dep}}",
-                "{{kernel_dep}}",
-                "{{launcher_dep}}",
-                "{{install_env}}",
-                "{{members}}",
-                "{{default_member}}",
-                "{{web_module}}",
-            ] {
-                assert!(
-                    !contents.contains(placeholder),
-                    "{kind:?} {path} keeps {placeholder}"
-                );
-            }
+    for request in every_request() {
+        for (path, contents) in files(&request) {
+            // Rust's own `{{` is always followed by something else.
+            assert!(
+                !contents.contains("{{name}}") && !has_placeholder(&contents),
+                "{:?} {path} keeps a placeholder",
+                request.kind
+            );
         }
     }
 }
 
+/// Whether `text` holds a template's `{{word}}`.
+fn has_placeholder(text: &str) -> bool {
+    text.split("{{").skip(1).any(|rest| {
+        rest.split_once("}}").is_some_and(|(word, _)| {
+            !word.is_empty() && word.chars().all(|c| c.is_ascii_lowercase() || c == '_')
+        })
+    })
+}
+
 #[test]
 fn every_kind_has_an_app_and_launcher_in_the_workspace() {
-    for kind in [Kind::App, Kind::Game, Kind::Egui, Kind::Web, Kind::Embed] {
-        let files = files(&request(kind));
+    for request in every_request() {
+        let files = files(&request);
         for path in [
             "app/Cargo.toml",
             "app/src/main.rs",
@@ -69,55 +104,57 @@ fn every_kind_has_an_app_and_launcher_in_the_workspace() {
             "launcher/Cargo.toml",
             "launcher/src/main.rs",
         ] {
-            assert!(
-                files.iter().any(|(candidate, _)| *candidate == path),
-                "{kind:?}: {path}"
-            );
+            file(&files, path);
         }
-        let workspace = &files
-            .iter()
-            .find(|(path, _)| *path == "Cargo.toml")
-            .unwrap()
-            .1;
-        assert!(workspace.contains("\"app\", \"launcher\""));
+        assert!(file(&files, "Cargo.toml").contains("\"app\", \"launcher\""));
     }
 }
 
 #[test]
-fn native_app_is_the_default_and_has_no_guest_or_wasm_runtime() {
-    let files = files(&request(Kind::App));
-    assert!(!files
-        .iter()
-        .any(|(path, _)| path.starts_with("extension/") || path.starts_with("checks/")));
-    let manifest = &files
-        .iter()
-        .find(|(path, _)| *path == "app/Cargo.toml")
-        .unwrap()
-        .1;
-    assert!(!manifest.contains("\"wasm\""));
-    let workspace = &files
-        .iter()
-        .find(|(path, _)| *path == "Cargo.toml")
-        .unwrap()
-        .1;
-    assert!(workspace.contains("members = [\"app\", \"launcher\"]"));
+fn a_native_kind_has_no_guest_or_wasm_runtime_by_itself() {
+    for kind in [Kind::App, Kind::Game, Kind::Egui] {
+        let files = files(&request(kind));
+        assert!(!files
+            .iter()
+            .any(|(path, _)| path.starts_with("extension/") || path.starts_with("checks/")));
+        assert!(!file(&files, "app/Cargo.toml").contains("\"wasm\""));
+        assert!(!file(&files, "app/src/app.rs").contains("extensions_dir"));
+        assert!(file(&files, "Cargo.toml").contains("members = [\"app\", \"launcher\"]"));
+    }
+}
+
+#[test]
+fn an_extension_comes_with_its_checks_and_a_host_in_every_kind() {
+    for kind in KINDS {
+        let files = files(&with_extension(kind));
+        file(&files, "extension/src/lib.rs");
+        file(&files, "checks/tests/extension.rs");
+        assert!(file(&files, "app/Cargo.toml").contains("\"wasm\""));
+        assert!(file(&files, "app/src/app.rs").contains("extensions_dir"));
+    }
+}
+
+#[test]
+fn a_kind_composes_what_it_shows_with_and_without_an_extension() {
+    for (kind, source, declared, feature) in [
+        (Kind::Game, "app/src/game.rs", "mod game;", "\"game\""),
+        (Kind::Egui, "app/src/screen.rs", "mod screen;", ""),
+    ] {
+        for request in [request(kind), with_extension(kind)] {
+            let files = files(&request);
+            file(&files, source);
+            assert!(file(&files, "app/src/main.rs").contains(declared));
+            assert!(file(&files, "app/src/app.rs").contains(".module("));
+            assert!(file(&files, "app/Cargo.toml").contains(feature));
+        }
+    }
 }
 
 #[test]
 fn the_web_kind_composes_web_panels() {
-    let web = files(&request(Kind::Web));
-    let manifest = &web
-        .iter()
-        .find(|(path, _)| *path == "app/Cargo.toml")
-        .unwrap()
-        .1;
-    let app = &web
-        .iter()
-        .find(|(path, _)| *path == "app/src/app.rs")
-        .unwrap()
-        .1;
-    assert!(manifest.contains("\"web\""));
-    assert!(app.contains(".web()"));
+    let files = files(&request(Kind::Web));
+    assert!(file(&files, "app/Cargo.toml").contains("\"web\""));
+    assert!(file(&files, "app/src/app.rs").contains(".web()"));
 }
 
 #[test]

@@ -131,12 +131,11 @@ Change `"gravity": 900` to `0` and the same hero walks in four directions seen f
 
 This makes a game of two areas from an empty project: a door between them, an enemy that hunts the player, and a save slot.
 
-1. Create the project and turn on the engine. The kind `app` is the right start: `game` would give a sandboxed extension that draws by itself.
+1. Create the project. The kind `game` turns on the engine and starts from a square and a key table, which the steps below replace.
 
     ```sh
-    bones-develop new mygame
+    bones-develop new mygame --kind game
     cd mygame
-    cargo add bones-engine -p mygame-app --features game
     cargo add serde_json -p mygame-app
     ```
 
@@ -170,7 +169,7 @@ This makes a game of two areas from an empty project: a door between them, an en
 
 3. Copy the folder to `areas/two/`, change the title, and let its door load `one`. Entering an area always puts the player at that area's `spawn`, so keep the door away from it.
 
-4. Write the game's own logic, a module that knows what no area can. It finds the player the area spawned, makes it a target, counts its health, and saves and loads when the player asks:
+4. In `app/src/game.rs`, write the game's own logic in place of the square and its tests, a module that knows what no area can. It finds the player the area spawned, makes it a target, counts its health, and saves and loads when the player asks:
 
 <!-- generated: snippet examples/guide/app/src/game_engine.rs#session -->
 

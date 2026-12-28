@@ -10,7 +10,7 @@ Most of the work is renaming: dependencies in the manifests and paths in the sou
 
 ```sh
 cargo install bones-engine-develop
-bones-develop new reference --kind game   # or app, egui, web: what your project is
+bones-develop new reference --extension   # leave it out if your product has no WASM extension
 ```
 
 While bones 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
@@ -19,7 +19,7 @@ While bones 7 is a pre-release, add `--version <version>` to the first command. 
 
 1. Copy `app/` and `launcher/` from the reference project, and add both to `members` in the root `Cargo.toml`. Keep your `extension/`, `checks/`, and assets.
 2. Give the two packages your project's name: `<name>-app` and `<name>-launcher`.
-3. In `app/src/app.rs`, add the modules your product needs. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
+3. In `app/src/app.rs`, add the modules your product needs. An extension that opens a web page needs the kernel's `web` feature and `.web()`. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
 4. In `app/src/main.rs`, set the name to install under, and [where releases come from](../app/deployment.md) if you offer updates.
 
 Then continue with step 2 for your extension and its checks, and skip step 3.
