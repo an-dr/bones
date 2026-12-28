@@ -24,7 +24,7 @@ While only pre-releases are published, add `--version <version>`. The [guide](..
 | `versions`, `supported`                    | Compile-time crate versions and minimum supported engine check.       |
 | `project`, `watch`, `doctor`               | Product build, watch/hot-reload loop, and diagnosis.                  |
 | `app`, `screenshot`                        | The commands that work on a running application.                      |
-| `port`                                     | Which devtools port to use.                                           |
+| `port`                                     | Which devtools port to use, and the one a project remembers.          |
 | `ai_plugin`                                | Bundled `bones-user` plugin install, remove, and status via `lib-ai`. |
 | `mcp`, `devtools_client`, `catalogue`      | Agent tools, app devtools transport, and message descriptions.        |
 

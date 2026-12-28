@@ -77,7 +77,7 @@ bones-develop app messages game-core/
 bones-develop app resume
 ```
 
-Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside a project they use port 8642, which `watch` opens; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`.
+Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside a project they use port 8642, which `watch` opens; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`, or once `bones-develop app default 9000`.
 
 ### Build and install it
 

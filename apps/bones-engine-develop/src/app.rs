@@ -9,6 +9,7 @@ use serde_json::{json, Map, Value};
 
 use crate::devtools_client::DevtoolsClient;
 use crate::mcp::Tools;
+use crate::project::Project;
 use crate::{help, port, screenshot, Result};
 
 /// The commands this module carries out.
@@ -28,6 +29,7 @@ pub const COMMANDS: &[&str] = &[
     "unload",
     "reload",
     "stop",
+    "default",
 ];
 
 pub fn run(args: &[String]) -> Result {
@@ -37,6 +39,7 @@ pub fn run(args: &[String]) -> Result {
         port: port::choose(typed),
     };
     let answer = match command {
+        "default" => return default(client.port, &line),
         "screenshot" => return screenshot::run(&client, &line),
         // The tool of this name stops only an engine that the server launched.
         "stop" => client.request("POST", "/exit", b"")?.ok()?.text(),
@@ -85,6 +88,26 @@ pub fn help_for(args: &[String]) -> Option<String> {
     help::of(named.map_or("app", |command| command))
 }
 
+/// Prints the port in use, or makes the project remember another one.
+fn default(in_use: u16, line: &Value) -> Result {
+    let Some(new) = line["port"].as_str() else {
+        println!("{in_use}");
+        return Ok(());
+    };
+    let new = port::parse(new).map_err(only_a_port)?;
+    let project = Project::locate()
+        .map_err(|error| format!("a port is remembered for a project, but {error}"))?;
+    port::remember(&project.root, new)?;
+    println!(
+        "bones-develop app uses port {new} in {}",
+        project.root.display()
+    );
+    if std::env::var_os(port::VARIABLE).is_some() {
+        println!("{} is set and comes first", port::VARIABLE);
+    }
+    Ok(())
+}
+
 /// What a command takes: the names of its plain values, how many of them it
 /// needs, and its options.
 fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static str]) {
@@ -96,6 +119,7 @@ fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static s
         "logs" => (&["category"], 0, &["--limit"]),
         "publish" => (&["topic", "fields"], 1, &[]),
         "send" => (&["endpoint", "text"], 1, &[]),
+        "default" => (&["port"], 0, &[]),
         "load" | "unload" | "reload" => (&["name"], 1, &[]),
         _ => (&[], 0, &[]),
     }

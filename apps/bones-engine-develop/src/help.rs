@@ -69,8 +69,10 @@ Works on an application that runs already, as a debugger does. Nothing is built 
   load, unload, reload
                change one extension
   stop         ask the application to close
+  default      print the port in use, or remember another one for this project
 
-<port> is where the application's devtools listen. Without it: BONES_DEVTOOLS_PORT, then 8642.
+<port> is where the application's devtools listen. Without it: BONES_DEVTOOLS_PORT, then the
+port the project remembers, then 8642.
 
 bones-develop app <command> --help shows the options of one command."
         }
@@ -172,6 +174,12 @@ does not allow devtools to do so refuses, and logs says so."
 usage: bones-develop app [<port>] stop
 
 Asks the application to close, as the user would."
+        }
+        "default" => {
+            "\
+usage: bones-develop app default [<port>]
+
+Prints the port in use, or makes the project remember another one."
         }
         "mcp" => {
             "\
