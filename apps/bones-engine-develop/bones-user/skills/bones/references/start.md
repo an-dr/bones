@@ -48,7 +48,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 | [Tray icon](app/tray.md)                      | a menu in the notification area, keep running when closed        |
 | [Window manager](app/window-manager.md)       | the desktop's windows, global hotkeys, overlays                  |
 | [Single instance](app/single-instance.md)     | one running copy; later launches hand over their arguments       |
-| [Installing and updating](app/install.md)     | install, register, self-update, roll back                        |
+| [Installing and updating](app/deployment.md)  | install, register, self-update, roll back                        |
 
 ## Extend an application at run time
 
@@ -195,11 +195,11 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, deployment, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
 
-**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
-**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
-**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
+**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 
 ## Guest boundary
 
@@ -213,7 +213,7 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/architecture/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
 [`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. The `wasm` module generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
@@ -223,14 +223,14 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Widget kind** — one entry in the UI module's registry, defining how a widget draws and which events it reports. An application can add its own kinds.
 
-Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 
 # docs/user-guide/tools/bones-develop.md
 
 # bones-develop manual
 
-`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
+`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
 
 ## Install
 
@@ -294,12 +294,12 @@ When working on a product that depends on a local bones checkout (`--bones-path`
 
 ## Other commands
 
-| Command                                                                                                 | Does                                                                                        |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `doctor`                                                                                                | Checks the machine (Cargo, C compiler, CMake, Linux packages, WASM target) and project pins. |
-| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]`                            | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
-| `mcp`                                                                                                   | Serves the devtools channel to an AI agent over stdio.                                      |
-| `plugin <install\|remove\|status> [--global \| --tool <id>... \| --workspace <dir>] [--overwrite]`      | Installs, checks, or removes the bundled `bones-user` AI plugin.                            |
+| Command                                                                                            | Does                                                                                         |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `doctor`                                                                                           | Checks the machine (Cargo, C compiler, CMake, Linux packages, WASM target) and project pins. |
+| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]`                       | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too.  |
+| `mcp`                                                                                              | Serves the devtools channel to an AI agent over stdio.                                       |
+| `plugin <install\|remove\|status> [--global \| --tool <id>... \| --workspace <dir>] [--overwrite]` | Installs, checks, or removes the bundled `bones-user` AI plugin.                             |
 
 The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 

@@ -1,6 +1,6 @@
 # Window manager
 
-The desktop's windows, monitors, global hotkeys, overlays, and popup menus on the bus ([ADR-053](../../../../../docs/developer-guide/adr/ADR-053-window-management-is-mechanism-in-a-module.md)): mechanisms only, so a guest decides the policy, such as how to tile. Reached through `bones-engine`'s `window-manager` feature as `bones_engine::window_manager`.
+The desktop's windows, monitors, global hotkeys, overlays, and popup menus on the bus ([ADR-053](../../../../../docs/developer-guide/architecture/adr/ADR-053-window-management-is-mechanism-in-a-module.md)): mechanisms only, so a guest decides the policy, such as how to tile. Reached through `bones-engine`'s `window-manager` feature as `bones_engine::window_manager`.
 
 **Using it:** [Window manager](../../../../../docs/user-guide/app/window-manager.md) in the user guide: composing it, the topics, and what each desktop supports.
 

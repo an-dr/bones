@@ -2,7 +2,7 @@
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:
@@ -16,7 +16,7 @@ The split is not arbitrary. WIT can describe a `list<u8>` payload but not what i
 
 ## The specification as data
 
-Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-041](../../../docs/developer-guide/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md), [ADR-067](../../../docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
+Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-041](../../../docs/developer-guide/architecture/adr/archived/ADR-041-the-wire-format-is-specified-as-structured-data.md), [ADR-067](../../../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
 
 For editing the specification, adding vectors, and regenerating these files in the bones repository, see [maintaining the wire format](../../../docs/developer-guide/contributing/wire-format.md).
 

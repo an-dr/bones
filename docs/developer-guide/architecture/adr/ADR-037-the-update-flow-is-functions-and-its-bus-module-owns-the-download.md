@@ -19,7 +19,7 @@ The flow has two kinds of caller. An application's own `--install` path and its 
 
 **The download belongs to the module rather than the leaf crate** because an HTTP client and a TLS stack are exactly what ADR-033 kept out of `bones-upgrader`. An application that updates from a file share, or tests against canned bytes, should not compile one.
 
-**A guest that could choose the manifest URL could make the host stage any binary.** The checksum comes from the same manifest, so it is no defence. Choosing where updates come from is a decision of whoever built the binary — including a user's override, which the application reads from its settings when it composes the engine — the same trust rule [ADR-036](ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md) applies to desktop registration.
+**A guest that could choose the manifest URL could make the host stage any binary.** The checksum comes from the same manifest, so it is no defence. Choosing where updates come from is a decision of whoever built the binary — including a user's override, which the application reads from its settings when it composes the engine — the same trust rule [ADR-036](archived/ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md) applies to desktop registration.
 
 ## Consequences
 

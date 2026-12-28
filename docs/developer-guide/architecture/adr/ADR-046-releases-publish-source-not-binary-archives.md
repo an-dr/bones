@@ -8,7 +8,7 @@ Every engine release published six per-platform archives built by CI, each with 
 
 A release is a `v*` tag and its notes. CI publishes a GitHub Release for the tag whose text is the tag's `CHANGELOG.md` section, with only the source archives GitHub attaches to every release. CI still builds every platform and variant in release mode on every push, as a check, and uploads nothing.
 
-A user builds the engine and `bones-cli` at a tag with `cargo xtask dist`, which writes the `dist/` layout an archive held. This supersedes the part of ADR-043 that ships `bones-cli` in every release archive; `bones-cli` is still built beside `bones` and finds it as its sibling. A tool that becomes the main way to install bones or add it to a project is planned in the [roadmap](../roadmap.md).
+A user builds the engine and `bones-cli` at a tag with `cargo xtask dist`, which writes the `dist/` layout an archive held. This supersedes the part of ADR-043 that ships `bones-cli` in every release archive; `bones-cli` is still built beside `bones` and finds it as its sibling. A tool that becomes the main way to install bones or add it to a project is planned in the [roadmap](../../roadmap.md).
 
 Agent plugin changes get no release mechanism of their own: they reach users with the next engine tag. Delivering agent material without waiting for a tag belongs to the planned tool, not to the release.
 

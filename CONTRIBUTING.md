@@ -14,15 +14,15 @@ Thanks for looking. Open an issue before starting anything large — [docs/devel
 
 - [docs/developer-guide/architecture/](docs/developer-guide/architecture/index.md) — what the parts are and why the boundaries fall where they do. Start here.
 - [docs/developer-guide/design/](docs/developer-guide/design/) — the behaviour of one subsystem in detail.
-- [docs/developer-guide/adr/index.md](docs/developer-guide/adr/index.md) — the decisions, with their status.
+- [docs/developer-guide/architecture/adr/](docs/developer-guide/architecture/adr/) — the decisions, with their status.
 
 ## The rules that govern a change
 
 Each of these is stated in one place, and that place is authoritative — what follows is only a pointer to it.
 
-- **Code conventions** — [docs/developer-guide/code-style.md](docs/developer-guide/code-style.md). One type per file, tests out of line, a README per crate, doc comments as bullets rather than prose. They apply to new code and to code you substantially touch, and are not a mandate to churn files you are only passing through.
-- **Documentation** — [docs/developer-guide/index.md](docs/developer-guide/index.md) states the two rules: documentation is the authority, and each layer keeps its altitude. [documentation.md](docs/developer-guide/documentation.md) says where each fact goes, how a user guide page is built, and where images live.
-- **Decisions** — [docs/developer-guide/adr/index.md](docs/developer-guide/adr/index.md). Immutable once recorded, superseded rather than edited, and only for lasting architectural choices.
+- **Code conventions** — [docs/developer-guide/contributing/code-style.md](docs/developer-guide/contributing/code-style.md). One type per file, tests out of line, a README per crate, doc comments as bullets rather than prose. They apply to new code and to code you substantially touch, and are not a mandate to churn files you are only passing through.
+- **Documentation** — [docs/developer-guide/index.md](docs/developer-guide/index.md) states the two rules: documentation is the authority, and each layer keeps its altitude. [documentation.md](docs/developer-guide/contributing/documentation.md) says where each fact goes, how a user guide page is built, and where images live.
+- **Decisions** — [docs/developer-guide/architecture/adr/](docs/developer-guide/architecture/adr/). Immutable once recorded, superseded rather than edited, and only for lasting architectural choices.
 
 ## Commits
 

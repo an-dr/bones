@@ -41,7 +41,7 @@ The game engine is a set of modules that cooperate in one frame. Start with its 
 | [Tray icon](app/tray.md)                      | a menu in the notification area, keep running when closed        |
 | [Window manager](app/window-manager.md)       | the desktop's windows, global hotkeys, overlays                  |
 | [Single instance](app/single-instance.md)     | one running copy; later launches hand over their arguments       |
-| [Installing and updating](app/install.md)     | install, register, self-update, roll back                        |
+| [Installing and updating](app/deployment.md)  | install, register, self-update, roll back                        |
 
 ## Extend an application at run time
 

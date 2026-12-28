@@ -1,6 +1,6 @@
 # input
 
-Keys, gamepad buttons, and stick directions bound to named actions, rebinding at run time, and local players ([ADR-060](../../../../../../docs/developer-guide/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
+Keys, gamepad buttons, and stick directions bound to named actions, rebinding at run time, and local players ([ADR-060](../../../../../../docs/developer-guide/architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)).
 
 **Using it:** [Input](../../../../../../docs/user-guide/game-engine/input.md) in the user guide.
 

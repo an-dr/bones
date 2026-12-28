@@ -1,5 +1,7 @@
 # ADR-021: Physics backend abstraction: split rapier2d out of game-core, add a retro backend
 
+Superseded by [ADR-022](../ADR-022-physics-stays-inside-game-core-internal-physics-tiles-graphics-grouping-no-separate-crates.md).
+
 ## Problem
 
 `game-core`'s `Physics` (`core/game-core/src/physics.rs`) *is* rapier2d: `GameCore` reaches directly into `rapier2d::prelude` types (`ColliderHandle`, `RigidBodyHandle`, `Vector<Real>`) in its own `Collider` component and its own logic (ADR-019 already anticipated this seam — "individual crate choices are tactical, swappable behind game-core's own boundary" — but never cut it). There is no seam a second physics engine could plug into today.

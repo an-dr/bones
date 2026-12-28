@@ -2,9 +2,9 @@
 
 Component inventory, dependency rules, and source layout. Code-agnostic: components are logical units — how they map to crates/modules may change without touching this document.
 
-Since [ADR-011](../adr/ADR-011-native-core-modules.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
+Since [ADR-011](adr/ADR-011-native-core-modules.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
 
-Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-030](../adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
+Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-030](adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
 
 ## Kernel infrastructure components
 
@@ -69,13 +69,13 @@ They have no module on purpose: their consumers are an application's native code
 
 ## Optional and portable libraries
 
-Optional libraries (`bones-engine-lib-*`) live in their own crates outside `bones-engine` and never depend on it ([ADR-067](../adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). Each is wired into `bones-engine` only through a **bridge module** (`modules/bridge_<name>`, exposed publicly as feature and module `<name>`) that translates bus messages, offloads work off the frame thread, and enforces the guest trust boundary without adding domain logic ([ADR-071](../adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+Optional libraries (`bones-engine-lib-*`) live in their own crates outside `bones-engine` and never depend on it ([ADR-067](adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). Each is wired into `bones-engine` only through a **bridge module** (`modules/bridge_<name>`, exposed publicly as feature and module `<name>`) that translates bus messages, offloads work off the frame thread, and enforces the guest trust boundary without adding domain logic ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
 A **portable library** goes one step further: it reaches the system only through a `Host` interface, compiles natively and to `wasm32-wasip2`, and ships a WIT-backed TypeScript/WASM npm package (`@bones-engine/lib-<name>`) with types generated via `jco`. `bones-engine-lib-ai` (`@bones-engine/lib-ai`) is the first portable library; `bones-engine-lib-deployment` is native-only.
 
 ## Distributions
 
-The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 | Artifact        | Content                                                                                               | Audience                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -90,7 +90,7 @@ The engine distributes libraries, developer tools, and a guest contract. Each pr
 
 ### How each one is obtained
 
-Every crate has immutable Git tags of its version line; the engine's and the ABI's are the two an application meets ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. The published crates are also made for crates.io: each reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between them a version. `xtask` and the examples are `publish = false`.
+Every crate has immutable Git tags of its version line; the engine's and the ABI's are the two an application meets ([ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. The published crates are also made for crates.io: each reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between them a version. `xtask` and the examples are `publish = false`.
 
 ```toml
 [dependencies]
@@ -116,12 +116,12 @@ graph TD
   Kernel --> Messages
 ```
 
-- Native modules depend on kernel infrastructure and services, not on another module ([ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
+- Native modules depend on kernel infrastructure and services, not on another module ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
 - The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
 - Inside `bones-engine`, a module names itself and the infrastructure, a support library and `build` name only themselves, and `kernel` alone joins them. `cargo xtask lint` reads the source and refuses anything else.
 - `bones-develop` uses only `bones-engine`'s `build` feature: it starts no kernel.
-- The `bones-engine-lib-*` crates never depend on `bones-engine`, and inside `bones-engine` only a matching `modules/bridge_<name>` module may import `bones-engine-lib-<name>`; `cargo xtask lint` checks both ([ADR-071](../adr/ADR-071-portable-libraries-and-bridge-modules.md)). The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
-- `bones-engine-lib-ai` links no kernel crate and reaches the OS only through its `Host` interface, so both native programs and WASM/TypeScript hosts (`@bones-engine/lib-ai`) can use it ([ADR-069](../adr/ADR-069-ai-setup-is-an-optional-library.md), [ADR-071](../adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+- The `bones-engine-lib-*` crates never depend on `bones-engine`, and inside `bones-engine` only a matching `modules/bridge_<name>` module may import `bones-engine-lib-<name>`; `cargo xtask lint` checks both ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)). The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
+- `bones-engine-lib-ai` links no kernel crate and reaches the OS only through its `Host` interface, so both native programs and WASM/TypeScript hosts (`@bones-engine/lib-ai`) can use it ([ADR-069](adr/ADR-069-ai-setup-is-an-optional-library.md), [ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 - A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
 - The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
 

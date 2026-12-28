@@ -1,6 +1,6 @@
 # Use cases: bones-develop
 
-`bones-develop` creates, runs, packages, and debugs products that own their application executable and launcher ([ADR-070](../adr/ADR-070-bones-is-distributed-through-crates-io.md)). The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
+`bones-develop` creates, runs, packages, and debugs products that own their application executable and launcher ([ADR-070](../architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). The [manual](../../user-guide/tools/bones-develop.md) gives exact commands.
 
 ## Getting bones
 

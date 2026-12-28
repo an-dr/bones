@@ -1,5 +1,7 @@
 # ADR-041: The wire format is specified as structured data
 
+Superseded by [ADR-066](ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md).
+
 ## Problem
 
 The message contract had three forms: prose in `wit/wire-format.md`, Rust types in `bones-messages`, and the conformance vectors. A person can read the first, Rust can call the second, and a test can run the third. A tool that is not written in Rust cannot read any of them as structured data. That covers an MCP server encoding a message an agent asked for, a code generator writing a codec in another language, and an engine suggesting the topic a typo meant.

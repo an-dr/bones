@@ -104,5 +104,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decision: [ADR-064](../../developer-guide/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
+- Decision: [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
 - [The module](../../../crates/bones-engine/src/modules/game_engine/states/README.md) — working on the state stack.

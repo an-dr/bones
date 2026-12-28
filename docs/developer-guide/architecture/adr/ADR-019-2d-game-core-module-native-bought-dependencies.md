@@ -21,7 +21,7 @@ Build a native `game-core` module, consuming ADR-018's camera, persistence, and 
 ## Rationale
 
 - ADR-011 already settled the module-vs-extension split; this ADR only fills the "embedder's game core" slot that decision left open, so it inherits that module's trust tier and bus-endpoint symmetry rather than reopening them.
-- Every crate picked here is engine-agnostic (no window/asset/App-plugin coupling) — none compete with `renderer` for the window surface or the `window-surface` service, which stays single-consumer per [design/modules.md](../design/modules.md).
+- Every crate picked here is engine-agnostic (no window/asset/App-plugin coupling) — none compete with `renderer` for the window surface or the `window-surface` service, which stays single-consumer per [design/modules.md](../../design/modules.md).
 - The individual crate choices are tactical (swappable behind `game-core`'s own boundary) — this ADR records the *sourcing strategy* (build the module, buy pure-logic dependencies, reject an external engine), not each library pick as its own irreversible decision.
 
 ## Rejected alternatives

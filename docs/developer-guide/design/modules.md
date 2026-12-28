@@ -1,6 +1,6 @@
 # Native modules design
 
-Detailed design of the module system. Decisions: [ADR-011](../adr/ADR-011-native-core-modules.md) (kernel infrastructure + consumer-composed modules), [ADR-017](../adr/ADR-017-native-module-trait-and-typed-service-registry.md) (the concrete `Module` trait and service registry), [ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md) (modules reach each other only through services). All six shipped modules implement this contract for real, and all six arrive through `.module(...)` — the renderer `.window(...)` brings, `.ui()`, `.web()`, and `.os()` are sugar over it, not a second route in. `wasm-extensions::persistence` also implements it (reusing `init`/`handle`/`respond` rather than duplicating that machinery) but, unlike the others, isn't part of the optional consumer-composed set — `Kernel::build` always registers it (ADR-020).
+Detailed design of the module system. Decisions: [ADR-011](../architecture/adr/ADR-011-native-core-modules.md) (kernel infrastructure + consumer-composed modules), [ADR-017](../architecture/adr/ADR-017-native-module-trait-and-typed-service-registry.md) (the concrete `Module` trait and service registry), [ADR-031](../architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md) (modules reach each other only through services). All six shipped modules implement this contract for real, and all six arrive through `.module(...)` — the renderer `.window(...)` brings, `.ui()`, `.web()`, and `.os()` are sugar over it, not a second route in. `wasm-extensions::persistence` also implements it (reusing `init`/`handle`/`respond` rather than duplicating that machinery) but, unlike the others, isn't part of the optional consumer-composed set — `Kernel::build` always registers it (ADR-020).
 
 ## What a module is
 
@@ -47,7 +47,7 @@ While `frame-control` holds the simulation paused, the loop still pumps input, d
 
 Registration order is what layers the frame: `render` runs over every module before `present` runs over any, so the renderer has composited before ui draws, and nothing flips a buffer until both are done. A headless build (no presentation modules) simply has empty phases.
 
-Shutdown has one more hook. On a close request the runner dispatches it, then calls every module's `begin_shutdown` and dispatches again, then every module's `shutdown`. `begin_shutdown` is where a module stops what other modules may still need to hear from: the wasm module calls each extension's own `shutdown` there, so the messages those calls publish reach modules that have not shut down yet. The runner names no module in any of this ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+Shutdown has one more hook. On a close request the runner dispatches it, then calls every module's `begin_shutdown` and dispatches again, then every module's `shutdown`. `begin_shutdown` is where a module stops what other modules may still need to hear from: the wasm module calls each extension's own `shutdown` there, so the messages those calls publish reach modules that have not shut down yet. The runner names no module in any of this ([ADR-040](../architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
 
 The `input` phase walks that same order backward (ADR-031). Later registration means drawn above, so it has to mean offered input first — the two directions are one statement about layering read from opposite ends, and an embedder sets both by choosing where in the composition a module goes.
 
@@ -78,7 +78,7 @@ Modules are native and trusted: no time or queue budgets, no watchdog, no quaran
 
 ## Composition root and distributions
 
-Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-develop new` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable the WASM- and Lua-based extension subsystem. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-055](../adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-develop new` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable the WASM- and Lua-based extension subsystem. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-055](../architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 Sketch of an embedder's composition root:
 

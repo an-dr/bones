@@ -11,15 +11,15 @@ For people and agents who change bones itself. If you are building on bones, the
 - [use-cases/](use-cases/index.md) — goals: who uses bones for what, and what they observe when it works. What must keep working.
 - [architecture/](architecture/index.md) — concepts: what the parts are, where the boundaries fall, what the system guarantees.
 - [design/](#detailed-design) — behaviour contracts for one subsystem: semantics, guarantees, state machines. Never exact signatures or file layout.
-- [adr/](adr/index.md) — decisions with rationale. Immutable; superseded by later ADRs, never edited.
+- [architecture/adr/](architecture/adr/) — decisions with rationale. Immutable; superseded by later ADRs, never edited.
 - [contributing/](contributing/building.md) — how to build, test, and release the repository.
 - [roadmap.md](roadmap.md) — remaining work only; completed work is deleted rather than checked off. A large entry may keep its detailed plan beside it.
 
 The altitude test: **an ordinary refactoring must not require a documentation update.** Documentation changes when observable behaviour, a contract, or a component boundary changes — not when code moves, splits, or is renamed. A page that needs editing during refactorings is written too low; raise it rather than maintain it.
 
-**Stated exception**: [code-style.md](code-style.md) documents file-layout conventions themselves. It is code-level by definition and changes only when the conventions change, never as a side effect of applying them.
+**Stated exception**: [code-style.md](contributing/code-style.md) documents file-layout conventions themselves. It is code-level by definition and changes only when the conventions change, never as a side effect of applying them.
 
-[documentation.md](documentation.md) says where each kind of fact goes, how a user guide page is built, and where images live.
+[documentation.md](contributing/documentation.md) says where each kind of fact goes, how a user guide page is built, and where images live.
 
 ## Start here
 
@@ -56,9 +56,9 @@ One subsystem each, one level below architecture.
 
 ## Decisions
 
-[adr/index.md](adr/index.md) lists every ADR with its status, including the two that were reversed. Read one when you need to know why something is the way it is, or when you are about to overturn it.
+[architecture/adr/](architecture/adr/) lists every ADR with its status, including the two that were reversed. Read one when you need to know why something is the way it is, or when you are about to overturn it.
 
 ## Conventions
 
-- [code-style.md](code-style.md) — file-layout conventions for Rust source.
-- [documentation.md](documentation.md) — the documentation's audiences, layers, page shape, and media.
+- [code-style.md](contributing/code-style.md) — file-layout conventions for Rust source.
+- [documentation.md](contributing/documentation.md) — the documentation's audiences, layers, page shape, and media.

@@ -50,7 +50,7 @@ That line is the whole of embedding. Everything else on this page exists to make
 
 ## Defining your own messages
 
-The bus is byte-oriented and open ([ADR-016](../../../docs/developer-guide/adr/ADR-016-typed-core-messages.md)): bones defines the wire contract for topics *it* owns, and treats everything else as opaque bytes it neither inspects nor constrains. So a vocabulary is yours to define, with no release to wait for and no topic to request.
+The bus is byte-oriented and open ([ADR-016](../../../docs/developer-guide/architecture/adr/ADR-016-typed-core-messages.md)): bones defines the wire contract for topics *it* owns, and treats everything else as opaque bytes it neither inspects nor constrains. So a vocabulary is yours to define, with no release to wait for and no topic to request.
 
 Two properties of the engine make one crate serve both sides of the sandbox, and both are deliberate:
 
@@ -63,7 +63,7 @@ Treat your vocabulary as the contract it is. Once an extension ships against it,
 
 ## Request/reply, not publish
 
-A question with an answer is a direct `send` ([ADR-010](../../../docs/developer-guide/adr/ADR-010-synchronous-send.md)) to a named endpoint, and it completes inside the caller's own call:
+A question with an answer is a direct `send` ([ADR-010](../../../docs/developer-guide/architecture/adr/ADR-010-synchronous-send.md)) to a named endpoint, and it completes inside the caller's own call:
 
 ```rust
 let reply = send(ENDPOINT, &FactsRequest { fact }.encode());
@@ -75,7 +75,7 @@ Note what happens when the contract is not met. Drop `host_probe.wasm` into the 
 
 ## Writing a native module
 
-A native module is a plain Rust type implementing two traits from `bones_engine::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
+A native module is a plain Rust type implementing two traits from `bones_engine::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/architecture/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
 
 - `Handler::handle` receives bus deliveries for whatever `init` subscribed to.
 - `Module::init` requests subscriptions and resolves services.

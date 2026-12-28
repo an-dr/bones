@@ -248,7 +248,7 @@ To let the user decide what a guest may do, pair it with `bones_engine::consent`
 ## Go deeper
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
-- Decisions: [ADR-051](../../developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
+- Decisions: [ADR-051](../../developer-guide/architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
 - [The module](../../../crates/bones-engine/src/modules/lua/README.md) — working on the host.
 
 
@@ -397,7 +397,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
-- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
+- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/architecture/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
 - [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.
 
 
@@ -533,7 +533,7 @@ Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageM
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:
@@ -547,7 +547,7 @@ The split is not arbitrary. WIT can describe a `list<u8>` payload but not what i
 
 ## The specification as data
 
-Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-041](../../../docs/developer-guide/adr/ADR-041-the-wire-format-is-specified-as-structured-data.md), [ADR-067](../../../docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
+Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-041](../../../docs/developer-guide/architecture/adr/archived/ADR-041-the-wire-format-is-specified-as-structured-data.md), [ADR-067](../../../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
 
 For editing the specification, adding vectors, and regenerating these files in the bones repository, see [maintaining the wire format](../../../docs/developer-guide/contributing/wire-format.md).
 

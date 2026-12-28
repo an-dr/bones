@@ -9,17 +9,17 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 
 ## Find your way
 
-| Path                                                                               | Holds                                                                                                                               |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `crates/bones-engine/`                                                             | the embedder's one crate: `src/kernel`, `src/infra` (bus, runner, platform, logging), `src/modules`, `src/support`, `build`, `test` |
-| `crates/bones-engine-messages/`                                                    | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                                 |
-| `crates/bones-engine-lib-deployment/`                                              | the launcher runtime, version folders, and installing and updating an application, without the engine                               |
-| `apps/bones-engine-develop/`, and `test` and `build` in `crates/bones-engine/src/` | the developer tools, test harness, and shared WASM/native build mechanics                                                           |
+| Path                                                                               | Holds                                                                                                                                   |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `crates/bones-engine/`                                                             | the embedder's one crate: `src/kernel`, `src/infra` (bus, runner, platform, logging), `src/modules`, `src/support`, `build`, `test`     |
+| `crates/bones-engine-messages/`                                                    | the ABI line: the typed message codec and Rust guest API, which must also build for `wasm32-wasip2`                                     |
+| `crates/bones-engine-lib-deployment/`                                              | the launcher runtime, version folders, and installing and updating an application, without the engine                                   |
+| `apps/bones-engine-develop/`, and `test` and `build` in `crates/bones-engine/src/` | the developer tools, test harness, and shared WASM/native build mechanics                                                               |
 | `crates/bones-engine-lib-ai/`                                                      | setting up AI coding tools, as a portable Rust/WASM library (`npm/` for `@bones-engine/lib-ai`); `modules/bridge_ai` puts it on the bus |
-| `crates/bones-engine-messages/wit/`                                                | the extension ABI: `extension.wit`, `wire-format.json`, the vectors, and the TypeScript codec                                       |
-| `xtask/`                                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                        |
-| `examples/`, `tests/agent/`                                                        | runnable examples, and the agent benchmark                                                                                          |
-| `agent-plugins/`                                                                   | engine-development AI plugin (`bones-dev`); `bones-user` lives in `apps/bones-engine-develop/bones-user/`                           |
+| `crates/bones-engine-messages/wit/`                                                | the extension ABI: `extension.wit`, `wire-format.json`, the vectors, and the TypeScript codec                                           |
+| `xtask/`                                                                           | every build, gate, and generator, as `cargo xtask <command>`                                                                            |
+| `examples/`, `tests/agent/`                                                        | runnable examples, and the agent benchmark                                                                                              |
+| `agent-plugins/`                                                                   | engine-development AI plugin (`bones-dev`); `bones-user` lives in `apps/bones-engine-develop/bones-user/`                               |
 
 ## Check a change
 
@@ -32,7 +32,7 @@ bones is a native core with a message bus and optional sandboxed WebAssembly ext
 
 ## Document a change
 
-The documentation has two audiences, and a page has one ([docs/developer-guide/documentation.md](../../../../docs/developer-guide/documentation.md)): the user guide for people building on bones, the developer guide for people changing it. Read that page before writing documentation.
+The documentation has two audiences, and a page has one ([docs/developer-guide/contributing/documentation.md](../../../../docs/developer-guide/contributing/documentation.md)): the user guide for people building on bones, the developer guide for people changing it. Read that page before writing documentation.
 
 - A change a user can see updates its user guide page in the same change. The page's reference tables are the only place a module's fields, defaults, and topics appear; the crate README keeps what working on the crate needs and links to the page.
 - A new module, tool, or extension host gets a user guide page in the shape that page describes — the idea, try it, how to, reference, limits, go deeper — a row in `docs/user-guide/index.md`, and a place in a topic of `xtask/src/plugin_docs.rs`.
@@ -57,7 +57,7 @@ bones is built for AI-assisted product development (ADR-044). Read [references/i
 
 ## Code conventions
 
-- Follow [docs/developer-guide/code-style.md](../../../../docs/developer-guide/code-style.md) for one type per file, tests in their own files, and a README in every crate. Apply its file-layout rules to new code and code being substantially touched; leave untouched files alone.
+- Follow [docs/developer-guide/contributing/code-style.md](../../../../docs/developer-guide/contributing/code-style.md) for one type per file, tests in their own files, and a README in every crate. Apply its file-layout rules to new code and code being substantially touched; leave untouched files alone.
 - Write doc comments as short bullets or a couple of tight sentences. Separate what a piece does from why when both need explaining.
 
 ## Traps

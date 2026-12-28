@@ -160,5 +160,5 @@ To let the user decide what a guest may do, pair it with `bones_engine::consent`
 ## Go deeper
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
-- Decisions: [ADR-051](../../developer-guide/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
+- Decisions: [ADR-051](../../developer-guide/architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md), [ADR-050](../../developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
 - [The module](../../../crates/bones-engine/src/modules/lua/README.md) — working on the host.

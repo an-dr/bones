@@ -95,5 +95,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [Design: audio](../../developer-guide/design/audio.md) — the effect and music split, buses, amplitude, quiet failure.
-- Decision: [ADR-018](../../developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
+- Decision: [ADR-018](../../developer-guide/architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
 - [The module](../../../crates/bones-engine/src/modules/audio/README.md) — working on audio.

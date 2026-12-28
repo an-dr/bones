@@ -1,6 +1,6 @@
 # OS
 
-Desktop capabilities for sandboxed guests: clipboard, browser, native file dialogs and HTTPS fetch ([ADR-034](../../../../../docs/developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md)). The trusted side of the sandbox boundary — an extension asks over the bus and this module does the work.
+Desktop capabilities for sandboxed guests: clipboard, browser, native file dialogs and HTTPS fetch ([ADR-034](../../../../../docs/developer-guide/architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md)). The trusted side of the sandbox boundary — an extension asks over the bus and this module does the work.
 
 **Using it:** [Desktop capabilities](../../../../../docs/user-guide/app/os.md) in the user guide.
 

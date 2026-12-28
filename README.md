@@ -28,11 +28,11 @@ The portable library [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.m
 
 ### Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/architecture/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
 
 ## What bones is
 
-An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-055](docs/developer-guide/architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
 
 Applications built with bones upgrade themselves. `bones-develop new` generates editable source for two programs with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional deployment bridge module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. Both come from the library [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md), which also works without bones. A product can also use the kernel without the launcher or deployment module.
 
@@ -66,7 +66,7 @@ For an existing Rust application, add `bones-engine` directly with `cargo add bo
 
 ## Developer tools
 
-A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-046](docs/developer-guide/adr/ADR-046-releases-publish-source-not-binary-archives.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
+A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-046](docs/developer-guide/architecture/adr/ADR-046-releases-publish-source-not-binary-archives.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
 
 ```sh
 git clone https://github.com/an-dr/bones
@@ -79,7 +79,7 @@ The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-
 
 ## Three crates and optional libraries
 
-bones is three main crates: the engine, the messages for extensions, and the developer tool. An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-067](docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). Each crate is released on a version line of its own:
+bones is three main crates: the engine, the messages for extensions, and the developer tool. An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-067](docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). Each crate is released on a version line of its own:
 
 | Crate                                                             | What it is                                                             | Tags         |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------ |
@@ -89,9 +89,9 @@ bones is three main crates: the engine, the messages for extensions, and the dev
 
 The libraries are optional and work without the engine. The engine's `deployment` and `ai` bridge modules expose them on the bus:
 
-| Library                                                                       | What it is                                                  | Tags                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------- |
-| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates                     | `lib-deployment-v*` |
+| Library                                                                       | What it is                                                   | Tags                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------- |
+| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates                      | `lib-deployment-v*` |
 | [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | portable AI tool setup (Rust crate + `@bones-engine/lib-ai`) | `lib-ai-v*`         |
 
 An engine upgrade does not break a guest unless the ABI line moved too. A Rust guest depends on:

@@ -1,8 +1,8 @@
 # Upgrading a shipped application
 
-An application that ships outside a store has to replace itself. The problem is not downloading a new build — it is that **no running executable can overwrite itself**, so something else must do it. bones answers this with two executables that replace each other, and an install layout that makes a failed upgrade recoverable ([ADR-033](../adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md)).
+An application that ships outside a store has to replace itself. The problem is not downloading a new build — it is that **no running executable can overwrite itself**, so something else must do it. bones answers this with two executables that replace each other, and an install layout that makes a failed upgrade recoverable ([ADR-033](adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md)).
 
-This is a capability an application may adopt, not part of the engine. Both halves are one library, `bones-engine-lib-deployment` ([ADR-068](../adr/ADR-068-deployment-is-a-library.md)): the launcher links its default features, and the application its `install` feature. An application that never installs itself omits both.
+This is a capability an application may adopt, not part of the engine. Both halves are one library, `bones-engine-lib-deployment` ([ADR-068](adr/ADR-068-deployment-is-a-library.md)): the launcher links its default features, and the application its `install` feature. An application that never installs itself omits both.
 
 ## The two halves
 
@@ -43,11 +43,11 @@ The library provides HTTPS when its `download` feature is enabled and accepts a 
 
 A release is two files per platform: an archive holding one version folder's contents, and a manifest naming its version, its URL, and its SHA-256 checksum, which is required: the app refuses a manifest without one. The usual home is the latest release of a GitHub repository, where the manifest has a fixed name per platform, so an application finds its next version without knowing it in advance. The platform is fixed when the application is built, so an installed copy is never offered another platform's archive.
 
-Which source an application reads — that convention, or a URL a user configured instead — is decided by the application when it starts, never by a page or an extension asking for an update ([ADR-037](../adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)). A guest that could choose the URL could make the application install any binary.
+Which source an application reads — that convention, or a URL a user configured instead — is decided by the application when it starts, never by a page or an extension asking for an update ([ADR-037](adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md)). A guest that could choose the URL could make the application install any binary.
 
 ## Updating from inside a running application
 
-Trusted startup code calls the library's `Installation` directly. The engine's optional deployment bridge module serves the same `Installation` to bus requests, off the frame thread ([ADR-068](../adr/ADR-068-deployment-is-a-library.md), [ADR-071](../adr/ADR-071-portable-libraries-and-bridge-modules.md)). The optional HTTPS download is separate from the `os` module's fetch, because a release archive is far larger than anything a guest should fetch for itself.
+Trusted startup code calls the library's `Installation` directly. The engine's optional deployment bridge module serves the same `Installation` to bus requests, off the frame thread ([ADR-068](adr/ADR-068-deployment-is-a-library.md), [ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)). The optional HTTPS download is separate from the `os` module's fetch, because a release archive is far larger than anything a guest should fetch for itself.
 
 The module also remembers the version that ran last, so an application can tell its user it was just updated. A first run is never reported as an update, and nothing is recorded for a build running outside an install.
 
@@ -59,10 +59,10 @@ By default an existing companion is never touched, newer or older, because a com
 
 ## A naming constraint worth knowing
 
-Windows treats any executable whose filename contains `update`, `install`, `setup`, or `patch` as an installer and forces an elevation prompt — with no manifest asking for it, and for test binaries as readily as shipped ones. A shipped executable must use a name that avoids those words. The constraint is recorded in [ADR-033](../adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md).
+Windows treats any executable whose filename contains `update`, `install`, `setup`, or `patch` as an installer and forces an elevation prompt — with no manifest asking for it, and for test binaries as readily as shipped ones. A shipped executable must use a name that avoids those words. The constraint is recorded in [ADR-033](adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md).
 
 ## How it relates to the version lines
 
-Upgrading moves the **engine line** — an application ships a build of the engine and its modules ([ADR-029](../adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). It has nothing to say about the ABI line, and this is the case worth being careful about: extensions are not part of a version folder unless the application puts them there. An upgrade that moves the ABI leaves previously installed extensions built against the old contract, and those are refused at load rather than silently mismatched. An application that ships third-party extensions owns that compatibility question; the mechanism does not answer it.
+Upgrading moves the **engine line** — an application ships a build of the engine and its modules ([ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)). It has nothing to say about the ABI line, and this is the case worth being careful about: extensions are not part of a version folder unless the application puts them there. An upgrade that moves the ABI leaves previously installed extensions built against the old contract, and those are refused at load rather than silently mismatched. An application that ships third-party extensions owns that compatibility question; the mechanism does not answer it.
 
-Interfaces are described in the README of the [library](../../../crates/bones-engine-lib-deployment/README.md) and the user guide on [installing and updating](../../user-guide/app/install.md).
+Interfaces are described in the README of the [library](../../../crates/bones-engine-lib-deployment/README.md) and the user guide on [installing and updating](../../user-guide/app/deployment.md).

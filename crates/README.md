@@ -1,6 +1,6 @@
 # crates
 
-The crates bones publishes: three main ones and optional libraries. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)).
+The crates bones publishes: three main ones and optional libraries. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)).
 
 | Crate                                                          | Holds                                                                                          | Release tag  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------ |
@@ -27,22 +27,22 @@ Optional libraries, which work without the engine:
 
 Each is a folder behind a feature, so a disabled one never compiles. `cargo xtask lint` stops one from naming another. An embedder adds its own the same way (ADR-017).
 
-| Module                                                                | Responsibility                                                                                                                                    |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [renderer](bones-engine/src/modules/renderer/README.md)               | Executes `gfx/*` draw batches, presents                                                                                                           |
-| [ui](bones-engine/src/modules/ui/README.md)                           | egui: widget specs in, draw data and events out                                                                                                   |
-| [audio](bones-engine/src/modules/audio/README.md)                     | `audio/*` music and effects, backed by kira                                                                                                       |
-| [game-engine](bones-engine/src/modules/game_engine/README.md)         | The game engine: registers the parts below together (ADR-059)                                                                                     |
-| [web](bones-engine/src/modules/web/README.md)                         | wry panels and the bus/page JSON bridge                                                                                                           |
-| [os](bones-engine/src/modules/os/README.md)                           | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
-| [single-instance](bones-engine/src/modules/single_instance/README.md) | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
-| [bridge_deployment](bones-engine/src/modules/bridge_deployment/README.md) | Bridge module putting `bones-engine-lib-deployment` on `deployment/*`; the `deployment` feature (ADR-071)                                        |
-| [devtools](bones-engine/src/modules/devtools/README.md)               | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
-| [wasm](bones-engine/src/modules/wasm/README.md)                       | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
-| [lua](bones-engine/src/modules/lua/README.md)                         | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the `lua` feature                      |
-| [window-manager](bones-engine/src/modules/window_manager/README.md)   | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the `window-manager` feature                                            |
-| [bridge_ai](bones-engine/src/modules/bridge_ai/README.md)             | Bridge module putting `bones-engine-lib-ai` on `ai/*`; the `ai` feature (ADR-071)                                                                 |
-| [tray](bones-engine/src/modules/tray/README.md)                       | The application's tray icon on SDL's tray API; the `tray` feature                                                                                 |
+| Module                                                                    | Responsibility                                                                                                                                    |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [renderer](bones-engine/src/modules/renderer/README.md)                   | Executes `gfx/*` draw batches, presents                                                                                                           |
+| [ui](bones-engine/src/modules/ui/README.md)                               | egui: widget specs in, draw data and events out                                                                                                   |
+| [audio](bones-engine/src/modules/audio/README.md)                         | `audio/*` music and effects, backed by kira                                                                                                       |
+| [game-engine](bones-engine/src/modules/game_engine/README.md)             | The game engine: registers the parts below together (ADR-059)                                                                                     |
+| [web](bones-engine/src/modules/web/README.md)                             | wry panels and the bus/page JSON bridge                                                                                                           |
+| [os](bones-engine/src/modules/os/README.md)                               | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
+| [single-instance](bones-engine/src/modules/single_instance/README.md)     | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
+| [bridge_deployment](bones-engine/src/modules/bridge_deployment/README.md) | Bridge module putting `bones-engine-lib-deployment` on `deployment/*`; the `deployment` feature (ADR-071)                                         |
+| [devtools](bones-engine/src/modules/devtools/README.md)                   | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
+| [wasm](bones-engine/src/modules/wasm/README.md)                           | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| [lua](bones-engine/src/modules/lua/README.md)                             | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the `lua` feature                      |
+| [window-manager](bones-engine/src/modules/window_manager/README.md)       | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the `window-manager` feature                                            |
+| [bridge_ai](bones-engine/src/modules/bridge_ai/README.md)                 | Bridge module putting `bones-engine-lib-ai` on `ai/*`; the `ai` feature (ADR-071)                                                                 |
+| [tray](bones-engine/src/modules/tray/README.md)                           | The application's tray icon on SDL's tray API; the `tray` feature                                                                                 |
 
 The parts of the game engine, each also registrable alone:
 
@@ -84,4 +84,4 @@ Plain Rust for an application's native code, with no bus module:
 - A module never names another module; it goes through a service in the registry the bus owns (ADR-031). `src/kernel` is the sole exception, and only because composing them is its job.
 - The `bones-engine-lib-*` crates never depend on `bones-engine`.
 
-The dependency graph, and what counts as a violation, is in [docs/developer-guide/architecture/structure.md](../docs/developer-guide/architecture/structure.md). File-layout conventions — one type per file, tests out of line, what a crate README should say — are in [docs/developer-guide/code-style.md](../docs/developer-guide/code-style.md).
+The dependency graph, and what counts as a violation, is in [docs/developer-guide/architecture/structure.md](../docs/developer-guide/architecture/structure.md). File-layout conventions — one type per file, tests out of line, what a crate README should say — are in [docs/developer-guide/contributing/code-style.md](../docs/developer-guide/contributing/code-style.md).

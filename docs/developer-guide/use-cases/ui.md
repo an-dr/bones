@@ -1,6 +1,6 @@
 # Use cases: widget interfaces
 
-bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-048](../adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
+bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-048](../architecture/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
 
 ## Building an interface
 
@@ -50,6 +50,6 @@ bones draws application interfaces from widgets it ships, so a product never wri
 
 ## Exclusions
 
-- In-world game menus and HUDs: they use `gfx/*` and the guest `game_ui` module ([ADR-025](../adr/ADR-025-game-ui-is-a-theme-free-guest-toolkit.md)).
+- In-world game menus and HUDs: they use `gfx/*` and the guest `game_ui` module ([ADR-025](../architecture/adr/archived/ADR-025-game-ui-is-a-theme-free-guest-toolkit.md)).
 - Web technology interfaces: they use web panels.
 - Reproducing the platform's real controls: bones draws its own widgets that resemble the platform.
