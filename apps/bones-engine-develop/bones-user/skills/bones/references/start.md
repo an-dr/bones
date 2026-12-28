@@ -382,6 +382,7 @@ While the application runs, a second terminal can work on it as a debugger does:
 bones-develop app pause
 bones-develop app press Right --frames 30
 bones-develop app screenshot --out moved.png
+bones-develop app messages game-core/
 bones-develop app resume
 ```
 
@@ -539,6 +540,36 @@ bones-develop app screenshot [--out <file.png>] [--window]
 | `--out <file.png>` | where to save the picture; `screenshot.png` by default                             |
 | `--window`         | the whole visible window, web pages included, instead of what the engine draws     |
 
+### messages, logs, and frame
+
+```text
+bones-develop app messages [<topic>] [--limit <n>]
+bones-develop app logs [<part>] [--limit <n>]
+bones-develop app frame
+```
+
+`messages` prints the recorded messages with their fields, oldest first; a topic or the beginning of one narrows them. `logs` prints the last log lines, of one module or extension when you name it. `frame` prints the draw commands of the last frame as text. `--limit` keeps only the newest lines.
+
+### publish and send
+
+```text
+bones-develop app publish <topic> [<fields>]
+bones-develop app send <endpoint> [<text>]
+```
+
+`publish` publishes a message of the engine with its fields as JSON, such as `publish input/key-down '{"key": "Left"}'`. `send` asks one module or extension directly and prints its answer.
+
+### extensions, load, unload, and reload
+
+```text
+bones-develop app extensions
+bones-develop app load <name>
+bones-develop app unload <name>
+bones-develop app reload <name>
+```
+
+`extensions` prints the state of each extension. `load`, `unload`, and `reload` ask the application to change the one you name. It does so when it [allows devtools to](../tools/devtools.md#reload-an-extension), as a project made with `--extension` does; otherwise it refuses, and `logs` says so. A paused application changes it with the next `step`.
+
 ### stop
 
 ```text
@@ -573,7 +604,7 @@ bones-develop ai-plugin <install|remove|status> [<where>] [--overwrite]
 
 # MCP tools
 
-This page lists the tools that `bones-develop mcp` offers to an AI agent. They include what the [commands for a running application](commands.md#work-on-a-running-application) do, with structured fields and answers, as gdb/mi does for gdb.
+This page lists the tools that `bones-develop mcp` offers to an AI agent. They do what the [commands for a running application](commands.md#work-on-a-running-application) do, with structured fields and answers, as gdb/mi does for gdb.
 
 A generated project registers the server in `.mcp.json`. The tools connect to [the same port](commands.md#which-application) as the commands, so they also reach an application that somebody else started.
 

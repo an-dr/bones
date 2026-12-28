@@ -12,6 +12,12 @@ fn line(command: &str, args: &[&str]) -> Result<Value> {
 fn plain_values_and_options_become_the_arguments_of_the_tool() {
     let press = line("press", &["Left", "--frames", "30"]).unwrap();
     assert_eq!(press, json!({ "key": "Left", "frames": 30 }));
+
+    let publish = line("publish", &["input/key-down", r#"{"key": "Left"}"#]).unwrap();
+    assert_eq!(
+        publish,
+        json!({ "topic": "input/key-down", "fields": { "key": "Left" } })
+    );
     let shot = line("screenshot", &["--window", "--out", "a.png"]).unwrap();
     assert_eq!(shot, json!({ "window": true, "out": "a.png" }));
 }
@@ -49,7 +55,7 @@ fn a_line_that_does_not_fit_shows_the_help_of_that_command() {
         ("press", &["Left", "Right"]),
         ("pause", &["now"]),
         ("screenshot", &["--press", "Space"]),
-        ("press", &["Left", "--frames"]),
+        ("messages", &["--limit"]),
     ] {
         let error = line(command, args).unwrap_err();
         assert!(
@@ -62,6 +68,20 @@ fn a_line_that_does_not_fit_shows_the_help_of_that_command() {
 #[test]
 fn a_wrong_value_says_what_is_expected() {
     assert!(line("step", &["0"]).unwrap_err().contains("above 0"));
+    assert!(line("publish", &["a/b", "[1]"])
+        .unwrap_err()
+        .contains("JSON object"));
+}
+
+#[test]
+fn lists_print_one_entry_per_line() {
+    let list = r#"[{"topic":"a/b","sender":"x","fields":{"n":1},"hex":"01"},
+                   {"topic":"c/d","sender":"y","hex":"02"}]"#;
+    assert_eq!(lines("messages", list), "a/b  x  {\"n\":1}\nc/d  y  02\n");
+    let list = r#"[{"name":"calc","state":"loaded"}]"#;
+    assert_eq!(lines("extensions", list), "calc  loaded\n");
+    let list = r#"[{"category":"engine","level":"warn","message":"slow"}]"#;
+    assert_eq!(lines("logs", list), "warn  engine  slow\n");
 }
 
 /// Answers each request with the next of `answers`, and returns the request

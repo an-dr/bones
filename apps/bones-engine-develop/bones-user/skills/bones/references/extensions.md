@@ -1015,7 +1015,7 @@ let kernel = Kernel::new()
 
 ### Load, unload, and reload while running
 
-Name one extension as the controller with `extension_controller(name)`: its `core/extensions/load`, `unload`, and `reload` commands are applied, and every other sender's are refused. With [devtools](../tools/devtools.md) on, `devtools` is that controller.
+Name one extension as the controller with `extension_controller(name)`: its `core/extensions/load`, `unload`, and `reload` commands are applied, and every other sender's are refused. Name `devtools` to control extensions through [devtools](../tools/devtools.md#reload-an-extension), as a project of `bones-develop` does.
 
 ### Write one in TypeScript
 

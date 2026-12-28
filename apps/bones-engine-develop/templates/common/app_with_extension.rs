@@ -29,6 +29,8 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
         .window("{{name}}", 800, 600)
         .ui()
 {{calls}}        .extensions_dir(extensions)
+        // Lets bones-develop app load, unload, and reload them.
+        .extension_controller("devtools")
         .saves_dir(saves)
         .devtools_from_env("BONES_DEVTOOLS_PORT")
         .offscreen_from_env("BONES_OFFSCREEN")

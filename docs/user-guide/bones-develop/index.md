@@ -73,6 +73,7 @@ While the application runs, a second terminal can work on it as a debugger does:
 bones-develop app pause
 bones-develop app press Right --frames 30
 bones-develop app screenshot --out moved.png
+bones-develop app messages game-core/
 bones-develop app resume
 ```
 

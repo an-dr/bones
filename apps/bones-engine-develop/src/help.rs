@@ -12,7 +12,7 @@ Work on a project:
   doctor     check the machine and the project, and say how to fix them
 
 Work on a running application, as a debugger does:
-  app        pause it, step it, press keys, and save a picture
+  app        pause it, step it, press keys, save a picture, read its messages, and more
 
 Work with AI agents:
   mcp        offer the commands of app to an AI agent over MCP
@@ -60,6 +60,14 @@ Works on an application that runs already, as a debugger does. Nothing is built 
   resume       let time run again
   press        press a key, hold it, and release it
   screenshot   save what the application shows as a PNG
+  messages     print the recorded messages
+  logs         print the last log lines
+  frame        print the draw commands of the last frame
+  publish      publish a message
+  send         ask a module or an extension, and print its answer
+  extensions   print the state of each extension
+  load, unload, reload
+               change one extension
   stop         ask the application to close
 
 <port> is where the application's devtools listen. Without it: BONES_DEVTOOLS_PORT, then 8642.
@@ -109,6 +117,55 @@ Saves what the application shows at this moment. It presses nothing and moves no
   --out <file.png>   where to save it; screenshot.png by default
   --window           the whole visible window, web pages included, instead of what the
                      engine draws"
+        }
+        "messages" => {
+            "\
+usage: bones-develop app [<port>] messages [<topic>] [--limit <n>]
+
+Prints the recorded messages, oldest first: topic, sender, and fields. A topic, or the
+beginning of one, narrows them.
+
+  --limit <n>        only this many of the newest; 50 by default"
+        }
+        "logs" => {
+            "\
+usage: bones-develop app [<port>] logs [<part>] [--limit <n>]
+
+Prints the last log lines, or those of one module or extension.
+
+  --limit <n>        only this many of the newest"
+        }
+        "frame" => {
+            "\
+usage: bones-develop app [<port>] frame
+
+Prints the draw commands of the last frame as text."
+        }
+        "publish" => {
+            "\
+usage: bones-develop app [<port>] publish <topic> [<fields>]
+
+Publishes a message of the engine, with its fields as a JSON object:
+  bones-develop app publish input/key-down '{\"key\": \"Left\"}'"
+        }
+        "send" => {
+            "\
+usage: bones-develop app [<port>] send <endpoint> [<text>]
+
+Asks one module or extension directly and prints its answer."
+        }
+        "extensions" => {
+            "\
+usage: bones-develop app [<port>] extensions
+
+Prints the state of each extension."
+        }
+        "load" | "unload" | "reload" => {
+            "\
+usage: bones-develop app [<port>] load|unload|reload <name>
+
+Asks the application to change one extension, named as its .wasm file. An application that
+does not allow devtools to do so refuses, and logs says so."
         }
         "stop" => {
             "\
