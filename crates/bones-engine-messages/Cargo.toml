@@ -9,6 +9,10 @@ repository = "https://github.com/an-dr/bones"
 readme = "README.md"
 description = "The contract between the bones engine and its extensions: typed core messages and their codecs, the WIT package, the wire format, and Rust guest bindings."
 
+# docs.rs shows every feature, and names the one each item needs.
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 # The bindings and typed bus helpers of a Rust WASM extension.
 guest = ["dep:wit-bindgen"]

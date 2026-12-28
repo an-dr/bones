@@ -14,6 +14,7 @@
 //! - What this crate cannot prove it placed, it never changes: a copy is
 //!   proven by its receipt, a link by where it points, a server by the ledger
 //!   beside the tool's configuration, and a section by its markers.
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod content_hash;
 mod directory_link;

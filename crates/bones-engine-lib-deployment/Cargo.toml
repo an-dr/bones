@@ -8,6 +8,10 @@ repository.workspace = true
 readme = "README.md"
 description = "Ship a desktop application that upgrades itself: a small launcher, version folders, installation, updates, rollback, and desktop registration."
 
+# docs.rs shows every feature, and names the one each item needs.
+[package.metadata.docs.rs]
+all-features = true
+
 # Windows asks for elevation when an executable is named like an installer, so
 # no feature, test, or binary target here may give its name to a file.
 [features]
