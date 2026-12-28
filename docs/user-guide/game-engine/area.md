@@ -194,9 +194,9 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 ### `area.json`
 
-The fields below are made from the types that read the file. [`schemas/area.schema.json`](../../../schemas/area.schema.json) is the same format as a JSON Schema, for an editor to check an area as you type.
+The fields below are made from the types that read the file. [`schemas/game-engine-area.schema.json`](../../../schemas/game-engine-area.schema.json) is the same format as a JSON Schema, for an editor to check an area as you type.
 
-<!-- generated: schema schemas/area.schema.json -->
+<!-- generated: schema schemas/game-engine-area.schema.json -->
 
 | Field         | Type                       | Meaning                                                                                                                             |
 | ------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -222,7 +222,7 @@ The fields below are made from the types that read the file. [`schemas/area.sche
 
 #### Camera
 
-<!-- generated: schema schemas/area.schema.json#Camera -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Camera -->
 
 | Field        | Type                                   | Meaning                                                              |
 | ------------ | -------------------------------------- | -------------------------------------------------------------------- |
@@ -237,7 +237,7 @@ The fields below are made from the types that read the file. [`schemas/area.sche
 
 #### View
 
-<!-- generated: schema schemas/area.schema.json#View -->
+<!-- generated: schema schemas/game-engine-area.schema.json#View -->
 
 | Field    | Type                                           | Meaning                                                            |
 | -------- | ---------------------------------------------- | ------------------------------------------------------------------ |
@@ -249,7 +249,7 @@ The fields below are made from the types that read the file. [`schemas/area.sche
 
 #### Map
 
-<!-- generated: schema schemas/area.schema.json#Map -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Map -->
 
 | Field      | Type             | Meaning                                              |
 | ---------- | ---------------- | ---------------------------------------------------- |
@@ -260,7 +260,7 @@ The fields below are made from the types that read the file. [`schemas/area.sche
 
 #### Tileset
 
-<!-- generated: schema schemas/area.schema.json#Tileset -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Tileset -->
 
 | Field     | Type               | Meaning                                                                                                                                     |
 | --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -273,7 +273,7 @@ The fields below are made from the types that read the file. [`schemas/area.sche
 
 A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with `asset` and `animation`.
 
-<!-- generated: schema schemas/area.schema.json#Sprite -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Sprite -->
 
 | Field       | Type                    | Meaning                                                                                           |
 | ----------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
@@ -291,7 +291,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Music
 
-<!-- generated: schema schemas/area.schema.json#Music -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Music -->
 
 | Field    | Type                | Meaning               |
 | -------- | ------------------- | --------------------- |
@@ -302,7 +302,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Trigger
 
-<!-- generated: schema schemas/area.schema.json#Trigger -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Trigger -->
 
 | Field     | Type                       | Meaning                                                          |
 | --------- | -------------------------- | ---------------------------------------------------------------- |
@@ -317,7 +317,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 ### Prefab
 
-<!-- generated: schema schemas/area.schema.json#Prefab -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Prefab -->
 
 | Field        | Type                               | Meaning                                                                                  |
 | ------------ | ---------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -342,7 +342,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Child
 
-<!-- generated: schema schemas/area.schema.json#Child -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Child -->
 
 | Field    | Type                       | Meaning                             |
 | -------- | -------------------------- | ----------------------------------- |
@@ -353,7 +353,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Pickup
 
-<!-- generated: schema schemas/area.schema.json#Pickup -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Pickup -->
 
 | Field    | Type                     | Meaning                                                              |
 | -------- | ------------------------ | -------------------------------------------------------------------- |
@@ -366,7 +366,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Spawner
 
-<!-- generated: schema schemas/area.schema.json#Spawner -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Spawner -->
 
 | Field    | Type                 | Meaning                                                   |
 | -------- | -------------------- | --------------------------------------------------------- |
@@ -379,7 +379,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 #### Shape
 
-<!-- generated: schema schemas/area.schema.json#Shape -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Shape -->
 
 | Value      | Meaning                                                       |
 | ---------- | ------------------------------------------------------------- |
@@ -392,7 +392,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 See [body kinds](game-core.md#the-idea).
 
-<!-- generated: schema schemas/area.schema.json#Body -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Body -->
 
 | Value          | Meaning                                         |
 | -------------- | ----------------------------------------------- |
@@ -405,7 +405,7 @@ See [body kinds](game-core.md#the-idea).
 
 ### Placement
 
-<!-- generated: schema schemas/area.schema.json#Placement -->
+<!-- generated: schema schemas/game-engine-area.schema.json#Placement -->
 
 | Field        | Type                       | Meaning                                                 |
 | ------------ | -------------------------- | ------------------------------------------------------- |

@@ -12,11 +12,11 @@ use crate::Result;
 pub const SCHEMAS: [(&str, &str); 2] = [
     (
         "modules::game_engine::area::format::tests::the_committed_schema_is_current",
-        "schemas/area.schema.json",
+        "schemas/game-engine-area.schema.json",
     ),
     (
         "modules::game_engine::ui::tests::the_committed_schema_is_current",
-        "schemas/game-ui.schema.json",
+        "schemas/game-engine-ui.schema.json",
     ),
 ];
 

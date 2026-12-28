@@ -21,7 +21,7 @@ pub use loader::{AreaInfo, Loader, Out, Paths};
 pub use module::{Areas, Scripts};
 
 /// The JSON Schema of `area.json`, for editors and validators. Committed as
-/// `schemas/area.schema.json`; the user guide's area tables are made from it.
+/// `schemas/game-engine-area.schema.json`; the user guide's area tables are made from it.
 pub fn schema_json() -> String {
     let schema = schemars::schema_for!(AreaFile);
     serde_json::to_string_pretty(&schema).expect("a schema serialises") + "\n"

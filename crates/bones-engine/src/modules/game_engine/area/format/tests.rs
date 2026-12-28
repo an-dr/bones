@@ -34,8 +34,8 @@ fn missing_parents_and_cycles_are_rejected() {
 /// the committed file; otherwise it fails while the file is stale.
 #[test]
 fn the_committed_schema_is_current() {
-    let path =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schemas/area.schema.json");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../schemas/game-engine-area.schema.json");
     let schema = crate::modules::game_engine::area::schema_json();
     if std::env::var_os("BONES_WRITE_SCHEMAS").is_some() {
         std::fs::write(&path, &schema).unwrap();
@@ -44,6 +44,6 @@ fn the_committed_schema_is_current() {
     let committed = std::fs::read_to_string(&path).unwrap_or_default();
     assert!(
         committed.replace("\r\n", "\n") == schema,
-        "schemas/area.schema.json is stale: run cargo xtask schemas"
+        "schemas/game-engine-area.schema.json is stale: run cargo xtask schemas"
     );
 }
