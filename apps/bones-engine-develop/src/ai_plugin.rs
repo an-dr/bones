@@ -9,16 +9,7 @@ use std::path::{Path, PathBuf};
 
 use bones_engine_lib_ai::{Method, Request, Response, Setup, Target, Tool};
 
-use crate::Result;
-
-const USAGE: &str = "\
-usage: bones-develop ai-plugin <install|remove|status> [--global | --tool <id>... | --workspace <dir>] [--overwrite]
-
-targets (default: current workspace):
-  --workspace <dir>  install into <dir>/.ai/skills and <dir>/AGENTS.md
-  --global           all detected local AI tools (skills + MCP server)
-  --tool <id>        one AI tool (antigravity, claude, codex, copilot, deepseek); repeatable
-  --overwrite        overwrite or remove user-edited copies";
+use crate::{help, Result};
 
 const PLUGIN_NAME: &str = "bones-user";
 
@@ -246,7 +237,7 @@ fn parse(args: &[String]) -> Result<Options> {
         Some("install") => Subcommand::Install,
         Some("remove" | "uninstall") => Subcommand::Remove,
         Some("status") => Subcommand::Status,
-        _ => return Err(USAGE.to_string()),
+        _ => return help::error("ai-plugin"),
     };
     let mut global = false;
     let mut tools = Vec::new();
@@ -257,18 +248,18 @@ fn parse(args: &[String]) -> Result<Options> {
             "--global" => global = true,
             "--overwrite" => overwrite = true,
             "--workspace" => {
-                let value = args.next().ok_or_else(|| USAGE.to_string())?;
+                let value = args.next().map_or_else(|| help::error("ai-plugin"), Ok)?;
                 workspace = Some(PathBuf::from(value));
             }
             "--tool" => {
-                let value = args.next().ok_or_else(|| USAGE.to_string())?;
+                let value = args.next().map_or_else(|| help::error("ai-plugin"), Ok)?;
                 let tool = Tool::from_id(value).ok_or_else(|| {
                     let known: Vec<_> = Tool::ALL.into_iter().map(Tool::id).collect();
                     format!("unknown tool '{value}'; use one of: {}", known.join(", "))
                 })?;
                 tools.push(tool);
             }
-            _ => return Err(USAGE.to_string()),
+            _ => return help::error("ai-plugin"),
         }
     }
     let scope = match (global, !tools.is_empty(), workspace) {

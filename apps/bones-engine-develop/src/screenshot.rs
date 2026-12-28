@@ -15,9 +15,7 @@ use crate::catalogue::Catalogue;
 use crate::devtools_client::{DevtoolsClient, Reply};
 use crate::project::Project;
 use crate::watch::{self, Output, Window};
-use crate::{hex, Result};
-
-const USAGE: &str = "usage: bones-develop screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]";
+use crate::{help, hex, Result};
 
 /// What to capture, from the command line.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,7 +118,7 @@ fn parse(args: &[String]) -> Result<Options> {
             options.window = true;
             continue;
         }
-        let value = args.next().ok_or_else(|| USAGE.to_string())?;
+        let value = args.next().map_or_else(|| help::error("screenshot"), Ok)?;
         match arg.as_str() {
             "--out" => options.out = PathBuf::from(value),
             "--frames" => {
@@ -134,7 +132,7 @@ fn parse(args: &[String]) -> Result<Options> {
                         })?
             }
             "--press" => options.presses.push(value.clone()),
-            _ => return Err(USAGE.to_string()),
+            _ => return help::error("screenshot"),
         }
     }
     Ok(options)

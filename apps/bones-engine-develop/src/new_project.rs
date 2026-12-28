@@ -6,10 +6,7 @@ use std::path::{Path, PathBuf};
 
 use crate::dependencies::Dependencies;
 use crate::kind::Kind;
-use crate::{scaffold, supported, versions, Result};
-
-const USAGE: &str =
-    "usage: bones-develop new <name> [--kind app|game|egui|web] [--extension] [--bones-path <checkout>]";
+use crate::{help, scaffold, supported, versions, Result};
 
 const WORKSPACE: &str = include_str!("../templates/common/workspace.Cargo.toml");
 const EXTENSION_MANIFEST: &str = include_str!("../templates/common/extension.Cargo.toml");
@@ -147,7 +144,7 @@ struct Request {
 impl Request {
     fn parse(args: &[String]) -> Result<Self> {
         let mut args = args.iter();
-        let name = args.next().ok_or_else(|| USAGE.to_string())?.clone();
+        let name = args.next().map_or_else(|| help::error("new"), Ok)?.clone();
         if !is_crate_name(&name) || !scaffold::is_valid_name(&name) {
             return Err(format!(
                 "'{name}' is not a usable name: use lowercase letters, digits, and - or _, starting with a letter"
@@ -161,16 +158,16 @@ impl Request {
                 extension = true;
                 continue;
             }
-            let value = args.next().ok_or_else(|| USAGE.to_string())?;
+            let value = args.next().map_or_else(|| help::error("new"), Ok)?;
             match arg.as_str() {
-                "--kind" => kind = Kind::parse(value).ok_or_else(|| USAGE.to_string())?,
+                "--kind" => kind = Kind::parse(value).map_or_else(|| help::error("new"), Ok)?,
                 "--bones-path" => {
                     let path = Path::new(value)
                         .canonicalize()
                         .map_err(|error| format!("{value}: {error}"))?;
                     checkout = Some(strip_verbatim(&path));
                 }
-                _ => return Err(USAGE.to_string()),
+                _ => return help::error("new"),
             }
         }
         let (dependencies, pin) = match checkout {

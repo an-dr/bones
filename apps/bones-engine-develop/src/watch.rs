@@ -8,9 +8,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use crate::devtools_client::DevtoolsClient;
 use crate::project::Project;
-use crate::Result;
+use crate::{help, Result};
 
-const USAGE: &str = "usage: bones-develop watch [--devtools <port>]";
 const DEFAULT_DEVTOOLS_PORT: &str = "8642";
 /// How often the sources are looked at.
 const POLL: Duration = Duration::from_millis(300);
@@ -86,10 +85,10 @@ fn parse(args: &[String]) -> Result<String> {
     let mut port = DEFAULT_DEVTOOLS_PORT.to_string();
     let mut args = args.iter();
     while let Some(arg) = args.next() {
-        let value = args.next().ok_or_else(|| USAGE.to_string())?;
+        let value = args.next().map_or_else(|| help::error("watch"), Ok)?;
         match arg.as_str() {
             "--devtools" => port = value.clone(),
-            _ => return Err(USAGE.to_string()),
+            _ => return help::error("watch"),
         }
     }
     Ok(port)
