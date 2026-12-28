@@ -7,7 +7,7 @@ For {os}-{arch}. The Rust kernel line is {version}; the optional WASM guest ABI 
 ```sh
 ./{exe} new my-game --kind game
 cd my-game
-../{exe} dev
+../{exe} watch
 ```
 
 The new project owns an editable app executable and a launcher. `bones-develop build` builds the product into its `dist/` folder. This archive contains no stock application executable.

@@ -1,6 +1,8 @@
 # bones-engine-messages
 
-Typed core-defined bus messages shared by native engine components and Rust WASM guests. Each exact topic has a message type implementing the common `Message`, `EncodeMessage`, and `DecodeMessage` interfaces. Decoding uses one structured `DecodeError` and may borrow strings or large byte fields from the payload.
+The messages of the [bones engine](https://github.com/an-dr/bones), typed, for native modules and for extensions written in Rust. [WASM extensions](../../docs/user-guide/extensions/wasm.md) in the user guide shows how to write one.
+
+Each exact topic has a message type implementing the common `Message`, `EncodeMessage`, and `DecodeMessage` interfaces. Decoding uses one structured `DecodeError` and may borrow strings or large byte fields from the payload.
 
 The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used by those messages. Its default build needs no dependencies and works for native hosts and `wasm32-wasip2` guests. The encoding remains simple enough for guests in other languages to reproduce without Rust or serde.
 
@@ -8,9 +10,11 @@ The crate also exposes the fixed-layout little-endian `Reader` and `Writer` used
 
 Enable `guest` to get the guest bindings of the [WIT package](wit/README.md), typed bus helpers, and the `Inbound` decoder. Native modules use the default build and do not compile these bindings.
 
-```toml
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v4.0.0-pre.1", features = ["guest"] }
+```sh
+cargo add bones-engine-messages --features guest
 ```
+
+Use the version that your application's `bones-engine` depends on; `bones-develop doctor` compares them.
 
 ```rust
 use bones_engine_messages::guest::{bus, Guest, Inbound};

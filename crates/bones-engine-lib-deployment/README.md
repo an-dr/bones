@@ -8,7 +8,12 @@ Ships a desktop application that upgrades itself: a small permanent launcher, on
 | `install`  | `install`: placement, update checks, staging, rollback, desktop registration   | the application                        |
 | `download` | `install`, with release downloads over HTTPS                                   | an application that updates from a URL |
 
-The example needs `features = ["download"]`:
+```sh
+cargo add bones-engine-lib-deployment --features download   # the application
+cargo add bones-engine-lib-deployment                       # the launcher
+```
+
+In the application:
 
 ```rust
 use bones_engine_lib_deployment::install::{AppIdentity, InstallConfig, Installation, ReleaseSource};
@@ -77,7 +82,7 @@ with `winresource` as a build dependency. Linux takes the icon from the desktop 
 
 ## Working on it
 
-- Why two executables and version folders: [upgrading a shipped application](../../docs/developer-guide/architecture/upgrading.md).
+- Why two executables and version folders: [deployment design](../../docs/developer-guide/design/deployment.md).
 - **Downloads.** Every one is checked against the manifest's `sha256`, and a manifest without one is refused. Extraction uses a scratch directory; only a completed one is renamed to a version folder. An interruption can leave a scratch directory, which the launcher ignores.
 - **Archives.** The ZIP holds a version folder's contents at its root: the application executable and, when supplied, a replacement launcher named `<launcher-stem>-launcher` with the platform's extension. Installing gives that payload the launcher's permanent name.
 - **Changes** to an installation take turns within the process. The newest two versions are kept, and a running one if it is older.
