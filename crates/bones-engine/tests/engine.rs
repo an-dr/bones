@@ -1549,3 +1549,34 @@ sdl_test! { fn a_native_view_with_a_custom_kind_runs_through_the_builder() {
         "{seen:?}"
     );
 }}
+
+#[test]
+fn two_modules_with_one_name_fail_the_build_before_the_second_starts() {
+    let dir = std::env::temp_dir().join("bones-runner-test-duplicate-module-name");
+    let second = RecordingModule::default();
+    let error = match kernel()
+        .module(RecordingModule::default())
+        .module(second.clone())
+        .saves_dir(&dir)
+        .build()
+    {
+        Ok(_) => panic!("a second module named 'recording' must not build"),
+        Err(error) => error.to_string(),
+    };
+    assert!(error.contains("'recording'"), "got {error}");
+    assert!(second.calls().is_empty(), "its init must not have run");
+}
+
+#[test]
+fn a_module_cannot_take_the_name_of_a_kernel_endpoint() {
+    let dir = std::env::temp_dir().join("bones-runner-test-kernel-module-name");
+    let built = kernel()
+        .module(Overlay {
+            name: "persistence",
+            claims: false,
+            offered: Arc::default(),
+        })
+        .saves_dir(&dir)
+        .build();
+    assert!(built.is_err());
+}
