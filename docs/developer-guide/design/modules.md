@@ -6,7 +6,9 @@ Decisions: [ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-module
 
 ## Purpose
 
-A module adds a native ability to a running application: a screen to draw on, a simulation, access to the desktop. It is the unit an application adds, leaves out, or replaces. A product's own modules use the same contract as the engine's; the builder calls for the renderer, `ui`, and `web` are shorthand for registering one.
+The module is the building block of the engine. Each adds one native ability to a running application, such as a screen to draw on, a simulation, or access to the desktop, and an application adds, leaves out, or replaces it as a whole. The kernel only runs modules and connects them, so most work on bones happens inside one, and a new ability is [a new module](../architecture/structure.md#where-a-new-ability-goes) unless it extends an existing one.
+
+An application extends the engine with the same contract. Its modules have the access the engine's have; the builder calls for the renderer, `ui`, and `web` are shorthand for registering one. How to write one is in the [user guide](../../user-guide/extensions/modules.md); this page holds what somebody changing the contract, or adding a module to the engine, needs beyond that.
 
 Choose a module over a guest by cost and trust:
 
@@ -84,6 +86,8 @@ The Rust contract is `Module` in `bones_engine::bus`; a bridge implements `Bridg
 Taking a service removes it; borrowing leaves it for others. Only the window is taken, because one part must own the surface.
 
 ### Add a module
+
+Before you start, check that it [belongs in the engine](../architecture/structure.md#where-a-new-ability-goes). It can begin as a module inside one application: the contract is the same, so moving it here later changes its imports and little else.
 
 To ship a new module with the engine:
 

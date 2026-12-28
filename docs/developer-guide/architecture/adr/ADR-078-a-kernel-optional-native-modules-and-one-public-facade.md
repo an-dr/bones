@@ -9,6 +9,7 @@ An application needs native-speed capabilities the engine does not have, and wan
 ## Decision
 
 - **Two tiers.** The **kernel infrastructure** is always present: the bus, services, logging, the platform layer, persistence and granted files, and the frame loop. **Native modules** are everything else, and every one is optional.
+- **A new ability is a module.** The infrastructure holds only what modules need to exist and to reach each other, and it brings no dependency or hardware that an application may lack. Adding to it needs a decision of its own; adding a module does not.
 - **The assembled system is the kernel.** `Kernel` is the builder an application composes and `BuiltKernel` what it runs: the infrastructure, the modules in it, and the guests a host module runs. "Engine" is the product and its version line.
 - **An application owns the composition root.** It selects modules with Cargo features and registers them on the builder, its own with `.module(...)`. A disabled feature compiles nothing of the module and none of its dependencies.
 - **A module is a bus endpoint like an extension,** in one namespace, and indistinguishable on the bus. It is trusted: no budget, no quarantine, no hot reload. What cannot be a message, such as a window surface, goes through typed services ([ADR-017](ADR-017-native-module-trait-and-typed-service-registry.md), [ADR-031](ADR-031-native-modules-reach-each-other-only-through-services.md)).
@@ -22,6 +23,7 @@ An application needs native-speed capabilities the engine does not have, and wan
 - Symmetry on the bus gives a path from a WASM prototype to a native module, and lets any module that speaks a vocabulary replace the one that ships.
 - The picture of an operating system fits and readers know it: a trusted core that loads modules and serves sandboxed programs through a narrow interface.
 - A module is optional when it brings dependencies or needs hardware that may be missing. Persistence does neither, and a switch for it only made state silently disappear.
+- With one place for new abilities, the part that everything depends on stays small and changes rarely, and each ability can be left out, tested, and replaced alone. An ability that starts as a module in one application moves into the engine unchanged, because the contract is the same.
 - One facade converts "no privileged access" from a convention into a rule the compiler keeps, and lets internals move without a breaking change.
 
 ## Rejected alternatives

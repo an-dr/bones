@@ -17,6 +17,8 @@ A running application is made of four kinds of part, and they differ in trust an
 
 On the bus a module and a guest look the same: each registers a name, receives messages, and may answer a direct send. So a capability can move from one kind to the other without changing its protocol ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md), [ADR-081](adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
 
+The module is the building block. The kernel gives modules a bus, a frame, and services, and knows none of them; nearly everything an application sees is done by one. A new ability is therefore a module, unless [a better place](structure.md#where-a-new-ability-goes) exists for it.
+
 ## Trust
 
 Native code is trusted: nothing measures it, and a module that stalls stalls the application. A guest is untrusted code inside the frame, so the engine has to survive one that is slow, stuck, or hostile. Three limits do that ([ADR-007](adr/ADR-007-watchdog-quarantine.md)):

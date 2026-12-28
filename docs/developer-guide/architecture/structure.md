@@ -66,6 +66,22 @@ flowchart TD
     App -->|calls| Support["support"]
 ```
 
+### Where a new ability goes
+
+**Modules are the building block of the engine, and most work on it is work in a module.** About 85 percent of the engine's code is in modules, and the kernel exists to run them. So a new ability is a module unless one of the other rows fits better ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)):
+
+| The ability                                                                                            | Goes into                                                    | Because                                                                                                |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| needs the desktop, a device, a library, or work in every frame, and more than one application wants it | **a new module**                                             | it can be left out, tested, and replaced alone                                                         |
+| extends what a module already owns, such as a widget or a behaviour                                    | that module                                                  | one part owns each thing                                                                               |
+| is useful without the engine too                                                                       | a library crate, and a bridge module that puts it on the bus | the library stays free of the engine ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)) |
+| is wanted by one application                                                                           | a module in that application, not in bones                   | it has the same contract, and can move here later                                                      |
+| is content or a rule that should change while the application runs                                     | a guest                                                      | modules are compiled in                                                                                |
+| is a function that only native code may call                                                           | `support`                                                    | it must not be reachable from a guest                                                                  |
+| is what every module needs, without a dependency or hardware of its own                                | the kernel's infrastructure                                  | everything depends on it, so this is a decision of its own                                             |
+
+[Add a module](../design/modules.md#add-a-module) lists the steps.
+
 ### Kernel
 
 Every composition has these, with or without a window ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)).
