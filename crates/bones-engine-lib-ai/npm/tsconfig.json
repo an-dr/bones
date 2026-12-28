@@ -8,5 +8,5 @@
     "checkJs": false,
     "skipLibCheck": false
   },
-  "include": ["dist/index.d.mts", "test/types.test.ts"]
+  "include": ["dist/index.d.mts", "test/types.test.ts", "test/guide.ts"]
 }

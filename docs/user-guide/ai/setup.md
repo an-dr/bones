@@ -1,15 +1,15 @@
 # AI support
 
-Let your users' AI agents work with your application. You ship instructions for what an agent can do with it, the application installs them in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness, and keeps them current.
+This page shows how to let your users' AI agents work with your application. You ship instructions for what an agent can do with it, the application installs them in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness, and keeps them current.
 
-What the instructions say is up to you:
+The application does not talk to the agent. It ships what the agent has to know, and the agent uses it when its user asks for something the instructions cover:
 
-| Application    | An agent could                                                                         |
-| -------------- | -------------------------------------------------------------------------------------- |
-| wallpapers     | sort new downloads into collections, by colour or by subject                           |
-| file organizer | clean up a folder by rules the user describes, and report what it moved                |
-| dashboard      | generate a widget in the application's own format, and check that it loads             |
-| Git client     | review a change the way the client expects, and leave the comments where it reads them |
+| Application                      | An agent could                                                                          |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| scriptable tool                  | write a script against the application's own API, and check that it loads               |
+| game                             | write a new level in the format the game reads, and check it against the schema         |
+| dashboard                        | generate a widget in the application's own format, and check that it loads              |
+| code editor with built-in agents | open a file at a line, show its change in the editor, and run the project's tests there |
 
 **Kernel feature:** `ai` · **Builder:** `.module(AiModule::new(setup))` · **Libraries:** `bones-engine-lib-ai` (Rust), `@bones-engine/lib-ai` (TypeScript/WASM)
 
@@ -28,7 +28,7 @@ A **workspace** is the folder the work is in: a repository, a folder of pictures
 
 Your native code fixes the plugins and the workspace. A message only chooses among them, because a skill instructs an agent: an extension that could name any folder could take over the user's AI tools.
 
-An extension you do not trust should not reach the module at all: deny it `ai/*`, as [extension permissions](../extensions/wasm.md) describe.
+An extension you do not trust should not reach the module at all: deny it `ai/*`, as [permissions](../extensions/permissions.md) describes.
 
 The module changes only what it placed. A skill the user edited is kept until they ask to overwrite it, and one that merely has the same name is never touched.
 
@@ -162,79 +162,11 @@ remove_section(&root.join("AGENTS.md"), "my-app-review")?;
 
 ### Use it without the kernel
 
-A Rust program without the kernel depends on `bones-engine-lib-ai` directly and uses `Setup::new()` (backed by `NativeHost`) or `Setup::with_host(...)` for custom hosts.
-
-A TypeScript or Node.js program — such as a VS Code extension — uses the WebAssembly package `@bones-engine/lib-ai`, which ships zero runtime dependencies and TypeScript types generated directly from the WIT contract ([ADR-071](../../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)). Until it is published to npm, build it from `crates/bones-engine-lib-ai/npm/` with `npm ci && npm run build` (requires Rust's `wasm32-wasip2` target and Node.js 22+):
-
-```ts
-import { createLibAi } from "@bones-engine/lib-ai";
-
-const ai = await createLibAi();
-const result = ai.perform(
-  { plugins: ["/path/to/plugins/my-app"], workspace: process.cwd() },
-  {
-    tag: "install",
-    val: {
-      plugins: ["my-app"],
-      targets: [{ tag: "workspace" }],
-      method: "copy",
-      overwriteEdited: false,
-    },
-  },
-);
-```
-
-Pass `{ allowLinks: false }` to `createLibAi()` on hosts that should not create folder links; `method: "link"` then reports unsupported while `method: "copy"` works everywhere.
+A Rust program without a kernel depends on `bones-engine-lib-ai` and uses its `Setup` directly. A TypeScript program, such as a VS Code extension, uses the npm package: see [AI support from TypeScript](typescript.md).
 
 ## Reference
 
-### Requests
-
-| `action`    | Takes                                             | Answers with  |
-| ----------- | ------------------------------------------------- | ------------- |
-| `describe`  | —                                                 | `description` |
-| `inspect`   | optional `plugins`, `targets`                     | `installed`   |
-| `install`   | `plugins`, `targets`, `method`, `overwriteEdited` | `changed`     |
-| `uninstall` | `plugins`, `targets`, `removeEdited`              | `changed`     |
-| `check`     | —                                                 | `findings`    |
-
-- `targets` holds `antigravity`, `claude`, `codex`, `copilot`, `deepseek`, or `workspace`.
-- `method` is `copy`, the default, or `link`. A workspace always gets copies.
-- A request that cannot be read, or names something unknown, is answered with `error`, a text that says what to change.
-
-### Answers
-
-`installed` and `changed` hold one entry for each plugin at each target: `plugin`, `target`, `skills`, `servers`, and `error` when that entry failed. One failed entry does not stop the others.
-
-| `state` of a skill or server | Means                                             |
-| ---------------------------- | ------------------------------------------------- |
-| `missing`                    | not installed                                     |
-| `current`                    | the same as in the plugin                         |
-| `outdated`                   | the plugin changed                                |
-| `edited`                     | the user changed it                               |
-| `renamed`                    | the plugin now calls it by the name in `to`       |
-| `withdrawn`                  | the plugin no longer has it                       |
-| `provided`                   | the same skill, placed by something else          |
-| `other-version`              | another `version` of it, linked by something else |
-| `foreign`                    | something else has this name                      |
-| `unsupported`                | this tool cannot use it                           |
-
-The `action` of a change is `installed`, `updated`, `removed`, `unchanged`, `kept-edited`, `kept-foreign`, or `unsupported`.
-
-`findings` lists what keeps a tool from loading what was set up, each with `kind`, `path`, `problem`, and `fix`. The kinds are `broken-link`, `differing-skill`, `invalid-skill`, `leftover-section`, and `broken-section`. A `leftover-section` is any temporary section, named in `section`; leave out the ones whose work you know to be running.
-
-### Topics
-
-<!-- generated: topics ai/ -->
-
-| Topic        | Fields                              | What it does                                                                            |
-| ------------ | ----------------------------------- | --------------------------------------------------------------------------------------- |
-| `ai/request` | `request_id`, `request`             | Asks the ai module for one operation; answered on `ai/result`.                          |
-| `ai/result`  | `requester`, `request_id`, `result` | Published by the ai module: the answer to an `ai/request`, naming who asked and its id. |
-
-Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
-
-<!-- /generated -->
+The requests and answers are in [AI requests](../reference/ai-requests.md).
 
 ## Limits
 
