@@ -11,12 +11,12 @@ An application built on bones can teach its users' AI agents to work with it ([A
 - **Flow**: name the product's plugins when composing the application; ask which AI tools are present; install the chosen plugins into the chosen tools, as copies or as links.
 - **Success**: each chosen tool has the plugins' skills and MCP servers, and the file it loads at every start holds the plugins' instructions; installing again changes nothing.
 
-### UC-AI-02: Set up one folder without changing the machine
+### UC-AI-02: Install a product's skills into a workspace
 
 - **Actor**: application developer.
-- **Goal**: give any agent that opens a folder, whether a repository or not, the product's skills, where changing the user's home folder is not acceptable.
-- **Flow**: install the chosen plugins into the folder instead of into a tool.
-- **Success**: the skills are in the folder's `.ai/skills/`, and its `AGENTS.md` lists each with when to use it, after the plugin's instructions. Nothing outside the folder changed.
+- **Goal**: give any agent that works in a workspace, a folder that may or may not be a repository, the product's skills, where changing the user's home folder is not acceptable.
+- **Flow**: install the chosen plugins into the workspace instead of into a tool.
+- **Success**: the skills are in the workspace's `.ai/skills/`, and its `AGENTS.md` lists each with when to use it, after the plugin's instructions. Nothing outside the workspace changed.
 
 ### UC-AI-03: Use AI setup from a program that is not a bones application
 
@@ -57,7 +57,4 @@ An application built on bones can teach its users' AI agents to work with it ([A
 
 ## Exclusions
 
-- Gemini CLI and opencode, and `GEMINI.md`.
-- Calling a language model.
-- Showing what an agent is doing: how agents report it is the product's choice.
-- macOS.
+- **macOS**, which bones neither builds nor tests.

@@ -18,10 +18,10 @@
 - **Flow**: build the app, launcher, and optional guest with `bones-develop build`.
 - **Success**: the product's `dist/` contains the executable pair and guest files, ready for installation or packaging.
 
-### UC-DEV-15: Try unreleased bones
+### UC-DEV-15: Build a product against a local copy of bones
 
 - **Actor**: bones maintainer, early adopter.
-- **Goal**: build a product against a local unreleased bones checkout.
+- **Goal**: try a change to bones, or a version that is not released yet, in a real product.
 - **Flow**: create a project with `bones-develop new <name> --bones-path <checkout>` (or override dependencies with Cargo path / `[patch.crates-io]`).
 - **Success**: the app, launcher, guest, and checks depend on that local checkout, and agents read `apps/bones-engine-develop/bones-user/` from it.
 
@@ -34,7 +34,7 @@
 
 ## Creating a product
 
-### UC-DEV-02: Create an application
+### UC-DEV-02: Create an application from a template
 
 - **Actor**: product developer.
 - **Goal**: start a product with an editable native app and launcher, adding a WASM starter only when requested.
@@ -64,7 +64,7 @@
 - **Flow**: start `bones-develop watch` and edit `app/` or `extension/`.
 - **Success**: app edits rebuild and restart the application; guest edits rebuild and hot-reload the `.wasm` in the running app.
 
-### UC-DEV-08: Take a screenshot
+### UC-DEV-08: Get visual feedback from the application
 
 - **Actor**: product developer, CI.
 - **Goal**: inspect what the product shows after input and frames.
@@ -78,12 +78,12 @@
 - **Flow**: connect to the product's `bones-develop mcp` server.
 - **Success**: the agent launches the app, sends messages, reads traffic and logs, steps time, and captures screenshots.
 
-### UC-DEV-10: Diagnose setup
+### UC-DEV-10: Find out why a product fails
 
 - **Actor**: product developer, AI agent.
-- **Goal**: learn why a product does not build or run.
-- **Flow**: run `bones-develop doctor`.
-- **Success**: missing prerequisites (Cargo, C compiler, CMake, Linux dev packages, WASM target) and mismatched pins are named with fixes.
+- **Goal**: learn why a product does not build, does not start, or misbehaves.
+- **Flow**: run `bones-develop doctor` when it does not build or start. When it runs but misbehaves, start it with `bones-develop watch` and read its log and messages, pause it, and step it, through devtools or the MCP server.
+- **Success**: `doctor` names missing prerequisites (Cargo, C compiler, CMake, Linux dev packages, WASM target) and mismatched pins with fixes; the log and the recorded messages show which part did what, and a stepped run repeats.
 
 ### UC-DEV-11: Work on several engine versions
 
