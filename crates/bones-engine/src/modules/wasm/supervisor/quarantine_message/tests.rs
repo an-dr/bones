@@ -18,8 +18,11 @@ fn a_publish_overrun_names_the_limit_and_the_setting() {
     );
     assert!(message.contains("more than 64 messages"), "{message}");
     assert!(message.contains("7 dropped"), "{message}");
-    assert!(message.contains("extension_max_publishes"), "{message}");
-    assert!(!message.contains("extension_max_inbound"), "{message}");
+    assert!(
+        message.contains("max_publishes with Kernel::extension_budget"),
+        "{message}"
+    );
+    assert!(!message.contains("max_inbound"), "{message}");
 }
 
 #[test]
@@ -29,7 +32,10 @@ fn an_inbound_overrun_names_its_own_setting() {
         publishes: 0,
     };
     let message = quarantine_message("busy", drops, LIMITS);
-    assert!(message.contains("extension_max_inbound"), "{message}");
+    assert!(
+        message.contains("max_inbound with Kernel::extension_budget"),
+        "{message}"
+    );
 }
 
 #[test]

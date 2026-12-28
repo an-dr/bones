@@ -48,7 +48,7 @@ pub(crate) struct Inner {
     camera: (f32, f32, f32),
     // Further viewports, and the main one's rectangle, `gfx/set-view`.
     views: BTreeMap<u8, SetView>,
-    // The window's size at construction (`Kernel::window(...)`/`bones.toml`)
+    // The window's size at construction (`Kernel::window(...)`)
     // — every `gfx/*` coordinate stays expressed in this fixed logical
     // space forever after, regardless of `gfx::SetDisplay` resizing the
     // actual window; `composite` scales to fit. Never updated post-`new`.

@@ -1,8 +1,6 @@
 //! Platform layer (Docs: Platform design): the only component touching the OS.
 //! Opens one SDL window, publishes keyboard, mouse, and gamepad events onto
-//! `input/*`. TODO: tray and timing sources aren't published onto `input/*`
-//! yet — text-input events are captured (`poll_events_with`) but only ever
-//! reach the ui module's consumption hook, never the bus.
+//! `input/*`, except those a module takes first through `poll_events_with`.
 
 use std::collections::HashMap;
 

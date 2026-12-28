@@ -387,7 +387,7 @@ fn a_missed_load_deadline_is_named_with_its_fix() {
     let message = name_load_timeout(interrupted, Duration::from_millis(1_000)).to_string();
     assert!(
         message.contains("extension load timeout of 1000 ms")
-            && message.contains("extension_load_timeout_ms"),
+            && message.contains("Kernel::extension_load_timeout"),
         "{message}"
     );
 }

@@ -4,7 +4,7 @@ use crate::infra::bus::{BudgetLimits, DropCounters};
 /// it (Docs: Extensions design, "Faults and quarantine").
 ///
 /// - A budget overrun names the budget, its per-frame limit, what was
-///   dropped, and the `bones.toml` key and builder call that raise it.
+///   dropped, and the builder call that raises it.
 /// - Otherwise the extension trapped or timed out, which the host logged
 ///   with the faulting call when it happened.
 pub(crate) fn quarantine_message(name: &str, drops: DropCounters, limits: BudgetLimits) -> String {
@@ -12,16 +12,14 @@ pub(crate) fn quarantine_message(name: &str, drops: DropCounters, limits: Budget
     if drops.publishes > 0 {
         causes.push(format!(
             "published more than {} messages in one frame ({} dropped); publish less \
-             often, or raise extension_max_publishes in bones.toml \
-             (Kernel::extension_budget when embedding)",
+             often, or raise max_publishes with Kernel::extension_budget",
             limits.max_publishes, drops.publishes
         ));
     }
     if drops.inbound > 0 {
         causes.push(format!(
             "received more than {} messages in one frame ({} dropped); subscribe to \
-             fewer topics, or raise extension_max_inbound in bones.toml \
-             (Kernel::extension_budget when embedding)",
+             fewer topics, or raise max_inbound with Kernel::extension_budget",
             limits.max_inbound, drops.inbound
         ));
     }
