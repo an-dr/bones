@@ -1,99 +1,113 @@
 # Native modules design
 
-Detailed design of the module system. Decisions: [ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) (kernel infrastructure + consumer-composed modules), [ADR-017](../architecture/adr/ADR-017-native-module-trait-and-typed-service-registry.md) (the concrete `Module` trait and service registry), [ADR-031](../architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md) (modules reach each other only through services). All six shipped modules implement this contract for real, and all six arrive through `.module(...)` — the renderer `.window(...)` brings, `.ui()`, `.web()`, and `.os()` are sugar over it, not a second route in. `wasm-extensions::persistence` also implements it (reusing `init`/`handle`/`respond` rather than duplicating that machinery) but, unlike the others, isn't part of the optional consumer-composed set — `Kernel::build` always registers it (ADR-020).
+This page describes the contract of a native module: what it may do, when it is called, and which services modules share. The modules that ship are listed in [structure](../architecture/structure.md#modules).
 
-## What a module is
+Decisions: [ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md), [ADR-017](../architecture/adr/ADR-017-native-module-trait-and-typed-service-registry.md), [ADR-031](../architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md), [ADR-071](../architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md).
 
-A native Rust module: a folder of `bones-engine` behind a feature, or a type in the application's own code, registered in the composition root. A module registers a **name** that becomes its bus endpoint, in the same namespace as extensions and under the same uniqueness rule — on the bus, modules and extensions are indistinguishable. The topic vocabulary is the contract; whether `renderer` or `game-core` is native or WASM is a build decision invisible to everyone else.
+## Purpose
 
-## Module or extension?
+A module adds a native ability to a running application: a screen to draw on, a simulation, access to the desktop. It is the unit an application adds, leaves out, or replaces. A product's own modules use the same contract as the engine's; the builder calls for the renderer, `ui`, and `web` are shorthand for registering one.
 
-|                                      | Native module        | WASM extension |
-| ------------------------------------ | -------------------- | -------------- |
-| OS APIs, threads, native performance | yes                  | no             |
-| Hot reload, sandboxing, any language | no                   | yes            |
-| Trust required                       | full                 | none           |
-| Talks via                            | bus + service traits | bus only       |
+Choose a module over a guest by cost and trust:
 
-Rule of thumb: hot *infrastructure* native, hot *content* WASM — e.g. a native game-core module with WASM level extensions.
+|                                       | Native module                             | Guest                       |
+| ------------------------------------- | ----------------------------------------- | --------------------------- |
+| Desktop access, threads, native speed | yes                                       | no                          |
+| Sandbox, live reload, any language    | no                                        | yes                         |
+| Reached by others through             | the bus and services                      | the bus                     |
+| Suits                                 | what is called often: simulation, drawing | content, rules, and plugins |
 
-## Module contract
+## Behaviour
 
-A `Module` (in `bones_engine::bus`) requires `Handler` as a supertrait — a module is a bus endpoint exactly like an extension, so `dispatch` and `tick` need no separate hook: they already ride `Handler::handle` and a `core/tick` subscription, the same as any extension.
+A module is a bus endpoint first: it has a name and handles messages like a guest. On top of that the runner calls hooks, each of which does nothing unless the module implements it. They are listed in the order of a module's life:
 
-- `name()` — the bus endpoint id, checked unique at registration.
-- `init(ctx) -> Result<(), String>` — request subscriptions (applied by the caller after registration, mirroring how a WASM extension's own `init` requests them) and provide/consume services.
-- `handle(&mut self, envelope)` (`Handler`) — bus deliveries, same semantics as extensions (per-module serialization included).
-- `filter_event(event) -> bool` — first look at one raw platform event before it becomes an `input/*` message (ADR-008); returning `true` claims it so nothing below sees it. Offered in reverse registration order, so the module composed last — the one drawn on top — is asked first (ADR-031). Default: claims nothing. Behind the `presentation` feature, since a headless build has no event source.
-- `render()`, `present()` — frame-phase hooks, both default no-op; a module overrides only the phases it needs.
-- `respond(sender, payload)` — answers a direct `send` (ADR-010) addressed to this module by name, the same capability WASM extensions already have. Default: no reply. `persistence` is the first module to use this (an extension's own `init` loading its prior save synchronously), and `files` the second (reading a granted directory); most modules have nothing to answer.
-- `shutdown()` — called once after extensions stop during orderly application shutdown.
+| Hook             | Called                                                            | Used by, for example                                       |
+| ---------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `init`           | once, while the kernel is built                                   | everyone: subscribe, provide, and look up services         |
+| `filter_event`   | for each desktop event, topmost module first, until one claims it | `ui` and `game-ui` keep a click from the game below        |
+| `before_tick`    | each frame, before the game phases                                | the guest hosts apply reloads, so the tick runs new code   |
+| `handle`         | for each delivered message, `core/tick` included                  | everyone                                                   |
+| `respond`        | for a direct send                                                 | `persistence`, `files`, `web`                              |
+| `after_tick`     | each frame, after the phases                                      | the WASM host quarantines a guest that failed in this tick |
+| `render`         | each frame, after all ticks                                       | the renderer draws the scene, then `ui` draws above it     |
+| `present`        | each frame, after every module's `render`                         | the renderer shows the frame                               |
+| `begin_shutdown` | once, while every module can still receive                        | the guest hosts stop their guests                          |
+| `shutdown`       | once, last                                                        | everyone: release what it holds                            |
 
-## Frame phases
+Registration order is layering. `render` and `present` run in that order, so a module registered later draws on top; `filter_event` runs in reverse, so it is also asked first.
 
-The kernel infrastructure's **runner** owns the loop skeleton. Modules hook named phases; within one phase, registration order breaks ties.
+### Bridge modules
 
-| Phase         | Kernel infrastructure work           | Typical module hooks                                                                                                  |
-| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `input`       | Platform pumps events → bus messages | every module's `filter_event`, topmost first, first claim wins                                                        |
-| `before tick` | —                                    | `before_tick`: the wasm module applies hot reloads and runtime commands, so the coming tick runs against the new code |
-| `dispatch`    | Bus delivers to subscribers          | ui consumes `ui/*` specs (`Handler::handle`)                                                                          |
-| `tick`        | `on-tick(dt)` to tick subscribers    | game-core simulation (`Handler::handle` on `core/tick`)                                                               |
-| `after tick`  | —                                    | `after_tick`: the wasm module quarantines an extension that faulted during this tick, this frame rather than the next |
-| `render`      | —                                    | renderer composites gfx batches, then ui draws above them                                                             |
-| `present`     | —                                    | renderer presents the frame                                                                                           |
+A module that puts an optional library on the bus implements a narrower contract. It declares one request topic and one result topic under its own name and gets a publisher for the result topic and access to its own saved state. It cannot draw, filter input, hook the tick, share services, or answer sends, so it cannot grow into anything but a bridge.
 
-While `frame-control` holds the simulation paused, the loop still pumps input, dispatches the bus, and runs `render` and `present`. The window stays responsive, a request such as a capture reaches its module, and a screenshot shows the paused frame. It skips the tick and the `before tick` and `after tick` hooks, so a runtime extension command waits for the next step. Each requested step runs one full frame with `dt` equal to the configured tick period rather than the time measured since the last frame, so a stepped run is repeatable.
+### A request through a bridge, step by step
 
-Registration order is what layers the frame: `render` runs over every module before `present` runs over any, so the renderer has composited before ui draws, and nothing flips a buffer until both are done. A headless build (no presentation modules) simply has empty phases.
+**Starts when** a part publishes `ai/request` or `deployment/request`. The `os` module works the same way with its own work behind it.
 
-Shutdown has one more hook. On a close request the runner dispatches it, then calls every module's `begin_shutdown` and dispatches again, then every module's `shutdown`. `begin_shutdown` is where a module stops what other modules may still need to hear from: the wasm module calls each extension's own `shutdown` there, so the messages those calls publish reach modules that have not shut down yet. The runner names no module in any of this ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
-
-The `input` phase walks that same order backward (ADR-031). Later registration means drawn above, so it has to mean offered input first — the two directions are one statement about layering read from opposite ends, and an embedder sets both by choosing where in the composition a module goes.
-
-## Services
-
-Each running frame publishes the ordered game phases input, pre-physics, physics, post-physics, and presentation. The bus drains between phases; the existing `core/tick` runs in the physics phase for compatibility. Thus commands published in pre-physics reach game-core before its step, and post-physics observes its resulting transforms.
-
-The bus carries *behavior*; **services** carry in-process plumbing that must not be per-frame message traffic. The registry is `TypeId`-keyed. `consume` transfers ownership and removes a service; `get` borrows without claiming it. Web borrows the SDL window and retains a cloned handle so its native child views can follow the live client area after renderer consumes the original handle. Providers register during engine construction or module `init`, and consumers look up by type. The allowed services are enumerated here — adding one is a design change, not a convenience:
-
-| Service         | Provider                                              | Consumers                                                               | Carries                                                                                                        |
-| --------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| window-surface  | platform (kernel infrastructure), via `Kernel::build` | renderer, web                                                           | `sdl3::video::Window`                                                                                          |
-| bus             | kernel infrastructure, via `Kernel::build`            | game-core, actions, effects, game-ui, gameplay, area, states, inspector | `bus::Bus`                                                                                                     |
-| game components | game-core                                             | gameplay, area, inspector, and native game modules                      | Shared named JSON components with optional validated native values                                             |
-| game queries    | game-core                                             | gameplay, inspector                                                     | Ray, rectangle, circle, and radius queries over colliders and map geometry (ADR-063)                           |
-| draw-target     | renderer, via its own `init`                          | ui, game-ui, inspector                                                  | `Box<dyn DrawTarget>`: textures plus `UiMesh` submission; read with `get`, each consumer keeps its own `share` |
-| ui              | ui, via its own `init`                                | any native module showing widgets                                       | `Arc<Mutex<dyn UiPort>>`: show a widget tree, take its events (ADR-048); read with `get`, never consumed       |
-| window-control  | platform (kernel infrastructure), via `Kernel::build` | instance                                                                | `WindowControl`: `raise()` — un-minimise, raise, and focus the window, where the platform allows (ADR-035)     |
-| frame-control   | kernel infrastructure, via `Kernel::build`            | devtools                                                                | `FrameControl`: pause the simulation, resume it, or step it a number of frames at the fixed tick period        |
-
-`window-surface` is provided by the builder — web borrows it and `renderer`'s `init` consumes it. `bus` is provided by the builder unconditionally: unlike `renderer`/`ui`/`web`, which get a `Bus` handle from their own builder sugar, a module injected via the generic `.module(...)` path (game-core is the first that needs to publish) has no other way to reach one. `window-control` exists because `window-surface` cannot serve a module that only needs to act on the window: the renderer consumes the window outright, and the window cannot leave the frame thread. `window-control` is a cloneable handle that carries the capability without the window, read with `get` and never consumed, so any number of modules can hold one; its calls run on the frame thread, which is where every module hook already runs. `draw-target` is the first service one *module* provides to another: `renderer` registers it during its own `init`, and every module that draws above the gfx scene, `ui` among them, borrows it with `get` and keeps its own `share`, so neither builder nor consumer names the other's crate (ADR-031). Each share has its own texture namespace, so consumers cannot overwrite each other's textures.
-
-Modules never name each other — only the kernel infrastructure and services (which the infrastructure or a providing module defines by registering a value of a given type); `cargo xtask lint` enforces it. This is what lets an embedder swap the SDL renderer for its own: `.without_renderer()` drops the renderer `.window(...)` brings, and any module providing the same service types slots in under an unchanged consumer.
-
-## Trust model
-
-Modules are native and trusted: no time or queue budgets, no watchdog, no quarantine, no hot reload. A module that stalls a frame phase stalls the application. An application chooses native code or a sandboxed guest according to the behavior and trust boundary it needs.
-
-## Composition root and distributions
-
-Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-develop new` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable the WASM- and Lua-based extension subsystem. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
-
-Sketch of an embedder's composition root:
-
-```rust
-bones::Kernel::new()
-    .module(gpu_renderer::GpuRenderer::new())   // replaces the SDL renderer
-    .module(bones_ui::EguiUi::default())        // reused from bones
-    .module(game_core::GameCore::new())         // native-speed game logic
-    .extensions_dir("levels/")                  // WASM levels, hot-reloadable
-    .run()
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant Bridge
+    participant Worker
+    Caller->>Bridge: request
+    Bridge->>Worker: queue
+    Note over Worker: the library works
+    Worker-->>Caller: result
 ```
 
-## Embedding bones
+1. The caller chooses an id and publishes the request.
+2. The **bridge module** decodes it. What a guest must not choose is not in the message: native code fixed the application's identity, the release address, the plugins, and the workspace.
+3. The work runs off the frame thread: one worker in order for `ai`, a thread for each request for `deployment`.
+4. The result is published with the caller's id. Everyone subscribed receives it, so a caller compares the id, and for `ai` and `os` also the requester's name.
 
-The intended pattern is bones as a **git subrepo** (submodule) with path dependencies, or a cargo git dependency — both build from source in one build graph, so module injection is static dispatch with zero ABI machinery. Consequences the embedder owns:
+What happens when a step fails is under [failure cases](#failure-cases).
 
-- **Pinning is the stability model**: the parent pins a bones commit and upgrades deliberately; no semver promise before 1.0 (ADR-011).
-- The parent's toolchain and feature unification govern bones' build. wasmtime comes only with the `wasm` feature, which hosts extensions; an application that needs none leaves it off (ADR-040).
+## Interfaces
+
+The Rust contract is `Module` in `bones_engine::bus`; a bridge implements `BridgeModule`. A service is looked up by its type. This is the complete list, and adding to it is a design change:
+
+| Service          | Provided by | Used by                                       | Carries                                                                 |
+| ---------------- | ----------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| `window-surface` | builder     | web borrows it, then the renderer takes it    | The window itself                                                       |
+| `window-control` | builder     | single instance, tray                         | Showing and raising the window without owning it                        |
+| `bus`            | builder     | any module that publishes                     | Publishing                                                              |
+| `registry`       | builder     | any module that sends                         | Direct sends                                                            |
+| `logger`         | builder     | any module that logs                          | The log of the application                                              |
+| `exit-request`   | builder     | tray, devtools, the WASM host                 | Asking the application to close                                         |
+| `display-info`   | builder     | the WASM host                                 | The display's resolutions when the application started                  |
+| `frame-control`  | builder     | devtools                                      | Pausing and stepping the simulation                                     |
+| `draw-target`    | renderer    | ui, game ui, inspector                        | Textures and meshes above the scene; each user keeps a share of its own |
+| `ui`             | ui          | any module that shows widgets                 | Showing a tree and taking its events                                    |
+| `components`     | game core   | behaviours, area, inspector, a game's modules | The named components of every entity                                    |
+| `queries`        | game core   | behaviours, inspector, a game's modules       | Ray and overlap questions about the world                               |
+
+Taking a service removes it; borrowing leaves it for others. Only the window is taken, because one part must own the surface.
+
+### Add a module
+
+To ship a new module with the engine:
+
+1. Create `crates/bones-engine/src/modules/<name>/` with the type that implements `Module`, its tests, and a README about working on it. It may name `infra` and itself, nothing else.
+2. Give it a Cargo feature, and export its public type in `src/lib.rs` under that feature. Add a builder call only when registering it needs more than `.module(...)`.
+3. When others talk to it by message, [add its topics](../contributing/wire-format.md#add-a-topic). When native modules need a direct handle, provide a service in `init` with `provide_service`, and list it above.
+4. Document it: a row in [structure](../architecture/structure.md#modules), a design page, a user page, its feature in the [kernel builder](../../user-guide/reference/kernel-builder.md#kernel-features) reference, and a use case. List each page in its index, and the user page also in [plugin-topics.json](../../user-guide/index/plugin-topics.json).
+5. Run `cargo xtask lint`, which refuses a forbidden dependency, then `cargo xtask guide`, `cargo xtask plugin-docs`, and `cargo xtask test`.
+
+## Failure cases
+
+| What fails                                                    | What happens                                                          |
+| ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Two endpoints with one name                                   | `build` returns an error naming it                                    |
+| `init` returns an error, such as a service not found          | `build` returns it with the module's name                             |
+| A second provider of the same service                         | `build` returns an error                                              |
+| A module panics or blocks in a hook                           | The application panics or blocks with it: a module is trusted         |
+| The library behind a bridge returns an error                  | The error, with its reason, is the result                             |
+| 64 `ai` requests are waiting, or 16 `os` requests are running | A further one is answered with an error that says to wait             |
+| A request to a bridge cannot be decoded                       | It has no id to answer; the guest host logs it when it is published   |
+| A request is published without its bridge                     | Nobody subscribes to the topic, and the guest host says so in the log |
+
+## Limits
+
+- A module looks up only services of modules registered before it: `ui` needs a renderer in front of it.
+- A module cannot be added, reloaded, or removed while the kernel runs. The web module has a detachable form for an application without a window ([presentation design](presentation.md#web-panels)).
+- `filter_event` exists only in a build with the `presentation` feature.
