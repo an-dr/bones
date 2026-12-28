@@ -1,6 +1,6 @@
 # bones-develop manual
 
-`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
+`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-085](../../developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
 
 ## Install
 

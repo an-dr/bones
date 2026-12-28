@@ -1,5 +1,7 @@
 # ADR-029: The two version lines are the two public surfaces
 
+Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+
 ## Problem
 
 Every crate carried a default `0.1.0` nobody had ever bumped, with no rule saying whether those numbers moved together and nothing that would keep them in sync if they did.

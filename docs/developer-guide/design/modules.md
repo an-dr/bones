@@ -78,7 +78,7 @@ Modules are native and trusted: no time or queue budgets, no watchdog, no quaran
 
 ## Composition root and distributions
 
-Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-develop new` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable the WASM- and Lua-based extension subsystem. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-055](../architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Each product owns the `main` that composes kernel infrastructure and native modules through the public builder API. `bones-develop new` generates editable application and launcher source; the application may replace the default renderer, add its own modules, or enable the WASM- and Lua-based extension subsystem. The engine distributes the kernel library, scaffolding, developer tools, and guest ABI, while the product distributes its own executable pair ([ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
 
 Sketch of an embedder's composition root:
 

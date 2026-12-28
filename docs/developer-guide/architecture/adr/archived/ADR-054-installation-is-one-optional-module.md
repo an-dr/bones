@@ -1,6 +1,6 @@
 # ADR-054: Installation is one optional module
 
-Superseded by [ADR-068](../ADR-068-deployment-is-a-library.md).
+Superseded by [ADR-068](ADR-068-deployment-is-a-library.md).
 
 Supersedes [ADR-036](ADR-036-desktop-registration-is-its-own-crate-and-opt-in-module.md) and [ADR-039](ADR-039-versioning-is-pure-the-launcher-launches-and-the-upgrade-module-owns-installation.md).
 

@@ -37,7 +37,7 @@ bones-engine = { version = "7", features = ["web", "deployment"] }
 
 #### Three main crates and optional libraries
 
-An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). The launcher and installation are one library ([ADR-068](architecture/adr/ADR-068-deployment-is-a-library.md)), and AI setup another ([ADR-069](architecture/adr/ADR-069-ai-setup-is-an-optional-library.md)).
+An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-085](architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). The launcher and installation are one library ([ADR-086](architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)), and AI setup another ([ADR-087](architecture/adr/ADR-087-ai-setup-is-an-optional-library.md)).
 
 | Crate                         | Version line  | For                                                                                |
 | ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ The first three are the main crates. A `bones-engine-lib-*` crate is an optional
 
 Not published: `xtask`, the examples, and the guide crates.
 
-Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-070](architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md).
+Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-085](architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
 
 ### 2. Portable libraries
 
@@ -163,7 +163,7 @@ Rust authors get the contract from the `bones-engine-messages` crate. Authors in
 
 ## Android
 
-bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-081](architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Other ABIs and Play Store signing are out of scope for the first version.
+bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-086](architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)) and extensions are optional ([ADR-081](architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Other ABIs and Play Store signing are out of scope for the first version.
 
 - **Packaging.** SDL3 ships Android support — a Java `SDLActivity` plus a native `SDL_main` — and the engine already sits on SDL3, so an application's APK is SDL's activity loading the application as `libmain.so`. A `bones-android` crate provides the `SDL_main` glue around the same `Kernel` builder an embedder uses on the desktop.
 - **Modules.** Only what works on Android out of the box: renderer, input, egui UI, kira audio, game-core, and persistence. wry web panels stay desktop-only — wry needs its own Android activity and cannot share SDL's. Tray, self-update, single-instance, desktop registration, and the OS module are desktop concepts. The `wasm` module is the application's choice, as on the desktop.

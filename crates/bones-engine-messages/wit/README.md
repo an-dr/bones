@@ -16,7 +16,7 @@ The split is not arbitrary. WIT can describe a `list<u8>` payload but not what i
 
 ## The specification as data
 
-Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-067](../../../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
+Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-085](../../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
 
 For editing the specification, adding vectors, and regenerating these files in the bones repository, see [maintaining the wire format](../../../docs/developer-guide/contributing/wire-format.md).
 

@@ -1,6 +1,6 @@
 # crates
 
-The crates bones publishes: three main ones and optional libraries. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-067](../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)).
+The crates bones publishes: three main ones and optional libraries. A crate exists where somebody depends on it without the rest; everything else is a module inside one of them ([ADR-085](../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
 
 | Crate                                                          | Holds                                                                                          | Release tag  |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------ |

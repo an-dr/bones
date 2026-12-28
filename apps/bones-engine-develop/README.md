@@ -1,12 +1,12 @@
 # bones-develop
 
-The offline developer tool for products built on bones ([ADR-070](../../docs/developer-guide/architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). It creates an application package, launcher, optional starter extension, and checks; runs the app with watch/hot-reload and devtools; builds the product for distribution; manages the bundled `bones-user` AI plugin; and serves the MCP devtools channel. User commands are in the [manual](../../docs/user-guide/tools/bones-develop.md).
+The offline developer tool for products built on bones ([ADR-085](../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). It creates an application package, launcher, optional starter extension, and checks; runs the app with watch/hot-reload and devtools; builds the product for distribution; manages the bundled `bones-user` AI plugin; and serves the MCP devtools channel. User commands are in the [manual](../../docs/user-guide/tools/bones-develop.md).
 
 ## Boundaries
 
 - The tool starts no kernel, makes no network requests, and does not invoke `git`. It uses `bones-engine`'s `build` feature to find Cargo artifacts, `bones-engine-messages` for the ABI catalogue, `bones-engine-lib-deployment` for its version constant, and `bones-engine-lib-ai` to install and remove the bundled `bones-user` plugin.
 - Templates, `bones-user/` (rules, skills, MCP configuration), and matching crate versions are compiled directly into the tool.
-- It works with engine 7.0 and newer and has its own version line, tagged `develop-v*`. For an older project it stops and names the repository ([ADR-067](../../docs/developer-guide/architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)).
+- It works with engine 7.0 and newer and has its own version line, tagged `develop-v*`. For an older project it stops and names the repository ([ADR-085](../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
 - The application and launcher are built from source. The tool does not distribute a stock `bones` executable.
 
 ## Modules

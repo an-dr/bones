@@ -1,5 +1,7 @@
 # ADR-046: Releases publish source, not binary archives
 
+Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+
 ## Problem
 
 Every engine release published six per-platform archives built by CI, each with fixed contents: binaries, ABI, agent plugin, notices. A change to shipped non-code material, such as the agent plugin, raised the question of whether to rebuild six binaries or repackage old ones, and repackaging needed release metadata to keep the version an archive reports apart from the version its binaries were built from. Product authors already build their extensions with Rust and Cargo, and an embedder consumes bones only by git tag.
@@ -8,7 +10,7 @@ Every engine release published six per-platform archives built by CI, each with 
 
 A release is a `v*` tag and its notes. CI publishes a GitHub Release for the tag whose text is the tag's `CHANGELOG.md` section, with only the source archives GitHub attaches to every release. CI still builds every platform and variant in release mode on every push, as a check, and uploads nothing.
 
-A user builds the engine and `bones-cli` at a tag with `cargo xtask dist`, which writes the `dist/` layout an archive held. This supersedes the part of ADR-043 that ships `bones-cli` in every release archive; `bones-cli` is still built beside `bones` and finds it as its sibling. A tool that becomes the main way to install bones or add it to a project is planned in the [roadmap](../../roadmap.md).
+A user builds the engine and `bones-cli` at a tag with `cargo xtask dist`, which writes the `dist/` layout an archive held. This supersedes the part of ADR-043 that ships `bones-cli` in every release archive; `bones-cli` is still built beside `bones` and finds it as its sibling. A tool that becomes the main way to install bones or add it to a project is planned in the [roadmap](../../../roadmap.md).
 
 Agent plugin changes get no release mechanism of their own: they reach users with the next engine tag. Delivering agent material without waiting for a tag belongs to the planned tool, not to the release.
 

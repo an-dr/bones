@@ -1,6 +1,8 @@
 # ADR-055: Applications own executables and choose the extension subsystem
 
-Supersedes the stock-app distribution in [ADR-011](archived/ADR-011-native-core-modules.md), the guest game UI decision in [ADR-025](archived/ADR-025-game-ui-is-a-theme-free-guest-toolkit.md), the package distribution in [ADR-030](archived/ADR-030-package-structure-follows-consumer-use-cases.md), stock-engine installation in [ADR-047](archived/ADR-047-bones-develop-installs-engines-by-tag.md), and the separate `bones-launcher` crate in [ADR-039](archived/ADR-039-versioning-is-pure-the-launcher-launches-and-the-upgrade-module-owns-installation.md), whose boundary otherwise stands.
+Superseded by [ADR-086](../ADR-086-applications-own-their-executables-and-their-deployment.md).
+
+Supersedes the stock-app distribution in [ADR-011](ADR-011-native-core-modules.md), the guest game UI decision in [ADR-025](ADR-025-game-ui-is-a-theme-free-guest-toolkit.md), the package distribution in [ADR-030](ADR-030-package-structure-follows-consumer-use-cases.md), stock-engine installation in [ADR-047](ADR-047-bones-develop-installs-engines-by-tag.md), and the separate `bones-launcher` crate in [ADR-039](ADR-039-versioning-is-pure-the-launcher-launches-and-the-upgrade-module-owns-installation.md), whose boundary otherwise stands.
 
 ## Problem
 

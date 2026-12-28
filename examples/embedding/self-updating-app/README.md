@@ -30,7 +30,7 @@ $env:DEMO_APP_INSTALL_DIR = '.../dist/app'   # PowerShell
 .../dist/app/demo --previous --rollback                 # back to 1.0.0
 ```
 
-The update runs through the kernel's `deployment` bridge module, the way a page or an extension would ask for one: the app builds a headless kernel with `.deployment(config)`, publishes `deployment/request` with the stage action, and waits for `deployment/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-068](../../../docs/developer-guide/architecture/adr/ADR-068-deployment-is-a-library.md), [ADR-071](../../../docs/developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+The update runs through the kernel's `deployment` bridge module, the way a page or an extension would ask for one: the app builds a headless kernel with `.deployment(config)`, publishes `deployment/request` with the stage action, and waits for `deployment/result` with the same id. The module checks the manifest, verifies the download, and unpacks it into a version folder ([ADR-086](../../../docs/developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md), [ADR-071](../../../docs/developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
 The app fetches over `file://` rather than HTTPS, so the example needs no server: `InstallConfig::fetch` supplies its own `Fetch`. A real app enables `deployment-download` and leaves it unset for HTTPS.
 
