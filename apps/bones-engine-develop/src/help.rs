@@ -170,10 +170,12 @@ Prints the draw commands of the last frame as text."
         }
         "publish" => {
             "\
-usage: bones-develop app [<port>] publish <topic> [<fields>]
+usage: bones-develop app [<port>] publish <topic> [<fields> | --hex <bytes>]
 
 Publishes a message of the engine, with its fields as a JSON object:
-  bones-develop app publish input/key-down '{\"key\": \"Left\"}'"
+  bones-develop app publish input/key-down '{\"key\": \"Left\"}'
+
+  --hex <bytes>      the payload as hex, for a topic of your application"
         }
         "send" => {
             "\
