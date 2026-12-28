@@ -73,6 +73,7 @@ fn marker(line: &str) -> Option<&str> {
 fn language(path: &str) -> &str {
     match path.rsplit_once('.').map(|(_, extension)| extension) {
         Some("rs") => "rust",
+        Some("ts") => "ts",
         Some("lua") => "lua",
         Some("toml") => "toml",
         Some("json") => "json",
