@@ -243,7 +243,7 @@ pub enum Body {
     Dynamic,
     /// Moves only as commanded; pushes others.
     Kinematic,
-    /// Moves as commanded or pushed, without friction.
+    /// Pushed by others, but stops as soon as nothing pushes it.
     Frictionless,
 }
 

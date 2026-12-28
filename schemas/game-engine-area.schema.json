@@ -151,7 +151,7 @@
           "const": "kinematic"
         },
         {
-          "description": "Moves as commanded or pushed, without friction.",
+          "description": "Pushed by others, but stops as soon as nothing pushes it.",
           "type": "string",
           "const": "frictionless"
         }
