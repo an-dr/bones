@@ -25,6 +25,7 @@ mod input;
 mod inspector;
 mod install;
 mod lua;
+mod native_modules;
 mod permissions;
 mod programs_and_folders;
 mod saved_state;
