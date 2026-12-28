@@ -1,43 +1,97 @@
 # Glossary
 
-## Application and kernel
+This page defines the words that have a particular meaning in bones. Words with the same meaning as everywhere else are left out.
 
-**Application** — a product-owned native executable. It composes `bones-engine` modules and owns its window, identity, configuration, and release source. New projects get editable source in `app/`.
+## The application
 
-**Launcher** — a small product-owned executable at a stable installed path. It selects a versioned application and forwards arguments. `bones_engine_lib_deployment::launcher` supplies the selection and process start; the app's optional deployment bridge module handles installation and updates.
+**Application**: the native program a product ships. Its `main` composes a kernel, and it owns the window, the name, and the place updates come from.
 
-**Kernel** — the assembled system an application builds with `bones_engine::Kernel`: infrastructure, selected native modules, and the optional extension subsystem. `bones-engine` is the public Rust composition API.
+**Kernel**: what `bones_engine::Kernel` builds: the bus, the window and input, the frame loop, logging, and saved state, together with the modules the application added.
 
-**Kernel infrastructure** — the bus, platform, logging, persistence, and frame loop that exist without naming a native module. The `bones-engine` composition root selects modules on top of it.
+**Launcher**: the small program that users start. It runs the newest installed version of the application and passes the arguments on.
 
-**Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, deployment, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
+**Version folder**: a folder beside the launcher that holds one complete version of the application.
 
-**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+**Release source**: where an installed application looks for a newer version.
 
-**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+## Parts and messages
 
-**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
+**Module**, or **native module**: a part written in Rust and compiled into the application, such as audio or the widgets. Nearly everything bones does is in its modules, and an application adds its own in the same way.
 
-## Guest boundary
+**Bus**: the one channel over which all parts exchange messages.
 
-**Extension subsystem** — the optional `wasm` and `lua` modules that load extensions, sandbox them, give each its own bus endpoint, and reload them while the application runs. An application enables either, both, or neither.
+**Endpoint**: a part's address on the bus, such as `audio`. Every module and every extension is one.
 
-**Host** — the application process when it enables the extension subsystem. The WASM host provides the imports an extension may call and invokes its exports; the Lua host provides its bus API.
+**Topic**: the name of a published message, such as `input/key-down`. The part before the slash names the group it belongs to.
 
-**Guest** — the code inside an extension, as the host sees it; contracts such as the WIT package and deny-lists use the word.
+**Publish**: send a message to everyone who subscribed to its topic. Nobody has to be listening.
 
-**Extension** — product behavior loaded at run time by the extension subsystem: a WASM extension is a `.wasm` component, a Lua extension is Luau source in a folder. It reaches native capabilities only through allowed bus messages, never by linking host crates, and can be reloaded while the application runs. A product can use bones without any extension.
+**Direct send**: ask one endpoint something and get a reply, or an error.
 
-**Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
+**Service**: a typed value that one native module offers to another, for work that messages do not fit. Extensions cannot use services.
 
-**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-085](../developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
+**Frame**: one round of the loop: take input, deliver messages, step, draw, show.
 
-[`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. The `wasm` module generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
+**Tick**: the message `core/tick`, which announces a frame's step and says how much time it covers.
 
-## Presentation
+**Owner**: the endpoint that sent something, seen by the part that keeps it. A panel, a drawing, and a saved state each belong to their owner.
 
-**Widget tree** — the interface description the `ui` module draws: layout containers and widgets under a Window or Screen root. Guests publish it on `ui/spec`; native modules can use the `ui` service.
+## Extensions
 
-**Widget kind** — one entry in the UI module's registry, defining how a widget draws and which events it reports. An application can add its own kinds.
+**Extension**: a feature loaded while the application runs, in a sandbox: a WebAssembly component, or a folder of Lua source.
 
-Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-086](../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
+**Guest**: the code inside an extension, as the side that runs it sees it.
+
+**Host**: the module that runs guests: `wasm` for WebAssembly, `lua` for Lua.
+
+**ABI**: the contract between an extension and its host: the calls and the bytes of the messages. It has versions of its own, independent of the engine's.
+
+**Deny-list**: the topics and endpoints an application refuses to an extension.
+
+**Controller**: the one sender whose commands a part obeys, by its endpoint name. The extension host, the areas, and the state stack can each have one.
+
+**Consent**: asking the user which of the capabilities an extension wants it may have.
+
+**Quarantine**: stopping an extension that crashed, hung, or sent too much, while everything else goes on.
+
+## Interfaces
+
+**Widget tree**: the description of an interface that the `ui` module draws: containers and widgets below a root.
+
+**Window** and **Screen**: the two roots of a widget tree. A Window floats inside the application's window; a Screen fills it, and only one owner has it at a time.
+
+**Widget kind**: one sort of widget, such as a button. An application can register kinds of its own.
+
+**Web panel**: a web page shown over the whole content of the window.
+
+**Layer**: a number that decides what is drawn above what.
+
+**Game screen**: a menu or heads-up display drawn by the `game-ui` module from data, inside the game's own picture. It is not a widget tree.
+
+## Games
+
+**Entity**: one thing in the game world, such as a player, a wall, or a coin.
+
+**Component**: a named piece of data on an entity, such as its health.
+
+**Behaviour**: a rule that acts on every entity with a certain component.
+
+**Area**: one level or room, described by a file.
+
+**Prefab**: a reusable description of an entity in an area file.
+
+**Actor**: an entity with behaviours, such as an enemy. Actors can be hit and defeated when they have health.
+
+**Target**: an entity that actors pursue and hurt, usually the player. Your game declares it.
+
+**Flag**: a named fact that a game remembers, such as an opened door.
+
+**Action**: a named intention of the player, such as `jump`, that keys and buttons are bound to.
+
+**Game state**: an entry on the stack of what the game is doing, such as playing with a pause menu on top.
+
+## Libraries
+
+**Portable library**: an optional crate, `bones-engine-lib-*`, that works the same with and without the engine.
+
+**Bridge module**: the module that makes a portable library reachable over the bus.

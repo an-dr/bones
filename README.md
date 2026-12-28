@@ -2,110 +2,95 @@
 
 # bones
 
-**A native application core for desktop apps and games: a message bus, native modules, native and web UI, a 2D game engine, an optional WASM- and Lua-based extension subsystem, tools for building and shipping self-updating applications, and AI readiness on both sides: agents build your app, and your app sets up its users' AI tools.**
+**Build desktop applications and 2D games in Rust. bones gives you the window, widgets, web panels, sound, a game engine, sandboxed extensions, and self-updating, and you choose which of them your application contains.**
 
 [![CI](https://github.com/an-dr/bones/actions/workflows/ci.yml/badge.svg)](https://github.com/an-dr/bones/actions/workflows/ci.yml) [![engine](https://img.shields.io/github/v/tag/an-dr/bones?filter=v*&label=engine&color=2f6f5e)](CHANGELOG.md) [![ABI](https://img.shields.io/github/v/tag/an-dr/bones?filter=abi-v*&label=ABI&color=4a6fa5)](crates/bones-engine-messages/wit/README.md) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![AI Level 3](https://ai-level.dev/badge/standard/3.svg)](https://ai-level.dev/level-3)
 
-[AI ready](#ai-ready) · [How to use it](#how-to-use-bones) · [Developer tools](#developer-tools) · [Examples](examples/README.md) · [Documentation](docs/index.md) · [Changelog](CHANGELOG.md)
+[Quickstart](#quickstart) · [What is inside](#what-is-inside) · [AI ready](#ai-ready) · [Examples](examples/README.md) · [Documentation](docs/index.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
 
-## AI ready
-
-Your application can teach its users' AI agents to work with it, and an AI agent can build the application. A wallpaper manager can ship instructions for sorting new downloads by colour, a file organizer for cleaning up a folder its user's way, a dashboard for generating widgets. The application installs them, and the user's own agent does the work.
-
-| For your users, with the [`ai` module](docs/user-guide/ai/setup.md) |                                                                                                                   |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Skills and MCP servers**                                          | install what you ship in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness                |
-| **Always current**                                                  | an update replaces outdated skills, follows renames, and keeps what the user edited                               |
-| **One folder only**                                                 | the skills go into the folder being worked on, listed in its `AGENTS.md`, and nothing else on the machine changes |
-| **Instructions for agents**                                         | permanent or temporary sections in `AGENTS.md` and `CLAUDE.md`, without disturbing the rest of the file           |
-| **Health check**                                                    | finds broken links, invalid skills, and leftovers, each with its fix                                              |
-
-The portable library [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md) (and its WebAssembly npm package `@bones-engine/lib-ai`) does the same for editor extensions, scripts, and other programs without the kernel.
-
-### Building with an AI agent
-
-bones is designed for AI-assisted product development ([ADR-084](docs/developer-guide/architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
-
-## What bones is
-
-An application owns its executable and composes `bones-engine` in Rust. The kernel supplies windows, input, logging, persistence, and a message bus. The application chooses rendering, UI, audio, web panels, native modules, and, optionally, the extension subsystem, which runs WASM and Lua extensions. Extensions communicate with the application through the bus; bones does not distribute a stock application executable ([ADR-086](docs/developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
-
-Applications built with bones upgrade themselves. `bones-develop new` generates editable source for two programs with one product identity: the application and a small launcher, the program users start, which runs the newest installed version and forwards its arguments. The optional deployment bridge module downloads and installs new versions in the background and can roll back, so the next start through the launcher picks up the upgrade. Both come from the library [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md), which also works without bones. A product can also use the kernel without the launcher or deployment module.
+Your application owns its executable. It links `bones-engine`, turns on the parts it needs as Cargo features, and everything it does not use stays out of the binary. The parts talk over one message bus, and so do your own modules and any extension you let in.
 
 ```mermaid
 flowchart LR
-  app["product app"] --> kernel["bones-engine"]
-  app --> launcher["product launcher"]
+  app["your application"] --> kernel["bones-engine"]
   kernel --> bus(("message bus"))
   bus <--> native["native modules"]
-  bus <--> guests["optional WASM / Lua guests"]
+  bus <--> guests["optional extensions"]
 ```
 
-The shared [wire format](crates/bones-engine-messages/wit/README.md) describes every core topic. Rust WASM guests use `bones-engine-messages` with its optional `guest` feature; guests in other languages use the WIT package and wire format. Lua guests use the Lua host's bus API and message codec. The application decides which hosts and permissions it enables.
+[What bones is for, and when it is the wrong choice](docs/index.md#what-bones-is-for) helps you decide in a minute.
 
-## How to use bones
+## Quickstart
 
-Install the tools and create a project:
+You need Rust, a C compiler, and CMake. `bones-develop doctor` names what is missing and where to get it.
 
 ```sh
 cargo install bones-engine-develop
 bones-develop doctor
-bones-develop new my-app
-cd my-app
-bones-develop watch
-cargo test
+bones-develop new pong
+cd pong
+cargo run -p pong-app   # runs it
+bones-develop build     # the finished product, in dist/
 ```
 
-The default `app` kind creates a native application and launcher with no guest runtime. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; install their target with `rustup target add wasm32-wasip2`. `embed` remains an alias for the game starter. `bones-develop watch` runs the application, restarting it when app source changes and hot-reloading a guest on guest edits. `bones-develop build` packages the app, launcher, and optional extension in `dist/`; the app there supports local `--install` and `--rollback`. Configure a release source in `app/src/main.rs` before offering remote updates. See the [manual](docs/user-guide/tools/bones-develop.md) and [migration guide](docs/user-guide/tools/migrate-to-app-executables.md).
+`new` writes an ordinary Cargo project: a small native application and its launcher, both yours to edit. That is all an application or a game needs. `bones-develop watch` runs it as well, and restarts it each time you save. The [bones-develop guide](docs/user-guide/tools/bones-develop.md) goes on from here.
 
-For an existing Rust application, add `bones-engine` directly with `cargo add bones-engine`. The application composes its own modules in `main`; it can omit WASM and Lua entirely. [Examples](examples/README.md) show native composition and optional guests.
+### In an existing Rust project
 
-## Developer tools
-
-A [release](https://github.com/an-dr/bones/releases) is a source tag and notes ([ADR-085](docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). `cargo xtask dist` builds a local developer-tool bundle containing `bones-develop`, WIT, and product agent guidance. It does not create an engine executable. Products build their own binaries through `bones-develop build` or Cargo.
-
-```sh
-git clone https://github.com/an-dr/bones
-cargo xtask doctor
-cargo xtask test
-cargo xtask dist --no-archive
-```
-
-The toolchain needs Rust, a C compiler, and CMake; on Linux, `cargo xtask linux-packages` lists development packages. [Build instructions](docs/developer-guide/contributing/building.md) and [test gates](docs/developer-guide/contributing/testing.md) cover the repository workflow.
-
-## Three crates and optional libraries
-
-bones is three main crates: the engine, the messages for extensions, and the developer tool. An application depends on [`bones-engine`](crates/bones-engine/README.md) alone and turns on the modules it needs as features ([ADR-085](docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Each crate is released on a version line of its own:
-
-| Crate                                                             | What it is                                                             | Tags         |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------ |
-| [`bones-engine`](crates/bones-engine/README.md)                   | the engine line: kernel, modules, game engine, and the test harness    | `v*`         |
-| [`bones-engine-messages`](crates/bones-engine-messages/README.md) | the ABI line: the contract of WASM guests, moving only when it changes | `abi-v*`     |
-| [`bones-engine-develop`](apps/bones-engine-develop/README.md)     | the `bones-develop` command, for engine 7.0 and newer                  | `develop-v*` |
-
-The libraries are optional and work without the engine. The engine's `deployment` and `ai` bridge modules expose them on the bus:
-
-| Library                                                                       | What it is                                                   | Tags                |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------- |
-| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | the launcher, installation, and updates                      | `lib-deployment-v*` |
-| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | portable AI tool setup (Rust crate + `@bones-engine/lib-ai`) | `lib-ai-v*`         |
-
-An engine upgrade does not break a guest unless the ABI line moved too. A Rust guest depends on:
+Add the engine alone, with the features you want:
 
 ```toml
 [dependencies]
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
+bones-engine = { version = "7", features = ["web", "deployment"] }
 ```
 
-See [CHANGELOG.md](CHANGELOG.md) for what has moved.
+```rust
+fn main() -> bones_engine::Result<()> {
+    bones_engine::Kernel::new()
+        .window("Hello", 800, 600)
+        .ui()
+        .run()
+}
+```
+
+[Composing an application](docs/user-guide/app/composing.md) shows every part you can add.
+
+## What is inside
+
+| You get                     | What it does                                                                                                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Interfaces**              | [Widgets](docs/user-guide/app/ui.md) that follow the desktop's look, [web panels](docs/user-guide/app/web.md), and [drawing](docs/user-guide/app/drawing-and-input.md)                                                                                                   |
+| **A 2D game engine**        | You describe levels, characters, menus, and controls in JSON files, and [the engine](docs/user-guide/game-engine/index.md) runs them, physics included. Code is needed only for the rules special to your game                                                           |
+| **The desktop**             | [Tray](docs/user-guide/app/tray.md), [one running copy](docs/user-guide/app/single-instance.md), [clipboard, dialogs, and network](docs/user-guide/app/os.md), [other windows and hotkeys](docs/user-guide/app/window-manager.md), [sound](docs/user-guide/app/audio.md) |
+| **Installing and updating** | [A launcher and version folders](docs/user-guide/app/deployment.md): updates arrive in the background, and a broken one can be undone                                                                                                                                    |
+| **Extensions**              | [WebAssembly and Lua](docs/user-guide/extensions/index.md), sandboxed, limited, and reloaded while the application runs                                                                                                                                                  |
+| **Developer tools**         | [Watch, screenshots, and an MCP server](docs/user-guide/tools/bones-develop.md), and [tests without a window](docs/user-guide/tools/testing.md)                                                                                                                          |
+
+## AI ready
+
+**An agent can build your application.** A new project carries instructions and an MCP server for AI tools. With them an agent starts the application, sends input, steps frames, reads messages and logs, and looks at screenshots ([bones-develop](docs/user-guide/tools/bones-develop.md)).
+
+**Your application can teach its users' agents.** You ship instructions, and the agent follows them when its user asks for something they cover: a code editor with built-in agents teaches them to show their changes in the editor, and a scriptable tool to write a working script. The [`ai` module](docs/user-guide/ai/setup.md) installs these skills, and the MCP servers you ship with them, in Claude Code, Codex, GitHub Copilot CLI, Antigravity, and DeepSeek Harness, or the skills alone in one folder. It keeps them current and never touches what the user edited. The same library works without the engine, in Rust and as [`@bones-engine/lib-ai`](crates/bones-engine-lib-ai/npm/README.md) for TypeScript.
+
+## Crates
+
+An application depends on `bones-engine` alone. Each crate has its own version line, so an engine upgrade does not break an extension.
+
+| Crate                                                                         | For                                                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [`bones-engine`](crates/bones-engine/README.md)                               | every application                                                       |
+| [`bones-engine-messages`](crates/bones-engine-messages/README.md)             | authors of extensions, in Rust or through its language-neutral contract |
+| [`bones-engine-develop`](apps/bones-engine-develop/README.md)                 | the `bones-develop` command                                             |
+| [`bones-engine-lib-deployment`](crates/bones-engine-lib-deployment/README.md) | launchers, installing, and updating, also without the engine            |
+| [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.md)                 | setting up AI tools, also without the engine and on npm                 |
 
 ## Platform support
 
-Windows x64 and ARM64 and Linux x64 and ARM64 are tested in CI. The optional web backend needs the platform's web view; Linux needs WebKitGTK 4.1 and GTK 3. Android is planned, and macOS is not part of the current test matrix.
+Windows and Linux, x64 and ARM64, are tested in CI. Web panels need the system's web view: WebView2 on Windows, WebKitGTK 4.1 and GTK 3 on Linux. macOS is untested, and Android is [planned](docs/developer-guide/roadmap.md).
 
 ## Projects using bones
 
@@ -128,14 +113,12 @@ Built something on bones? Add the badge to your README, and open a pull request 
 
 ## Documentation
 
-The documentation is split by who reads it ([docs/index.md](docs/index.md)):
-
-- [User guide](docs/user-guide/index.md) — for building on bones: the concepts, the tools, every module and the game engine, each taught with a runnable example.
-- [Developer guide](docs/developer-guide/index.md) — for changing bones: the architecture, detailed designs, decisions (ADRs), and how to build, test, and release.
+- The [user guide](docs/user-guide/index.md) is for building on bones: the ideas, the tools, and every module with an example that runs.
+- The [developer guide](docs/developer-guide/index.md) is for changing bones: architecture, design, decisions, and how to build and release.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and land a change, and [docs/developer-guide/contributing/releasing.md](docs/developer-guide/contributing/releasing.md) for cutting a release.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to build, test, and land a change. In a clone of this repository, `cargo xtask doctor` checks the machine and `cargo xtask test` runs every check.
 
 ## Built with AI
 

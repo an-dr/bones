@@ -9,7 +9,7 @@ Two groups show guest behavior and native application composition:
 
 The user guide's own code blocks are compiled in [guide/](guide/README.md).
 
-Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete extension, and the place to start if you are writing your own.
+Start with [hello-demo](extensions/hello-demo/README.md), the smallest complete extension, or with [custom-engine](embedding/custom-engine/README.md) for a native module.
 
 ## Extensions
 
@@ -31,15 +31,15 @@ Start with [hello-demo](extensions/hello-demo/README.md): the smallest complete 
 
 | Example                                                        | Proves                                                                                                                                             |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [custom-engine](embedding/custom-engine/README.md)             | An application executable with a native module and its own message vocabulary, spoken by a WASM guest                                              |
+| [custom-engine](embedding/custom-engine/README.md)             | An application with a [native module](../docs/user-guide/extensions/modules.md) and messages of its own, spoken by a WASM extension                |
 | [self-updating-app](embedding/self-updating-app/README.md)     | An application that replaces itself through the kernel's `deployment` module and a launcher that starts the current version, including rollback    |
 | [single-instance-app](embedding/single-instance-app/README.md) | One window per user: a second start hands its arguments to the running instance, which receives them as `instance/launched` and comes to the front |
 
-`custom-engine` is three crates rather than one, and that is the lesson rather than an accident: the vocabulary has to compile for the native host *and* for `wasm32-wasip2`, so it cannot live in either the binary or the guest. `self-updating-app` is two packages, an application and its launcher, so the launcher carries none of the application's features.
+`custom-engine` is three crates, because its messages must compile for the application and for `wasm32-wasip2`. `self-updating-app` is two packages, an application and its launcher, so the launcher carries none of the application's features.
 
 ## Your own extension project
 
-An example here builds against the guest API by path. Your own WASM guest pins the ABI tag instead:
+An example here builds against the guest API by path. Your own WASM guest takes it from crates.io. While version 4 is a pre-release, write its exact version, such as `"=4.0.0-pre.1"`:
 
 ```toml
 [package]
@@ -51,7 +51,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
+bones-engine-messages = { version = "4", features = ["guest"] }
 ```
 
 Build it with `cargo build --target wasm32-wasip2 --release` (after `rustup target add wasm32-wasip2` once), and copy `target/wasm32-wasip2/release/my_extension.wasm` into the application's configured extension folder. The file's stem is the extension's bus name, so choose one no native module uses.
