@@ -7,8 +7,8 @@ usage: bones-develop <command>
 
 Work on a project:
   new        write a project that builds and passes its tests
-  watch      run the application, and build and start it again when it changes
-  build      build release versions into dist/
+  run        build the application and start it, ready for the commands of app
+  build      build release versions into dist/, or only the extension
   doctor     check the machine and the project, and say how to fix them
 
 Work on a running application, as a debugger does:
@@ -34,20 +34,25 @@ Writes a project that builds and passes its tests. It needs no network.
   --extension                 add a WASM extension, its tests, and the calls that load it
   --bones-path <checkout>     depend on a local copy of the bones repository"
         }
-        "watch" => {
+        "run" => {
             "\
-usage: bones-develop watch [--devtools <port>]
+usage: bones-develop run [--offscreen] [--devtools <port>]
 
-Builds the application and starts it with devtools on. When its source changes, it is
-built and started again; when an extension changes, only the extension is replaced.
+Builds the application and its extension, starts the application with devtools on, and
+ends when it does. It does not watch the source: run it again after a change.
 
-  --devtools <port>  the port that bones-develop app connects to; 8642 by default"
+  --offscreen        draw in memory instead of a window, for a machine without a display
+  --devtools <port>  the port that bones-develop app connects to; the project remembers it"
         }
         "build" => {
             "\
-usage: bones-develop build
+usage: bones-develop build [--extension]
 
-Builds release versions of the application, the launcher, and the extension into dist/."
+Builds release versions of the application, the launcher, and the extension into dist/.
+
+  --extension        build only the extension, into the place the project runs it from; an
+                     application that is running replaces it without a restart, a paused
+                     one with its next step"
         }
         "app" => {
             "\
@@ -72,7 +77,7 @@ Works on an application that runs already, as a debugger does. Nothing is built 
   default      print the port in use, or remember another one for this project
 
 <port> is where the application's devtools listen. Without it: BONES_DEVTOOLS_PORT, then the
-port the project remembers, then 8642.
+port the project remembers from its last run, then 8642.
 
 bones-develop app <command> --help shows the options of one command."
         }

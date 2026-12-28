@@ -13,12 +13,13 @@ fn every_command_of_app_has_a_help_text_and_is_listed() {
 #[test]
 fn an_unknown_command_has_none() {
     assert_eq!(of("plugin"), None);
+    assert_eq!(of("watch"), None);
 }
 
 #[test]
 fn the_commands_page_shows_each_usage_line() {
     let page = include_str!("../../../../docs/user-guide/bones-develop/commands.md");
-    let project = ["new", "watch", "build", "app", "ai-plugin"];
+    let project = ["new", "run", "build", "app", "ai-plugin"];
     for command in project.iter().chain(crate::app::COMMANDS) {
         let text = of(command).unwrap();
         let usage = text.lines().next().unwrap().trim_start_matches("usage: ");

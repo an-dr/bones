@@ -9,7 +9,7 @@ use serde_json::{json, Map, Value};
 use crate::catalogue::Catalogue;
 use crate::devtools_client::DevtoolsClient;
 use crate::project::Project;
-use crate::{base64, hex, port, screenshot, watch};
+use crate::{base64, hex, port, run, screenshot};
 
 /// What `/step` answers when the application is not paused.
 const NOT_PAUSED: u16 = 409;
@@ -20,7 +20,7 @@ const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 60);
 pub struct Tools {
     client: DevtoolsClient,
     /// Whether `client` stays; otherwise each call follows the port the
-    /// project remembers, so a later change of it is followed.
+    /// project remembers, so a later `bones-develop run` is found.
     fixed: bool,
     catalogue: Catalogue,
     engine: Option<Child>,
@@ -205,15 +205,14 @@ impl Tools {
     fn launch(&mut self, offscreen: bool) -> Result<Vec<Value>, String> {
         self.stop_engine();
         let project = Project::find()?;
-        let port = self.client.port.to_string();
         project.build()?;
         let window = match offscreen {
-            true => watch::Window::Offscreen,
-            false => watch::Window::Visible,
+            true => run::Window::Offscreen,
+            false => run::Window::Visible,
         };
-        let mut child = watch::start(&project, &port, watch::Output::StderrOnly, window)?;
+        let mut child = run::start(&project, self.client.port, run::Output::StderrOnly, window)?;
         self.catalogue = crate::catalogue::for_project(&project);
-        let ready = watch::wait_until_ready(&self.client, &mut child);
+        let ready = run::wait_until_ready(&self.client, &mut child);
         self.engine = Some(child);
         ready?;
         Ok(vec![text(&format!(
@@ -225,7 +224,7 @@ impl Tools {
     /// Stops the engine `launch` started, if it still runs.
     pub fn stop_engine(&mut self) {
         if let Some(engine) = self.engine.take() {
-            watch::stop(&self.client, engine);
+            run::stop(&self.client, engine);
         }
     }
 

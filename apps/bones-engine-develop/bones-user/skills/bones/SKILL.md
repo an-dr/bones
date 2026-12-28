@@ -35,7 +35,7 @@ A guide page in them has the same shape: the idea, a runnable example, task reci
 
 ## Change something
 
-For native behavior, write a module: a type that implements `Module` and `Handler`, one for each area of the product, in a file of its own, registered with `.module(...)` in `app/src/app.rs`. It has the same access as the modules bones ships, so what bones lacks is a module in the product, not a change to bones ("Native modules" in [references/extensions.md](references/extensions.md)). Test it on a kernel without a window, then run `cargo test` and `bones-develop watch`. For a WASM guest, follow the message and headless-check steps below:
+For native behavior, write a module: a type that implements `Module` and `Handler`, one for each area of the product, in a file of its own, registered with `.module(...)` in `app/src/app.rs`. It has the same access as the modules bones ships, so what bones lacks is a module in the product, not a change to bones ("Native modules" in [references/extensions.md](references/extensions.md)). Test it on a kernel without a window, then run `cargo test` and `bones-develop run`. For a WASM guest, follow the message and headless-check steps below:
 
 1. Look up the messages you need with the MCP `topics` tool, or in [references/wire-format.md](references/wire-format.md). Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
@@ -89,11 +89,11 @@ With the MCP server (`.mcp.json` registers it):
 4. `frame` returns the draw commands as text, `screenshot` returns the picture, `messages` the decoded traffic, and `logs` the warnings.
 5. `stop` closes the engine.
 
-Without MCP, `bones-develop watch` runs the same engine with the devtools channel on port 8642. Its routes are in [references/testing.md](references/testing.md).
+Without MCP, `bones-develop run` runs the same engine with the devtools channel on port 8642. Its routes are in [references/testing.md](references/testing.md).
 
 ## Look at it
 
-- On a running application, `bones-develop app pause`, `bones-develop app press Space --frames 60`, and `bones-develop app screenshot --out shot.png` save what it shows after the key. They build and start nothing. Open the PNG to judge a layout, or commit it as a documentation image.
+- On a running application, `bones-develop app pause`, `bones-develop app press Space --frames 60`, and `bones-develop app screenshot --out shot.png` save what it shows after the key. They build and start nothing; `bones-develop run --offscreen` runs it with no window on screen. Open the PNG to judge a layout, or commit it as a documentation image.
 - Web panels are child windows, so only a window capture shows them: `bones-develop app screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"`, on an application started without `offscreen`.
 - In a check, enable `bones-engine`'s `test-render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
 

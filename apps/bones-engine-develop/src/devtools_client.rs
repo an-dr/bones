@@ -54,7 +54,7 @@ impl DevtoolsClient {
     pub fn request(&self, method: &str, target: &str, body: &[u8]) -> Result<Reply, String> {
         let mut stream = TcpStream::connect(("127.0.0.1", self.port)).map_err(|error| {
             format!(
-                "nothing answers on the devtools port {}: {error}; start the application with bones-develop watch or the MCP tool launch, or name the port of a running one, as in bones-develop app <port> pause",
+                "nothing answers on the devtools port {}: {error}; start the application with bones-develop run or the MCP tool launch, or name the port of a running one, as in bones-develop app <port> pause",
                 self.port
             )
         })?;

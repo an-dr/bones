@@ -18,16 +18,34 @@ mod mcp;
 mod new_project;
 mod port;
 mod project;
+mod run;
 mod scaffold;
 mod screenshot;
 mod supported;
 mod versions;
-mod watch;
 
 use std::process::ExitCode;
 
 /// Every command reports failure as a message the user can act on.
 type Result<T = ()> = std::result::Result<T, String>;
+
+/// `bones-develop build`: everything into `dist/`, or only the extension into
+/// the place the project runs it from.
+fn build(args: &[String]) -> Result {
+    match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        [] => {
+            let artifacts = project::Project::find()?.build_product()?;
+            println!("App: {}", artifacts.app.display());
+            println!("Launcher: {}", artifacts.launcher.display());
+            Ok(())
+        }
+        ["--extension"] => match project::Project::find()?.build()? {
+            Some(_) => Ok(()),
+            None => Err("this project has no extension/ folder to build".into()),
+        },
+        _ => help::error("build"),
+    }
+}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -45,13 +63,8 @@ fn main() -> ExitCode {
     let result = match command {
         Some("app") => app::run(rest),
         Some("new") => new_project::run(rest),
-        Some("watch") => watch::run(rest),
-        Some("build") => project::Project::find().and_then(|project| {
-            let artifacts = project.build_product()?;
-            println!("App: {}", artifacts.app.display());
-            println!("Launcher: {}", artifacts.launcher.display());
-            Ok(())
-        }),
+        Some("run") => run::run(rest),
+        Some("build") => build(rest),
         Some("mcp") => mcp::run(),
         Some("ai-plugin") => ai_plugin::run(rest),
         Some("doctor") => doctor::run(),

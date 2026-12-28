@@ -66,8 +66,8 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 | What you see                     | Cause                                                 | Remedy                                                    |
 | -------------------------------- | ----------------------------------------------------- | --------------------------------------------------------- |
-| nothing answers at the port      | the variable was not set when the application started | start it with the variable, or use `bones-develop watch`  |
-| the port is already used         | another application runs with devtools                | `bones-develop watch --devtools <port>`                   |
+| nothing answers at the port      | the variable was not set when the application started | start it with the variable, or use `bones-develop run`    |
+| the port is already used         | another application runs with devtools                | `bones-develop run --devtools <port>`                     |
 | a screenshot lacks the web panel | the canvas does not contain panels                    | use the window: `?scope=window`, or `screenshot --window` |
 
 ## Report a problem

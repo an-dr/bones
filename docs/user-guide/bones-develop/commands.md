@@ -6,7 +6,7 @@ This page lists the commands of `bones-develop` with their options. The [guide](
 
 ## Work on a project
 
-`watch` and `build` work anywhere inside a project. `new` and `doctor` work everywhere.
+`run` and `build` work anywhere inside a project. `new` and `doctor` work everywhere.
 
 ### new
 
@@ -22,25 +22,32 @@ bones-develop new <name> [--kind <kind>] [--extension] [--bones-path <checkout>]
 | `--extension`                   | adds a WASM extension, its tests, and the calls that load it, to any kind |
 | `--bones-path <checkout>`       | depends on a local copy of the bones repository instead of crates.io      |
 
-### watch
+### run
 
-Builds the application and starts it with devtools on. When its source changes, it is built and started again; when the extension changes, only the extension is replaced.
+Builds the application and its extension, starts the application with devtools on, and ends when it does. It does not watch the source: run it again after a change.
 
 ```text
-bones-develop watch [--devtools <port>]
+bones-develop run [--offscreen] [--devtools <port>]
 ```
 
-| Option              | Means                                                         |
-| ------------------- | ------------------------------------------------------------- |
-| `--devtools <port>` | the port that `bones-develop app` connects to; 8642 by default |
+| Option              | Means                                                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `--offscreen`       | draws in memory instead of a window, for a machine without a display                                           |
+| `--devtools <port>` | the port that `bones-develop app` connects to; without it, [the same port](#which-application) as that command |
+
+An application with [web pages](../app/web.md) needs its window and cannot run with `--offscreen`.
 
 ### build
 
-Builds release versions of the application, the launcher, and the extension, and puts them in `dist/`. It has no options.
+Builds release versions of the application, the launcher, and the extension, and puts them in `dist/`.
 
 ```text
-bones-develop build
+bones-develop build [--extension]
 ```
+
+| Option        | Means                                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `--extension` | builds only the extension and puts it where the project runs it from; an application that is running replaces it without a restart, a paused one with its next step |
 
 ### doctor
 
@@ -48,7 +55,7 @@ Checks the machine and the project, and says how to fix what is missing. It has 
 
 ## Work on a running application
 
-`bones-develop app` connects to an application that runs already, whether `watch` started it or you did. Its commands build and start nothing, and each does one thing, like the commands of a debugger. The application needs [devtools](../tools/devtools.md) switched on, as in every project that `watch` starts.
+`bones-develop app` connects to an application that runs already, whether `run` started it or you did. Its commands build and start nothing, and each does one thing, like the commands of a debugger. The application needs [devtools](../tools/devtools.md) switched on, as in every project that `run` starts.
 
 ```text
 bones-develop app [<port>] <command>
@@ -63,7 +70,7 @@ An application is found by its port on this machine. The first of these that is 
 3. the port the project remembers;
 4. 8642.
 
-A project remembers the port you set:
+A project remembers the port that `run` or the MCP tool `launch` used last, and the one you set yourself:
 
 ```text
 bones-develop app default [<port>]

@@ -7,7 +7,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "README.md"
-description = "Developer tools for products built on bones: new projects, doctor, build, the hot-reload dev loop, and an MCP server."
+description = "Developer tools for products built on bones: new projects, doctor, build, run, a debugger for running applications, and an MCP server."
 
 [[bin]]
 name = "bones-develop"

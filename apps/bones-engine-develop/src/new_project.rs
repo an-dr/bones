@@ -37,7 +37,7 @@ pub fn run(args: &[String]) -> Result {
     );
     println!();
     println!("  cd {}", request.name);
-    println!("  bones-develop watch  # run it and rebuild on every save");
+    println!("  bones-develop run    # build it and start it");
     println!("  cargo test           # check the project");
     Ok(())
 }

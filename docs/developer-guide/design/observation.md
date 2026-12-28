@@ -53,5 +53,5 @@ A capture is the next frame the renderer draws, as a PNG. With window scope it i
 ## Limits
 
 - Only the newest 500 messages are kept, and a request may have at most 256 KiB.
-- A runtime command for a guest waits while the application is paused, until the next step.
+- A runtime command for a guest, or a new build of it, waits while the application is paused, until the next step.
 - `test-render` changes how the window library is built, so an application must never ship with it.
