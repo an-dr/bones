@@ -1,6 +1,15 @@
 # Documentation
 
-How bones documents itself: who each part is for, where a fact goes, how a user guide page is built, and where its images live. Writing documentation is engine work, so this page is in the developer guide.
+This page says how bones documents itself: the rules a page follows, where each fact goes, what is generated, and which checks hold it all together.
+
+## Rules
+
+- **The documentation is the authority.** It records intent, and code only shows behaviour. When behaviour changes, the page changes first and the code after it. Where the two disagree, the code is wrong or the page was forgotten; find out which.
+- **A page describes the present.** Only the [roadmap](../roadmap.md) looks ahead, and only the changelog and archived decisions look back.
+- **A refactoring needs no change to a page.** Pages change with behaviour, a contract, or the border of a part, not when code moves or is renamed. A page that keeps needing edits says too much: raise it. [Code style](code-style.md) is the exception, because file layout is its subject.
+- **Every page opens with what it covers**, has a title no other page has, and is listed in the `index.md` of its folder with when to read it. Decisions are the exception: there are many, their file names say what was decided, and the pages in force link them.
+- **Code never names a file under `docs/`.** A comment names a decision by its number (`ADR-010`) or a page by its title (`Docs: Messaging design`), so a page can move without touching code. `cargo xtask lint` checks this.
+- **A decision that is integrated is superseded, not edited.** A new ADR replaces it, and the old one moves to `archived/` with a status line that names its successor.
 
 ## Two audiences
 
@@ -9,25 +18,26 @@ How bones documents itself: who each part is for, where a fact goes, how a user 
 | **Users**: people who build an application, a tool, or a game on bones | [the user guide](../../user-guide/index.md) | to get something working, then to understand it well enough to do it themselves      |
 | **Developers**: people who change bones itself                         | [this guide](../index.md)                   | to know the current system, its contracts, and why it is that way before changing it |
 
-A page has one audience. When both need a fact, it lives with the audience that acts on it and the other links to it: the user guide says how a game screen's `slider` behaves, and the game-ui design document links there instead of repeating it.
+A page has one audience. When both need a fact, it lives with the audience that acts on it, and the other links to it.
 
-The AI instructions follow the same split: the `bones-user` plugin carries the user guide as references split by topic, and the `bones-dev` plugin points at this guide and says how to document a change ([agent-plugins/](../../../agent-plugins/README.md)). They are product behaviour, not documentation, and change in `feat(ai):` or `fix(ai):` commits.
+The AI instructions follow the same split: the `bones-user` plugin carries the user guide as references, and the `bones-dev` plugin points at this guide. They are product behaviour, so they change in `feat(ai):` or `fix(ai):` commits.
 
 ## Where a fact goes
 
-| Fact                                                                              | Home                                                                                                               |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| How to use a module, a tool, or an extension host, with examples                  | a [user guide](../../user-guide/index.md) page                                                                     |
-| A message's fields and their encoding                                             | [wit/wire-format.json](../../../crates/bones-engine-messages/wit/README.md), rendered as `docs/wire-format.md`     |
-| The API of a library a product depends on directly                                | that crate's README: `bones-engine`, `bones-engine-messages`, `bones-engine-lib-ai`, `bones-engine-lib-deployment` |
-| What working on a crate needs: internals, tests, plain types it exposes for tests | the crate's README                                                                                                 |
-| What must keep working for whom                                                   | a [use case](../use-cases/index.md)                                                                                |
-| What the parts are and where the boundaries fall                                  | [architecture/](../architecture/index.md)                                                                          |
-| One subsystem's behaviour contract                                                | a [design](../index.md#detailed-design) document                                                                   |
-| Why a lasting architectural choice was made                                       | an [ADR](../architecture/adr/)                                                                                     |
-| Why one piece of code is written the way it is                                    | a doc comment beside it                                                                                            |
+| Fact                                                 | Home                                                                                                           |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| How to use a module, a tool, or an extension host    | A [user guide](../../user-guide/index.md) page                                                                 |
+| A message's fields and their encoding                | [wire-format.json](../../../crates/bones-engine-messages/wit/README.md), rendered as `wit/docs/wire-format.md` |
+| The Rust API of a crate a product depends on         | Its documentation comments, shown on docs.rs, and the crate's README as the way in                             |
+| What working on a crate needs: internals, its tests  | The crate's README                                                                                             |
+| What must keep working, and for whom                 | A [use case](../use-cases/index.md)                                                                            |
+| What the parts are and the rules between them        | [Architecture](../architecture/index.md)                                                                       |
+| How one part behaves, fails, and what it does not do | A [design page](../design/index.md)                                                                            |
+| Why a lasting architectural choice was made          | An [ADR](../architecture/adr/)                                                                                 |
+| A known problem                                      | [Technical debt](../techdebt.md)                                                                               |
+| Why one piece of code is written the way it is       | A comment beside it                                                                                            |
 
-A module reached through `bones-engine`, such as gameplay or the tray, has no API reference of its own outside its user guide page: the page shows its fields, defaults, and topics, and the crate README links to it.
+A design page keeps one order: purpose, behaviour, interfaces, failure cases, limits.
 
 ## Written by hand or generated
 
@@ -61,6 +71,18 @@ A data format's reference is its schema's tables, one per definition, under head
 
 `cargo xtask guide` refills every block, and the workspace tests fail while one is stale. Never edit inside a block: change its source — the entry's `description` for a topic, the region for a snippet, the doc comment for a schema field, then `cargo xtask schemas` — and regenerate.
 
+### The generators
+
+| Generated                                                          | From                                                                               | Run                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------- |
+| Topic tables, format tables, and code on guide pages               | The three sources above                                                            | `cargo xtask guide`       |
+| `schemas/`                                                         | The Rust types that read each format                                               | `cargo xtask schemas`     |
+| `wit/docs/wire-format.md`, its schema, and the TypeScript messages | `wit/wire-format.json`                                                             | `cargo wit update`        |
+| The user guide inside the `bones-user` plugin                      | The user guide and [plugin-topics.json](../../user-guide/index/plugin-topics.json) | `cargo xtask plugin-docs` |
+| The licence, contract, and plugin files that crates ship           | Their one original in the repository                                               | `cargo xtask copies`      |
+
+`just update-all` runs them all.
+
 ## A user guide page
 
 One page per module, tool, or extension host, in the section that matches what the reader is building. Every page has the same shape, so a reader always knows where to look:
@@ -83,8 +105,8 @@ An image belongs to the page that shows it and sits in a folder named after that
 
 ```text
 docs/user-guide/game-engine/
-├── gameplay.md
-└── gameplay/
+├── behaviours.md
+└── behaviours/
     └── charge-attack.png
 ```
 

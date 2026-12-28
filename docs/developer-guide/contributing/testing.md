@@ -11,7 +11,7 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 3. Checks what each part of `bones-engine` names, and that no `bones-engine-lib-*` crate depends on it ([xtask/src/boundaries.rs](../../../xtask/src/boundaries.rs)). Rust does not keep sibling modules apart, so this reads the source.
 4. Runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 5. Runs the tests **twice**, with default features and with `--all-features`. Only the second compiles and exercises the optional wry web panels.
-6. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-040).
+6. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-081).
 7. Compiles `bones-engine` with each of its features alone, because a build with many features hides a part that needs one it does not name.
 8. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
 9. Compiles portable libraries (starting with `bones-engine-lib-ai`) for `wasm32-wasip2` with clippy warnings denied.
