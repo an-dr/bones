@@ -353,12 +353,15 @@ fn zoom_scales_what_is_drawn() {
             ui.update();
         }
         let recorded = target.0.lock().unwrap();
-        recorded
+        let tallest = recorded
             .meshes
             .iter()
             .flat_map(|mesh| mesh.vertices.iter())
             .map(|vertex| vertex.y)
-            .fold(0.0_f32, f32::max)
+            .fold(0.0_f32, f32::max);
+        // The scale the desktop reports can change while other tests of this
+        // process run, so it is taken out of the comparison.
+        tallest / ui.display
     };
 
     let (normal, doubled) = (tallest(1.0), tallest(2.0));
