@@ -68,35 +68,24 @@ fn write_files(root: &Path, files: Vec<(&'static str, String)>) -> Result {
 
 /// Every file of the project, relative to its root, with placeholders filled.
 fn files(request: &Request) -> Vec<(&'static str, String)> {
-    let from_compiled = |_path: &str, compiled: &str| compiled.to_string();
-    let template = |(_path, compiled): (&str, &str)| request.fill(compiled);
     let mut files = vec![
-        (
-            "Cargo.toml",
-            template(("common/workspace.Cargo.toml", WORKSPACE)),
-        ),
+        ("Cargo.toml", request.fill(WORKSPACE)),
         ("AGENTS.md", agents_md(RULES)),
         (".mcp.json", project_mcp(PLUGIN_MCP, &request.cli)),
-        (".gitignore", template(("common/gitignore", GITIGNORE))),
+        (".gitignore", request.fill(GITIGNORE)),
     ];
     if let (Some(extension), Some(check)) = (request.kind.extension(), request.kind.check()) {
         files.extend([
-            (
-                "extension/Cargo.toml",
-                template(("common/extension.Cargo.toml", EXTENSION_MANIFEST)),
-            ),
-            ("extension/src/lib.rs", template(extension)),
-            (
-                "checks/Cargo.toml",
-                template(("common/checks.Cargo.toml", CHECKS_MANIFEST)),
-            ),
-            ("checks/tests/extension.rs", template(check)),
+            ("extension/Cargo.toml", request.fill(EXTENSION_MANIFEST)),
+            ("extension/src/lib.rs", request.fill(extension)),
+            ("checks/Cargo.toml", request.fill(CHECKS_MANIFEST)),
+            ("checks/tests/extension.rs", request.fill(check)),
         ]);
     }
-    let app = match request.kind {
-        Kind::App => template(("common/native.rs", NATIVE_APP)),
-        _ => template(("common/app.rs", APP)),
-    };
+    let app = request.fill(match request.kind {
+        Kind::App => NATIVE_APP,
+        _ => APP,
+    });
     let kernel = match request.kind {
         Kind::Web => request
             .dependencies
@@ -110,7 +99,6 @@ fn files(request: &Request) -> Vec<(&'static str, String)> {
         &kernel,
         &request.dependencies.launcher,
         app,
-        from_compiled,
     ));
     files
 }

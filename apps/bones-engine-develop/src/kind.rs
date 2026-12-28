@@ -27,24 +27,23 @@ impl Kind {
         }
     }
 
-    /// The extension's source: its path under `templates/` and the
-    /// compiled-in copy.
-    pub fn extension(self) -> Option<(&'static str, &'static str)> {
+    /// The extension's source.
+    pub fn extension(self) -> Option<&'static str> {
         match self {
             Self::App => None,
-            Self::Game | Self::Embed => Some(("game/lib.rs", GAME_LIB)),
-            Self::Egui => Some(("egui/lib.rs", EGUI_LIB)),
-            Self::Web => Some(("web/lib.rs", WEB_LIB)),
+            Self::Game | Self::Embed => Some(GAME_LIB),
+            Self::Egui => Some(EGUI_LIB),
+            Self::Web => Some(WEB_LIB),
         }
     }
 
-    /// The headless check of the extension, as `extension` gives it.
-    pub fn check(self) -> Option<(&'static str, &'static str)> {
+    /// The headless check of the extension.
+    pub fn check(self) -> Option<&'static str> {
         match self {
             Self::App => None,
-            Self::Game | Self::Embed => Some(("game/check.rs", GAME_CHECK)),
-            Self::Egui => Some(("egui/check.rs", EGUI_CHECK)),
-            Self::Web => Some(("web/check.rs", WEB_CHECK)),
+            Self::Game | Self::Embed => Some(GAME_CHECK),
+            Self::Egui => Some(EGUI_CHECK),
+            Self::Web => Some(WEB_CHECK),
         }
     }
 }
