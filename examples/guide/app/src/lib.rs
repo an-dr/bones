@@ -25,6 +25,9 @@ mod input;
 mod inspector;
 mod install;
 mod lua;
+mod permissions;
+mod programs_and_folders;
+mod saved_state;
 mod single_instance;
 mod states;
 #[cfg(test)]

@@ -19,6 +19,7 @@ mod game_core;
 mod game_ui;
 mod install;
 mod os;
+mod saved_state;
 mod states;
 mod tray;
 mod ui;
