@@ -65,13 +65,18 @@ cargo test
 
 With `--extension` this also runs the built extension [without a window](../tools/testing.md).
 
-### Take a picture
+### Look into the running application
+
+While the application runs, a second terminal can work on it as a debugger does: hold it, press a key, let an exact number of frames pass, and look.
 
 ```sh
-bones-develop screenshot --press Space --frames 30 --out jump.png
+bones-develop app pause
+bones-develop app press Right --frames 30
+bones-develop app screenshot --out moved.png
+bones-develop app resume
 ```
 
-It runs the application in memory, presses the key, lets 30 frames pass, and saves the picture. No display is needed.
+Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside a project they use port 8642, which `watch` opens; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`.
 
 ### Build and install it
 
@@ -103,7 +108,7 @@ You do not need a new project:
 cargo add bones-engine
 ```
 
-While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch`, `build`, and `screenshot` expect the packages of a generated project; `mcp` and `doctor` are useful without them.
+While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
 
 ### Update
 
@@ -118,5 +123,5 @@ Install `bones-develop` again with the same command. In a project, change the ve
 ## Go deeper
 
 - [Commands](commands.md), [the files of a project](project.md), and [MCP tools](mcp.md).
-- [Devtools](../tools/devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
+- [Devtools](../tools/devtools.md): the channel that `mcp` and the commands for a running application use.
 - [Developer tools design](../../developer-guide/design/developer-tools.md): how the tool works.

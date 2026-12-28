@@ -2,13 +2,19 @@
 //! payload bytes and back through the wire format specification.
 
 use std::process::Child;
+use std::time::Duration;
 
 use serde_json::{json, Map, Value};
 
 use crate::catalogue::Catalogue;
-use crate::devtools_client::{DevtoolsClient, Reply};
+use crate::devtools_client::DevtoolsClient;
 use crate::project::Project;
-use crate::{base64, hex, watch};
+use crate::{base64, hex, port, screenshot, watch};
+
+/// What `/step` answers when the application is not paused.
+const NOT_PAUSED: u16 = 409;
+/// The engine's fixed tick period.
+const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 60);
 
 /// The tools, the channel they call, and the engine `launch` started.
 pub struct Tools {
@@ -19,8 +25,15 @@ pub struct Tools {
 
 impl Tools {
     pub fn new() -> Self {
+        Self::on(DevtoolsClient {
+            port: port::choose(None),
+        })
+    }
+
+    /// The tools for the application that listens on `client`'s port.
+    pub fn on(client: DevtoolsClient) -> Self {
         Self {
-            client: DevtoolsClient::from_env(),
+            client,
             catalogue: Project::find()
                 .ok()
                 .map(|project| crate::catalogue::for_project(&project))
@@ -53,6 +66,10 @@ impl Tools {
                 "hex": string("The payload as hex, for any other topic."),
                 "sender": string("Sender name; platform for input, devtools otherwise."),
             }), &["topic"]),
+            tool("press", "Press a key, hold it for a number of frames, and release it. A paused application is stepped by as many frames.", json!({
+                "key": string("The key's name, such as Left, Space, or A."),
+                "frames": integer("How many frames to hold it; 1 when omitted."),
+            }), &["key"]),
             tool("send", "Make a direct send to an endpoint or extension and return its reply as text when it is UTF-8, else as hex.", json!({
                 "endpoint": string("The endpoint or extension name, such as calculator."),
                 "text": string("The payload as UTF-8 text, such as a JSON request."),
@@ -80,6 +97,13 @@ impl Tools {
         }
     }
 
+    /// The text one tool answers with, for the command line.
+    pub fn answer(&mut self, name: &str, arguments: &Value) -> Result<String, String> {
+        let content = self.run(name, arguments)?;
+        let lines = content.iter().filter_map(|block| block["text"].as_str());
+        Ok(lines.collect::<Vec<_>>().join("\n"))
+    }
+
     fn run(&mut self, name: &str, arguments: &Value) -> Result<Vec<Value>, String> {
         let argument = |key: &str| arguments.get(key).and_then(Value::as_str);
         match name {
@@ -103,11 +127,14 @@ impl Tools {
                     }
                     (None, None) => Vec::new(),
                 };
-                let reply = self.expect_ok(self.client.request(
-                    "POST",
-                    &format!("/send?endpoint={endpoint}"),
-                    hex::format(&payload).as_bytes(),
-                )?)?;
+                let reply = self
+                    .client
+                    .request(
+                        "POST",
+                        &format!("/send?endpoint={endpoint}"),
+                        hex::format(&payload).as_bytes(),
+                    )?
+                    .ok()?;
                 let bytes = hex::parse(reply.text().trim()).unwrap_or_default();
                 Ok(vec![text(&match String::from_utf8(bytes.clone()) {
                     Ok(utf8) => utf8,
@@ -115,6 +142,11 @@ impl Tools {
                 })])
             }
             "publish" => self.publish(arguments),
+            "press" => {
+                let key = argument("key").ok_or("key is required")?;
+                let frames = arguments.get("frames").and_then(Value::as_u64).unwrap_or(1);
+                self.press(key, frames)
+            }
             "messages" => self.messages(
                 argument("topic"),
                 arguments.get("limit").and_then(Value::as_u64),
@@ -139,11 +171,9 @@ impl Tools {
             "frame" => self.get_text("/frame"),
             "screenshot" => {
                 let scope = argument("scope").unwrap_or("canvas");
-                let target = format!("/screenshot?scope={scope}");
-                let reply = self.expect_ok(self.client.request("GET", &target, b"")?)?;
-                let shows = reply.header("x-bones-capture-scope").unwrap_or("canvas");
+                let (png, shows) = screenshot::capture(&self.client, scope)?;
                 Ok(vec![
-                    json!({ "type": "image", "data": base64::encode(&reply.body), "mimeType": "image/png" }),
+                    json!({ "type": "image", "data": base64::encode(&png), "mimeType": "image/png" }),
                     text(&format!("captured the {shows}")),
                 ])
             }
@@ -160,15 +190,15 @@ impl Tools {
     fn launch(&mut self, offscreen: bool) -> Result<Vec<Value>, String> {
         self.stop_engine();
         let project = Project::find()?;
+        let port = self.client.port.to_string();
         project.build()?;
         let window = match offscreen {
             true => watch::Window::Offscreen,
             false => watch::Window::Visible,
         };
-        let port = self.client.port.to_string();
         let mut child = watch::start(&project, &port, watch::Output::StderrOnly, window)?;
         self.catalogue = crate::catalogue::for_project(&project);
-        let ready = watch::wait_until_ready(&project, &self.client, &mut child);
+        let ready = watch::wait_until_ready(&self.client, &mut child);
         self.engine = Some(child);
         ready?;
         Ok(vec![text(&format!(
@@ -213,13 +243,35 @@ impl Tools {
         )
     }
 
+    /// Holds a key for a number of frames. A paused application is stepped by
+    /// them; one that runs is given the time they take.
+    fn press(&self, key: &str, frames: u64) -> Result<Vec<Value>, String> {
+        let change =
+            |topic: &str| self.publish(&json!({ "topic": topic, "fields": { "key": key } }));
+        change("input/key-down")?;
+        let held = self
+            .client
+            .request("POST", &format!("/step?frames={frames}"), b"")
+            .and_then(|reply| match reply.status {
+                NOT_PAUSED => {
+                    std::thread::sleep(FRAME.saturating_mul(frames.try_into().unwrap_or(u32::MAX)));
+                    Ok(())
+                }
+                _ => reply.ok().map(drop),
+            });
+        // Released also when holding it failed, so no key stays down.
+        change("input/key-up")?;
+        held?;
+        Ok(vec![text(&format!("held {key} for {frames} frames"))])
+    }
+
     fn messages(&self, topic: Option<&str>, limit: Option<u64>) -> Result<Vec<Value>, String> {
         let mut target = String::from("/messages?format=json");
         if let Some(topic) = topic {
             target.push_str(&format!("&topic={topic}"));
         }
         target.push_str(&format!("&limit={}", limit.unwrap_or(50)));
-        let reply = self.expect_ok(self.client.request("GET", &target, b"")?)?;
+        let reply = self.client.request("GET", &target, b"")?.ok()?;
         let mut list: Value = serde_json::from_slice(&reply.body)
             .map_err(|error| format!("unreadable messages: {error}"))?;
         for message in list.as_array_mut().into_iter().flatten() {
@@ -238,7 +290,7 @@ impl Tools {
     }
 
     fn get_text(&self, target: &str) -> Result<Vec<Value>, String> {
-        let reply = self.expect_ok(self.client.request("GET", target, b"")?)?;
+        let reply = self.client.request("GET", target, b"")?.ok()?;
         Ok(vec![text(&reply.text())])
     }
 
@@ -247,19 +299,8 @@ impl Tools {
     }
 
     fn post_body(&self, target: &str, body: &[u8]) -> Result<Vec<Value>, String> {
-        let reply = self.expect_ok(self.client.request("POST", target, body)?)?;
+        let reply = self.client.request("POST", target, body)?.ok()?;
         Ok(vec![text(&reply.text())])
-    }
-
-    /// The reply when the route succeeded, its own message otherwise.
-    fn expect_ok(&self, reply: Reply) -> Result<Reply, String> {
-        match reply.status {
-            200..=299 => Ok(reply),
-            status => Err(format!(
-                "devtools answered {status}: {}",
-                reply.text().trim()
-            )),
-        }
     }
 }
 

@@ -1,141 +1,41 @@
-//! `bones-develop screenshot`: build the project, run its engine offscreen,
-//! optionally press keys, step frames, and save what the renderer drew as
-//! a PNG. One command for a documentation image or a design check, with no
-//! display needed.
+//! `bones-develop app screenshot`: saves what a running application shows at this
+//! moment as a PNG. It presses nothing and moves no time; `press` and `step`
+//! do that.
 //!
-//! With `--window` the engine runs in a visible window instead, and the
-//! image is the whole window as shown, web panels included, where the
-//! platform can capture it.
+//! With `--window` the image is the whole visible window, web pages included,
+//! where the platform can capture it.
 
-use std::path::PathBuf;
+use serde_json::Value;
 
-use serde_json::{json, Map};
+use crate::devtools_client::DevtoolsClient;
+use crate::Result;
 
-use crate::catalogue::Catalogue;
-use crate::devtools_client::{DevtoolsClient, Reply};
-use crate::project::Project;
-use crate::watch::{self, Output, Window};
-use crate::{help, hex, Result};
-
-/// What to capture, from the command line.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct Options {
-    out: PathBuf,
-    frames: u32,
-    presses: Vec<String>,
-    /// The whole visible window rather than the offscreen canvas.
-    window: bool,
-}
-
-pub fn run(args: &[String]) -> Result {
-    let options = parse(args)?;
-    let project = Project::find()?;
-    project.build()?;
-    let client = DevtoolsClient {
-        port: watch::free_port()?,
-    };
-    let port = client.port.to_string();
-    let window = match options.window {
-        true => Window::Visible,
-        false => Window::Offscreen,
-    };
-    let catalogue = crate::catalogue::for_project(&project);
-    let mut child = watch::start(&project, &port, Output::StderrOnly, window)?;
-    let taken = watch::wait_until_ready(&project, &client, &mut child)
-        .and_then(|()| capture(&client, &options, &catalogue));
-    watch::stop(&client, child);
-    let (png, shows) = taken?;
-    std::fs::write(&options.out, &png)
-        .map_err(|error| format!("writing {}: {error}", options.out.display()))?;
+pub fn run(client: &DevtoolsClient, arguments: &Value) -> Result {
+    let out = arguments["out"].as_str().unwrap_or("screenshot.png");
+    let window = arguments["window"].as_bool().unwrap_or(false);
+    let (png, shows) = capture(client, if window { "window" } else { "canvas" })?;
+    std::fs::write(out, &png).map_err(|error| format!("writing {out}: {error}"))?;
     let (width, height) = png_size(&png).unwrap_or_default();
-    println!(
-        "wrote {} ({width}x{height}, {shows})",
-        options.out.display()
-    );
-    if options.window && shows != "window" {
-        println!("the window could not be captured here, so this is the canvas: no web panels; the engine log says why");
+    println!("wrote {out} ({width}x{height}, {shows})");
+    if window && shows != "window" {
+        println!("the window could not be captured here, so this is the canvas: no web pages; the application's log says why");
     }
     Ok(())
 }
 
-/// Pauses the engine, presses each key for one frame, steps the rest, and
-/// returns the next presented frame as PNG bytes, with what it shows:
-/// `canvas` or `window`.
-fn capture(
-    client: &DevtoolsClient,
-    options: &Options,
-    catalogue: &Catalogue,
-) -> Result<(Vec<u8>, String)> {
-    ok(client.request("POST", "/pause", b"")?)?;
-    for key in &options.presses {
-        let fields: Map<_, _> = [("key".to_string(), json!(key))].into_iter().collect();
-        for topic in ["input/key-down", "input/key-up"] {
-            let payload = catalogue.encode(topic, &fields)?;
-            let target = format!("/publish?topic={topic}&sender=platform");
-            ok(client.request("POST", &target, hex::format(&payload).as_bytes())?)?;
-            ok(client.request("POST", "/step?frames=1", b"")?)?;
-        }
-    }
-    ok(client.request("POST", &format!("/step?frames={}", options.frames), b"")?)?;
-    let target = match options.window {
-        true => "/screenshot?scope=window",
-        false => "/screenshot",
-    };
-    let reply = ok(client.request("GET", target, b"")?)?;
-    let shows = reply
-        .header("x-bones-capture-scope")
-        .unwrap_or("canvas")
-        .to_string();
+/// The next presented frame as PNG bytes, with what it shows: `canvas` or
+/// `window`.
+pub fn capture(client: &DevtoolsClient, scope: &str) -> Result<(Vec<u8>, String)> {
+    let target = format!("/screenshot?scope={scope}");
+    let reply = client.request("GET", &target, b"")?.ok()?;
+    let shows = reply.header("x-bones-capture-scope").unwrap_or("canvas");
     match reply.content_type.as_str() {
-        "image/png" => Ok((reply.body, shows)),
+        "image/png" => Ok((reply.body.clone(), shows.to_string())),
         other => Err(format!(
-            "the engine answered {other}, not a PNG: {}",
+            "the application answered {other}, not a PNG: {}",
             reply.text()
         )),
     }
-}
-
-fn ok(reply: Reply) -> Result<Reply> {
-    match reply.status {
-        200..=299 => Ok(reply),
-        status => Err(format!(
-            "devtools answered {status}: {}",
-            reply.text().trim()
-        )),
-    }
-}
-
-fn parse(args: &[String]) -> Result<Options> {
-    let mut options = Options {
-        out: PathBuf::from("screenshot.png"),
-        frames: 1,
-        presses: Vec::new(),
-        window: false,
-    };
-    let mut args = args.iter();
-    while let Some(arg) = args.next() {
-        if arg == "--window" {
-            options.window = true;
-            continue;
-        }
-        let value = args.next().map_or_else(|| help::error("screenshot"), Ok)?;
-        match arg.as_str() {
-            "--out" => options.out = PathBuf::from(value),
-            "--frames" => {
-                options.frames =
-                    value
-                        .parse()
-                        .ok()
-                        .filter(|frames| *frames > 0)
-                        .ok_or_else(|| {
-                            format!("--frames takes a whole number above 0, not '{value}'")
-                        })?
-            }
-            "--press" => options.presses.push(value.clone()),
-            _ => return help::error("screenshot"),
-        }
-    }
-    Ok(options)
 }
 
 /// Width and height from a PNG's header chunk.

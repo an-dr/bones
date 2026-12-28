@@ -1,0 +1,120 @@
+//! `bones-develop app`: works on an application that runs already, as a debugger's
+//! commands do. None of them builds or starts anything; each does one thing
+//! over devtools and leaves the application running.
+//!
+//! They are the MCP tools under the names a person types, so the command line
+//! and an AI agent do the same things.
+
+use serde_json::{json, Map, Value};
+
+use crate::devtools_client::DevtoolsClient;
+use crate::mcp::Tools;
+use crate::{help, port, screenshot, Result};
+
+/// The commands this module carries out.
+pub const COMMANDS: &[&str] = &["pause", "step", "resume", "press", "screenshot", "stop"];
+
+pub fn run(args: &[String]) -> Result {
+    let (typed, command, args) = split(args)?;
+    let line = parse(command, args)?;
+    let client = DevtoolsClient {
+        port: port::choose(typed),
+    };
+    let answer = match command {
+        "screenshot" => return screenshot::run(&client, &line),
+        // The tool of this name stops only an engine that the server launched.
+        "stop" => client.request("POST", "/exit", b"")?.ok()?.text(),
+        "step" => Tools::on(client).answer(command, &line).map_err(|error| {
+            match error.contains("answered 409") {
+                true => "the application is not paused; run bones-develop app pause first".into(),
+                false => error,
+            }
+        })?,
+        _ => Tools::on(client).answer(command, &line)?,
+    };
+    match answer.trim_end() {
+        "" => {}
+        answer => println!("{answer}"),
+    }
+    Ok(())
+}
+
+/// The port typed before the command, the command, and what follows it.
+fn split(args: &[String]) -> Result<(Option<u16>, &str, &[String])> {
+    let (typed, args) = match args.split_first() {
+        // No command starts with a digit, so one is meant as the port.
+        Some((first, rest)) if first.starts_with(|c: char| c.is_ascii_digit()) => {
+            (Some(port::parse(first).map_err(only_a_port)?), rest)
+        }
+        _ => (None, args),
+    };
+    match args.split_first() {
+        Some((command, rest)) if COMMANDS.contains(&command.as_str()) => Ok((typed, command, rest)),
+        _ => help::error("app"),
+    }
+}
+
+fn only_a_port(error: String) -> String {
+    format!("{error}; an application is named by its port alone, because devtools answers only on its own machine")
+}
+
+/// The help for `bones-develop app <args> --help`: that of the command it
+/// names, else the list of the commands.
+pub fn help_for(args: &[String]) -> Option<String> {
+    let named = args.iter().find(|arg| COMMANDS.contains(&arg.as_str()));
+    help::of(named.map_or("app", |command| command))
+}
+
+/// What a command takes: the names of its plain values, how many of them it
+/// needs, and its options.
+fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static str]) {
+    match command {
+        "step" => (&["frames"], 0, &[]),
+        "press" => (&["key"], 1, &["--frames"]),
+        "screenshot" => (&[], 0, &["--out", "--window"]),
+        _ => (&[], 0, &[]),
+    }
+}
+
+/// What follows a command, as the arguments of the tool with its name.
+fn parse(command: &str, args: &[String]) -> Result<Value> {
+    let (names, needed, options) = takes(command);
+    let mut arguments = Map::new();
+    let mut given = 0;
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        let option = options.contains(&arg.as_str());
+        let (name, value) = match (option, names.get(given)) {
+            (true, _) if arg == "--window" => {
+                arguments.insert("window".into(), json!(true));
+                continue;
+            }
+            (true, _) => match args.next() {
+                Some(value) => (arg.trim_start_matches("--"), value),
+                None => return help::error(command),
+            },
+            (false, Some(name)) if !arg.starts_with("--") => {
+                given += 1;
+                (*name, arg)
+            }
+            _ => return help::error(command),
+        };
+        let value = match name {
+            "frames" => json!(whole(name, value)?),
+            _ => json!(value),
+        };
+        arguments.insert(name.into(), value);
+    }
+    match given < needed {
+        true => help::error(command),
+        false => Ok(Value::Object(arguments)),
+    }
+}
+
+fn whole(name: &str, value: &str) -> Result<u32> {
+    let number = value.parse().ok().filter(|number| *number > 0);
+    number.ok_or_else(|| format!("{name} is a whole number above 0, not '{value}'"))
+}
+
+#[cfg(test)]
+mod tests;

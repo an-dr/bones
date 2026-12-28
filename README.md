@@ -68,7 +68,7 @@ fn main() -> bones_engine::Result<()> {
 | **The desktop**             | [Tray](docs/user-guide/app/tray.md), [one running copy](docs/user-guide/app/single-instance.md), [clipboard, dialogs, and network](docs/user-guide/app/os.md), [other windows and hotkeys](docs/user-guide/app/window-manager.md), [sound](docs/user-guide/app/audio.md) |
 | **Installing and updating** | [A launcher and version folders](docs/user-guide/app/deployment.md): updates arrive in the background, and a broken one can be undone                                                                                                                                    |
 | **Extensions**              | [WebAssembly and Lua](docs/user-guide/extensions/index.md), sandboxed, limited, and reloaded while the application runs                                                                                                                                                  |
-| **Developer tools**         | [Watch, screenshots, and an MCP server](docs/user-guide/bones-develop/index.md), and [tests without a window](docs/user-guide/tools/testing.md)                                                                                                                          |
+| **Developer tools**         | [Pause, step, screenshots, and an MCP server](docs/user-guide/bones-develop/index.md), and [tests without a window](docs/user-guide/tools/testing.md)                                                                                                                          |
 
 ## AI ready
 

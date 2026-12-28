@@ -6,7 +6,7 @@ This page lists the commands of `bones-develop` with their options. The [guide](
 
 ## Work on a project
 
-`watch`, `build`, and `screenshot` work anywhere inside a project. `new` and `doctor` work everywhere.
+`watch` and `build` work anywhere inside a project. `new` and `doctor` work everywhere.
 
 ### new
 
@@ -30,9 +30,9 @@ Builds the application and starts it with devtools on. When its source changes, 
 bones-develop watch [--devtools <port>]
 ```
 
-| Option              | Means                              |
-| ------------------- | ---------------------------------- |
-| `--devtools <port>` | the devtools port, 8642 by default |
+| Option              | Means                                                         |
+| ------------------- | ------------------------------------------------------------- |
+| `--devtools <port>` | the port that `bones-develop app` connects to; 8642 by default |
 
 ### build
 
@@ -42,30 +42,76 @@ Builds release versions of the application, the launcher, and the extension, and
 bones-develop build
 ```
 
-### screenshot
-
-Builds the application, runs it without a visible window, and saves one frame as a PNG.
-
-```text
-bones-develop screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]
-```
-
-| Option             | Means                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| `--out <file.png>` | where to save the picture; `screenshot.png` by default         |
-| `--press <key>`    | presses a key first; may be repeated                           |
-| `--frames <n>`     | how many frames to run after the keys; 1 by default            |
-| `--window`         | uses a visible window and takes all of it, web panels included |
-
 ### doctor
 
 Checks the machine and the project, and says how to fix what is missing. It has no options.
+
+## Work on a running application
+
+`bones-develop app` connects to an application that runs already, whether `watch` started it or you did. Its commands build and start nothing, and each does one thing, like the commands of a debugger. The application needs [devtools](../tools/devtools.md) switched on, as in every project that `watch` starts.
+
+```text
+bones-develop app [<port>] <command>
+```
+
+### Which application
+
+An application is found by its port on this machine. The first of these that is set decides:
+
+1. the port in the command, such as `bones-develop app 9000 pause`;
+2. the variable `BONES_DEVTOOLS_PORT`;
+3. 8642.
+
+### pause, resume, and step
+
+```text
+bones-develop app pause
+bones-develop app step [<frames>]
+bones-develop app resume
+```
+
+`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing, and widgets and pages still answer. `step` then runs exactly that many frames, 1 by default, and returns when they are done. `resume` lets time run again.
+
+### press
+
+Presses a key, holds it, and releases it, as if the user had.
+
+```text
+bones-develop app press <key> [--frames <n>]
+```
+
+| Option         | Means                                                                               |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `--frames <n>` | how long to hold it, 1 frame by default; a paused application is stepped by as many |
+
+Keys have the names of the message [`input/key-down`](../app/drawing-and-input.md#reference), such as `Left`, `Space`, or `A`.
+
+### screenshot
+
+Saves what the application shows at this moment as a PNG. It presses nothing and moves no time.
+
+```text
+bones-develop app screenshot [--out <file.png>] [--window]
+```
+
+| Option             | Means                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `--out <file.png>` | where to save the picture; `screenshot.png` by default                             |
+| `--window`         | the whole visible window, web pages included, instead of what the engine draws     |
+
+### stop
+
+```text
+bones-develop app stop
+```
+
+Asks the application to close, as the user would.
 
 ## Work with AI agents
 
 ### mcp
 
-Offers the running application to an AI agent over standard input and output, as [MCP tools](mcp.md). It has no options; the agent's own program starts it.
+Offers the commands above to an AI agent over standard input and output, as [MCP tools](mcp.md). It has no options; the agent's own program starts it.
 
 ### ai-plugin
 

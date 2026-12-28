@@ -644,7 +644,7 @@ impl Kernel {
         if offscreen && self.web_enabled {
             return Err(crate::Error::msg(
                 "web panels need a visible window, so this engine cannot run offscreen; \
-                 capture the visible window instead (bones-develop screenshot --window)",
+                 show the window and capture it with bones-develop app screenshot --window",
             ));
         }
         #[cfg(feature = "presentation")]

@@ -4,11 +4,6 @@ use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;
 
-/// The variable naming the channel's port, as the engine reads it.
-pub const PORT_VAR: &str = "BONES_DEVTOOLS_PORT";
-/// The port `bones-develop watch` and `launch` open when none is given.
-pub const DEFAULT_PORT: u16 = 8642;
-
 /// Longer than the channel's own five-second waits for `/step` and
 /// `/screenshot`, so their answer arrives rather than a timeout here.
 const TIMEOUT: Duration = Duration::from_secs(15);
@@ -28,6 +23,17 @@ impl Reply {
         String::from_utf8_lossy(&self.body).into_owned()
     }
 
+    /// The reply when the route succeeded, its own message otherwise.
+    pub fn ok(self) -> Result<Self, String> {
+        match self.status {
+            200..=299 => Ok(self),
+            status => Err(format!(
+                "devtools answered {status}: {}",
+                self.text().trim()
+            )),
+        }
+    }
+
     /// The value of header `name`, given in lower case.
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers
@@ -44,20 +50,11 @@ pub struct DevtoolsClient {
 }
 
 impl DevtoolsClient {
-    /// The port `BONES_DEVTOOLS_PORT` names, or the default.
-    pub fn from_env() -> Self {
-        let port = std::env::var(PORT_VAR)
-            .ok()
-            .and_then(|port| port.trim().parse().ok())
-            .unwrap_or(DEFAULT_PORT);
-        Self { port }
-    }
-
     /// Sends one request and reads the whole answer.
     pub fn request(&self, method: &str, target: &str, body: &[u8]) -> Result<Reply, String> {
         let mut stream = TcpStream::connect(("127.0.0.1", self.port)).map_err(|error| {
             format!(
-                "no devtools channel on port {}: {error}; start the engine with the launch tool or bones-develop watch",
+                "nothing answers on the devtools port {}: {error}; start the application with bones-develop watch or the MCP tool launch, or name the port of a running one, as in bones-develop app <port> pause",
                 self.port
             )
         })?;

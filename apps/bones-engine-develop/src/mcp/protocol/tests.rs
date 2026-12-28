@@ -28,6 +28,7 @@ fn tools_list_names_every_tool_with_a_schema() {
         "topics",
         "launch",
         "publish",
+        "press",
         "messages",
         "screenshot",
         "step",
