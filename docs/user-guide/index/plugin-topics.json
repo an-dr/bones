@@ -8,6 +8,7 @@
         "docs/user-guide/concepts.md",
         "docs/user-guide/glossary.md",
         "docs/user-guide/tools/bones-develop.md",
+        "docs/user-guide/reference/bones-develop.md",
         "docs/user-guide/tools/migrate-to-7.md",
         "docs/user-guide/tools/migrate-to-app-executables.md"
       ]
@@ -16,7 +17,8 @@
       "file": "app.md",
       "title": "composing an application and its desktop modules",
       "sources": [
-        "docs/user-guide/app/"
+        "docs/user-guide/app/",
+        "docs/user-guide/reference/kernel-builder.md"
       ]
     },
     {
@@ -32,6 +34,7 @@
       "title": "WASM extensions, Lua guests, and the message library",
       "sources": [
         "docs/user-guide/extensions/",
+        "docs/user-guide/reference/lua-api.md",
         "crates/bones-engine-messages/README.md",
         "crates/bones-engine-messages/wit/README.md"
       ]
@@ -42,7 +45,8 @@
       "sources": [
         "docs/user-guide/tools/testing.md",
         "crates/bones-engine/src/test/README.md",
-        "docs/user-guide/tools/devtools.md"
+        "docs/user-guide/tools/devtools.md",
+        "docs/user-guide/reference/devtools-api.md"
       ]
     },
     {
