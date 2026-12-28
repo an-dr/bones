@@ -1,6 +1,6 @@
 # ADR-065: AI setup is a library behind a module and a command
 
-Superseded by [ADR-069](../ADR-069-ai-setup-is-an-optional-library.md).
+Superseded by [ADR-069](ADR-069-ai-setup-is-an-optional-library.md).
 
 ## Problem
 

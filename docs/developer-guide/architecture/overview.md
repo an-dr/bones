@@ -80,7 +80,7 @@ Sixteen modules ship first-party. Eight of them form the **game engine**, one mo
 - **inspector** — what an entity of a running game carries and what drives it, over direct sends and an on-screen overlay ([ADR-077](adr/ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md)).
 - **os** — the desktop capabilities the sandbox denies a guest: clipboard, browser, native file dialogs, HTTPS fetch. Each request runs off the frame thread, so a dialog waiting on a user cannot stall the engine.
 - **instance** — for an application that keeps one window per user: each later launch arrives as `instance/launched` and the window comes to the front ([ADR-035](adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)).
-- **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-068](adr/ADR-068-deployment-is-a-library.md)).
+- **install** — installs and updates the application, registers it with the desktop, manages autostart, and supports rollback for one application identity ([ADR-086](adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
 - **devtools** — an opt-in, loopback-only channel that drives the real application from a test or an agent: post a page message, read back the bus.
 
 Two modules also offer capabilities for code before or without a running kernel: the single-instance claim in `main`, and installation or registration commands. Kernel libraries provide program launching, folder watching, and consent without a bus module. The launcher selects and starts an installed version without linking the kernel ([structure.md](structure.md#kernel-libraries)).
@@ -103,7 +103,7 @@ None of them leaks toolkit types across the sandbox boundary. An extension names
 
 ## Two public surfaces
 
-bones is consumed two ways, and they version independently because their audiences are different ([ADR-029](adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+bones is consumed two ways, and they version independently because their audiences are different ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
 
 | Surface    | Is                                     | Pinned by                            | Moves when                  |
 | ---------- | -------------------------------------- | ------------------------------------ | --------------------------- |

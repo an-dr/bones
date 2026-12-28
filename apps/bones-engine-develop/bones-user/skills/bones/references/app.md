@@ -439,7 +439,7 @@ Startup code that runs before the kernel uses the same operations as methods of 
 ## Go deeper
 
 - [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
-- Decisions: [ADR-033](../../developer-guide/architecture/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/architecture/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-068](../../developer-guide/architecture/adr/ADR-068-deployment-is-a-library.md).
+- Decisions: [ADR-086](../../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md).
 - [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.
 
 

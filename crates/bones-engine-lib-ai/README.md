@@ -1,6 +1,6 @@
 # bones-engine-lib-ai
 
-Lets a user's AI agents work with a product: installs the skills and MCP servers it ships in their AI tools ([ADR-069](../../docs/developer-guide/architecture/adr/ADR-069-ai-setup-is-an-optional-library.md), [ADR-071](../../docs/developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)). A portable Rust library with no kernel, bus, or window: all OS access goes through `Host` (`NativeHost` by default on native targets), so the same logic links natively and compiles to `wasm32-wasip2` for the [`@bones-engine/lib-ai`](npm/README.md) TypeScript package. The [user guide page](../../docs/user-guide/ai/setup.md) describes the operations and their JSON.
+Lets a user's AI agents work with a product: installs the skills and MCP servers it ships in their AI tools ([ADR-087](../../docs/developer-guide/architecture/adr/ADR-087-ai-setup-is-an-optional-library.md), [ADR-071](../../docs/developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)). A portable Rust library with no kernel, bus, or window: all OS access goes through `Host` (`NativeHost` by default on native targets), so the same logic links natively and compiles to `wasm32-wasip2` for the [`@bones-engine/lib-ai`](npm/README.md) TypeScript package. The [user guide page](../../docs/user-guide/ai/setup.md) describes the operations and their JSON.
 
 | Tool               | Id            | Skills folder in the user's home |
 | ------------------ | ------------- | -------------------------------- |

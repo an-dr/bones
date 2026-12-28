@@ -246,4 +246,4 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [bones-engine-lib-ai](../../../crates/bones-engine-lib-ai/README.md) — where each tool keeps its files, how ownership is decided, and the `Host` interface.
-- [ADR-069](../../developer-guide/architecture/adr/ADR-069-ai-setup-is-an-optional-library.md) and [ADR-071](../../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md) — why it is built as a portable library behind a bridge module.
+- [ADR-087](../../developer-guide/architecture/adr/ADR-087-ai-setup-is-an-optional-library.md) and [ADR-071](../../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md) — why it is built as a portable library behind a bridge module.

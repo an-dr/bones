@@ -1,5 +1,7 @@
 # ADR-043: Developer tooling is a separate bones-cli binary shipped beside the engine
 
+Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+
 ## Problem
 
 A product built on the released engine needs tools the engine does not provide. It needs a project skeleton that builds on the first try. It needs one command that rebuilds an extension and hot-reloads it, a check that the machine and the project's pins match the engine, and a way for an AI agent to drive the running engine. Without them, every product rewrites the same build glue, and an agent spends its first turns getting it wrong.

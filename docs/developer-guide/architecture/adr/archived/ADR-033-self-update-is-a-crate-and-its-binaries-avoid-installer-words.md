@@ -1,5 +1,7 @@
 # ADR-033: Self-update is a crate, and its binaries avoid installer words
 
+Superseded by [ADR-086](../ADR-086-applications-own-their-executables-and-their-deployment.md).
+
 ## Problem
 
 A desktop application that ships outside a store updates itself, and nothing about doing so is specific to one application: find a manifest, compare versions, download an asset, verify it, unpack it beside the running copy, and hand over to it on the next start. Every bones application that ships to users needs that, and until now each would have written it again.

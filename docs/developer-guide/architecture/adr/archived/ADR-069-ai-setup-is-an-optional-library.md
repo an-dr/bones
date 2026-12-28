@@ -1,6 +1,8 @@
 # ADR-069: AI setup is an optional library
 
-Supersedes [ADR-065](archived/ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md).
+Superseded by [ADR-087](../ADR-087-ai-setup-is-an-optional-library.md).
+
+Supersedes [ADR-065](ADR-065-ai-setup-is-a-library-behind-a-module-and-a-command.md).
 
 ## Problem
 
@@ -26,7 +28,7 @@ An installed skill instructs an agent and a registered MCP server is a command i
 
 Agent tools change their folders and configuration on their own schedule. With its own version line, the library can follow them without an engine release.
 
-Plugins are already how bones packages agent material ([ADR-044](archived/ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
+Plugins are already how bones packages agent material ([ADR-044](ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
 
 A receipt beside the copy stays true when the user moves, copies, or deletes a folder; a central register would not.
 

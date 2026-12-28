@@ -213,7 +213,7 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/architecture/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-085](../developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
 
 [`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. The `wasm` module generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
@@ -223,14 +223,14 @@ An engine upgrade does not break your extensions unless the ABI line moved too. 
 
 **Widget kind** — one entry in the UI module's registry, defining how a widget draws and which events it reports. An application can add its own kinds.
 
-Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-086](../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
 
 
 # docs/user-guide/tools/bones-develop.md
 
 # bones-develop manual
 
-`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
+`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-085](../../developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
 
 ## Install
 

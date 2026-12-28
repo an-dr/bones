@@ -1,6 +1,6 @@
 # ADR-071: Portable libraries and bridge modules
 
-Refines [ADR-067](ADR-067-bones-is-three-main-crates-and-optional-libraries.md); supersedes the `install` feature/topic naming in [ADR-068](ADR-068-deployment-is-a-library.md) and the `bones-ai` command in [ADR-069](ADR-069-ai-setup-is-an-optional-library.md).
+Refines [ADR-067](archived/ADR-067-bones-is-three-main-crates-and-optional-libraries.md); supersedes the `install` feature/topic naming in [ADR-068](archived/ADR-068-deployment-is-a-library.md) and the `bones-ai` command in [ADR-069](archived/ADR-069-ai-setup-is-an-optional-library.md).
 
 ## Problem
 
