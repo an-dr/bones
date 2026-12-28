@@ -4,7 +4,9 @@ use crate::infra::bus::{Module, ModuleContext, Registry, ServiceRegistry};
 
 use super::shared_module::SharedModule;
 
-/// Runs `module.init`, registers it on the bus under its own name and in
+/// Refuses a name that is taken, before `init` can have an effect: a second
+/// endpoint would receive messages while only one of the two answers sends.
+/// Then runs `module.init`, registers it on the bus under its own name and in
 /// the call `Registry` under the same name (`Module::respond`, ADR-010 —
 /// most modules never override it, so this is a harmless no-reply
 /// registration for them), and applies the subscriptions it requested —
@@ -17,12 +19,17 @@ pub(super) fn register_module(
     modules: &mut Vec<Arc<Mutex<Box<dyn Module>>>>,
     mut module: Box<dyn Module>,
 ) -> Result<(), String> {
+    let name = module.name().to_string();
+    if registry.contains(&name) {
+        return Err(format!(
+            "two modules are named '{name}'; a name is the module's address on the bus, so it must be unique"
+        ));
+    }
     let topics = {
         let mut ctx = ModuleContext::new(services);
         module.init(&mut ctx)?;
         ctx.into_subscriptions()
     };
-    let name = module.name().to_string();
     let shared = Arc::new(Mutex::new(module));
     let ep = bus.register(name.clone(), SharedModule(shared.clone()));
     for topic in topics {
