@@ -52,7 +52,7 @@ curl -s -X POST --data-binary '{"command":"refresh"}' 'localhost:8642/page-messa
 
 ### Stop time and step it
 
-`POST /pause` holds the simulation, while drawing and devtools go on. `POST /step?frames=10` runs exactly ten frames and answers when they are done, so what you read next includes their effect. `POST /resume` lets time run again.
+`POST /pause` holds the simulation, while drawing and devtools go on. `POST /step?frames=10` runs exactly ten frames and answers when they are done, so what you read next includes their effect. One request runs at most 10,000 frames. `POST /resume` lets time run again.
 
 ### Look at the screen
 

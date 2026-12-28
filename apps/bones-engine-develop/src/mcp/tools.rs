@@ -13,6 +13,9 @@ use crate::{base64, hex, port, run, screenshot};
 
 /// What `/step` answers when the application is not paused.
 const NOT_PAUSED: u16 = 409;
+/// The most frames one request steps. A long step goes out in portions, so
+/// each is answered well before the client stops waiting.
+const PORTION: u64 = 60;
 /// The engine's fixed tick period.
 const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 60);
 
@@ -24,6 +27,13 @@ pub struct Tools {
     fixed: bool,
     catalogue: Catalogue,
     engine: Option<Child>,
+}
+
+/// How a step ended.
+enum Stepped {
+    All,
+    /// The application runs, so nothing was stepped; the channel's reason.
+    NotPaused(String),
 }
 
 impl Tools {
@@ -216,7 +226,10 @@ impl Tools {
             "resume" => self.post_text("/resume"),
             "step" => {
                 let frames = arguments.get("frames").and_then(Value::as_u64).unwrap_or(1);
-                self.post_text(&format!("/step?frames={frames}"))
+                match self.step(frames)? {
+                    Stepped::All => Ok(vec![text(&format!("stepped {frames} frames"))]),
+                    Stepped::NotPaused(reason) => Err(reason),
+                }
             }
             _ => Err(format!("no tool named {name}; tools/list names them all")),
         }
@@ -284,20 +297,38 @@ impl Tools {
         reply.ok().map(drop)
     }
 
+    /// Runs `frames` frames of a paused application, in portions.
+    fn step(&self, frames: u64) -> Result<Stepped, String> {
+        let mut done = 0;
+        // Also asks for zero frames, which the channel refuses with the reason.
+        loop {
+            let portion = (frames - done).min(PORTION);
+            let reply = self
+                .client
+                .request("POST", &format!("/step?frames={portion}"), b"")?;
+            let not_paused = reply.status == NOT_PAUSED;
+            match reply.ok() {
+                Ok(_) => done += portion,
+                Err(reason) if not_paused && done == 0 => return Ok(Stepped::NotPaused(reason)),
+                Err(reason) if done == 0 => return Err(reason),
+                Err(reason) => return Err(format!("after {done} of {frames} frames: {reason}")),
+            }
+            if done == frames {
+                return Ok(Stepped::All);
+            }
+        }
+    }
+
     /// Holds a key for a number of frames. A paused application is stepped by
     /// them; one that runs is given the time they take.
     fn press(&self, key: &str, frames: u64) -> Result<Vec<Value>, String> {
         self.input(json!({ "key": key, "down": true }))?;
-        let held = self
-            .client
-            .request("POST", &format!("/step?frames={frames}"), b"")
-            .and_then(|reply| match reply.status {
-                NOT_PAUSED => {
-                    std::thread::sleep(FRAME.saturating_mul(frames.try_into().unwrap_or(u32::MAX)));
-                    Ok(())
-                }
-                _ => reply.ok().map(drop),
-            });
+        let held = self.step(frames).map(|stepped| match stepped {
+            Stepped::All => {}
+            Stepped::NotPaused(_) => {
+                std::thread::sleep(FRAME.saturating_mul(frames.try_into().unwrap_or(u32::MAX)))
+            }
+        });
         // Released also when holding it failed, so no key stays down.
         self.input(json!({ "key": key, "down": false }))?;
         held?;

@@ -535,7 +535,7 @@ bones-develop app step [<frames>]
 bones-develop app resume
 ```
 
-`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing and takes input, and the application reacts to it with the next `step`. `step` then runs exactly that many frames, 1 by default, and returns when they are done. `resume` lets time run again.
+`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing and takes input, and the application reacts to it with the next `step`. `step` then runs exactly that many frames, 1 by default, and returns when they are done, however long that takes. It fails when the application finishes no frame for five seconds. `resume` lets time run again.
 
 ### press, type, and click
 

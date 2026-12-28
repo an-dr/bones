@@ -19,7 +19,7 @@ The server listens on `127.0.0.1`, at the port in the environment variable the a
 | Route                            | Does                                                                                                   |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `POST /pause`, `POST /resume`    | holds or releases the simulation; input, rendering, and devtools go on                                 |
-| `POST /step?frames=<n>`          | while paused, runs `n` frames of fixed length and answers when they are done                           |
+| `POST /step?frames=<n>`          | while paused, runs `n` frames of fixed length, at most 10,000, and answers when they are done         |
 | `GET /frame`                     | the last frame's draw commands as text, grouped by sender                                              |
 | `GET /screenshot[?scope=window]` | the next frame as a PNG; the header `X-Bones-Capture-Scope` says whether it shows `canvas` or `window` |
 
@@ -49,4 +49,6 @@ A letter, a digit, or `Space` without `Ctrl`, `Alt`, or `Super` also types its c
 
 - The recording keeps the last 500 messages. The frame tick is kept once a second as a sign of life, and frame phases are left out.
 - A request may hold 256 KiB.
+- One `/step` runs at most 10,000 frames. It answers 504 when the application finishes none for five seconds, and says how many are left; they run when it goes on.
+- A paused application carries out a change to an extension with the next step.
 - A request from a browser page, or one addressed to another host name, is refused.

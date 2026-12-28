@@ -26,7 +26,7 @@ One name gives the executables, the install folder, and the variable that moves 
 
 ### Observing
 
-The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `run`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step.
+The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `run`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step. A long step goes out in portions, so a slow application does not run into the time limit of one request.
 
 An application is named by its port alone, because devtools answers only on its own machine. `run` writes the port into the project's `.bones/` folder, so the commands find the application without being told; a port in the command or in the environment comes first.
 
