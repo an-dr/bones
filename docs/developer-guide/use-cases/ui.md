@@ -1,8 +1,8 @@
-# Use cases: widget interfaces
+# Use cases: interfaces
 
-bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
+An interface is everything an application shows in its window: widgets, web pages, and drawings of its own, alone or together. bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
 
-## Building an interface
+## Building an interface from widgets
 
 ### UC-UI-01: Build a desktop application screen from bones widgets
 
@@ -13,10 +13,10 @@ bones draws application interfaces from widgets it ships, so a product never wri
 
 ### UC-UI-02: Show a panel from an extension
 
-- **Actor**: product developer, AI agent.
+- **Actor**: extension author, AI agent.
 - **Goal**: a tool, inspector, or settings panel from a WASM extension, in any language.
 - **Flow**: publish the panel's widgets on `ui/spec` each frame it should be visible; read the interaction events published back.
-- **Success**: the panel floats in the window with the same widgets a native application gets; the extension receives only its own panel's events.
+- **Success**: the panel floats in the window with the same widgets a native application gets, and what the user does in it is published with the ids of the panel's widgets.
 
 ### UC-UI-03: Pick an icon by name
 
@@ -48,8 +48,18 @@ bones draws application interfaces from widgets it ships, so a product never wri
 - **Flow**: put the title bar widget first in the screen's top panel.
 - **Success**: the system frame is gone; dragging the bar moves the window, edges resize it, the desktop's snapping works, and the caption buttons minimise, maximise, and close.
 
-## Exclusions
+## Other ways to show something
 
-- In-world game menus and HUDs: those are game screens, shown over `game-ui/*` ([ADR-076](../architecture/adr/ADR-076-game-screens-are-a-native-module-driven-by-data.md)).
-- Web technology interfaces: they use web panels.
-- Reproducing the platform's real controls: bones draws its own widgets that resemble the platform.
+### UC-UI-07: Use web technology for an interface
+
+- **Actor**: application developer, AI agent.
+- **Goal**: a panel or a whole window made of HTML, with logic in Rust or in an extension.
+- **Flow**: open a web panel with the page's files; exchange JSON with the page.
+- **Success**: the page is shown inside the window, messages arrive on both sides, and the page has no other access to the application.
+
+### UC-UI-08: Draw an interface of its own
+
+- **Actor**: application developer, AI agent.
+- **Goal**: an interface, or a part of one, that looks like nothing the widgets offer.
+- **Flow**: load images; each frame, draw any shapes, pictures, and text, each on a layer; read the mouse and the keys to react to the user.
+- **Success**: the drawing appears in the order of its layers and keeps its proportions when the window is resized, and input that no widget took reaches the application.
