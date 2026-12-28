@@ -6,7 +6,7 @@ A native module that hosts Lua guests on the bus with the contract of the `wasm`
 
 ## Working on it
 
-- Guests are Luau through `mlua`. Luau has no file, process, or network library, so the bus is a guest's only way out; keep it that way.
+- Guests are Luau through `mlua`. Luau has no file, process, or network library, so the bus should be a guest's only way out; `require` is a known gap (TD-010 in the technical debt list).
 - Each call runs under an interrupt that enforces the call budget; an error or overrun quarantines the guest.
 - `LuaControl` is the application's handle: commands it queues are applied by the host between frames. The host does not watch files; reloading is the application's decision.
 - `bones.messages` uses the same `bones-engine-messages` codec as every extension, and the conformance vectors check it as they check the Rust and TypeScript codecs.
