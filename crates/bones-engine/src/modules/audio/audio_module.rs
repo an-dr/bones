@@ -3,11 +3,12 @@
 //! (engine-agnostic, no window/App coupling — see ADR-019's
 //! crate-sourcing rationale).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Cursor;
 use std::time::Duration;
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
+use crate::infra::logging::Logger;
 use crate::infra::runner::read_tick_dt;
 use bones_engine_messages::audio::{Bus as BusState, Command};
 use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
@@ -42,6 +43,9 @@ pub struct Audio {
     listener: (f32, f32),
     bus: Option<Bus>,
     registry: Option<Registry>,
+    logger: Option<Logger>,
+    /// Sounds asked for and never loaded, each reported once.
+    unknown: HashSet<u32>,
     /// Whether the saved settings have been read and announced.
     started: bool,
     /// Whether effects and voices are held.
@@ -60,6 +64,8 @@ impl Audio {
             listener: (0.0, 0.0),
             bus: None,
             registry: None,
+            logger: None,
+            unknown: HashSet::new(),
             started: false,
             paused: false,
         }
@@ -75,12 +81,20 @@ impl Default for Audio {
 impl Audio {
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: M::TOPIC.to_string(),
-                sender: NAME.to_string(),
-                correlation: None,
-                payload: message.encode(),
-            });
+            bus.publish_message(NAME, message);
+        }
+    }
+
+    fn warn(&self, message: &str) {
+        if let Some(logger) = &self.logger {
+            logger.warn(NAME, message);
+        }
+    }
+
+    /// Says once that a sound was asked for and is not loaded.
+    fn report_unknown(&mut self, id: u32) {
+        if self.unknown.insert(id) {
+            self.warn(&format!("sound {id} is not loaded"));
         }
     }
 
@@ -145,6 +159,7 @@ impl Audio {
 
     fn play(&mut self, id: u32, bus: BusId, volume: f32, panning: f32) {
         let Some(data) = self.sounds.get(&id) else {
+            self.report_unknown(id);
             return;
         };
         let data = data
@@ -168,15 +183,7 @@ impl Audio {
 }
 
 impl Handler for Audio {
-    // No logger field (unlike `Renderer`):
-    // - the generic `.module(...)` path that constructs this has no
-    //   access to `Kernel`'s internal logger — see the `TODO` on
-    //   `Kernel::module`.
-    // - same limitation `core/platform` already accepts for a gamepad
-    //   that fails to open.
-    // - decode failures, an unknown sound id, or a backend not yet open
-    //   (`Module::init` never ran or failed) are silently no-ops rather
-    //   than reported nowhere useful.
+    // A sound that cannot be played is logged and the game goes on.
     fn handle(&mut self, envelope: &Envelope) {
         if let Some(dt) = read_tick_dt(envelope) {
             self.start();
@@ -194,8 +201,12 @@ impl Handler for Audio {
         };
         match command {
             Command::LoadSound(load) => {
-                if let Ok(data) = StaticSoundData::from_cursor(Cursor::new(load.bytes.to_vec())) {
-                    self.sounds.insert(load.id, data);
+                match StaticSoundData::from_cursor(Cursor::new(load.bytes.to_vec())) {
+                    Ok(data) => {
+                        self.unknown.remove(&load.id);
+                        self.sounds.insert(load.id, data);
+                    }
+                    Err(error) => self.warn(&format!("sound {} does not load: {error}", load.id)),
                 }
             }
             Command::PlaySound(play) => self.play(play.id, BusId::Sfx, play.volume, 0.0),
@@ -231,6 +242,7 @@ impl Handler for Audio {
             }
             Command::PlayMusic(play) => {
                 let Some(data) = self.sounds.get(&play.id) else {
+                    self.report_unknown(play.id);
                     return;
                 };
                 if let Some(mut previous) = self.music.take() {
@@ -276,6 +288,7 @@ impl Module for Audio {
         ctx.subscribe("core/tick");
         self.bus = ctx.get_service::<Bus>().cloned();
         self.registry = ctx.get_service::<Registry>().cloned();
+        self.logger = ctx.get_service::<Logger>().cloned();
         let mut manager =
             kira::AudioManager::<kira::DefaultBackend>::new(kira::AudioManagerSettings::default())
                 .map_err(|e| e.to_string())?;

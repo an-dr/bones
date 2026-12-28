@@ -4,9 +4,7 @@
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
-use crate::infra::bus::Envelope;
 use bones_engine_messages::renderer::{Capture, Scope};
-use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::modules::devtools::devtools_module::ENDPOINT;
 use crate::modules::devtools::frames;
@@ -100,12 +98,7 @@ pub(crate) fn screenshot(query: &str, state: &State) -> Response {
         }
     };
     let request_id = state.next_capture.fetch_add(1, Ordering::Relaxed);
-    bus.publish(Envelope {
-        topic: Capture::TOPIC.to_string(),
-        sender: ENDPOINT.to_string(),
-        correlation: None,
-        payload: Capture { request_id, scope }.encode(),
-    });
+    bus.publish_message(ENDPOINT, &Capture { request_id, scope });
     let mut captured = None;
     wait_for(|| {
         captured = state.captures.lock().unwrap().remove(&request_id);

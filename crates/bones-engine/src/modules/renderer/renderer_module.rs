@@ -5,7 +5,7 @@ use ab_glyph::FontRef;
 use bones_engine_messages::gfx::Command;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::renderer::{Capture, Captured, DisplayChanged, LogicalCanvas, Scope};
-use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::{DecodeMessage, Message};
 use sdl3::video::Window;
 use send_wrapper::SendWrapper;
 
@@ -105,19 +105,16 @@ impl Renderer {
                     canvas.as_ref().expect("read when anything was pending"),
                 ),
             };
-            self.0.bus.publish(Envelope {
-                topic: Captured::TOPIC.to_string(),
-                sender: "renderer".to_string(),
-                correlation: None,
-                payload: Captured {
+            self.0.bus.publish_message(
+                "renderer",
+                &Captured {
                     request_id: capture.request_id,
                     scope,
                     width: *width,
                     height: *height,
                     png,
-                }
-                .encode(),
-            });
+                },
+            );
         }
     }
 
@@ -134,12 +131,9 @@ impl Renderer {
 
     fn publish_logical_canvas(&mut self) {
         let (width, height) = self.0.inner_mut().logical_size();
-        self.0.bus.publish(Envelope {
-            topic: LogicalCanvas::TOPIC.to_string(),
-            sender: "renderer".to_string(),
-            correlation: None,
-            payload: LogicalCanvas { width, height }.encode(),
-        });
+        self.0
+            .bus
+            .publish_message("renderer", &LogicalCanvas { width, height });
     }
 }
 
@@ -182,12 +176,9 @@ impl Handler for Renderer {
                 let result = self.0.inner_mut().record(&envelope.sender, command);
                 if is_set_display && result.is_ok() {
                     let (width, height) = self.0.inner_mut().canvas.window().size();
-                    self.0.bus.publish(Envelope {
-                        topic: DisplayChanged::TOPIC.to_string(),
-                        sender: "renderer".to_string(),
-                        correlation: None,
-                        payload: DisplayChanged { width, height }.encode(),
-                    });
+                    self.0
+                        .bus
+                        .publish_message("renderer", &DisplayChanged { width, height });
                 }
                 result
             }

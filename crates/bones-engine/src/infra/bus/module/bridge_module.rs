@@ -1,5 +1,4 @@
 use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
-use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::infra::bus::{Bus, Envelope, Handler, Registry};
 
@@ -53,12 +52,7 @@ impl BridgePersistence {
 
     /// Saves `bytes` under this bridge's capability endpoint.
     pub fn save(&self, bytes: &[u8]) {
-        self.bus.publish(Envelope {
-            topic: Save::TOPIC.into(),
-            sender: self.capability.into(),
-            correlation: None,
-            payload: Save { bytes }.encode(),
-        });
+        self.bus.publish_message(self.capability, &Save { bytes });
     }
 }
 

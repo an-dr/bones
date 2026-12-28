@@ -40,12 +40,7 @@ struct Settings {
 impl Settings {
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: M::TOPIC.into(),
-                sender: NAME.into(),
-                correlation: None,
-                payload: message.encode(),
-            });
+            bus.publish_message(NAME, message);
         }
     }
 }

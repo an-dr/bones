@@ -170,3 +170,32 @@ fn read_only_mode_drops_new_saves_but_still_serves_existing_ones() {
 
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn a_save_that_cannot_be_written_is_logged_with_its_sender() {
+    use crate::infra::logging::{Logger, RecordingSink};
+
+    let dir = std::env::temp_dir().join("bones-persistence-test-unwritable");
+    // A folder in the place of the file: writing fails on every system.
+    std::fs::create_dir_all(dir.join("score.bin")).unwrap();
+    let log = RecordingSink::new();
+    let mut registry = ServiceRegistry::new();
+    registry
+        .provide(Logger::new(std::sync::Arc::new(log.clone())))
+        .unwrap();
+    let mut persistence = Persistence::new(&dir, false);
+    persistence
+        .init(&mut ModuleContext::new(&mut registry))
+        .unwrap();
+
+    persistence.handle(&Envelope {
+        topic: "persistence/save".to_string(),
+        sender: "score".to_string(),
+        correlation: None,
+        payload: b"12".to_vec(),
+    });
+
+    let lines = format!("{:?}", log.records());
+    assert!(lines.contains("'score' is not saved"), "got {lines}");
+    std::fs::remove_dir_all(&dir).ok();
+}

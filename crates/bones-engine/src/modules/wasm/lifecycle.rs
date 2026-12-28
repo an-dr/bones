@@ -2,9 +2,8 @@
 //! (Docs: Messaging design, Extensions design), so tooling and other extensions
 //! can observe loads, faults, and reloads.
 
-use crate::infra::bus::{Bus, Envelope};
+use crate::infra::bus::Bus;
 use bones_engine_messages::lifecycle::LifecycleEvent;
-use bones_engine_messages::{EncodeMessage, Message};
 
 pub use bones_engine_messages::lifecycle::Event;
 
@@ -16,12 +15,7 @@ pub fn publish(bus: &Bus, sender: &str, name: &str, event: Event) {
         event,
         extension: name,
     };
-    bus.publish(Envelope {
-        topic: LifecycleEvent::TOPIC.to_string(),
-        sender: sender.to_string(),
-        correlation: None,
-        payload: message.encode(),
-    });
+    bus.publish_message(sender, &message);
 }
 
 #[cfg(test)]

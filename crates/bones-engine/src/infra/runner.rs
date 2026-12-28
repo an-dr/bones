@@ -1,7 +1,7 @@
 use crate::infra::bus::{Bus, Envelope};
 use crate::infra::logging::Logger;
 use bones_engine_messages::tick::{Phase, PhaseKind, Tick};
-use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::{DecodeMessage, Message};
 
 /// Reads `dt` back out of a `core/tick` envelope, `None` if the topic
 /// doesn't match or the payload isn't 4 LE bytes.
@@ -40,24 +40,14 @@ impl Runner {
             self.phase(phase, dt);
         }
         let tick = Tick { dt };
-        self.bus.publish(Envelope {
-            topic: Tick::TOPIC.to_string(),
-            sender: "runner".to_string(),
-            correlation: None,
-            payload: tick.encode(),
-        });
+        self.bus.publish_message("runner", &tick);
         self.drain();
         self.phase(PhaseKind::PostPhysics, dt);
         self.phase(PhaseKind::Presentation, dt);
     }
 
     fn phase(&self, phase: PhaseKind, dt: f32) {
-        self.bus.publish(Envelope {
-            topic: Phase::TOPIC.to_string(),
-            sender: "runner".to_string(),
-            correlation: None,
-            payload: Phase { phase, dt }.encode(),
-        });
+        self.bus.publish_message("runner", &Phase { phase, dt });
         self.drain();
     }
 

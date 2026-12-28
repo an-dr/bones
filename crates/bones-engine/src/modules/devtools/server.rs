@@ -7,12 +7,11 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::infra::bus::{Bus, Envelope};
+use crate::infra::bus::Bus;
 use crate::infra::exit::ExitRequest;
 use crate::infra::frame_control::FrameControl;
 use bones_engine_messages::renderer::Scope;
 use bones_engine_messages::web::PageMessage;
-use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::modules::devtools::control;
 use crate::modules::devtools::frame_routes;
@@ -177,20 +176,17 @@ fn post_page_message(query: &str, body: &str, state: &State) -> Response {
     let Some(bus) = &state.bus else {
         return Response::text("503 Service Unavailable", "no bus\n");
     };
-    bus.publish(Envelope {
-        topic: PageMessage::TOPIC.to_string(),
+    bus.publish_message(
         // Named as the web module, because that is who this stands in for:
         // an extension filtering on the sender must not be able to tell a
         // driven message from a clicked one.
-        sender: "web".to_string(),
-        correlation: None,
-        payload: PageMessage {
+        "web",
+        &PageMessage {
             owner: &owner,
             panel: &panel,
             json,
-        }
-        .encode(),
-    });
+        },
+    );
     Response::text("200 OK", format!("posted to {owner}/{panel}\n"))
 }
 

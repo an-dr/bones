@@ -257,23 +257,13 @@ impl Platform {
                         .open(sdl3::sys::joystick::SDL_JoystickID(*which))
                     {
                         self.gamepads.insert(*which, gamepad);
-                        bus.publish(Envelope {
-                            topic: GamepadConnected::TOPIC.to_string(),
-                            sender: sender.to_string(),
-                            correlation: None,
-                            payload: GamepadConnected { id: *which }.encode(),
-                        });
+                        bus.publish_message(sender, &GamepadConnected { id: *which });
                     }
                     continue;
                 }
                 sdl3::event::Event::ControllerDeviceRemoved { which, .. } => {
                     self.gamepads.remove(which);
-                    bus.publish(Envelope {
-                        topic: GamepadDisconnected::TOPIC.to_string(),
-                        sender: sender.to_string(),
-                        correlation: None,
-                        payload: GamepadDisconnected { id: *which }.encode(),
-                    });
+                    bus.publish_message(sender, &GamepadDisconnected { id: *which });
                     continue;
                 }
                 _ => {}

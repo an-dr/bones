@@ -19,21 +19,20 @@
 //! silently dropped — a policy choice (e.g. an audited/locked-down
 //! extension sandbox), not a resource one.
 //!
-//! No logger: the module needs to work whether it's constructed through
-//! `Kernel::build`'s own unconditional wiring or (in principle) a
-//! `.module(...)` call, and the latter path has no access to `Kernel`'s
-//! internal `Logger` — see the `TODO` on `Kernel::module`. I/O failures
-//! are silent no-ops.
+//! A save that cannot be written is logged; its sender does not learn of it,
+//! because a published message has no reply.
 
 use std::path::PathBuf;
 
 use crate::infra::bus::{Envelope, Handler, Module, ModuleContext};
+use crate::infra::logging::Logger;
 use bones_engine_messages::persistence::Save;
 use bones_engine_messages::{DecodeMessage, Message};
 
 pub struct Persistence {
     dir: PathBuf,
     read_only: bool,
+    logger: Option<Logger>,
 }
 
 impl Persistence {
@@ -46,6 +45,7 @@ impl Persistence {
         Self {
             dir: dir.into(),
             read_only,
+            logger: None,
         }
     }
 
@@ -74,7 +74,16 @@ impl Handler for Persistence {
             return;
         };
         if let Some(path) = self.resolve_path(&envelope.sender) {
-            let _ = std::fs::write(path, save.bytes);
+            if let (Err(error), Some(logger)) = (std::fs::write(&path, save.bytes), &self.logger) {
+                logger.error(
+                    "persistence",
+                    &format!(
+                        "the state of '{}' is not saved: {}: {error}",
+                        envelope.sender,
+                        path.display()
+                    ),
+                );
+            }
         }
     }
 }
@@ -91,6 +100,7 @@ impl Module for Persistence {
     /// read-only mode should paper over.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         ctx.subscribe("persistence/*");
+        self.logger = ctx.get_service::<Logger>().cloned();
         std::fs::create_dir_all(&self.dir)
             .map_err(|e| format!("creating save directory {}: {e}", self.dir.display()))?;
         Ok(())

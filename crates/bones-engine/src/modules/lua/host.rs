@@ -10,7 +10,6 @@ use crate::infra::bus::{
 };
 use crate::infra::logging::Logger;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
-use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::infra::permissions::Permissions;
 use crate::modules::lua::control::{Command, GuestState, LuaControl};
@@ -136,7 +135,7 @@ impl LuaHost {
         self
     }
 
-    /// How many messages and bytes each guest may send in a frame.
+    /// How many messages each guest may receive and publish in a frame.
     pub fn budget_limits(mut self, limits: BudgetLimits) -> Self {
         self.budget_limits = limits;
         self
@@ -160,16 +159,13 @@ impl LuaHost {
 
     fn lifecycle(&self, name: &str, event: Event) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: LifecycleEvent::TOPIC.to_string(),
-                sender: ENDPOINT.to_string(),
-                correlation: None,
-                payload: LifecycleEvent {
+            bus.publish_message(
+                ENDPOINT,
+                &LifecycleEvent {
                     event,
                     extension: name,
-                }
-                .encode(),
-            });
+                },
+            );
         }
     }
 

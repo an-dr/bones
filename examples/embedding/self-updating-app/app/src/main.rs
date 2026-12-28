@@ -157,16 +157,10 @@ fn stage_through_the_engine(manifest_url: String) -> Result<Option<String>, Stri
     });
     guest.subscribe(DeploymentResult::TOPIC);
 
-    bus.publish(Envelope {
-        topic: Request::TOPIC.into(),
-        sender: "demo-guest".into(),
-        correlation: None,
-        payload: Request {
+    bus.publish_message("demo-guest", &Request {
             request_id: 1,
             action: Action::Stage,
-        }
-        .encode(),
-    });
+        });
     let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         bus.dispatch();

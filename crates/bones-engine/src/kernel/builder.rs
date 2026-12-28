@@ -262,9 +262,9 @@ impl Kernel {
     /// The sink every engine log line goes to (ADR-012), resolved once at
     /// construction rather than looked up per call.
     ///
-    /// Defaults to `Logger::default()`, which writes to stdout. Pass a clone
-    /// of the same `Logger` to a module that logs, so the whole composition
-    /// shares one destination.
+    /// Defaults to `Logger::default()`, which writes to stdout. A module
+    /// finds it as a service, so the whole composition shares one
+    /// destination.
     pub fn logger(mut self, logger: Logger) -> Self {
         self.logger = logger;
         self
@@ -477,13 +477,8 @@ impl Kernel {
     /// the engine ships arrives through this same method — including
     /// the window's renderer and `.ui()`'s, which are sugar over it — so an
     /// injected module has no less access than a built-in one, and either
-    /// can be replaced by the other.
-    // TODO: a module registered this way has no way to receive `Kernel`'s
-    // configured `Logger` at construction time — only the renderer/`.ui()`
-    // sugar can, because it constructs the module itself. `audio`
-    // accepts this as "no logger for now" rather than inventing a
-    // mismatched one of its own; a real fix needs this method's own
-    // signature to change (e.g. a factory closure receiving the logger).
+    /// can be replaced by the other. `init` finds the logger, the bus, and
+    /// the other services by type (`ModuleContext::get_service`).
     pub fn module(mut self, module: impl Module + 'static) -> Self {
         self.modules.push(Box::new(module));
         self
@@ -722,6 +717,12 @@ impl Kernel {
         services
             .provide(registry.clone())
             .expect("no other service registers as Registry");
+        // `logger` service: a module resolves the composition's logger like
+        // anything else, so its constructor need not take one. It is the
+        // teed one, so devtools' history sees the module's lines too.
+        services
+            .provide(self.logger.clone())
+            .expect("no other service registers as Logger");
         // `exit-request` and `display-info`: what the extension host reads from
         // the kernel, offered as services so any module can read them the same
         // way (ADR-040).

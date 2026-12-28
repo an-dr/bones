@@ -122,12 +122,7 @@ impl Web {
     }
 
     fn publish<M: EncodeMessage>(&self, message: M) {
-        self.bus.publish(Envelope {
-            topic: M::TOPIC.to_string(),
-            sender: ENDPOINT.to_string(),
-            correlation: None,
-            payload: message.encode(),
-        });
+        self.bus.publish_message(ENDPOINT, &message);
     }
 
     fn drain_backend_events(&mut self) {

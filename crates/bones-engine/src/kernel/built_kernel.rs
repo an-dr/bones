@@ -1,10 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use crate::infra::bus::{Envelope, Module};
+use crate::infra::bus::Module;
 use crate::infra::exit::ExitRequest;
 use crate::infra::frame_control::FrameControl;
 use bones_engine_messages::window::CloseRequested;
-use bones_engine_messages::{EncodeMessage, Message};
 
 use crate::infra::bus::Registry;
 use crate::infra::runner::Runner;
@@ -137,12 +136,7 @@ pub(super) fn step_frame(runner: &Runner, modules: &[Arc<Mutex<Box<dyn Module>>>
 
 pub(super) fn run_shutdown(runner: &Runner, modules: &[Arc<Mutex<Box<dyn Module>>>], sender: &str) {
     runner.begin_frame();
-    runner.bus().publish(Envelope {
-        topic: CloseRequested::TOPIC.to_string(),
-        sender: sender.to_string(),
-        correlation: None,
-        payload: CloseRequested.encode(),
-    });
+    runner.bus().publish_message(sender, &CloseRequested);
     runner.bus().dispatch();
     for module in modules {
         module.lock().unwrap().begin_shutdown();

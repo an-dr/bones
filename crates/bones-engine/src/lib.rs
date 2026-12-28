@@ -34,6 +34,7 @@
 //! use bones_engine::logging::Logger;
 //! use bones_engine::Kernel;
 //!
+//! #[derive(Default)]
 //! struct Clock {
 //!     logger: Logger,
 //!     ticks: u64,
@@ -55,17 +56,14 @@
 //!     // subscriptions and resolve services here.
 //!     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
 //!         ctx.subscribe("core/tick");
+//!         self.logger = ctx.get_service::<Logger>().cloned().ok_or("no logger")?;
 //!         self.logger.info("clock", "ready");
 //!         Ok(())
 //!     }
 //! }
 //!
 //! # fn compose() -> bones_engine::Result<()> {
-//! let logger = Logger::default();
-//! let engine = Kernel::new()
-//!     .logger(logger.clone())
-//!     .module(Clock { logger, ticks: 0 })
-//!     .build()?;
+//! let engine = Kernel::new().module(Clock::default()).build()?;
 //! # let _ = engine;
 //! # Ok(())
 //! # }
