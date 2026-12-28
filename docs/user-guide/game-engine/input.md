@@ -1,6 +1,6 @@
 # Input actions
 
-Named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
+This page shows how to use named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
 
 **Kernel feature:** `game-input` · **Builder:** `GameEngine::new().actions(InputActions::new(table)?)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
 
@@ -53,6 +53,8 @@ let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
 <!-- /generated -->
 
 Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features area,game-input,devtools
@@ -150,7 +152,6 @@ A two-way action is `{"left": [...], "right": [...], "up": [...], "down": [...]}
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 <!-- /generated -->
-
 
 ## Limits
 

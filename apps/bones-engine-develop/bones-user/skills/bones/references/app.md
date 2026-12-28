@@ -76,7 +76,7 @@ Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: t
 
 | Topic                                  | Fields                            | What it does                                                                                      |
 | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `audio/pause`                          | `paused`                          | Freezes effects and particles, or holds sound effects and voices; music plays on.                 |
+| `audio/pause`                          | `paused`                          | Holds or resumes sound effects and voices; music plays on.                                        |
 | `audio/play-on`                        | `id`, `volume`, `bus`             | Plays a loaded sound once on a mixer bus.                                                         |
 | `audio/play-at`                        | `id`, `volume`, `x`, `y`, `range` | Plays a loaded sound from a place in the world, quieter with distance and panned.                 |
 | `audio/set-listener`                   | `x`, `y`                          | Where the world is heard from.                                                                    |

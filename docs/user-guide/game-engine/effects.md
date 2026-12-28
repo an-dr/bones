@@ -1,6 +1,6 @@
 # Effects
 
-The short-lived visuals that make a game feel alive: screen fades, particle bursts, and effects of your own such as a damage flash. They draw above the world and below game screens, and finish by themselves.
+This page covers short-lived visuals: screen fades, particle bursts, and effects of your own such as a damage flash. They draw above the world and below game screens, and finish by themselves.
 
 **Kernel feature:** `game-effects` · **Builder:** `GameEngine::new().effects()`
 
@@ -136,7 +136,7 @@ Playing an id that is already running replaces it; `effects/stop` ends one early
 
 ### Write an effect in Lua
 
-A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`, and `draw` that returns rectangles ([Lua extensions](../extensions/lua.md)).
+A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`, and `draw` that returns rectangles ([Lua API](../reference/lua-api.md#effects)).
 
 ### Hold effects still while paused
 
@@ -148,7 +148,7 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 
 | Topic                   | Fields                                                         | What it does                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `effects/pause`         | `paused`                                                       | Freezes effects and particles, or holds sound effects and voices; music plays on.                                                |
+| `effects/pause`         | `paused`                                                       | Freezes or resumes every effect and particle where it is.                                                                        |
 | `effects/fade`          | `r`, `g`, `b`, `a`, `duration`                                 | Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out. |
 | `effects/particles`     | `x`, `y`, `count`, `speed`, `life`, `size`, `r`, `g`, `b`, `a` | A burst of square particles in world space, flying outward and fading over `life` seconds.                                       |
 | `effects/play`          | `name`, `id`, `params`                                         | Starts or replaces an effect instance.                                                                                           |
@@ -163,11 +163,10 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 - At most 512 particles live at once; a burst beyond that keeps the newest.
 - An `Effect` may draw rectangles and sprites, and advances in the presentation phase unless its `phase` says otherwise.
 
-
 ## Limits
 
 - Each burst's particles are squares of one colour.
-- Fades and particles draw under game screens; for anything above a menu, use a game screen instead.
+- Fades and particles draw under game screens, whatever layer a screen names; for anything above a menu, use a game screen instead.
 
 ## Go deeper
 

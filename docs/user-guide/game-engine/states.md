@@ -1,21 +1,21 @@
 # Game states
 
-The game's flow as a stack: title, play, pause, a dialog over the pause menu. Each state says what it pauses — the world, effects, sound — and the stack pauses exactly that, so no game forgets to stop the music or the particles when the menu opens.
+This page shows how to move a game between title, play, pause, and a dialog over the pause menu. These states form a stack. Each one says what it pauses, which can be the world, effects, or sound, and the stack pauses exactly that, so nothing keeps moving behind a menu.
 
 **Kernel feature:** `game-states` · **Builder:** `GameEngine::new().states(States::new().controller("session"))`
 
 ## The idea
 
-A game is always *in* something: the title screen, playing, paused, in a cutscene. Those situations nest — the pause menu sits *on top of* play, and an "are you sure?" dialog on top of the pause menu — so they form a **stack**:
+A game is always *in* something: the title screen, playing, paused, in a cutscene. Those situations nest — the pause menu sits *on top of* play, and an "are you sure?" dialog on top of the pause menu — so they form a **stack**. Each box below is the whole stack at one moment:
 
 ```mermaid
 flowchart LR
-    a["title"] -- "reset play" --> b["play"]
-    b -- "push pause" --> c["play, pause"]
-    c -- "push confirm" --> d["play, pause, confirm"]
-    d -- "pop" --> c
-    c -- "pop" --> b
+    title["title"] -->|reset play| play["play"]
+    play -->|push pause| pause["play, pause"]
+    pause -->|pop| play
 ```
+
+A dialog pushed while paused makes the stack `play, pause, confirm`, and popping it returns to the pause menu.
 
 Each state carries **pause bits**: `PAUSE_WORLD`, `PAUSE_EFFECTS`, `PAUSE_SOUND`. The stack pauses whatever any state in it asks for, so the confirm dialog needs no bits of its own: the pause menu under it already holds the world.
 
@@ -96,7 +96,6 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 | `PAUSE_WORLD`   | game-core (`SetPaused`) and gameplay (`gameplay/pause`)        |
 | `PAUSE_EFFECTS` | effects and particles hold still (`effects/pause`)             |
 | `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`) |
-
 
 ## Limits
 
