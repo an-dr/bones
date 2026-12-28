@@ -1,6 +1,6 @@
 # Concepts
 
-The handful of ideas every other page of this guide relies on. Read this once; it takes ten minutes and saves guessing later.
+This page explains the ideas that every other page of this guide relies on: who owns the program, how its parts talk, what happens in a frame, and what an extension is. Reading it takes ten minutes.
 
 ## Your application owns the program
 
@@ -27,10 +27,10 @@ fn main() -> bones_engine::Result<()> {
 
 The kernel is two layers:
 
-- **Infrastructure** that is always there: the message bus, the window and input platform, logging, saved state, and the frame loop.
+- **Infrastructure** that is always there: the message bus, the platform for a window and its input, logging, saved state, and the frame loop.
 - **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-engine` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
 
-You can write modules of your own: a type that implements `Module` joins the kernel exactly like a built-in one, through `.module(...)`.
+Modules are the building block of bones: nearly every ability it has is one. Your application's own code joins the same way: a type that implements `Module`, added with `.module(...)`, has the same access as a built-in one ([native modules](extensions/modules.md)).
 
 ## Everything talks over one bus
 
@@ -38,22 +38,22 @@ Modules do not call each other. They exchange **messages** on a bus, and every m
 
 ```mermaid
 flowchart LR
-    you["your module"] -- "publish audio/play-sound" --> bus(("bus"))
-    bus -- "delivers to subscribers" --> audio["audio"]
-    input["platform"] -- "publish input/key-down" --> bus
-    bus --> you
+    input["platform"] -->|input/key-down| bus(("bus"))
+    bus --> you["your module"]
+    you -->|audio/play-sound| bus
+    bus --> audio["audio"]
 ```
 
 A message has two shapes:
 
-- **Publish and subscribe** — a fact with no single recipient. The platform publishes `input/key-down`; whoever subscribed to it receives it. A **topic** like `audio/play-sound` names the message, and its prefix names the owner.
+- **Publish and subscribe** — a fact with no single recipient. The platform publishes `input/key-down`; whoever subscribed to it receives it. A **topic** like `audio/play-sound` names the message, and its prefix names the group it belongs to.
 - **Direct send** — a question to one endpoint that always gets an answer: the reply, or an error. Asking `game-core` what an entity carries is a direct send.
 
-What the bus promises: per sender and topic, messages arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it, so no part runs two handlers at once.
+What the bus promises: messages of one sender on one topic arrive in the order they were sent, at most once. A message published while handling another is delivered after the handler returns, never in the middle of it. Nothing is stored: a part that subscribes late has missed what came before.
 
 Messages the engine defines are **typed**: the types are in the `bones-engine-messages` crate, and every field of every topic is listed in the [wire format](../../crates/bones-engine-messages/wit/docs/wire-format.md). Messages your own parts exchange are bytes whose meaning you choose; JSON is common.
 
-The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code sends the same value as the payload of an `Envelope` with the message's topic; [writing your own module](app/composing.md#write-your-own-module) shows the three-line helper every module keeps for it.
+The examples in this guide publish the way an extension does, `bus::publish(&PlaySound { id, volume: 1.0 })`, and decode with `PlaySound::decode(&payload)`. Native code does the same with the module's name in front: `bus.publish_message("my-module", &PlaySound { id, volume: 1.0 })`.
 
 ## One frame at a time
 
@@ -65,27 +65,33 @@ The game engine splits the step into ordered phases — input, pre-physics, phys
 
 The `persistence` endpoint keeps each part's own state across runs, as one block of bytes keyed by who saved it, so nobody can overwrite another's. Several modules use it themselves: audio keeps its volumes there, and the game engine its save slots.
 
-To save, publish the whole state on `persistence/save`; to restore, make a direct send to `persistence` with an empty payload, and the reply is what was saved, or empty. An extension has the two as `bus::save_state(&bytes)` and `bus::load_state()`. Granted files are read the same way: a direct send to `files` with a path, or `bus::read_file(path)`, inside the one folder the application grants with `.files_root(path)` ([composing](app/composing.md)).
+In the same way an application can let extensions read files from one folder it names. [Saved state and files](app/saved-state.md) shows how to use both.
 
 ## Extensions: optional guests
 
-An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module, so it publishes and subscribes the same messages, but it can only reach what the bus lets it: no files, no network, no system calls. The application decides which topics each extension may use, a misbehaving one is quarantined instead of crashing the program, and both kinds reload while the program runs ([extensions](extensions/egui-app.md)).
+An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module and uses the same messages, but the bus is all it can reach: it has no files, no network, and no system calls of its own. The application decides [which topics each extension may use](extensions/permissions.md). One that crashes, hangs, or sends too much is stopped alone, and both kinds reload while the program runs ([extensions](extensions/index.md)).
 
-Extensions are for behaviour you want to change without rebuilding, to let others write, or to keep untrusted. An application that needs none simply leaves the extension subsystem out.
+Use an extension for behaviour that you want to change without rebuilding, that others write, or that you do not trust. An application that needs none simply leaves the extension subsystem out.
 
-## Two version lines
+## Versions
 
-bones has two public surfaces and versions them separately:
+Every crate has a version of its own. Two of them matter to a product:
 
-| Line       | Tags             | Covers                                                                                 |
-| ---------- | ---------------- | -------------------------------------------------------------------------------------- |
-| **engine** | `v<version>`     | `bones-engine`: what your application links                                            |
-| **ABI**    | `abi-v<version>` | `bones-engine-messages` and the extension contract: what an extension is built against |
+| Version of              | Covers                                     | When it moves                                                                        |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `bones-engine`          | What your application links                | You choose when to upgrade; the [changelog](../../CHANGELOG.md) says what to change  |
+| `bones-engine-messages` | The contract an extension is built against | When messages are added, or changed: only a changed one makes you rebuild extensions |
 
-An engine upgrade does not break your extensions unless the ABI line moved too. `bones-develop` and the two libraries, [deployment](../../crates/bones-engine-lib-deployment/README.md) and [AI setup](../../crates/bones-engine-lib-ai/README.md), have versions of their own, which you rarely need to know.
+An engine upgrade therefore leaves your extensions working unless it changed a message or a call they use. The changelog says when it does.
+
+## Limits
+
+- An application has one window. Panels and widgets live inside it.
+- Everything on the bus runs on one thread, so a slow handler delays the whole frame. Do long work on a thread of your own and publish the result.
+- bones runs on Windows and Linux. macOS is neither built nor tested.
 
 ## Where next
 
-- New to bones: [bones-develop](tools/bones-develop.md) gets a project running.
-- Building a game: [the game engine](game-engine/index.md).
+- Starting: [bones-develop](tools/bones-develop.md) gets a project running, [composing an application](app/composing.md) adds parts to it, and [native modules](extensions/modules.md) shows how to write your own.
+- Making a game: [the game engine](game-engine/index.md).
 - Looking up a word: the [glossary](glossary.md).
