@@ -422,3 +422,36 @@ fn the_inspector_shows_a_state_machine_at_work() {
     assert_eq!(behaviour["detail"]["state"], "rest", "{seen}");
     assert_eq!(all["entities"][0]["components"][0], "state_machine");
 }
+
+#[test]
+fn a_lua_guest_loads_its_saved_state_in_init() {
+    let dir = tempfile::tempdir().unwrap();
+    let guest = dir.path().join("counter");
+    std::fs::create_dir(&guest).unwrap();
+    std::fs::write(
+        guest.join("init.lua"),
+        r#"function init() bones.publish("counter/loaded", bones.send("persistence", "")) end"#,
+    )
+    .unwrap();
+    let saves = dir.path().join("states");
+    std::fs::create_dir(&saves).unwrap();
+    std::fs::write(saves.join("counter.bin"), "41").unwrap();
+
+    let kernel = Kernel::new()
+        .saves_dir(&saves)
+        .module(LuaHost::new(Logger::default()).guests_dir(dir.path()))
+        .build()
+        .unwrap();
+    let heard = Arc::new(Mutex::new(Vec::new()));
+    let sink = heard.clone();
+    let listener = kernel
+        .runner
+        .bus()
+        .register("listener", move |envelope: &Envelope| {
+            sink.lock().unwrap().push(envelope.payload.clone());
+        });
+    listener.subscribe("counter/loaded");
+    kernel.runner.bus().dispatch();
+
+    assert_eq!(*heard.lock().unwrap(), [b"41".to_vec()]);
+}

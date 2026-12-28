@@ -14,7 +14,7 @@ mod sdl_test;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use bones_engine::bus::{Envelope, Handler, Module, ModuleContext};
+use bones_engine::bus::{Envelope, Handler, Module, ModuleContext, Registry};
 use bones_engine::logging::{Logger, RecordingSink};
 use bones_engine::{BuiltKernel, Kernel};
 
@@ -1221,8 +1221,9 @@ fn a_custom_module_is_initialized_subscribed_and_hooked() {
     });
     runner.step(1.0 / 60.0);
 
-    modules[0].lock().unwrap().render();
-    modules[0].lock().unwrap().present();
+    // `persistence` registers before every module.
+    modules[1].lock().unwrap().render();
+    modules[1].lock().unwrap().present();
 
     assert_eq!(
         module.calls(),
@@ -1579,4 +1580,49 @@ fn a_module_cannot_take_the_name_of_a_kernel_endpoint() {
         .saves_dir(&dir)
         .build();
     assert!(built.is_err());
+}
+
+/// Asks the storage endpoints for its state and a file while it starts.
+struct LoadsInInit(Arc<Mutex<Vec<Vec<u8>>>>);
+
+impl Handler for LoadsInInit {
+    fn handle(&mut self, _envelope: &Envelope) {}
+}
+
+impl Module for LoadsInInit {
+    fn name(&self) -> &str {
+        "loads-in-init"
+    }
+
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        let registry = ctx.get_service::<Registry>().ok_or("no registry")?;
+        for (endpoint, payload) in [("persistence", &b""[..]), ("files", b"level.txt")] {
+            let reply = registry
+                .call("loads-in-init", endpoint, payload)
+                .map_err(|error| format!("{endpoint}: {error:?}"))?;
+            self.0.lock().unwrap().push(reply);
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn a_module_loads_saved_state_and_granted_files_in_init() {
+    let dir = std::env::temp_dir().join("bones-runner-test-load-in-init");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("loads-in-init.bin"), b"kept").unwrap();
+    std::fs::write(dir.join("level.txt"), b"level").unwrap();
+    let loaded = Arc::new(Mutex::new(Vec::new()));
+
+    kernel()
+        .module(LoadsInInit(loaded.clone()))
+        .saves_dir(&dir)
+        .files_root(&dir)
+        .build()
+        .unwrap();
+
+    assert_eq!(
+        *loaded.lock().unwrap(),
+        [b"kept".to_vec(), b"level".to_vec()]
+    );
 }
