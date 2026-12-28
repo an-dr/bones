@@ -50,6 +50,6 @@ bones draws application interfaces from widgets it ships, so a product never wri
 
 ## Exclusions
 
-- In-world game menus and HUDs: they use `gfx/*` and the guest `game_ui` module ([ADR-025](../architecture/adr/archived/ADR-025-game-ui-is-a-theme-free-guest-toolkit.md)).
+- In-world game menus and HUDs: those are game screens, shown over `game-ui/*` ([ADR-076](../architecture/adr/ADR-076-game-screens-are-a-native-module-driven-by-data.md)).
 - Web technology interfaces: they use web panels.
 - Reproducing the platform's real controls: bones draws its own widgets that resemble the platform.

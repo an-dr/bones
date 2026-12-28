@@ -194,5 +194,5 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 ## Go deeper
 
 - [Design: game core](../../developer-guide/design/game-core.md) — what it guarantees, multi-world physics, pausing.
-- Decisions: [ADR-019](../../developer-guide/architecture/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-021](../../developer-guide/architecture/adr/archived/ADR-021-physics-backend-abstraction-split-rapier2d-out-of-game-core-add-a-retro-backend.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md).
+- Decisions: [ADR-019](../../developer-guide/architecture/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md) (a native simulation), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (named components), [ADR-083](../../developer-guide/architecture/adr/ADR-083-physics-is-internal-to-game-core-with-several-worlds-per-entity.md) (several physics worlds).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/core/README.md) — working on game-core.

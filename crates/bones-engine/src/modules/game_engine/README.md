@@ -1,6 +1,6 @@
 # game engine
 
-The game engine as one composition: the 2D simulation, the state stack, input actions, effects, game screens, gameplay behaviours, and areas, registered together in the order they depend on each other ([ADR-059](../../../../../docs/developer-guide/architecture/adr/ADR-059-the-game-engine-is-one-composed-module.md)).
+The game engine as one composition: the 2D simulation, the state stack, input actions, effects, game screens, gameplay behaviours, and areas, registered together in the order they depend on each other ([ADR-072](../../../../../docs/developer-guide/architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md)).
 
 **Using it:** [The game engine](../../../../../docs/user-guide/game-engine/index.md) in the user guide: how the parts fit, a first game, and a page per part.
 
@@ -20,6 +20,6 @@ The game engine as one composition: the 2D simulation, the state stack, input ac
 | [inspector](inspector/README.md)   | entity inspection and its overlay                         | `game-inspector`       | [Inspector](../../../../../docs/user-guide/game-engine/inspector.md) |
 | [ui](ui/README.md)                 | game screens as data                                      | `game-ui`              | [Game UI](../../../../../docs/user-guide/game-engine/game-ui.md)     |
 
-The shared component contract is a library rather than a module: game-core owns its service, and area loading and native extensions use that service without depending on the game-core module. The extension contracts a game implements — `Behaviour`, `Effect`, `Widget`, and registered component types — are [ADR-061](../../../../../docs/developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md).
+The shared component contract is a library rather than a module: game-core owns its service, and area loading and native extensions use that service without depending on the game-core module. The extension contracts a game implements — `Behaviour`, `Effect`, `Widget`, and registered component types — are [ADR-073](../../../../../docs/developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md).
 
 Run `cargo test -p bones-engine --lib --all-features game_engine` for every part, or add the part, as in `game_engine::area`, for one.

@@ -159,5 +159,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-060](../../developer-guide/architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (input actions), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (two-way actions and local players).
+- Decision: [ADR-077](../../developer-guide/architecture/adr/ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md) (named actions, rebinding, and local players).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.

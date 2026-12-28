@@ -1,6 +1,6 @@
 # ADR-058: Areas are data with optional scripts behind a versioned API
 
-Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-062](ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), and [ADR-064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+Superseded by [ADR-075](../ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md).
 
 ## Problem
 

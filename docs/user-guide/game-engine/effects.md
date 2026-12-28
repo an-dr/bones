@@ -171,5 +171,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-060](../../developer-guide/architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (fades and particles), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md) (registered effects).
+- Decisions: [ADR-072](../../developer-guide/architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md) (fades and particles as a part), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (registered effects).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/effects/README.md) — working on effects.

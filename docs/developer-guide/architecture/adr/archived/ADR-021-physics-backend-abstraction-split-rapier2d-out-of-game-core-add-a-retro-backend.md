@@ -1,6 +1,6 @@
 # ADR-021: Physics backend abstraction: split rapier2d out of game-core, add a retro backend
 
-Superseded by [ADR-022](../ADR-022-physics-stays-inside-game-core-internal-physics-tiles-graphics-grouping-no-separate-crates.md).
+Superseded by [ADR-022](ADR-022-physics-stays-inside-game-core-internal-physics-tiles-graphics-grouping-no-separate-crates.md).
 
 ## Problem
 

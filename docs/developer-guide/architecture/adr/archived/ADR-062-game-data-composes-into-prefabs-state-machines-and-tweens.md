@@ -1,5 +1,7 @@
 # ADR-062: Game data composes into prefabs, state machines, and tweens
 
+Superseded by [ADR-074](../ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md) and [ADR-075](../ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md).
+
 Supersedes parts of [ADR-057](ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md) and [ADR-058](ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md).
 
 ## Problem

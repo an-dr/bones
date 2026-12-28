@@ -1,5 +1,7 @@
 # ADR-064: Game engine systems: saves, screens, states, and inspection
 
+Superseded by [ADR-072](../ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md), [ADR-074](../ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md), [ADR-075](../ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [ADR-076](../ADR-076-game-screens-are-a-native-module-driven-by-data.md), and [ADR-077](../ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md).
+
 Supersedes parts of [ADR-056](ADR-056-game-screens-are-a-native-module-driven-by-data.md), [ADR-058](ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), and [ADR-060](ADR-060-game-engine-parts-for-input-effects-and-world-state.md).
 
 ## Problem

@@ -210,7 +210,7 @@ They register in the order `game-core`, `states`, `actions`, `effects`, `gamepla
 ## Go deeper
 
 - [Architecture overview](../../developer-guide/architecture/overview.md#the-shipped-modules) — where the game engine sits among the modules.
-- Decisions: [ADR-059](../../developer-guide/architecture/adr/ADR-059-the-game-engine-is-one-composed-module.md) (one composed module), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md) (components, behaviours, phases), [ADR-062](../../developer-guide/architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [ADR-063](../../developer-guide/architecture/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+- Decisions: [ADR-072](../../developer-guide/architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md) (one composition of parts), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (components, behaviours, phases), [ADR-074](../../developer-guide/architecture/adr/ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md) (gameplay and characters), [ADR-075](../../developer-guide/architecture/adr/ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/README.md) — working on the engine itself.
 
 
@@ -681,7 +681,7 @@ A direct send to `area` answers the areas as a JSON list of `{name, title, descr
 
 ## Go deeper
 
-- Decisions: [ADR-058](../../developer-guide/architecture/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data), [ADR-062](../../developer-guide/architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (prefab composition), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (save slots).
+- Decision: [ADR-075](../../developer-guide/architecture/adr/ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data, prefab composition, flags, and save slots).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/area/README.md) — working on the area module, and its sprite-sheet reader.
 
 
@@ -860,7 +860,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-060](../../developer-guide/architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (fades and particles), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md) (registered effects).
+- Decisions: [ADR-072](../../developer-guide/architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md) (fades and particles as a part), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (registered effects).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/effects/README.md) — working on effects.
 
 
@@ -1062,7 +1062,7 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 ## Go deeper
 
 - [Design: game core](../../developer-guide/design/game-core.md) — what it guarantees, multi-world physics, pausing.
-- Decisions: [ADR-019](../../developer-guide/architecture/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-021](../../developer-guide/architecture/adr/archived/ADR-021-physics-backend-abstraction-split-rapier2d-out-of-game-core-add-a-retro-backend.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md).
+- Decisions: [ADR-019](../../developer-guide/architecture/adr/ADR-019-2d-game-core-module-native-bought-dependencies.md) (a native simulation), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (named components), [ADR-083](../../developer-guide/architecture/adr/ADR-083-physics-is-internal-to-game-core-with-several-worlds-per-entity.md) (several physics worlds).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/core/README.md) — working on game-core.
 
 
@@ -1395,7 +1395,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-056](../../developer-guide/architecture/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
+- Decision: [ADR-076](../../developer-guide/architecture/adr/ADR-076-game-screens-are-a-native-module-driven-by-data.md) (screens as data, one stack, widgets of your own).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
 
 
@@ -1729,7 +1729,7 @@ A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, hea
 
 ## Go deeper
 
-- Decisions: [ADR-057](../../developer-guide/architecture/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md) (the behaviour contract), [ADR-062](../../developer-guide/architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (state machines and tweens), [ADR-063](../../developer-guide/architecture/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md) (the character controller).
+- Decisions: [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md) (the behaviour contract), [ADR-074](../../developer-guide/architecture/adr/ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md) (actors, state machines, tweens, and the character controller).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.
 
 
@@ -1896,7 +1896,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-060](../../developer-guide/architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md) (input actions), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (two-way actions and local players).
+- Decision: [ADR-077](../../developer-guide/architecture/adr/ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md) (named actions, rebinding, and local players).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/input/README.md) — working on input, and the plain `Bindings` and `Mapper` types tests use.
 
 
@@ -1998,7 +1998,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decision: [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why the inspector is an opt-in part that costs a release build nothing.
+- Decision: [ADR-072](../../developer-guide/architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md) — why the inspector is an opt-in part that costs a release build nothing.
 - [The module](../../../crates/bones-engine/src/modules/game_engine/inspector/README.md) — working on the inspector.
 
 
@@ -2110,5 +2110,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decision: [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) — why states are a module of names rather than registered code, and pausing as bits.
+- Decision: [ADR-077](../../developer-guide/architecture/adr/ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md) — why states are a module of names rather than registered code, and pausing as bits.
 - [The module](../../../crates/bones-engine/src/modules/game_engine/states/README.md) — working on the state stack.

@@ -106,7 +106,6 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 
 ### 3. Documentation
 
-- [ ] Replace the partly superseded game engine ADRs ([056](architecture/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md), [057](architecture/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [058](architecture/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [060](architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)) and the ADRs that amend them ([061](architecture/adr/ADR-061-game-engine-extension-contracts.md), [062](architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [063](architecture/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [064](architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)) with a consolidated set, so each current rule is in one place.
 - [ ] Check the other partial supersessions: [011](architecture/adr/ADR-011-native-core-modules.md) and [030](architecture/adr/ADR-030-package-structure-follows-consumer-use-cases.md).
 - [ ] Decide where known limits are listed. Today several are only in ADR consequences.
 - [ ] Rewrite the README and the start of the user guide around the main use case above.
