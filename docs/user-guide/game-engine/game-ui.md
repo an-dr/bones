@@ -1,6 +1,6 @@
 # Game UI
 
-Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
+This page shows how to build menus, heads-up displays, and dialogs as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
 
 **Kernel feature:** `game-ui` · **Builder:** `GameEngine::new().ui()` · **Examples:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [`quests.rs`](../../../crates/bones-engine/examples/quests.rs), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
 
@@ -8,7 +8,7 @@ Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen ho
 
 A screen has three parts, and the split is what keeps game code small:
 
-- The **document** — a tree of nodes in JSON: `column`, `row`, `label`, `button`, `bar`, `slider`, `list`. It describes layout and look, and can live in a file.
+- The **document** — a tree of nodes in JSON: `column`, `row`, `label`, `button`, `bar`, `slider`, `list`. It describes layout and look, and can live in a file. Every node and field is in the [screen format](../reference/screen-format.md).
 - **Values** your code sets by name — `player.lives = 3` — which the document shows through **bindings** like `"LIVES {player.lives}"`.
 - **Actions** the screen sends back when a button is activated — `"start"`, `"level:2"`.
 
@@ -26,6 +26,8 @@ game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool
 ## Try it
 
 The settings example is a sound settings screen with three sliders:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools
@@ -206,87 +208,6 @@ fn the_pause_menu_focuses_resume() {
 
 ## Reference
 
-### Document
-
-<!-- generated: schema schemas/game-engine-ui.schema.json -->
-
-| Field     | Type                              | Meaning                                                                                                                    |
-| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `back`    | string                            | The action Back (Escape, gamepad B) sends from anywhere on the screen.                                                     |
-| `enter`   | Transition                        | How the screen arrives when shown.                                                                                         |
-| `exit`    | Transition                        | How the screen leaves when hidden.                                                                                         |
-| `extends` | string                            | The name of a theme-only document the same owner showed, whose theme and styles this document inherits where it sets none. |
-| `layer`   | integer, default `200`            | The `gfx` layer everything is drawn on; nodes paint in tree order within it.                                               |
-| `root`    | Node, default `{"type":"column"}` | The node laid out against the whole canvas; empty when unset, as in a theme-only document.                                 |
-| `styles`  | name → Style                      | Reusable styles, applied to a node by its `class`.                                                                         |
-| `theme`   | Theme, default `{"colors":{}}`    | Named colours, default text settings, and default styles per node type.                                                    |
-
-<!-- /generated -->
-
-[`schemas/game-engine-ui.schema.json`](../../../schemas/game-engine-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_engine::ui::schema_json()` returns the same.
-
-#### Transition
-
-<!-- generated: schema schemas/game-engine-ui.schema.json#Transition -->
-
-| Field      | Type                               | Meaning                                  |
-| ---------- | ---------------------------------- | ---------------------------------------- |
-| `alpha`    | number, default `0`                | Opacity at the far end, `0` to `1`.      |
-| `duration` | number, required                   | Seconds it takes.                        |
-| `offset`   | [number, number], default `[0, 0]` | Offset at the far end, in canvas pixels. |
-
-<!-- /generated -->
-
-### Nodes
-
-| Type     | Fields                           | What it is                                                                                           |
-| -------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `column` | `children`                       | children top to bottom                                                                               |
-| `row`    | `children`                       | children left to right                                                                               |
-| `stack`  | `children`                       | children on top of each other, each filling it: backgrounds and overlays                             |
-| `label`  | `text`                           | text, with bindings                                                                                  |
-| `button` | `text`, `action`, `disabled`     | focusable; sends `action` when activated                                                             |
-| `bar`    | `value`, `max`, `fill`           | a progress or health bar                                                                             |
-| `slider` | `value`, `max`, `fill`, `action` | a focusable bar; left and right move it by a tenth, a click sets it; sends `action:value`            |
-| `input`  | `value`, `text`, `max`, `action` | a line the player types into; `text` shows while empty; `max` characters (`32`); sends `action:text` |
-| `scroll` | `children`                       | children in a viewport that scrolls with the wheel and follows focus; give it a height               |
-| `image`  | `image`, `src`                   | an image the owner sent with `game-ui/image`, optionally a source rectangle `[x, y, w, h]`           |
-| `spacer` | —                                | empty space; `grow: 1` pushes siblings apart                                                         |
-| `list`   | `items`, `template`, `direction` | repeats `template` for every record of a list value                                                  |
-
-### Common fields
-
-Layout follows CSS flexbox. Sizes are canvas pixels, a percentage string (`"50%"`), or `"auto"`. Colours are `"#rrggbb"`, `"#rrggbbaa"`, or a theme colour's name.
-
-| Field                                                                   | Values                                                                    | Default     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
-| `id`                                                                    | names the node in the layout dump                                         | —           |
-| `class`                                                                 | a style from `styles`, applied before the node's own fields               | —           |
-| `visible`                                                               | `true`, `false`, or a binding holding a bool                              | `true`      |
-| `width`, `height`, `min_width`, `min_height`, `max_width`, `max_height` | size                                                                      | `auto`      |
-| `padding`, `margin`                                                     | `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`            | `0`         |
-| `gap`                                                                   | pixels between children                                                   | `0`         |
-| `grow`, `shrink`                                                        | flex factors                                                              | `0`, `1`    |
-| `align_items`, `align_self`                                             | `start`, `center`, `end`, `stretch`                                       | `stretch`   |
-| `justify`                                                               | `start`, `center`, `end`, `space_between`, `space_around`, `space_evenly` | `start`     |
-| `position`                                                              | `relative`, or `absolute` placed by `left`, `top`, `right`, `bottom`      | `relative`  |
-| `background`, `border_color`, `border_width`                            | colour, colour, pixels                                                    | none        |
-| `color`, `size`, `font`, `text_align`                                   | text colour, size, a loaded font, `left` `center` `right`                 | the theme's |
-| `focused`, `pressed`, `disabled_style`                                  | `background`, `border_color`, `border_width`, `color` for that state      | —           |
-
-### Bindings
-
-| Where                         | Syntax                                               | Example                            |
-| ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
-| text                          | `{name}` inside the string; `{{` and `}}` for braces | `"LIVES {player.lives}"`           |
-| numbers (`value`, `max`)      | a number, or a binding name                          | `"value": "player.xp", "max": 100` |
-| bools (`visible`, `disabled`) | `true`, `false`, or a binding name                   | `"visible": "menu.can_resume"`     |
-| actions                       | `{name}` inside the string                           | `"action": "resolution:{index}"`   |
-| translated strings            | `{@key}` inside text or an action                    | `"{@start}"`                       |
-| inside a `list` template      | `{item.field}` and `{index}`                         | `"text": "{item.label}"`           |
-
-A value can be set before its screen is shown. One never set shows as empty text, `0`, or `false`.
-
 ### Input
 
 | Device   | Moves focus       | Confirms     | Back     |
@@ -315,7 +236,6 @@ The first button is focused when a screen appears, and focus survives `game-ui/s
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 <!-- /generated -->
-
 
 ## Limits
 

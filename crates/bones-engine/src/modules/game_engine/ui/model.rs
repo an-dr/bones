@@ -24,7 +24,8 @@ pub struct Document {
     /// The action Back (Escape, gamepad B) sends from anywhere on the screen.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub back: Option<String>,
-    /// The `gfx` layer everything is drawn on; nodes paint in tree order within it.
+    /// Which screen is above which: a higher one is drawn on top. All screens
+    /// are above the game's own drawing.
     #[serde(default = "default_layer")]
     pub layer: u8,
     /// The node laid out against the whole canvas; empty when unset, as in a theme-only document.
