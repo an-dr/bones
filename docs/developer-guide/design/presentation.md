@@ -32,6 +32,7 @@ Owners describe what to show and the engine shows it. No owner touches a graphic
 - The module keeps what the owner does not model, such as scroll position, focus, and animation, under the widget's id.
 - Every widget is drawn by a registered **kind**. The shipped widgets are registered first, and an application may add its own or replace one.
 - Images are uploaded once and named by a handle.
+- Without a display, widgets are drawn by the processor. They look the same except for rare colours that only add light, which it cannot mix.
 - The look follows the desktop: its font, light or dark mode, accent colour, and spacing, re-read when they change. Size follows the display's scale and a zoom a native owner may set.
 
 ### A widget event, step by step
@@ -49,7 +50,7 @@ sequenceDiagram
     Owner->>Ui: next tree
 ```
 
-1. The **ui** module keeps the tree until this frame's render step.
+1. The **ui** module keeps the tree until the next tick.
 2. Input arrives through the frame's input step. The module claims an event when the pointer or keyboard is over its widgets, so the game below does not see it.
 3. In render, the module lays the tree out, draws it above the scene, and collects what the user did.
 4. A native owner takes its events from the service, which hands each owner only its own. A guest's events are published on `ui/*` with the widget's id and without the owner's name, so every subscribed guest sees them ([TD-003](../techdebt.md)).
