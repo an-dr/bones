@@ -236,7 +236,7 @@ curl -s -X POST --data-binary '{"command":"refresh"}' 'localhost:8642/page-messa
 
 ### Reload an extension
 
-Name `devtools` as the extension controller when you compose: `.extension_controller("devtools")`. Then `POST /extensions/reload?name=<name>` reloads one, and `GET /extensions` lists the state of all.
+Name `devtools` as the extension controller when you compose: `.extension_controller("devtools")`. A project made with `--extension` does so already. Then `POST /extensions/reload?name=<name>` reloads one, and `GET /extensions` lists the state of all.
 
 ### Keep secrets out of the recording
 

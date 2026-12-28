@@ -12,7 +12,23 @@ use crate::mcp::Tools;
 use crate::{help, port, screenshot, Result};
 
 /// The commands this module carries out.
-pub const COMMANDS: &[&str] = &["pause", "step", "resume", "press", "screenshot", "stop"];
+pub const COMMANDS: &[&str] = &[
+    "pause",
+    "step",
+    "resume",
+    "press",
+    "screenshot",
+    "messages",
+    "logs",
+    "frame",
+    "publish",
+    "send",
+    "extensions",
+    "load",
+    "unload",
+    "reload",
+    "stop",
+];
 
 pub fn run(args: &[String]) -> Result {
     let (typed, command, args) = split(args)?;
@@ -31,6 +47,10 @@ pub fn run(args: &[String]) -> Result {
             }
         })?,
         _ => Tools::on(client).answer(command, &line)?,
+    };
+    let answer = match command {
+        "messages" | "logs" | "extensions" => lines(command, &answer),
+        _ => answer,
     };
     match answer.trim_end() {
         "" => {}
@@ -72,6 +92,11 @@ fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static s
         "step" => (&["frames"], 0, &[]),
         "press" => (&["key"], 1, &["--frames"]),
         "screenshot" => (&[], 0, &["--out", "--window"]),
+        "messages" => (&["topic"], 0, &["--limit"]),
+        "logs" => (&["category"], 0, &["--limit"]),
+        "publish" => (&["topic", "fields"], 1, &[]),
+        "send" => (&["endpoint", "text"], 1, &[]),
+        "load" | "unload" | "reload" => (&["name"], 1, &[]),
         _ => (&[], 0, &[]),
     }
 }
@@ -100,7 +125,15 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
             _ => return help::error(command),
         };
         let value = match name {
-            "frames" => json!(whole(name, value)?),
+            "frames" | "limit" => json!(whole(name, value)?),
+            "fields" => serde_json::from_str(value)
+                .ok()
+                .filter(Value::is_object)
+                .ok_or_else(|| {
+                    format!(
+                        "the fields are a JSON object such as {{\"key\": \"Left\"}}, not '{value}'"
+                    )
+                })?,
             _ => json!(value),
         };
         arguments.insert(name.into(), value);
@@ -114,6 +147,29 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
 fn whole(name: &str, value: &str) -> Result<u32> {
     let number = value.parse().ok().filter(|number| *number > 0);
     number.ok_or_else(|| format!("{name} is a whole number above 0, not '{value}'"))
+}
+
+/// A JSON list as one line for each entry, for a person to read.
+fn lines(command: &str, list: &str) -> String {
+    let list: Vec<Value> = serde_json::from_str(list).unwrap_or_default();
+    let word = |value: &Value| match value {
+        Value::Null => "-".to_string(),
+        Value::String(text) => text.clone(),
+        other => other.to_string(),
+    };
+    list.iter()
+        .map(|entry| {
+            let keys = match command {
+                // The bytes of a message whose fields are not known.
+                "messages" if entry["fields"].is_null() => &["topic", "sender", "hex"][..],
+                "messages" => &["topic", "sender", "fields"],
+                "logs" => &["level", "category", "message"],
+                _ => &["name", "state"],
+            };
+            let words: Vec<_> = keys.iter().map(|key| word(&entry[key])).collect();
+            words.join("  ") + "\n"
+        })
+        .collect()
 }
 
 #[cfg(test)]

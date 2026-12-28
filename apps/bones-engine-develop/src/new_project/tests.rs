@@ -130,7 +130,9 @@ fn an_extension_comes_with_its_checks_and_a_host_in_every_kind() {
         file(&files, "extension/src/lib.rs");
         file(&files, "checks/tests/extension.rs");
         assert!(file(&files, "app/Cargo.toml").contains("\"wasm\""));
-        assert!(file(&files, "app/src/app.rs").contains("extensions_dir"));
+        let app = file(&files, "app/src/app.rs");
+        assert!(app.contains("extensions_dir"));
+        assert!(app.contains(".extension_controller(\"devtools\")"));
     }
 }
 
