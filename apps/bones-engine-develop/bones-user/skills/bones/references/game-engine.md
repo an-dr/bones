@@ -1009,7 +1009,7 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 
 # Game UI
 
-Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
+This page shows how to build menus, heads-up displays, and dialogs as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
 
 **Kernel feature:** `game-ui` · **Builder:** `GameEngine::new().ui()` · **Examples:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [`quests.rs`](../../../crates/bones-engine/examples/quests.rs), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
 
@@ -1017,7 +1017,7 @@ Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen ho
 
 A screen has three parts, and the split is what keeps game code small:
 
-- The **document** — a tree of nodes in JSON: `column`, `row`, `label`, `button`, `bar`, `slider`, `list`. It describes layout and look, and can live in a file.
+- The **document** — a tree of nodes in JSON: `column`, `row`, `label`, `button`, `bar`, `slider`, `list`. It describes layout and look, and can live in a file. Every node and field is in the [screen format](../reference/screen-format.md).
 - **Values** your code sets by name — `player.lives = 3` — which the document shows through **bindings** like `"LIVES {player.lives}"`.
 - **Actions** the screen sends back when a button is activated — `"start"`, `"level:2"`.
 
@@ -1035,6 +1035,8 @@ game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool
 ## Try it
 
 The settings example is a sound settings screen with three sliders:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools
@@ -1215,87 +1217,6 @@ fn the_pause_menu_focuses_resume() {
 
 ## Reference
 
-### Document
-
-<!-- generated: schema schemas/game-engine-ui.schema.json -->
-
-| Field     | Type                              | Meaning                                                                                                                    |
-| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `back`    | string                            | The action Back (Escape, gamepad B) sends from anywhere on the screen.                                                     |
-| `enter`   | Transition                        | How the screen arrives when shown.                                                                                         |
-| `exit`    | Transition                        | How the screen leaves when hidden.                                                                                         |
-| `extends` | string                            | The name of a theme-only document the same owner showed, whose theme and styles this document inherits where it sets none. |
-| `layer`   | integer, default `200`            | The `gfx` layer everything is drawn on; nodes paint in tree order within it.                                               |
-| `root`    | Node, default `{"type":"column"}` | The node laid out against the whole canvas; empty when unset, as in a theme-only document.                                 |
-| `styles`  | name → Style                      | Reusable styles, applied to a node by its `class`.                                                                         |
-| `theme`   | Theme, default `{"colors":{}}`    | Named colours, default text settings, and default styles per node type.                                                    |
-
-<!-- /generated -->
-
-[`schemas/game-engine-ui.schema.json`](../../../schemas/game-engine-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_engine::ui::schema_json()` returns the same.
-
-#### Transition
-
-<!-- generated: schema schemas/game-engine-ui.schema.json#Transition -->
-
-| Field      | Type                               | Meaning                                  |
-| ---------- | ---------------------------------- | ---------------------------------------- |
-| `alpha`    | number, default `0`                | Opacity at the far end, `0` to `1`.      |
-| `duration` | number, required                   | Seconds it takes.                        |
-| `offset`   | [number, number], default `[0, 0]` | Offset at the far end, in canvas pixels. |
-
-<!-- /generated -->
-
-### Nodes
-
-| Type     | Fields                           | What it is                                                                                           |
-| -------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `column` | `children`                       | children top to bottom                                                                               |
-| `row`    | `children`                       | children left to right                                                                               |
-| `stack`  | `children`                       | children on top of each other, each filling it: backgrounds and overlays                             |
-| `label`  | `text`                           | text, with bindings                                                                                  |
-| `button` | `text`, `action`, `disabled`     | focusable; sends `action` when activated                                                             |
-| `bar`    | `value`, `max`, `fill`           | a progress or health bar                                                                             |
-| `slider` | `value`, `max`, `fill`, `action` | a focusable bar; left and right move it by a tenth, a click sets it; sends `action:value`            |
-| `input`  | `value`, `text`, `max`, `action` | a line the player types into; `text` shows while empty; `max` characters (`32`); sends `action:text` |
-| `scroll` | `children`                       | children in a viewport that scrolls with the wheel and follows focus; give it a height               |
-| `image`  | `image`, `src`                   | an image the owner sent with `game-ui/image`, optionally a source rectangle `[x, y, w, h]`           |
-| `spacer` | —                                | empty space; `grow: 1` pushes siblings apart                                                         |
-| `list`   | `items`, `template`, `direction` | repeats `template` for every record of a list value                                                  |
-
-### Common fields
-
-Layout follows CSS flexbox. Sizes are canvas pixels, a percentage string (`"50%"`), or `"auto"`. Colours are `"#rrggbb"`, `"#rrggbbaa"`, or a theme colour's name.
-
-| Field                                                                   | Values                                                                    | Default     |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
-| `id`                                                                    | names the node in the layout dump                                         | —           |
-| `class`                                                                 | a style from `styles`, applied before the node's own fields               | —           |
-| `visible`                                                               | `true`, `false`, or a binding holding a bool                              | `true`      |
-| `width`, `height`, `min_width`, `min_height`, `max_width`, `max_height` | size                                                                      | `auto`      |
-| `padding`, `margin`                                                     | `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`            | `0`         |
-| `gap`                                                                   | pixels between children                                                   | `0`         |
-| `grow`, `shrink`                                                        | flex factors                                                              | `0`, `1`    |
-| `align_items`, `align_self`                                             | `start`, `center`, `end`, `stretch`                                       | `stretch`   |
-| `justify`                                                               | `start`, `center`, `end`, `space_between`, `space_around`, `space_evenly` | `start`     |
-| `position`                                                              | `relative`, or `absolute` placed by `left`, `top`, `right`, `bottom`      | `relative`  |
-| `background`, `border_color`, `border_width`                            | colour, colour, pixels                                                    | none        |
-| `color`, `size`, `font`, `text_align`                                   | text colour, size, a loaded font, `left` `center` `right`                 | the theme's |
-| `focused`, `pressed`, `disabled_style`                                  | `background`, `border_color`, `border_width`, `color` for that state      | —           |
-
-### Bindings
-
-| Where                         | Syntax                                               | Example                            |
-| ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
-| text                          | `{name}` inside the string; `{{` and `}}` for braces | `"LIVES {player.lives}"`           |
-| numbers (`value`, `max`)      | a number, or a binding name                          | `"value": "player.xp", "max": 100` |
-| bools (`visible`, `disabled`) | `true`, `false`, or a binding name                   | `"visible": "menu.can_resume"`     |
-| actions                       | `{name}` inside the string                           | `"action": "resolution:{index}"`   |
-| translated strings            | `{@key}` inside text or an action                    | `"{@start}"`                       |
-| inside a `list` template      | `{item.field}` and `{index}`                         | `"text": "{item.label}"`           |
-
-A value can be set before its screen is shown. One never set shows as empty text, `0`, or `false`.
-
 ### Input
 
 | Device   | Moves focus       | Confirms     | Back     |
@@ -1325,7 +1246,6 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 <!-- /generated -->
 
-
 ## Limits
 
 - Text is rasterised at the canvas's scale; an `input` has no visible cursor; scrolling is vertical only.
@@ -1342,7 +1262,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 # Gameplay
 
-What entities *do*. A **behaviour** is a small piece of logic that runs for one entity every frame — chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name; the built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own register the same way.
+This page shows how to decide what entities do. A **behaviour** is a small piece of logic that runs for one entity every frame: chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name. The built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own work the same way.
 
 **Kernel feature:** `gameplay` · **Builder:** `GameEngine::new().gameplay()`, or `.areas(...)`, which adds it · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json)
 
@@ -1358,7 +1278,7 @@ What entities *do*. A **behaviour** is a small piece of logic that runs for one 
 }
 ```
 
-`health`, `chase`, and `melee` are behaviour names, so this entity gets three behaviour instances, each configured by its value. A value a behaviour rejects fails the area check with the reason. Remove the component and the behaviour stops.
+`health`, `chase`, and `melee` are behaviour names, so this entity gets three behaviour instances, each configured by its value. All of them, with parameters and defaults, are in the [behaviours reference](../reference/behaviours.md). A value a behaviour rejects fails the area check with the reason. Remove the component and the behaviour stops.
 
 ### Behaviours propose; the highest priority wins
 
@@ -1379,7 +1299,7 @@ flowchart LR
 
 ### Targets
 
-Enemies go for **targets**: entities your game declares with `gameplay/target`, usually the player. Each actor goes for the nearest one. The area module does not choose targets for you.
+Enemies go for **targets**: entities your game declares with `gameplay/target`, usually the player. Each actor goes for the nearest one. The area module does not choose targets for you: [the first game](index.md#start-your-own-game) shows how to find the player it spawned. An actor's blow at a target is announced as `gameplay/damage`, and what the target loses is up to your code.
 
 ## Try it
 
@@ -1398,6 +1318,8 @@ Make a coin that fades in once and then bobs forever, with no code. In the platf
 ```
 
 and place it in `entities`: `{"prefab": "coin", "at": [140, 110]}`. Run the example:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features area,game-input,devtools
@@ -1420,9 +1342,9 @@ The coin above the ledge fades in over half a second, then floats up and down. T
 }
 ```
 
-Then tell gameplay who it chases: `bus::publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
+Then tell gameplay who it chases: publish `gameplay/target` with the player's entity id. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
 
-The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living actor in its lane; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
+The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living **actor**, an entity with behaviours, inside the blow's lane, the strip that starts at `x`, `y`, runs `reach` far in its `direction`, and is `half_width` wide to each side; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
 
 ### Make it patrol, flee, or shoot
 
@@ -1492,7 +1414,7 @@ pub struct Dash {
 impl Behaviour for Dash {
     // The component's value; an error fails the area check.
     fn configure(&mut self, params: &serde_json::Value) -> Result<(), String> {
-        self.speed = params["speed"].as_f64().ok_or("dash requires speed")? as f32;
+        self.speed = params["speed"].as_f64().ok_or("lunge requires speed")? as f32;
         self.cooldown = params["cooldown"].as_f64().unwrap_or(1.0) as f32;
         Ok(())
     }
@@ -1527,12 +1449,12 @@ impl Behaviour for Dash {
 
 <!-- /generated -->
 
-Register it on the engine, then use it in data as `"dash": {"speed": 300}`:
+Register it on the engine, then use it in data as `"lunge": {"speed": 300}`:
 
 <!-- generated: snippet examples/guide/app/src/gameplay.rs#register -->
 
 ```rust
-let engine = GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?;
+let engine = GameEngine::new().behaviour("lunge", || Box::new(Dash::default()))?;
 ```
 
 <!-- /generated -->
@@ -1541,22 +1463,9 @@ Registering a built-in name replaces the built-in. Beyond `tick`, a behaviour ma
 
 ### Write a behaviour in Lua
 
-A Lua guest implements a behaviour with the same shape, through `bones.behaviour(name, spec)`; the engine calls it directly for every entity carrying the component ([Lua extensions](../extensions/lua.md)):
+A Lua guest implements a behaviour of the same shape with `bones.behaviour(name, spec)`, and the engine calls it directly for every entity with that component. The [Lua guide](../extensions/lua.md#give-an-entity-a-scripted-behaviour) has an example, and the [Lua API](../reference/lua-api.md#behaviours) lists what it can see and do.
 
-```lua
-bones.behaviour("circle", {
-    moves = true,
-    configure = function(params)
-        if type(params.speed) ~= "number" then return "speed must be a number" end
-    end,
-    tick = function(ctx, dt)
-        ctx.memory.angle = (ctx.memory.angle or 0) + dt
-        ctx:propose(math.cos(ctx.memory.angle) * ctx.params.speed, math.sin(ctx.memory.angle) * ctx.params.speed)
-    end,
-})
-```
-
-A Lua behaviour's parameters are checked when it attaches, not by the area check, which runs without guests.
+Its parameters are checked when it attaches, not by the area check, which runs without guests.
 
 ### React to what entities do
 
@@ -1569,65 +1478,6 @@ A Lua behaviour's parameters are checked when it attaches, not by the area check
 | anything a behaviour emitted           | `game/event`, filtered by name                                      |
 
 ## Reference
-
-### Built-in behaviours
-
-| Component       | Parameters, with defaults                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `health`        | `max` 1, `rewards` `{}`, `half` `[16, 16]` (the box a swing must touch), `hurt` 0 s, `death` 0 s |
-| `chase`         | `speed`, `awareness` (start within), `stop` (stop at)                                            |
-| `melee`         | `range`, `hit_range`, `duration`, `impact` 0.5 (fraction of `duration`), `cooldown`, `damage` 1  |
-| `ranged`        | `range`, `speed`, `cooldown`, `damage`, `life` 2 s, `radius`, `kind`                             |
-| `patrol`        | `points`, `speed`, `wait`                                                                        |
-| `flee`          | `speed`, `distance`, `health` (flee only at that health or less)                                 |
-| `sense`         | `near`, `far`: announces `target.near` and `target.far`                                          |
-| `state_machine` | `initial`, `states` (below)                                                                      |
-| `tween`         | an entry or an array (below)                                                                     |
-| `timer`         | `name`, `after`, `repeat`: announces `timer.<name>`                                              |
-| `character`     | `gravity_scale` 1, `max_fall` 600, `max_slope` 46°, `step` 8, `snap` 8                           |
-| `run`           | `speed` 120, `factor` 1.8 while `run` is held; hears `move`, or `move_left` … `move_down`        |
-| `jump`          | `action` `jump`, `speed` 330, `buffer` 0.1 s, `coyote` 0.1 s, `cut` 0.4                          |
-| `dash`          | `action` `dash`, `speed` 380, `duration` 0.18 s, `cooldown` 0.5 s                                |
-
-`controls` (a player number) is a plain component the movement behaviours read.
-
-### State fields
-
-| Field           | Meaning                                                                                                                                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animation`     | the sprite state to show                                                                                                                                                                                          |
-| `enter`, `exit` | actions: `{"animate": state}`, `{"sound": id or name}`, `{"effect": {name, id, params}}`, `{"emit": name}`, `{"enable": behaviour}`, `{"disable": behaviour}`, `{"tint": [r, g, b, a]}`, `{"set": {name, value}}` |
-| `move`          | `"stop"`, `{"toward": speed}`, `{"away": speed}`, or `{"charge": speed}`, which keeps its first heading                                                                                                           |
-| `strike`        | `{range, damage}`: hurts a target within range, once per visit                                                                                                                                                    |
-| `on`            | `"event:<name>"` → state, for events about this entity or about none                                                                                                                                              |
-| `after`         | `[seconds, state]`                                                                                                                                                                                                |
-| `when`          | `[{near, far, component, field, equals, at_least, at_most, to}]`: taken while all it names holds; the component `health` is the health left                                                                       |
-
-### Tween fields
-
-| Field               | Meaning                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| `property`          | `alpha`, `tint`, `scale`, `offset`, `position`, `zoom`, or `value`                     |
-| `from`, `to`        | a number, `[r, g, b, a]`, or `[x, y]`; without `from` it starts from the current value |
-| `duration`, `delay` | seconds                                                                                |
-| `ease`              | `linear`, or `quad`, `cubic`, `back`, `elastic` with `_in`, `_out`, or `_in_out`       |
-| `repeat`            | extra passes, or `"forever"`                                                           |
-| `yoyo`              | every second pass runs backwards                                                       |
-| `name`              | announces `tween.done` when it ends, and labels a `value`                              |
-
-### What a behaviour can do through `BehaviourCtx`
-
-| Read                                                                         | Act                                                                           |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `position`, `velocity`, `target`, `health()`, `is_busy()`, `machine_state()` | `propose_velocity`, `launch`, `cut_rise`                                      |
-| `component(entity, name)`, `components`, `queries`                           | `set_component`, `set_component_of`                                           |
-| `action_axis`, `action_held`, `action_pressed`, `action_released`            | `emit` a named event, `send` a message                                        |
-| `contacts()`, `gravity()`, `target_distance()`                               | `damage`, `shoot`, `begin_attack`                                             |
-| `clear_shot(to)`, `blocked(at)`, `steer(goal, speed)`                        | `play_effect`, `play_sound`, `animate`, `enable`, `disable` another behaviour |
-
-### The actor format
-
-The older way to give an entity behaviours, still accepted by `gameplay/actor` and a prefab's `actor` field: one object whose `health`, `rewards`, `half`, `hurt`, `death`, `chase`, `melee`, `ranged`, `patrol`, and `flee` fields build the behaviours of the same names. A component of the same name replaces the actor format's.
 
 ### Topics
 
@@ -2284,3 +2134,161 @@ See [body kinds](../game-engine/game-core.md#the-idea).
 | `prefab`     | string, required           | What it is: a name from `prefabs`.                      |
 
 <!-- /generated -->
+
+
+# docs/user-guide/reference/screen-format.md
+
+# Screen format
+
+This page lists every field of a screen document, the JSON that describes a menu or a heads-up display for [game UI](../game-engine/game-ui.md).
+
+The JSON Schema [`game-engine-ui.schema.json`](../../../schemas/game-engine-ui.schema.json) holds the same format, nodes and styles included, for an editor that checks while you type. `bones_engine::game_engine::ui::schema_json()` returns it in code.
+
+## Document
+
+<!-- generated: schema schemas/game-engine-ui.schema.json -->
+
+| Field     | Type                              | Meaning                                                                                                                    |
+| --------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `back`    | string                            | The action Back (Escape, gamepad B) sends from anywhere on the screen.                                                     |
+| `enter`   | Transition                        | How the screen arrives when shown.                                                                                         |
+| `exit`    | Transition                        | How the screen leaves when hidden.                                                                                         |
+| `extends` | string                            | The name of a theme-only document the same owner showed, whose theme and styles this document inherits where it sets none. |
+| `layer`   | integer, default `200`            | Which screen is above which: a higher one is drawn on top. All screens are above the game's own drawing.                   |
+| `root`    | Node, default `{"type":"column"}` | The node laid out against the whole canvas; empty when unset, as in a theme-only document.                                 |
+| `styles`  | name → Style                      | Reusable styles, applied to a node by its `class`.                                                                         |
+| `theme`   | Theme, default `{"colors":{}}`    | Named colours, default text settings, and default styles per node type.                                                    |
+
+<!-- /generated -->
+
+## Transition
+
+<!-- generated: schema schemas/game-engine-ui.schema.json#Transition -->
+
+| Field      | Type                               | Meaning                                  |
+| ---------- | ---------------------------------- | ---------------------------------------- |
+| `alpha`    | number, default `0`                | Opacity at the far end, `0` to `1`.      |
+| `duration` | number, required                   | Seconds it takes.                        |
+| `offset`   | [number, number], default `[0, 0]` | Offset at the far end, in canvas pixels. |
+
+<!-- /generated -->
+
+## Nodes
+
+| Type     | Fields                           | What it is                                                                                           |
+| -------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `column` | `children`                       | children top to bottom                                                                               |
+| `row`    | `children`                       | children left to right                                                                               |
+| `stack`  | `children`                       | children on top of each other, each filling it: backgrounds and overlays                             |
+| `label`  | `text`                           | text, with bindings                                                                                  |
+| `button` | `text`, `action`, `disabled`     | focusable; sends `action` when activated                                                             |
+| `bar`    | `value`, `max`, `fill`           | a progress or health bar                                                                             |
+| `slider` | `value`, `max`, `fill`, `action` | a focusable bar; left and right move it by a tenth, a click sets it; sends `action:value`            |
+| `input`  | `value`, `text`, `max`, `action` | a line the player types into; `text` shows while empty; `max` characters (`32`); sends `action:text` |
+| `scroll` | `children`                       | children in a viewport that scrolls with the wheel and follows focus; give it a height               |
+| `image`  | `image`, `src`                   | an image the owner sent with `game-ui/image`, optionally a source rectangle `[x, y, w, h]`           |
+| `spacer` | —                                | empty space; `grow: 1` pushes siblings apart                                                         |
+| `list`   | `items`, `template`, `direction` | repeats `template` for every record of a list value                                                  |
+
+## Common fields
+
+Layout follows CSS flexbox. Sizes are canvas pixels, a percentage string (`"50%"`), or `"auto"`. Colours are `"#rrggbb"`, `"#rrggbbaa"`, or a theme colour's name.
+
+| Field                                                                   | Values                                                                    | Default     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------- |
+| `id`                                                                    | names the node in the layout dump                                         | —           |
+| `class`                                                                 | a style from `styles`, applied before the node's own fields               | —           |
+| `visible`                                                               | `true`, `false`, or a binding holding a bool                              | `true`      |
+| `width`, `height`, `min_width`, `min_height`, `max_width`, `max_height` | size                                                                      | `auto`      |
+| `padding`, `margin`                                                     | `n`, `[vertical, horizontal]`, or `[top, right, bottom, left]`            | `0`         |
+| `gap`                                                                   | pixels between children                                                   | `0`         |
+| `grow`, `shrink`                                                        | flex factors                                                              | `0`, `1`    |
+| `align_items`, `align_self`                                             | `start`, `center`, `end`, `stretch`                                       | `stretch`   |
+| `justify`                                                               | `start`, `center`, `end`, `space_between`, `space_around`, `space_evenly` | `start`     |
+| `position`                                                              | `relative`, or `absolute` placed by `left`, `top`, `right`, `bottom`      | `relative`  |
+| `background`, `border_color`, `border_width`                            | colour, colour, pixels                                                    | none        |
+| `color`, `size`, `font`, `text_align`                                   | text colour, size, a loaded font, `left` `center` `right`                 | the theme's |
+| `focused`, `pressed`, `disabled_style`                                  | `background`, `border_color`, `border_width`, `color` for that state      | —           |
+
+## Bindings
+
+| Where                         | Syntax                                               | Example                            |
+| ----------------------------- | ---------------------------------------------------- | ---------------------------------- |
+| text                          | `{name}` inside the string; `{{` and `}}` for braces | `"LIVES {player.lives}"`           |
+| numbers (`value`, `max`)      | a number, or a binding name                          | `"value": "player.xp", "max": 100` |
+| bools (`visible`, `disabled`) | `true`, `false`, or a binding name                   | `"visible": "menu.can_resume"`     |
+| actions                       | `{name}` inside the string                           | `"action": "resolution:{index}"`   |
+| translated strings            | `{@key}` inside text or an action                    | `"{@start}"`                       |
+| inside a `list` template      | `{item.field}` and `{index}`                         | `"text": "{item.label}"`           |
+
+A value can be set before its screen is shown. One never set shows as empty text, `0`, or `false`.
+
+
+# docs/user-guide/reference/behaviours.md
+
+# Behaviours
+
+This page lists the behaviours that bones ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [gameplay](../game-engine/gameplay.md).
+
+A behaviour runs for each entity that carries a component of its name, with the component's value as its parameters.
+
+## Built-in behaviours
+
+A parameter in bold is required.
+
+| Component       | Parameters, with defaults                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| `health`        | `max` 1, `rewards` `{}`, `half` `[16, 16]` (the box a swing must touch), `hurt` 0 s, `death` 0 s                |
+| `chase`         | **`speed`**, **`awareness`** (start within), `stop` 0 (stop at)                                                 |
+| `melee`         | **`range`**, **`hit_range`**, **`duration`**, `impact` 0.5 (fraction of `duration`), `cooldown` 0 s, `damage` 1 |
+| `ranged`        | **`range`**, **`speed`**, `cooldown` 0 s, `damage` 1, `life` 2 s, `radius` 16, `kind` empty                     |
+| `patrol`        | **`points`**, **`speed`**, `wait` 0 s                                                                           |
+| `flee`          | **`speed`**, **`distance`**, `health` (flee only at that health or less; without it, always)                    |
+| `sense`         | **`near`**, `far` (without it, the same as `near`): announces `target.near` and `target.far`                    |
+| `state_machine` | **`initial`**, **`states`** (below)                                                                             |
+| `tween`         | an entry or an array (below)                                                                                    |
+| `timer`         | **`name`**, **`after`**, `repeat` false: announces `timer.<name>`                                               |
+| `character`     | `gravity_scale` 1, `max_fall` 600, `max_slope` 46°, `step` 8, `snap` 8                                          |
+| `run`           | `speed` 120, `factor` 1.8 while `run` is held; hears `move`, or `move_left` … `move_down`                       |
+| `jump`          | `action` `jump`, `speed` 330, `buffer` 0.1 s, `coyote` 0.1 s, `cut` 0.4                                         |
+| `dash`          | `action` `dash`, `speed` 380, `duration` 0.18 s, `cooldown` 0.5 s                                               |
+
+`controls` (a player number) is a plain component the movement behaviours read.
+
+## State fields
+
+| Field           | Meaning                                                                                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation`     | the sprite state to show                                                                                                                                                                                          |
+| `enter`, `exit` | actions: `{"animate": state}`, `{"sound": id or name}`, `{"effect": {name, id, params}}`, `{"emit": name}`, `{"enable": behaviour}`, `{"disable": behaviour}`, `{"tint": [r, g, b, a]}`, `{"set": {name, value}}` |
+| `move`          | `"stop"`, `{"toward": speed}`, `{"away": speed}`, or `{"charge": speed}`, which keeps its first heading                                                                                                           |
+| `strike`        | `{range, damage}`: hurts a target within range, once per visit                                                                                                                                                    |
+| `on`            | `"event:<name>"` → state, for events about this entity or about none                                                                                                                                              |
+| `after`         | `[seconds, state]`                                                                                                                                                                                                |
+| `when`          | `[{near, far, component, field, equals, at_least, at_most, to}]`: taken while all it names holds; the component `health` is the health left                                                                       |
+
+## Tween fields
+
+| Field               | Meaning                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `property`          | `alpha`, `tint`, `scale`, `offset`, `position`, `zoom`, or `value`                     |
+| `from`, `to`        | a number, `[r, g, b, a]`, or `[x, y]`; without `from` it starts from the current value |
+| `duration`, `delay` | seconds                                                                                |
+| `ease`              | `linear`, or `quad`, `cubic`, `back`, `elastic` with `_in`, `_out`, or `_in_out`       |
+| `repeat`            | extra passes, or `"forever"`                                                           |
+| `yoyo`              | every second pass runs backwards                                                       |
+| `name`              | announces `tween.done` when it ends, and labels a `value`                              |
+
+## What a behaviour can do through `BehaviourCtx`
+
+| Read                                                                         | Act                                                                           |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `position`, `velocity`, `target`, `health()`, `is_busy()`, `machine_state()` | `propose_velocity`, `launch`, `cut_rise`                                      |
+| `component(entity, name)`, `components`, `queries`                           | `set_component`, `set_component_of`                                           |
+| `action_axis`, `action_held`, `action_pressed`, `action_released`            | `emit` a named event, `send` a message                                        |
+| `contacts()`, `gravity()`, `target_distance()`                               | `damage`, `shoot`, `begin_attack`                                             |
+| `clear_shot(to)`, `blocked(at)`, `steer(goal, speed)`                        | `play_effect`, `play_sound`, `animate`, `enable`, `disable` another behaviour |
+
+## The actor format
+
+An older way to give an entity behaviours, still accepted by `gameplay/actor` and a prefab's `actor` field: one object whose `health`, `rewards`, `half`, `hurt`, `death`, `chase`, `melee`, `ranged`, `patrol`, and `flee` fields build the behaviours of the same names. A component of the same name replaces the actor format's.

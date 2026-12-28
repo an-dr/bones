@@ -41,7 +41,7 @@
       ]
     },
     "layer": {
-      "description": "The `gfx` layer everything is drawn on; nodes paint in tree order within it.",
+      "description": "Which screen is above which: a higher one is drawn on top. All screens\nare above the game's own drawing.",
       "type": "integer",
       "format": "uint8",
       "default": 200,

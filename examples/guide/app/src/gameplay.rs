@@ -18,7 +18,7 @@ pub struct Dash {
 impl Behaviour for Dash {
     // The component's value; an error fails the area check.
     fn configure(&mut self, params: &serde_json::Value) -> Result<(), String> {
-        self.speed = params["speed"].as_f64().ok_or("dash requires speed")? as f32;
+        self.speed = params["speed"].as_f64().ok_or("lunge requires speed")? as f32;
         self.cooldown = params["cooldown"].as_f64().unwrap_or(1.0) as f32;
         Ok(())
     }
@@ -55,7 +55,7 @@ impl Behaviour for Dash {
 
 fn register() -> Result<GameEngine, String> {
     // guide: register
-    let engine = GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?;
+    let engine = GameEngine::new().behaviour("lunge", || Box::new(Dash::default()))?;
     // guide: end
     Ok(engine)
 }

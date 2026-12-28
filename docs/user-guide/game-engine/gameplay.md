@@ -1,6 +1,6 @@
 # Gameplay
 
-What entities *do*. A **behaviour** is a small piece of logic that runs for one entity every frame — chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name; the built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own register the same way.
+This page shows how to decide what entities do. A **behaviour** is a small piece of logic that runs for one entity every frame: chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name. The built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own work the same way.
 
 **Kernel feature:** `gameplay` · **Builder:** `GameEngine::new().gameplay()`, or `.areas(...)`, which adds it · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json)
 
@@ -16,7 +16,7 @@ What entities *do*. A **behaviour** is a small piece of logic that runs for one 
 }
 ```
 
-`health`, `chase`, and `melee` are behaviour names, so this entity gets three behaviour instances, each configured by its value. A value a behaviour rejects fails the area check with the reason. Remove the component and the behaviour stops.
+`health`, `chase`, and `melee` are behaviour names, so this entity gets three behaviour instances, each configured by its value. All of them, with parameters and defaults, are in the [behaviours reference](../reference/behaviours.md). A value a behaviour rejects fails the area check with the reason. Remove the component and the behaviour stops.
 
 ### Behaviours propose; the highest priority wins
 
@@ -37,7 +37,7 @@ flowchart LR
 
 ### Targets
 
-Enemies go for **targets**: entities your game declares with `gameplay/target`, usually the player. Each actor goes for the nearest one. The area module does not choose targets for you.
+Enemies go for **targets**: entities your game declares with `gameplay/target`, usually the player. Each actor goes for the nearest one. The area module does not choose targets for you: [the first game](index.md#start-your-own-game) shows how to find the player it spawned. An actor's blow at a target is announced as `gameplay/damage`, and what the target loses is up to your code.
 
 ## Try it
 
@@ -56,6 +56,8 @@ Make a coin that fades in once and then bobs forever, with no code. In the platf
 ```
 
 and place it in `entities`: `{"prefab": "coin", "at": [140, 110]}`. Run the example:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features area,game-input,devtools
@@ -78,9 +80,9 @@ The coin above the ledge fades in over half a second, then floats up and down. T
 }
 ```
 
-Then tell gameplay who it chases: `bus::publish(&Target { entity_id: PLAYER })`. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
+Then tell gameplay who it chases: publish `gameplay/target` with the player's entity id. The slime walks toward the player when within 160 units, stops at 14, winds up a swing when within 20, and lands it only if the player is still within 24 at the moment of impact, so a quick player can step away. Hurting it during the wind-up cancels the swing.
 
-The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living actor in its lane; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
+The player hits enemies by publishing `gameplay/attack`, a swing that strikes the nearest living **actor**, an entity with behaviours, inside the blow's lane, the strip that starts at `x`, `y`, runs `reach` far in its `direction`, and is `half_width` wide to each side; gameplay answers `gameplay/hit`, then `gameplay/defeated` with the rewards when health runs out.
 
 ### Make it patrol, flee, or shoot
 
@@ -150,7 +152,7 @@ pub struct Dash {
 impl Behaviour for Dash {
     // The component's value; an error fails the area check.
     fn configure(&mut self, params: &serde_json::Value) -> Result<(), String> {
-        self.speed = params["speed"].as_f64().ok_or("dash requires speed")? as f32;
+        self.speed = params["speed"].as_f64().ok_or("lunge requires speed")? as f32;
         self.cooldown = params["cooldown"].as_f64().unwrap_or(1.0) as f32;
         Ok(())
     }
@@ -185,12 +187,12 @@ impl Behaviour for Dash {
 
 <!-- /generated -->
 
-Register it on the engine, then use it in data as `"dash": {"speed": 300}`:
+Register it on the engine, then use it in data as `"lunge": {"speed": 300}`:
 
 <!-- generated: snippet examples/guide/app/src/gameplay.rs#register -->
 
 ```rust
-let engine = GameEngine::new().behaviour("dash", || Box::new(Dash::default()))?;
+let engine = GameEngine::new().behaviour("lunge", || Box::new(Dash::default()))?;
 ```
 
 <!-- /generated -->
@@ -199,22 +201,9 @@ Registering a built-in name replaces the built-in. Beyond `tick`, a behaviour ma
 
 ### Write a behaviour in Lua
 
-A Lua guest implements a behaviour with the same shape, through `bones.behaviour(name, spec)`; the engine calls it directly for every entity carrying the component ([Lua extensions](../extensions/lua.md)):
+A Lua guest implements a behaviour of the same shape with `bones.behaviour(name, spec)`, and the engine calls it directly for every entity with that component. The [Lua guide](../extensions/lua.md#give-an-entity-a-scripted-behaviour) has an example, and the [Lua API](../reference/lua-api.md#behaviours) lists what it can see and do.
 
-```lua
-bones.behaviour("circle", {
-    moves = true,
-    configure = function(params)
-        if type(params.speed) ~= "number" then return "speed must be a number" end
-    end,
-    tick = function(ctx, dt)
-        ctx.memory.angle = (ctx.memory.angle or 0) + dt
-        ctx:propose(math.cos(ctx.memory.angle) * ctx.params.speed, math.sin(ctx.memory.angle) * ctx.params.speed)
-    end,
-})
-```
-
-A Lua behaviour's parameters are checked when it attaches, not by the area check, which runs without guests.
+Its parameters are checked when it attaches, not by the area check, which runs without guests.
 
 ### React to what entities do
 
@@ -227,65 +216,6 @@ A Lua behaviour's parameters are checked when it attaches, not by the area check
 | anything a behaviour emitted           | `game/event`, filtered by name                                      |
 
 ## Reference
-
-### Built-in behaviours
-
-| Component       | Parameters, with defaults                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `health`        | `max` 1, `rewards` `{}`, `half` `[16, 16]` (the box a swing must touch), `hurt` 0 s, `death` 0 s |
-| `chase`         | `speed`, `awareness` (start within), `stop` (stop at)                                            |
-| `melee`         | `range`, `hit_range`, `duration`, `impact` 0.5 (fraction of `duration`), `cooldown`, `damage` 1  |
-| `ranged`        | `range`, `speed`, `cooldown`, `damage`, `life` 2 s, `radius`, `kind`                             |
-| `patrol`        | `points`, `speed`, `wait`                                                                        |
-| `flee`          | `speed`, `distance`, `health` (flee only at that health or less)                                 |
-| `sense`         | `near`, `far`: announces `target.near` and `target.far`                                          |
-| `state_machine` | `initial`, `states` (below)                                                                      |
-| `tween`         | an entry or an array (below)                                                                     |
-| `timer`         | `name`, `after`, `repeat`: announces `timer.<name>`                                              |
-| `character`     | `gravity_scale` 1, `max_fall` 600, `max_slope` 46°, `step` 8, `snap` 8                           |
-| `run`           | `speed` 120, `factor` 1.8 while `run` is held; hears `move`, or `move_left` … `move_down`        |
-| `jump`          | `action` `jump`, `speed` 330, `buffer` 0.1 s, `coyote` 0.1 s, `cut` 0.4                          |
-| `dash`          | `action` `dash`, `speed` 380, `duration` 0.18 s, `cooldown` 0.5 s                                |
-
-`controls` (a player number) is a plain component the movement behaviours read.
-
-### State fields
-
-| Field           | Meaning                                                                                                                                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `animation`     | the sprite state to show                                                                                                                                                                                          |
-| `enter`, `exit` | actions: `{"animate": state}`, `{"sound": id or name}`, `{"effect": {name, id, params}}`, `{"emit": name}`, `{"enable": behaviour}`, `{"disable": behaviour}`, `{"tint": [r, g, b, a]}`, `{"set": {name, value}}` |
-| `move`          | `"stop"`, `{"toward": speed}`, `{"away": speed}`, or `{"charge": speed}`, which keeps its first heading                                                                                                           |
-| `strike`        | `{range, damage}`: hurts a target within range, once per visit                                                                                                                                                    |
-| `on`            | `"event:<name>"` → state, for events about this entity or about none                                                                                                                                              |
-| `after`         | `[seconds, state]`                                                                                                                                                                                                |
-| `when`          | `[{near, far, component, field, equals, at_least, at_most, to}]`: taken while all it names holds; the component `health` is the health left                                                                       |
-
-### Tween fields
-
-| Field               | Meaning                                                                                |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| `property`          | `alpha`, `tint`, `scale`, `offset`, `position`, `zoom`, or `value`                     |
-| `from`, `to`        | a number, `[r, g, b, a]`, or `[x, y]`; without `from` it starts from the current value |
-| `duration`, `delay` | seconds                                                                                |
-| `ease`              | `linear`, or `quad`, `cubic`, `back`, `elastic` with `_in`, `_out`, or `_in_out`       |
-| `repeat`            | extra passes, or `"forever"`                                                           |
-| `yoyo`              | every second pass runs backwards                                                       |
-| `name`              | announces `tween.done` when it ends, and labels a `value`                              |
-
-### What a behaviour can do through `BehaviourCtx`
-
-| Read                                                                         | Act                                                                           |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `position`, `velocity`, `target`, `health()`, `is_busy()`, `machine_state()` | `propose_velocity`, `launch`, `cut_rise`                                      |
-| `component(entity, name)`, `components`, `queries`                           | `set_component`, `set_component_of`                                           |
-| `action_axis`, `action_held`, `action_pressed`, `action_released`            | `emit` a named event, `send` a message                                        |
-| `contacts()`, `gravity()`, `target_distance()`                               | `damage`, `shoot`, `begin_attack`                                             |
-| `clear_shot(to)`, `blocked(at)`, `steer(goal, speed)`                        | `play_effect`, `play_sound`, `animate`, `enable`, `disable` another behaviour |
-
-### The actor format
-
-The older way to give an entity behaviours, still accepted by `gameplay/actor` and a prefab's `actor` field: one object whose `health`, `rewards`, `half`, `hurt`, `death`, `chase`, `melee`, `ranged`, `patrol`, and `flee` fields build the behaviours of the same names. A component of the same name replaces the actor format's.
 
 ### Topics
 
