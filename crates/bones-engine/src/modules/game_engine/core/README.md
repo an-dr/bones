@@ -6,7 +6,7 @@ The 2D simulation module, `game-core` ([ADR-019](../../../../../../docs/develope
 
 ## Working on it
 
-- What it simulates, how a caller drives it, and what it publishes back: [design: game-core](../../../../../../docs/developer-guide/design/game-core.md).
+- What it simulates, how a caller drives it, and what it publishes back: [design: game-core](../../../../../../docs/developer-guide/design/game-engine.md).
 - Built from bought, engine-agnostic crates — `hecs`, `rapier2d`, `glam`, `tiled` — for the reasons in ADR-019.
 - Physics, graphics, and tiles are internal submodules (`physics`, `graphics`, `tiles`), not separate crates ([ADR-083](../../../../../../docs/developer-guide/architecture/adr/ADR-083-physics-is-internal-to-game-core-with-several-worlds-per-entity.md)). Their implementation notes, including how the rapier2d contact solver is tuned and why velocities are clamped against contact normals, are in the doc comments beside the code.
 - Named components are stored as JSON; a registered Rust type validates values at insertion and keeps a typed copy for native access. The store and its direct-query service are the [components](../components/README.md) library.

@@ -1,0 +1,57 @@
+# Developer tools design
+
+This page describes `bones-develop`, the build library it shares with the engine, and the agent plugins it installs. Using the tool is described in the [user guide](../../user-guide/tools/bones-develop.md). The repository's own tool, `xtask`, is described in [building](../contributing/building.md).
+
+Decisions: [ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md), [ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md), [ADR-084](../architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md).
+
+## Purpose
+
+A product should start as a working application its team owns completely, and stay easy to build, watch, and inspect. The tool writes that first version and then only runs Cargo and talks to the application. Nothing generated depends on the tool.
+
+## Behaviour
+
+### Creating a project
+
+`new` writes a workspace from templates inside the tool, so it works offline. It contains two packages: `app`, with `main` and the composition, and `launcher`. Kinds that start with a guest add `extension` and `checks`.
+
+**The application and the launcher are separate packages because Cargo merges features.** Built together, the deployment library would be compiled once with the application's features, and the launcher would carry download code. The tool therefore builds each with its own command, and a test of a generated project checks what the launcher depends on.
+
+One name gives the executables, the install folder, and the variable that moves it. A name that cannot be a package or an executable is refused before any file is written. The generated versions are those this build of the tool matches.
+
+### Building and watching
+
+`build` compiles both executables and the guest and puts them in `dist/`. `watch` compiles, starts the application with devtools, and looks at the sources: a change in the application restarts it, a change in the guest is built and reloaded alive. After a failed build the running version stays.
+
+### Observing
+
+`screenshot` starts the application without a visible window, runs frames and keys, and saves a picture. `mcp` offers devtools to an AI agent as tools and describes every core topic from the message library, so an agent can encode a message without knowing its bytes. Both use the [devtools channel](observation.md).
+
+### Checking
+
+`doctor` checks the machine and the project's versions and says how to fix each problem. It installs nothing.
+
+### Agent plugins
+
+The tool carries the `bones-user` plugin: a skill with rules and the user guide split by topic. `plugin` installs it into a project or into the user's AI tools with the [AI setup library](ai-setup.md). The guide in the plugin is generated from these docs, so it matches the version of the tool.
+
+## Interfaces
+
+- The command line and its MCP tools.
+- `bones_engine::build`, the library behind `build` and the test harness: it runs Cargo and returns the paths of what was built.
+- The templates. A generated project is an example of the public API and is compiled by the tests.
+
+Each command is one module of the tool, and `main` only picks one, prints its error, and holds the usage text. A new command therefore needs its module, an entry in that text, and a row in the [reference](../../user-guide/reference/bones-develop.md).
+
+## Failure cases
+
+| What fails                                | What happens                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| A project uses an engine before 7.0       | The command stops and names the repository, where that version has its own tools |
+| Cargo, a compiler, or a target is missing | The command says what is missing and how to get it                               |
+| The build fails while watching            | The error is shown, and the old version keeps running                            |
+| The application does not open devtools    | `screenshot` and `mcp` report that it did not answer                             |
+
+## Limits
+
+- The tool never rewrites a project after it was created. Moving to a new major version is [manual](../../user-guide/tools/migrate-to-7.md).
+- It builds for the machine it runs on.

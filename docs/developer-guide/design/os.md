@@ -1,49 +1,41 @@
-# Desktop capabilities
+# Desktop capabilities design
 
-Detailed design of the `os` module: the capabilities a sandboxed guest cannot have, offered over the bus instead. Its place among the modules is in [architecture/overview.md](../architecture/overview.md).
+This page describes the `os` module, which does for a guest what the sandbox forbids: clipboard, browser, file dialogs, folders, and HTTPS requests. Using it is described in the [user guide](../../user-guide/app/os.md).
 
-Decision: [ADR-034](../architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md) — an optional module, off by default, expected to split per capability as it grows.
+Decisions: [ADR-034](../architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../architecture/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
 
-## The problem it solves
+## Purpose
 
-The sandbox that makes an extension safe to load also cuts it off from the machine ([ADR-001](../architecture/adr/ADR-001-wasm-component-model.md)). An extension cannot read the clipboard, open a browser, show a file picker, or reach the network — and for most of what an extension does, that is exactly right.
+A guest cannot reach the machine, and a desktop application's behaviour often lives in guests. The module is the trusted side: it holds the ability, and the guest asks. It is off by default because it brings a TLS library and dialogs, and because granting these abilities is the application's decision.
 
-But a desktop application needs those things, and the extension is where the application's behaviour lives. This module is the trusted side of that split: it holds the capability, the extension asks for it, and the sandbox stays intact. The same pattern persistence uses ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)) — a trusted native module wrapping an OS-facing concern, reached over the bus.
+## Behaviour
 
-Four capabilities: clipboard access, opening a URL in the user's browser, native file and folder dialogs, and HTTPS fetch.
+Seven actions exist: read the clipboard, write it, open a URL in the browser, pick a file, pick a folder, open a folder in the file manager, and fetch a URL over HTTPS.
 
-## Request and answer
+1. The caller publishes `os/request` with an id of its choice, an action, and a value.
+2. The module starts a thread for it, at most 16 at once.
+3. When the work ends, the answer is published on `os/reply` with the caller's name and id.
 
-Requests use `os/request`. Each completion is published on `os/reply` with the **host-stamped requester** and **caller-chosen request id**. Callers subscribe to `os/reply`, filter by their extension name, and match their own outstanding id. IDs must be unique among that caller's outstanding requests; different callers may reuse an id. The reply remains a broadcast, not private delivery.
+Answers come in the order the work ends, not in the order of the requests: a dialog waits for a person. Callers compare both the name and the id, because every subscriber receives the answer. The same answer is published on `os/result`, an older topic without the caller's name, for guests built before `os/reply`.
 
-For compatibility the same completion is also published on `os/result` with its original payload. That legacy topic has no requester field and requires application-wide ID coordination. New callers use `os/reply` and ignore `os/result`; the request payload is unchanged. See [ADR-045](../architecture/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
+On shutdown the module stops accepting requests and drops later answers. It neither waits for running work nor cancels it.
 
-**Answers arrive out of order, by design.** A file dialog blocks until the user chooses; a fetch blocks until the remote answers. Neither may stall the frame, so each request runs off the frame thread and its answer is published when the work finishes. A caller that issues three requests may see the third answered first. A caller that assumes ordering will break, and nothing in the protocol hides that from it.
+## Interfaces
 
-This is the same reasoning behind the bus's per-sender ordering guarantee ([ADR-009](../architecture/adr/ADR-009-delivery-semantics.md)) stopping where it does: ordering is promised where it is cheap and honest, not where it would be a fiction.
+- Topics `os/*` in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
+- The work sits behind a backend the application can replace: a kiosk refuses dialogs, a test answers from a list.
 
-## Outstanding work and shutdown
+## Failure cases
 
-The module admits at most 16 active requests across all callers, with no waiting queue. A request above the limit receives an immediate error naming the requester, the limit, and the remedy: wait for an outstanding request to complete before retrying. Worker creation failures and backend panics also produce errors and release capacity. These outcomes use both reply topics.
+| What fails                                      | What happens                                             |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| A seventeenth request at once                   | An immediate error that names the limit and says to wait |
+| The action fails, or the user closes the dialog | The answer says so                                       |
+| A URL with a scheme the module does not trust   | It is refused, not handed to the system                  |
+| The work's thread cannot start, or it panics    | The answer is an error, and the place is free again      |
 
-Shutdown closes admission and suppresses replies from work that finishes afterwards. It does not wait for or cancel an already-running backend operation: a native dialog may remain blocked on the user, and a fetch retains its normal timeout. Dropping the module also closes admission. There is no completion guarantee after shutdown begins.
+## Limits
 
-## The backend seam
-
-The module owns the bus protocol and nothing else. What actually opens a dialog or performs a fetch sits behind an interface, which is what makes three otherwise-awkward situations ordinary:
-
-- a host that must not open dialogs at all — a kiosk, a service, a test — supplies a backend that refuses them, without the protocol changing;
-- a platform this crate does not cover is supported by supplying a backend, not by reimplementing the plumbing;
-- tests exercise the protocol against canned answers instead of a real desktop.
-
-## Why it is off by default
-
-The module is not compiled unless asked for. It pulls in a TLS stack and native dialog libraries, which a headless build or a game has no use for — and an engine that cannot open a file picker is a smaller attack surface as well as a smaller binary. Enabling it is a two-part decision, the same as any optional module: compile it in, then compose it ([architecture/overview.md](../architecture/overview.md)).
-
-Granting these capabilities to guests is a trust decision the embedder makes, not a default the engine assumes ([ADR-034](../architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md)).
-
-The four capabilities are grouped because each needs the host, not because they belong together — and a host wanting only a file picker currently accepts a TLS stack with it. Splitting them into per-capability modules is the anticipated move as the set grows, and costs no guest-visible change: guests already address capabilities individually over the bus.
-
-## Where the detail lives
-
-Message field layouts are in [wit/docs/wire-format.md](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Implementation notes belong beside the code in [the `os` module](../../../crates/bones-engine/src/modules/os/README.md).
+- A fetch is capped at 5 MiB and 10 seconds. It is for a manifest or a picture, not for a download; updates use the [deployment library](deployment.md).
+- A guest allowed to use `os/request` can use all seven actions. Permissions do not separate them.
+- The module is compiled as a whole: wanting only a file dialog brings the TLS library too.
