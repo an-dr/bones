@@ -2,34 +2,34 @@
 
 Detailed design of the message bus: the envelope, the topic namespace, and how each guarantee is actually enforced. The topology and what it promises are in [architecture/messaging.md](../architecture/messaging.md); this page is the level below it.
 
-Decisions: [ADR-003](../adr/ADR-003-hybrid-messaging.md) (hybrid topology), [ADR-009](../adr/ADR-009-delivery-semantics.md) (delivery semantics), [ADR-010](../adr/ADR-010-synchronous-send.md) (synchronous send).
+Decisions: [ADR-003](../architecture/adr/ADR-003-hybrid-messaging.md) (hybrid topology), [ADR-009](../architecture/adr/ADR-009-delivery-semantics.md) (delivery semantics), [ADR-010](../architecture/adr/ADR-010-synchronous-send.md) (synchronous send).
 
 ## Message envelope
 
 Every message carries:
 
-| Field | Meaning |
-| --- | --- |
-| topic | Hierarchical name (`input/key-down`); absent on direct messages |
-| sender | Endpoint id of the publisher (extension name or core component) |
+| Field   | Meaning                                                             |
+| ------- | ------------------------------------------------------------------- |
+| topic   | Hierarchical name (`input/key-down`); absent on direct messages     |
+| sender  | Endpoint id of the publisher (extension name or core component)     |
 | payload | Typed value for core-defined messages; opaque bytes for app-defined |
 
 Core-defined payloads (input, tick, lifecycle, draw commands, widgets, web panel messages) are strongly typed in the extension contract. Extension-to- extension payloads are opaque bytes whose schema the participants agree on — the core never inspects them.
 
 ## Topic namespace
 
-| Prefix | Direction | Content |
-| --- | --- | --- |
-| `input/*` | core → ext | Keyboard, mouse, controller events (post-focus, see [ADR-008](../adr/ADR-008-layered-input-focus.md)) |
-| `window/*` | core → ext | Window events: resize, close request, DPI |
-| `tray/*` | both | The tray icon's menu in, the picked entry out (ADR-052) |
-| `core/tick` | core → ext | Frame tick with delta time (subscription = opt-in to a frame loop) |
-| `core/lifecycle` | core → ext | Extension state changes: loaded, faulted, reloaded |
-| `renderer/*` | core → ext | Physical display changes and the fixed logical canvas |
-| `gfx/*` | ext → core | Draw commands for the renderer |
-| `ui/*` | both | Widget specs in, interaction events out |
-| `web/*` | both | Panel lifecycle in, JSON frontend messages both ways |
-| everything else | ext ↔ ext | Application-defined topics |
+| Prefix           | Direction  | Content                                                                                                            |
+| ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `input/*`        | core → ext | Keyboard, mouse, controller events (post-focus, see [ADR-008](../architecture/adr/ADR-008-layered-input-focus.md)) |
+| `window/*`       | core → ext | Window events: resize, close request, DPI                                                                          |
+| `tray/*`         | both       | The tray icon's menu in, the picked entry out (ADR-052)                                                            |
+| `core/tick`      | core → ext | Frame tick with delta time (subscription = opt-in to a frame loop)                                                 |
+| `core/lifecycle` | core → ext | Extension state changes: loaded, faulted, reloaded                                                                 |
+| `renderer/*`     | core → ext | Physical display changes and the fixed logical canvas                                                              |
+| `gfx/*`          | ext → core | Draw commands for the renderer                                                                                     |
+| `ui/*`           | both       | Widget specs in, interaction events out                                                                            |
+| `web/*`          | both       | Panel lifecycle in, JSON frontend messages both ways                                                               |
+| everything else  | ext ↔ ext  | Application-defined topics                                                                                         |
 
 ## Pub/sub
 

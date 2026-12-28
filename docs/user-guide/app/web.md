@@ -101,5 +101,5 @@ Opening sends directly to the `web` endpoint, so a kernel built without web pane
 ## Go deeper
 
 - [Design: presentation](../../developer-guide/design/presentation.md#web--panels) — panel lifecycle, the page bridge, the backend seam.
-- Decision: [ADR-006](../../developer-guide/adr/ADR-006-wry-web-panels.md).
+- Decision: [ADR-006](../../developer-guide/architecture/adr/ADR-006-wry-web-panels.md).
 - [The module](../../../crates/bones-engine/src/modules/web/README.md) — working on web panels.

@@ -1,6 +1,6 @@
 # Consent
 
-Turns what a guest requests into what it may do ([ADR-050](../../../../../docs/developer-guide/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md)). A plain library with no bus, reached through `bones-engine`'s `consent` feature as `bones_engine::consent`. It names no guest runtime, so the WASM host and the Lua host use it alike.
+Turns what a guest requests into what it may do ([ADR-050](../../../../../docs/developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md)). A plain library with no bus, reached through `bones-engine`'s `consent` feature as `bones_engine::consent`. It names no guest runtime, so the WASM host and the Lua host use it alike.
 
 - The composition root declares **capabilities**: an id, a sentence the user reads, and the bus patterns it covers.
 - A guest's `manifest.toml` **requests** capability ids, and may declare **settings**:

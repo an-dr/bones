@@ -12,11 +12,11 @@
 
 **Native module** — host-side, optional application capability implementing `Module` and joining the bus and frame loop. Renderer, UI, audio, game-core, web, deployment, WASM host, and Lua host are examples. A product can inject its own module with `.module(...)`.
 
-**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+**Bridge module** — a native module inside `bones-engine` (`modules/bridge_<name>`) whose sole job is connecting an optional `bones-engine-lib-<name>` library to the bus (translation, worker-thread execution, and the guest trust boundary), with no domain logic of its own ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
-**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+**Portable library** — an optional `bones-engine-lib-*` Rust library with product-independent logic that works the same in a bones application and in a program that does not run the kernel, such as a VS Code extension. It reaches the system only through a host interface, so it can be linked natively or compiled to WASM and consumed from TypeScript (`@bones-engine/lib-*`) ([ADR-071](../developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
-**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
+**Service** — a typed value one native module publishes in the registry for another to resolve. A module depends on the bus contract instead of the provider's crate ([ADR-031](../developer-guide/architecture/adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 
 ## Guest boundary
 
@@ -30,7 +30,7 @@
 
 **Guest library** — Rust code compiled into a WASM guest. `bones-engine-messages` provides the shared vocabulary and, behind its `guest` feature, WIT bindings and bus helpers. Product-specific UI helpers belong with the product.
 
-**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
+**ABI surface** — the WIT package, message wire format, and `bones-engine-messages` guest API pinned by an extension author. It has an independent `abi-v*` line from the native engine API ([ADR-029](../developer-guide/architecture/adr/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md)).
 
 [`wit/extension.wit`](../../crates/bones-engine-messages/wit/README.md) defines the WASM host imports and guest exports. The `wasm` module generates host bindings from it; `bones-engine-messages::guest` generates Rust guest bindings.
 
@@ -40,4 +40,4 @@
 
 **Widget kind** — one entry in the UI module's registry, defining how a widget draws and which events it reports. An application can add its own kinds.
 
-Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).
+Game menus, HUDs, and similar UI behavior belong to the application or its guest. Bones supplies input, rendering, and widget mechanisms without prescribing a game UI toolkit ([ADR-055](../developer-guide/architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)).

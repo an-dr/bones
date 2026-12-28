@@ -4,7 +4,7 @@ Replaces the Git-tag distribution in [ADR-046](ADR-046-releases-publish-source-n
 
 ## Problem
 
-[ADR-047](ADR-047-bones-develop-installs-engines-by-tag.md) distributed bones by cloning Git tags into a per-user `~/.bones` cache and pinning `git = "..."` + `tag = "..."` dependencies in every project. [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) replaced stock engine installation with application-owned executables, and [ADR-067](ADR-067-bones-is-three-main-crates-and-optional-libraries.md) collapsed the workspace into three main crates and optional libraries so they can be published, but no ADR named crates.io as the distribution channel or defined the boundary of `bones-develop` once Cargo owns package fetching.
+[ADR-047](archived/ADR-047-bones-develop-installs-engines-by-tag.md) distributed bones by cloning Git tags into a per-user `~/.bones` cache and pinning `git = "..."` + `tag = "..."` dependencies in every project. [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) replaced stock engine installation with application-owned executables, and [ADR-067](ADR-067-bones-is-three-main-crates-and-optional-libraries.md) collapsed the workspace into three main crates and optional libraries so they can be published, but no ADR named crates.io as the distribution channel or defined the boundary of `bones-develop` once Cargo owns package fetching.
 
 ## Decision
 

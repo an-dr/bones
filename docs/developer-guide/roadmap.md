@@ -37,7 +37,7 @@ bones-engine = { version = "7", features = ["web", "deployment"] }
 
 #### Three main crates and optional libraries
 
-An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). The launcher and installation are one library ([ADR-068](adr/ADR-068-deployment-is-a-library.md)), and AI setup another ([ADR-069](adr/ADR-069-ai-setup-is-an-optional-library.md)).
+An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-067](architecture/adr/ADR-067-bones-is-three-main-crates-and-optional-libraries.md)). The launcher and installation are one library ([ADR-068](architecture/adr/ADR-068-deployment-is-a-library.md)), and AI setup another ([ADR-069](architecture/adr/ADR-069-ai-setup-is-an-optional-library.md)).
 
 | Crate                         | Version line  | For                                                                                |
 | ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ The first three are the main crates. A `bones-engine-lib-*` crate is an optional
 
 Not published: `xtask`, the examples, and the guide crates.
 
-Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-070](adr/ADR-070-bones-is-distributed-through-crates-io.md).
+Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-070](architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md).
 
 ### 2. Portable libraries
 
@@ -88,14 +88,14 @@ One separate `bones-engine-lib-*` crate per library, never part of `bones-engine
 
 #### Rust to TypeScript
 
-Decided in [ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md): a WIT interface (`crates/bones-engine-lib-ai/wit/world.wit`) describes the library and its host, an optional `wasm` feature maps Rust types exhaustively to WIT, and `jco transpile` generates the JavaScript glue and TypeScript `.d.ts` definitions for `@bones-engine/lib-ai` with zero runtime npm dependencies.
+Decided in [ADR-071](architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md): a WIT interface (`crates/bones-engine-lib-ai/wit/world.wit`) describes the library and its host, an optional `wasm` feature maps Rust types exhaustively to WIT, and `jco transpile` generates the JavaScript glue and TypeScript `.d.ts` definitions for `@bones-engine/lib-ai` with zero runtime npm dependencies.
 
 There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, which handles asynchronous Git calls.
 
 #### Work
 
 - [x] Trial: one real `bones-ai` operation through WIT and `jco` in Node. Check package size, Windows paths, folder links, and how long the extension host waits.
-- [x] Write the ADR ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)) and the glossary entries for portable libraries and bridge modules, and update the structure page.
+- [x] Write the ADR ([ADR-071](architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)) and the glossary entries for portable libraries and bridge modules, and update the structure page.
 - [x] Put the file access of `bones-engine-lib-ai` behind a `Host` interface, with `NativeHost` as the default, and drop the obsolete `bones-ai` CLI.
 - [x] Handle what is not plain file access: the home folder, optional folder links capability (reporting unsupported when absent while copying works everywhere), and Windows paths on WASM (`portable_path`).
 - [x] Fix the WASM build (`wasm32-wasip2`, gating native-only deps and OS links).
@@ -106,8 +106,8 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 
 ### 3. Documentation
 
-- [ ] Replace the partly superseded game engine ADRs ([056](adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md), [057](adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [058](adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [060](adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)) and the ADRs that amend them ([061](adr/ADR-061-game-engine-extension-contracts.md), [062](adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [063](adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [064](adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)) with a consolidated set, so each current rule is in one place.
-- [ ] Check the other partial supersessions: [011](adr/ADR-011-native-core-modules.md) and [030](adr/ADR-030-package-structure-follows-consumer-use-cases.md).
+- [ ] Replace the partly superseded game engine ADRs ([056](architecture/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md), [057](architecture/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [058](architecture/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [060](architecture/adr/ADR-060-game-engine-parts-for-input-effects-and-world-state.md)) and the ADRs that amend them ([061](architecture/adr/ADR-061-game-engine-extension-contracts.md), [062](architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), [063](architecture/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md), [064](architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md)) with a consolidated set, so each current rule is in one place.
+- [ ] Check the other partial supersessions: [011](architecture/adr/ADR-011-native-core-modules.md) and [030](architecture/adr/ADR-030-package-structure-follows-consumer-use-cases.md).
 - [ ] Decide where known limits are listed. Today several are only in ADR consequences.
 - [ ] Rewrite the README and the start of the user guide around the main use case above.
 - [ ] Review the user guide page by page: is it correct, findable, and free of repetition? Longest pages first: `area.md`, `gameplay.md`, `game-ui.md`.
@@ -165,7 +165,7 @@ Rust authors get the contract from the `bones-engine-messages` crate. Authors in
 
 ## Android
 
-bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Other ABIs and Play Store signing are out of scope for the first version.
+bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-040](architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Other ABIs and Play Store signing are out of scope for the first version.
 
 - **Packaging.** SDL3 ships Android support — a Java `SDLActivity` plus a native `SDL_main` — and the engine already sits on SDL3, so an application's APK is SDL's activity loading the application as `libmain.so`. A `bones-android` crate provides the `SDL_main` glue around the same `Kernel` builder an embedder uses on the desktop.
 - **Modules.** Only what works on Android out of the box: renderer, input, egui UI, kira audio, game-core, and persistence. wry web panels stay desktop-only — wry needs its own Android activity and cannot share SDL's. Tray, self-update, single-instance, desktop registration, and the OS module are desktop concepts. The `wasm` module is the application's choice, as on the desktop.

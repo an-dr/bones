@@ -4,7 +4,7 @@ Superseded in part by [ADR-064](ADR-064-game-engine-systems-saves-screens-states
 
 ## Problem
 
-bones has two ways to draw an interface, and neither fits a game. The `ui` module is egui, built for application UI: desktop widgets, the desktop's look (ADR-049). `gfx/*` draws a game's scene, but a menu built from it has to place every rectangle and glyph itself. [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) removed the guest game UI toolkit of [ADR-025](ADR-025-game-ui-is-a-theme-free-guest-toolkit.md) and left nothing in its place.
+bones has two ways to draw an interface, and neither fits a game. The `ui` module is egui, built for application UI: desktop widgets, the desktop's look (ADR-049). `gfx/*` draws a game's scene, but a menu built from it has to place every rectangle and glyph itself. [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) removed the guest game UI toolkit of [ADR-025](archived/ADR-025-game-ui-is-a-theme-free-guest-toolkit.md) and left nothing in its place.
 
 A game that ships menus, a HUD, and dialogs needs what established engines give it: screens that stack, input that goes to the top screen, keyboard, mouse, and gamepad focus navigation, values bound into text, and styling shared across screens. It needs them from any owner, whether native code, a Rust guest, or a Lua script.
 

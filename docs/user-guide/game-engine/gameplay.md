@@ -326,5 +326,5 @@ A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, hea
 
 ## Go deeper
 
-- Decisions: [ADR-057](../../developer-guide/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../../developer-guide/adr/ADR-061-game-engine-extension-contracts.md) (the behaviour contract), [ADR-062](../../developer-guide/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (state machines and tweens), [ADR-063](../../developer-guide/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md) (the character controller).
+- Decisions: [ADR-057](../../developer-guide/architecture/adr/ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md), [ADR-061](../../developer-guide/architecture/adr/ADR-061-game-engine-extension-contracts.md) (the behaviour contract), [ADR-062](../../developer-guide/architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (state machines and tweens), [ADR-063](../../developer-guide/architecture/adr/ADR-063-characters-are-moved-by-a-built-in-controller.md) (the character controller).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/gameplay/README.md) — working on gameplay, and the plain `Actors` type tests use.

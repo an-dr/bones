@@ -141,7 +141,7 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                                                |
 | `.module(module)`                                     | any module: audio, [AI support](../ai/setup.md), tray, window manager, Lua host, your own |
 | `.single_instance(primary)`                           | [one instance per user](single-instance.md)                                               |
-| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](install.md)                                                    |
+| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](deployment.md)                                                 |
 | `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port                          |
 | `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                                                  |
 | `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                                               |

@@ -102,7 +102,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [Design: audio](../../developer-guide/design/audio.md) — the effect and music split, buses, amplitude, quiet failure.
-- Decision: [ADR-018](../../developer-guide/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
+- Decision: [ADR-018](../../developer-guide/architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md).
 - [The module](../../../crates/bones-engine/src/modules/audio/README.md) — working on audio.
 
 
@@ -251,7 +251,7 @@ Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, 
 | `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                                                |
 | `.module(module)`                                     | any module: audio, [AI support](../ai/setup.md), tray, window manager, Lua host, your own |
 | `.single_instance(primary)`                           | [one instance per user](single-instance.md)                                               |
-| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](install.md)                                                    |
+| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](deployment.md)                                                 |
 | `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port                          |
 | `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                                                  |
 | `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                                               |
@@ -285,6 +285,162 @@ Only `presentation` is on by default; the rest are off. `--no-default-features` 
 - [bones-engine](../../../crates/bones-engine/README.md) — the crate's public API, module by module.
 - [Design: modules](../../developer-guide/design/modules.md) — the module contract, frame phases, and services.
 - [examples/embedding/custom-engine](../../../examples/embedding/custom-engine/README.md) — a composition that names every type an application needs.
+
+
+# docs/user-guide/app/deployment.md
+
+# Installing and updating
+
+Ship an application outside a store: it installs itself for the current user, appears in the desktop's application list, checks for a newer release, downloads it safely, and can roll back when a release is broken.
+
+**Kernel feature:** `deployment` (plus `deployment-download` for built-in HTTPS) · **Builder:** `.deployment(config)` · **Example:** [self-updating-app](../../../examples/embedding/self-updating-app/README.md)
+
+## The idea
+
+A running program cannot overwrite its own executable, so an installed bones application is **two executables**:
+
+```text
+~/.myapp/
+├── myapp.exe        ← the launcher: permanent, the name users run
+├── 1.3.0/           ← a version folder: the application and its files
+│   └── myapp-app.exe
+└── 1.2.0/           ← the previous version, kept for rollback
+```
+
+- **The launcher** starts the newest version folder and exits. It reads no configuration and makes no decisions, so it almost never needs fixing.
+- **The application** does the work: it checks a release manifest, downloads the archive, verifies its checksum, and unpacks it into a *new* version folder beside the running one. The launcher starts it on the next run.
+
+An update only ever adds a folder. A failed download leaves the installation as it was, and the previous version stays on disk for rollback.
+
+## Try it
+
+```sh
+cargo xtask example self-updating-app
+```
+
+It builds the application at 1.0.0 and 1.1.0, installs 1.0.0, and publishes 1.1.0 beside it. Run the launcher it prints once to stage the update, again to see 1.1.0, then `--previous --rollback` to go back.
+
+## How to
+
+### Compose the module
+
+The application fixes who it is and where its releases come from when it builds the kernel:
+
+<!-- generated: snippet examples/guide/app/src/install.rs#compose -->
+
+```rust
+use bones_engine::deployment::{AppIdentity, InstallConfig, ReleaseSource};
+
+const IDENTITY: AppIdentity = AppIdentity {
+    install_dir_name: ".myapp",           // under the user's home
+    install_env_var: "MYAPP_INSTALL_DIR", // overrides that location
+    launcher_stem: "myapp",               // what users run
+    app_stem: "myapp-app",                // inside each version folder
+};
+
+let source = ReleaseSource::GitHub {
+    owner: "me".into(),
+    repo: "myapp".into(),
+    app: "myapp".into(),
+};
+Kernel::new()
+    .deployment(InstallConfig::new(
+        IDENTITY,
+        source,
+        env!("CARGO_PKG_VERSION"),
+    ))
+    .run()?;
+```
+
+<!-- /generated -->
+
+### Write the launcher
+
+`bones-develop new` writes a `launcher/` package beside `app/`, and `bones-develop build` builds both. By hand, the launcher is a few lines around `bones_engine_lib_deployment::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/launcher/src/main.rs), and build both executables with matching names.
+
+Keep the launcher in a package of its own and build it with its own `cargo` command (`cargo build --release -p myapp-launcher`). Built together with the application, it gains the application's archive and network code.
+
+### Check for and stage an update
+
+Publish `deployment/request` with an action and your own id; the answer comes back on `deployment/result` with the same id, once the work off the frame thread finishes:
+
+<!-- generated: snippet examples/guide/guest/src/install.rs#request -->
+
+```rust
+use bones_engine_messages::deployment::{Action, Request};
+
+bus::publish(&Request {
+    request_id: 1,
+    action: Action::Check,
+});
+// deployment/result, id 1: Outcome::Available { version } → ask the player, then
+bus::publish(&Request {
+    request_id: 2,
+    action: Action::Stage,
+});
+// deployment/result, id 2: Outcome::Staged { version } → "restart to update"
+```
+
+<!-- /generated -->
+
+A guest chooses only the action. The release URL, the identity, and the registration are fixed by the application, so an extension cannot make it install an arbitrary binary.
+
+### Publish a release
+
+A release is two files per platform: a ZIP holding a version folder's contents, and a manifest beside it:
+
+```json
+{ "version": "1.3.0", "url": "https://…/myapp-windows-x64.zip", "sha256": "…" }
+```
+
+With `ReleaseSource::GitHub`, the manifest is the latest release's `myapp-<platform>.json` asset, for `windows-x64`, `windows-arm64`, or `linux-x64`. A manifest without `sha256` is refused. To let a user point at another source, use `ReleaseSource::with_override(default, user_value)`.
+
+### Install and register
+
+`Action::Install` copies the running build into the install location; `Action::Register` adds it to the application list and, when `Integration::open_label` is set, an "Open in" action on folders. Give the integration with `InstallConfig::integration`. Unregistering leaves the files in place.
+
+### Roll back
+
+Start the previous version with `myapp --previous`, and let its application remove the broken newest one with `Installation::rollback`. Two versions are kept.
+
+## Reference
+
+| Action               | `Outcome`                             |
+| -------------------- | ------------------------------------- |
+| `Check`              | `Available { version }` or `UpToDate` |
+| `Stage`              | `Staged { version }`                  |
+| `Install`            | `Installed { fresh }`                 |
+| `LastApplied`        | `LastApplied { previous, current }`   |
+| `Register`           | `Registered { registered }`           |
+| `Unregister`         | `Registered { registered }`           |
+| `RegistrationStatus` | `Registered { registered }`           |
+| any                  | `Failed { reason }`                   |
+
+`LastApplied` tells the first run after an update, to show what changed.
+
+<!-- generated: topics deployment/ -->
+
+| Topic                | Fields                                                                                                | What it does                                                                                                              |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `deployment/request` | `request_id`, `action`                                                                                | Asks the deployment bridge module to act on the application it runs in; answered on `deployment/result` with the same id. |
+| `deployment/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the deployment bridge module: how one request ended, with its id.                                            |
+
+Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
+
+<!-- /generated -->
+
+Startup code that runs before the kernel uses the same operations as methods of `deployment::Installation`, made from the same `InstallConfig`: `check`, `stage`, `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
+
+## Limits
+
+- macOS: updates work; desktop registration reports unsupported.
+- A running application cannot delete itself on Windows: call `uninstall` from another process.
+
+## Go deeper
+
+- [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
+- Decisions: [ADR-033](../../developer-guide/architecture/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/architecture/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-068](../../developer-guide/architecture/adr/ADR-068-deployment-is-a-library.md).
+- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.
 
 
 # docs/user-guide/app/drawing-and-input.md
@@ -480,164 +636,8 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — batches, layers, capture, and input routing.
-- Decisions: [ADR-002](../../developer-guide/adr/ADR-002-engine-owned-rendering.md), [ADR-008](../../developer-guide/adr/ADR-008-layered-input-focus.md).
+- Decisions: [ADR-002](../../developer-guide/architecture/adr/ADR-002-engine-owned-rendering.md), [ADR-008](../../developer-guide/architecture/adr/ADR-008-layered-input-focus.md).
 - [The renderer module](../../../crates/bones-engine/src/modules/renderer/README.md) — working on the renderer.
-
-
-# docs/user-guide/app/install.md
-
-# Installing and updating
-
-Ship an application outside a store: it installs itself for the current user, appears in the desktop's application list, checks for a newer release, downloads it safely, and can roll back when a release is broken.
-
-**Kernel feature:** `deployment` (plus `deployment-download` for built-in HTTPS) · **Builder:** `.deployment(config)` · **Example:** [self-updating-app](../../../examples/embedding/self-updating-app/README.md)
-
-## The idea
-
-A running program cannot overwrite its own executable, so an installed bones application is **two executables**:
-
-```text
-~/.myapp/
-├── myapp.exe        ← the launcher: permanent, the name users run
-├── 1.3.0/           ← a version folder: the application and its files
-│   └── myapp-app.exe
-└── 1.2.0/           ← the previous version, kept for rollback
-```
-
-- **The launcher** starts the newest version folder and exits. It reads no configuration and makes no decisions, so it almost never needs fixing.
-- **The application** does the work: it checks a release manifest, downloads the archive, verifies its checksum, and unpacks it into a *new* version folder beside the running one. The launcher starts it on the next run.
-
-An update only ever adds a folder. A failed download leaves the installation as it was, and the previous version stays on disk for rollback.
-
-## Try it
-
-```sh
-cargo xtask example self-updating-app
-```
-
-It builds the application at 1.0.0 and 1.1.0, installs 1.0.0, and publishes 1.1.0 beside it. Run the launcher it prints once to stage the update, again to see 1.1.0, then `--previous --rollback` to go back.
-
-## How to
-
-### Compose the module
-
-The application fixes who it is and where its releases come from when it builds the kernel:
-
-<!-- generated: snippet examples/guide/app/src/install.rs#compose -->
-
-```rust
-use bones_engine::deployment::{AppIdentity, InstallConfig, ReleaseSource};
-
-const IDENTITY: AppIdentity = AppIdentity {
-    install_dir_name: ".myapp",           // under the user's home
-    install_env_var: "MYAPP_INSTALL_DIR", // overrides that location
-    launcher_stem: "myapp",               // what users run
-    app_stem: "myapp-app",                // inside each version folder
-};
-
-let source = ReleaseSource::GitHub {
-    owner: "me".into(),
-    repo: "myapp".into(),
-    app: "myapp".into(),
-};
-Kernel::new()
-    .deployment(InstallConfig::new(
-        IDENTITY,
-        source,
-        env!("CARGO_PKG_VERSION"),
-    ))
-    .run()?;
-```
-
-<!-- /generated -->
-
-### Write the launcher
-
-`bones-develop new` writes a `launcher/` package beside `app/`, and `bones-develop build` builds both. By hand, the launcher is a few lines around `bones_engine_lib_deployment::launcher::run`, which picks the version folder and forwards the arguments. Copy [the example's launcher](../../../examples/embedding/self-updating-app/launcher/src/main.rs), and build both executables with matching names.
-
-Keep the launcher in a package of its own and build it with its own `cargo` command (`cargo build --release -p myapp-launcher`). Built together with the application, it gains the application's archive and network code.
-
-### Check for and stage an update
-
-Publish `deployment/request` with an action and your own id; the answer comes back on `deployment/result` with the same id, once the work off the frame thread finishes:
-
-<!-- generated: snippet examples/guide/guest/src/install.rs#request -->
-
-```rust
-use bones_engine_messages::deployment::{Action, Request};
-
-bus::publish(&Request {
-    request_id: 1,
-    action: Action::Check,
-});
-// deployment/result, id 1: Outcome::Available { version } → ask the player, then
-bus::publish(&Request {
-    request_id: 2,
-    action: Action::Stage,
-});
-// deployment/result, id 2: Outcome::Staged { version } → "restart to update"
-```
-
-<!-- /generated -->
-
-A guest chooses only the action. The release URL, the identity, and the registration are fixed by the application, so an extension cannot make it install an arbitrary binary.
-
-### Publish a release
-
-A release is two files per platform: a ZIP holding a version folder's contents, and a manifest beside it:
-
-```json
-{ "version": "1.3.0", "url": "https://…/myapp-windows-x64.zip", "sha256": "…" }
-```
-
-With `ReleaseSource::GitHub`, the manifest is the latest release's `myapp-<platform>.json` asset, for `windows-x64`, `windows-arm64`, or `linux-x64`. A manifest without `sha256` is refused. To let a user point at another source, use `ReleaseSource::with_override(default, user_value)`.
-
-### Install and register
-
-`Action::Install` copies the running build into the install location; `Action::Register` adds it to the application list and, when `Integration::open_label` is set, an "Open in" action on folders. Give the integration with `InstallConfig::integration`. Unregistering leaves the files in place.
-
-### Roll back
-
-Start the previous version with `myapp --previous`, and let its application remove the broken newest one with `Installation::rollback`. Two versions are kept.
-
-## Reference
-
-| Action               | `Outcome`                             |
-| -------------------- | ------------------------------------- |
-| `Check`              | `Available { version }` or `UpToDate` |
-| `Stage`              | `Staged { version }`                  |
-| `Install`            | `Installed { fresh }`                 |
-| `LastApplied`        | `LastApplied { previous, current }`   |
-| `Register`           | `Registered { registered }`           |
-| `Unregister`         | `Registered { registered }`           |
-| `RegistrationStatus` | `Registered { registered }`           |
-| any                  | `Failed { reason }`                   |
-
-`LastApplied` tells the first run after an update, to show what changed.
-
-<!-- generated: topics deployment/ -->
-
-| Topic                | Fields                                                                                                | What it does                                                                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `deployment/request` | `request_id`, `action`                                                                                | Asks the deployment bridge module to act on the application it runs in; answered on `deployment/result` with the same id. |
-| `deployment/result`  | `request_id`, then one of: available, up-to-date, staged, installed, last-applied, failed, registered | Published by the deployment bridge module: how one request ended, with its id.                                            |
-
-Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
-
-<!-- /generated -->
-
-Startup code that runs before the kernel uses the same operations as methods of `deployment::Installation`, made from the same `InstallConfig`: `check`, `stage`, `install`, `register`, `unregister`, `set_autostart`, `rollback`, `refresh_launcher`, `uninstall`, `installed_version`, `install_dir`.
-
-## Limits
-
-- macOS: updates work; desktop registration reports unsupported.
-- A running application cannot delete itself on Windows: call `uninstall` from another process.
-
-## Go deeper
-
-- [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
-- Decisions: [ADR-033](../../developer-guide/adr/ADR-033-self-update-is-a-crate-and-its-binaries-avoid-installer-words.md), [ADR-037](../../developer-guide/adr/ADR-037-the-update-flow-is-functions-and-its-bus-module-owns-the-download.md), [ADR-068](../../developer-guide/adr/ADR-068-deployment-is-a-library.md).
-- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.
 
 
 # docs/user-guide/app/os.md
@@ -745,7 +745,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [Design: desktop capabilities](../../developer-guide/design/os.md) — correlation, outstanding work, the backend seam.
-- Decisions: [ADR-034](../../developer-guide/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
+- Decisions: [ADR-034](../../developer-guide/architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/architecture/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
 - [The module](../../../crates/bones-engine/src/modules/os/README.md) — working on the module.
 
 
@@ -835,7 +835,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decision: [ADR-035](../../developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md).
+- Decision: [ADR-035](../../developer-guide/architecture/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md).
 - [The module](../../../crates/bones-engine/src/modules/single_instance/README.md) — the handshake and platform mechanism.
 
 
@@ -937,7 +937,7 @@ The icon is a PNG of any size; the platform scales it.
 
 ## Go deeper
 
-- Decision: [ADR-052](../../developer-guide/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
+- Decision: [ADR-052](../../developer-guide/architecture/adr/ADR-052-the-tray-is-an-optional-module-on-sdl.md).
 - [The module](../../../crates/bones-engine/src/modules/tray/README.md) — working on the tray module.
 
 
@@ -1135,7 +1135,7 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 ## Go deeper
 
 - [Design: presentation](../../developer-guide/design/presentation.md) — immediate mode, input claiming, the desktop look.
-- Decisions: [ADR-005](../../developer-guide/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
+- Decisions: [ADR-005](../../developer-guide/architecture/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../developer-guide/architecture/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](../../developer-guide/architecture/adr/ADR-049-the-ui-module-follows-the-desktop-look.md).
 - [The module](../../../crates/bones-engine/src/modules/ui/README.md) — working on the widget layer.
 
 
@@ -1244,7 +1244,7 @@ Opening sends directly to the `web` endpoint, so a kernel built without web pane
 ## Go deeper
 
 - [Design: presentation](../../developer-guide/design/presentation.md#web--panels) — panel lifecycle, the page bridge, the backend seam.
-- Decision: [ADR-006](../../developer-guide/adr/ADR-006-wry-web-panels.md).
+- Decision: [ADR-006](../../developer-guide/architecture/adr/ADR-006-wry-web-panels.md).
 - [The module](../../../crates/bones-engine/src/modules/web/README.md) — working on web panels.
 
 
@@ -1348,5 +1348,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decision: [ADR-053](../../developer-guide/adr/ADR-053-window-management-is-mechanism-in-a-module.md).
+- Decision: [ADR-053](../../developer-guide/architecture/adr/ADR-053-window-management-is-mechanism-in-a-module.md).
 - [The module](../../../crates/bones-engine/src/modules/window_manager/README.md) — working on the module and its backends.

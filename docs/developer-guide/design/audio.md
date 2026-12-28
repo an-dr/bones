@@ -2,11 +2,11 @@
 
 Detailed design of the `audio` module: sound effects and music, requested over the bus. Its place among the modules is in [architecture/overview.md](../architecture/overview.md).
 
-Decision: [ADR-018](../adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md) — audio is a native module wrapping a bought, engine-agnostic backend rather than a mixer bones owns.
+Decision: [ADR-018](../architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md) — audio is a native module wrapping a bought, engine-agnostic backend rather than a mixer bones owns.
 
 ## The shape of it
 
-Audio follows the same principle as rendering ([ADR-002](../adr/ADR-002-engine-owned-rendering.md)): the extension says *what*, the engine does it. An extension never opens a device, decodes a file, or mixes a buffer — it publishes a command and the module plays.
+Audio follows the same principle as rendering ([ADR-002](../architecture/adr/ADR-002-engine-owned-rendering.md)): the extension says *what*, the engine does it. An extension never opens a device, decodes a file, or mixes a buffer — it publishes a command and the module plays.
 
 Two kinds of sound, treated differently because they are used differently:
 

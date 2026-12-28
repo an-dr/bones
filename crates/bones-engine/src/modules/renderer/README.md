@@ -1,6 +1,6 @@
 # Renderer
 
-Executes `gfx/*` draw commands against one SDL window ([ADR-002](../../../../../docs/developer-guide/adr/ADR-002-engine-owned-rendering.md)). Takes the window from `platform` rather than opening its own, and decodes commands with `bones-engine-messages`.
+Executes `gfx/*` draw commands against one SDL window ([ADR-002](../../../../../docs/developer-guide/architecture/adr/ADR-002-engine-owned-rendering.md)). Takes the window from `platform` rather than opening its own, and decodes commands with `bones-engine-messages`.
 
 - Behaviour, layering, and the retained-batch model: [docs/developer-guide/design/presentation.md](../../../../../docs/developer-guide/design/presentation.md).
 - Command field layouts: [wit/docs/wire-format.md](../../../../bones-engine-messages/wit/docs/wire-format.md), which specifies them for every language.

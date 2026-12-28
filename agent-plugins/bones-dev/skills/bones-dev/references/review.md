@@ -16,7 +16,7 @@ Review the diff against its base (`git diff origin/main...HEAD`), and read the f
 | Tests          | Do they fail without the change? Do they avoid the user's real home folder, clipboard, and network?                                                 |
 | Documentation  | Does the user guide page describe the new behaviour, and the changelog name it? Are the generated files current?                                    |
 
-The [invariants](invariants.md) and [code style](../../../../../docs/developer-guide/code-style.md) apply as well.
+The [invariants](invariants.md) and [code style](../../../../../docs/developer-guide/contributing/code-style.md) apply as well.
 
 ## Act on a review
 

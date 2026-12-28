@@ -4,14 +4,14 @@ What bones is, how its parts divide the work, and why the boundaries fall where 
 
 ## The chapter
 
-| Page | Answers |
-| --- | --- |
-| [overview.md](overview.md) | What are the parts, and which tier does each belong to? |
-| [structure.md](structure.md) | Where does the code live, and what may depend on what? |
+| Page                         | Answers                                                             |
+| ---------------------------- | ------------------------------------------------------------------- |
+| [overview.md](overview.md)   | What are the parts, and which tier does each belong to?             |
+| [structure.md](structure.md) | Where does the code live, and what may depend on what?              |
 | [messaging.md](messaging.md) | How do the parts talk, and what does the engine guarantee about it? |
-| [upgrading.md](upgrading.md) | How does a shipped application replace itself with a newer one? |
+| [upgrading.md](upgrading.md) | How does a shipped application replace itself with a newer one?     |
 
-Decisions are recorded once, in [adr/](../adr/); [adr/index.md](../adr/index.md) lists them with their status. This chapter states what is true now and cites the decision that made it so — it never replays how the decision was reached.
+Decisions are recorded once, in [adr/](adr/); one that was replaced lies in `adr/archived/` and names its successor. This chapter states what is true now and cites the decision that made it so — it never replays how the decision was reached.
 
 ## Two rules this documentation follows
 

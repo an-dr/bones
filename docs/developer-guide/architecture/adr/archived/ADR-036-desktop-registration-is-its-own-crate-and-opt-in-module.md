@@ -16,7 +16,7 @@ Desktop registration is **its own opt-in module crate, `bones-module-desktop`**,
 - The crate's native module answers `desktop/request` with `desktop/result` for **one `Integration` fixed by the composition root**. A guest may ask to register, unregister, or read the status of that integration, and nothing else.
 - `bones-upgrader` does not depend on it. An application's `--install` calls both, one after the other.
 
-This is the first per-capability split that [ADR-034](ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md) anticipated.
+This is the first per-capability split that [ADR-034](../ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md) anticipated.
 
 ## Rationale
 

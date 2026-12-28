@@ -4,10 +4,10 @@
 
 Building any content-rich 2D consumer of bones — a game, but equally a map viewer or a media-heavy GUI app — needs capabilities `gfx/*` and `input/*` don't have yet, and one bones has never had: state that survives extension reload. None of these are specific to games:
 
-- `gfx/*` has only `Clear`, `LoadSprite`, `DrawSprite` — no camera/viewport transform, no per-batch layer compositing (documented in [design/presentation.md](../design/presentation.md), never implemented), no rotate/scale/flip/tint, no shapes or text (also documented, not built).
-- `input/*` has only `KeyDown`/`KeyUp` — mouse and controller are named as platform responsibilities in [design/platform.md](../design/platform.md) but not implemented.
+- `gfx/*` has only `Clear`, `LoadSprite`, `DrawSprite` — no camera/viewport transform, no per-batch layer compositing (documented in [design/presentation.md](../../design/presentation.md), never implemented), no rotate/scale/flip/tint, no shapes or text (also documented, not built).
+- `input/*` has only `KeyDown`/`KeyUp` — mouse and controller are named as platform responsibilities in [design/platform.md](../../design/platform.md) but not implemented.
 - There is no audio module at all.
-- WASM extensions have no OS API access (by design — the sandbox), so there is currently no mechanism by which an extension could persist state across a reload. [design/extensions.md](../design/extensions.md) names this an open question.
+- WASM extensions have no OS API access (by design — the sandbox), so there is currently no mechanism by which an extension could persist state across a reload. [design/extensions.md](../../design/extensions.md) names this an open question.
 
 ## Decision
 

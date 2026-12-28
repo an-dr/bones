@@ -1,16 +1,16 @@
 # Extensions design
 
-Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
+Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
 
-Decisions: [ADR-001](../adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) (the host is an opt-in module).
+Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-040](../architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) (the host is an opt-in module).
 
 ## Extension or native module
 
 Both join the same bus and reach every other part through it, so the choice is about cost and trust, not reach:
 
-| Choose | When |
-| --- | --- |
-| An extension | Product logic you want sandboxed, hot-reloadable, and replaceable; third-party plugins; code in a language other than Rust |
+| Choose          | When                                                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An extension    | Product logic you want sandboxed, hot-reloadable, and replaceable; third-party plugins; code in a language other than Rust                                                                              |
 | A native module | Infrastructure called often or on hot paths; OS or device access; a native library such as a C logging or codec library; anything that needs direct function calls or files outside a granted directory |
 
 An extension is reached only by messages: a call is encoded, queued, and delivered at the next dispatch, and flow-control budgets fault an extension that floods the bus. That is the price of the sandbox, and it is the wrong price for a library an application calls in a loop.
@@ -69,11 +69,11 @@ The embedder may authorize one host-stamped extension sender as the runtime cont
 
 The embedder may deny an extension, by name, a list of topics and endpoints (ADR-042). Each entry is an exact name (`files`) or a prefix ending in `*` (`os/*`), the same syntax as a subscription.
 
-| The extension calls | On a denied target |
-| --- | --- |
-| `publish` | the message is dropped |
-| `subscribe` | the subscription is ignored, including a pattern that could match a denied topic (`*`, `os/*`, `os/result`) |
-| `send` | the call fails with `unknown-endpoint` |
+| The extension calls | On a denied target                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `publish`           | the message is dropped                                                                                      |
+| `subscribe`         | the subscription is ignored, including a pattern that could match a denied topic (`*`, `os/*`, `os/result`) |
+| `send`              | the call fails with `unknown-endpoint`                                                                      |
 
 The extension is not told why. The host logs a warning once per extension and target, naming both. A deny-list survives hot reload and runtime loading, because it belongs to the name, not to the loaded instance. An extension with no deny-list may use every topic and endpoint.
 

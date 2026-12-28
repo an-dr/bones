@@ -1,6 +1,6 @@
 # Single instance
 
-One instance per user for a desktop application ([ADR-035](../../../../../docs/developer-guide/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)). Reached through `bones-engine`'s `instance` feature: the claim is `bones_engine::instance::claim`, and `.single_instance(primary)` adds the module.
+One instance per user for a desktop application ([ADR-035](../../../../../docs/developer-guide/architecture/adr/ADR-035-single-instance-is-a-per-user-local-socket-claimed-before-the-engine.md)). Reached through `bones-engine`'s `instance` feature: the claim is `bones_engine::instance::claim`, and `.single_instance(primary)` adds the module.
 
 **Using it:** [Single instance](../../../../../docs/user-guide/app/single-instance.md) in the user guide.
 

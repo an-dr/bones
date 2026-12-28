@@ -1,6 +1,6 @@
 # area
 
-Areas written as data: a Tiled map, placed entities with gameplay behaviours, prefabs, saved flags, and an optional Lua script behind a versioned area API ([ADR-058](../../../../../../docs/developer-guide/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
+Areas written as data: a Tiled map, placed entities with gameplay behaviours, prefabs, saved flags, and an optional Lua script behind a versioned area API ([ADR-058](../../../../../../docs/developer-guide/architecture/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)).
 
 **Using it:** [Areas](../../../../../../docs/user-guide/game-engine/area.md) in the user guide: the format, prefabs, scripts, and the area API.
 

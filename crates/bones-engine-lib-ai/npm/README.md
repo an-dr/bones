@@ -1,6 +1,6 @@
 # `@bones-engine/lib-ai`
 
-Portable WebAssembly build of [`bones-engine-lib-ai`](../README.md) with TypeScript definitions generated directly from its WIT contract ([ADR-071](../../../docs/developer-guide/adr/ADR-071-portable-libraries-and-bridge-modules.md)). Zero runtime npm dependencies.
+Portable WebAssembly build of [`bones-engine-lib-ai`](../README.md) with TypeScript definitions generated directly from its WIT contract ([ADR-071](../../../docs/developer-guide/architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)). Zero runtime npm dependencies.
 
 ## Usage
 

@@ -1,6 +1,6 @@
 # bones-develop manual
 
-`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
+`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-070](../../developer-guide/architecture/adr/ADR-070-bones-is-distributed-through-crates-io.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
 
 ## Install
 
@@ -64,12 +64,12 @@ When working on a product that depends on a local bones checkout (`--bones-path`
 
 ## Other commands
 
-| Command                                                                                                 | Does                                                                                        |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `doctor`                                                                                                | Checks the machine (Cargo, C compiler, CMake, Linux packages, WASM target) and project pins. |
-| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]`                            | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too. |
-| `mcp`                                                                                                   | Serves the devtools channel to an AI agent over stdio.                                      |
-| `plugin <install\|remove\|status> [--global \| --tool <id>... \| --workspace <dir>] [--overwrite]`      | Installs, checks, or removes the bundled `bones-user` AI plugin.                            |
+| Command                                                                                            | Does                                                                                         |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `doctor`                                                                                           | Checks the machine (Cargo, C compiler, CMake, Linux packages, WASM target) and project pins. |
+| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]`                       | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too.  |
+| `mcp`                                                                                              | Serves the devtools channel to an AI agent over stdio.                                       |
+| `plugin <install\|remove\|status> [--global \| --tool <id>... \| --workspace <dir>] [--overwrite]` | Installs, checks, or removes the bundled `bones-user` AI plugin.                             |
 
 The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
 
