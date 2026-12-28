@@ -44,7 +44,7 @@ impl LogHistory {
 }
 
 impl LogSink for LogHistory {
-    /// Keeps info and above: the runner logs every tick at debug, which
+    /// Keeps info and above: an extension may log every tick at debug, which
     /// would push every other line out of the history within seconds.
     fn log(&self, level: Level, category: &str, message: &str) {
         if level == Level::Debug {

@@ -136,7 +136,7 @@ fn logs_say_so_when_the_composition_records_none() {
 #[test]
 fn debug_lines_are_not_kept() {
     let history = LogHistory::new();
-    history.log(Level::Debug, "runner", "tick");
+    history.log(Level::Debug, "pong", "tick");
     history.log(Level::Info, "engine", "loaded");
     assert_eq!(history.select(None, None, 10).len(), 1);
 }
