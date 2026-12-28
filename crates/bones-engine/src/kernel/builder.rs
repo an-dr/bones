@@ -765,11 +765,41 @@ impl Kernel {
         // already run and failed its `send` with `SendError::UnknownEndpoint`.
         let mut modules = Vec::new();
 
+        // Storage registers before every module, so any `init`, a Lua guest's
+        // included, can already load what it saved or read a granted file.
+        // `persistence` is unconditional (its own doc comment explains why) —
+        // registered here, not through `self.modules`, so there's no
+        // `.persistence()`-style opt-in to forget.
+        let saves_dir = resolve_relative_to_exe(self.saves_dir.clone());
+        let persistence = Persistence::new(saves_dir, self.persistence_read_only);
+        register_module(
+            &bus,
+            &registry,
+            &mut services,
+            &mut modules,
+            Box::new(persistence),
+        )
+        .map_err(crate::Error::msg)?;
+
+        // Opt-in, unlike persistence: without a granted root there is no
+        // endpoint, so an extension's read fails as an unknown endpoint.
+        if let Some(root) = self.files_root.clone() {
+            let files = Files::new(resolve_relative_to_exe(root), files::DEFAULT_MAX_BYTES);
+            register_module(
+                &bus,
+                &registry,
+                &mut services,
+                &mut modules,
+                Box::new(files),
+            )
+            .map_err(crate::Error::msg)?;
+        }
+
         // The window's renderer and `.ui()` are sugar over `.module(...)`,
         // not a second way in: both go through `register_module` like anything
         // an embedder injects, and neither is named again after this
-        // point. Registration order is the only thing that makes them the
-        // first two — the renderer provides `draw-target`, which ui's own
+        // point. Registration order is the only thing that puts them
+        // below every other module that draws — the renderer provides `draw-target`, which ui's own
         // `init` then consumes, and the render/present phases run modules
         // in this same order so ui draws above the gfx layers.
         #[cfg(feature = "presentation")]
@@ -843,35 +873,7 @@ impl Kernel {
                 .map_err(crate::Error::msg)?;
         }
 
-        // Unconditional (persistence's own doc comment explains why) —
-        // registered here, not through `self.modules`, so there's no
-        // `.persistence()`-style opt-in to forget.
-        let saves_dir = resolve_relative_to_exe(self.saves_dir.clone());
-        let persistence = Persistence::new(saves_dir, self.persistence_read_only);
-        register_module(
-            &bus,
-            &registry,
-            &mut services,
-            &mut modules,
-            Box::new(persistence),
-        )
-        .map_err(crate::Error::msg)?;
-
-        // Opt-in, unlike persistence: without a granted root there is no
-        // endpoint, so an extension's read fails as an unknown endpoint.
-        if let Some(root) = self.files_root.clone() {
-            let files = Files::new(resolve_relative_to_exe(root), files::DEFAULT_MAX_BYTES);
-            register_module(
-                &bus,
-                &registry,
-                &mut services,
-                &mut modules,
-                Box::new(files),
-            )
-            .map_err(crate::Error::msg)?;
-        }
-
-        // Registered last, after persistence and files: an extension's own
+        // Registered last, after every module: an extension's own
         // `init` may `send` any module synchronously (ADR-010), and that only
         // reaches it once it is registered. Its endpoint, `extension-manager`,
         // is where runtime commands arrive (ADR-040). Registered only when

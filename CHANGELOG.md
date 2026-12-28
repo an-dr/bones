@@ -16,6 +16,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: the game engine's modules nest under `bones_engine::game_engine`.** `game_core` becomes `game_engine::core`, `game_ui` becomes `game_engine::ui`, and `input_actions` becomes `game_engine::input`; `gameplay`, `area`, `effects`, `inspector`, and `states` keep their names there. Features and endpoints are unchanged. [Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) lists every path.
 - **engine: the data format schemas are renamed.** `schemas/area.schema.json` is `schemas/game-engine-area.schema.json`, and `schemas/game-ui.schema.json` is `schemas/game-engine-ui.schema.json`. An editor takes them by URL from the tag of the engine version ([schemas](schemas/README.md)).
 - **engine: two modules with one name make `build` fail.** Before, both received messages and only the last one answered direct sends. The names of kernel endpoints, such as `persistence`, are taken as well.
+- **engine: saved state and granted files answer in `init`.** `persistence` and `files` register before every module, so a native module and a Lua guest load while they start, as a WASM extension always could. In `BuiltKernel::modules` they now come first.
 
 ## engine 7.0.0-pre.2 - 2026-12-27
 
