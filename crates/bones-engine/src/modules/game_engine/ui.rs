@@ -41,7 +41,7 @@ pub fn parse_document(json: &str) -> Result<Document, Error> {
 }
 
 /// The JSON Schema of documents, for editors and validators. Committed as
-/// `schemas/game-ui.schema.json`; the user guide's document table is made
+/// `schemas/game-engine-ui.schema.json`; the user guide's document table is made
 /// from it.
 pub fn schema_json() -> String {
     let schema = schemars::schema_for!(Document);

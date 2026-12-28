@@ -208,7 +208,7 @@ fn the_pause_menu_focuses_resume() {
 
 ### Document
 
-<!-- generated: schema schemas/game-ui.schema.json -->
+<!-- generated: schema schemas/game-engine-ui.schema.json -->
 
 | Field     | Type                              | Meaning                                                                                                                    |
 | --------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -223,11 +223,11 @@ fn the_pause_menu_focuses_resume() {
 
 <!-- /generated -->
 
-[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_engine::ui::schema_json()` returns the same.
+[`schemas/game-engine-ui.schema.json`](../../../schemas/game-engine-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_engine::ui::schema_json()` returns the same.
 
 #### Transition
 
-<!-- generated: schema schemas/game-ui.schema.json#Transition -->
+<!-- generated: schema schemas/game-engine-ui.schema.json#Transition -->
 
 | Field      | Type                               | Meaning                                  |
 | ---------- | ---------------------------------- | ---------------------------------------- |
