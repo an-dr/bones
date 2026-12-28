@@ -2,7 +2,7 @@
 
 const PAGE: &str = "<h1>Hello</h1>";
 
-fn open() -> Result<(), bones_engine_messages::guest::bus::SendError> {
+fn open() {
     use bones_engine_messages::guest::bus;
 
     // guide: open
@@ -10,10 +10,12 @@ fn open() -> Result<(), bones_engine_messages::guest::bus::SendError> {
     use bones_engine_messages::web::{Command, OpenPanel, PanelSource};
 
     subscribe("web/*"); // every web/* event, a prefix pattern
-    bus::web(&Command::Open(OpenPanel {
+    let opened = bus::web(&Command::Open(OpenPanel {
         panel: "main",
         source: PanelSource::Html(PAGE),
-    }))?;
+    }));
+    if opened.is_err() {
+        // the application was composed without web panels
+    }
     // guide: end
-    Ok(())
 }

@@ -1,6 +1,6 @@
 # Drawing and input
 
-The lowest layer of what a player sees and does: draw commands for sprites, shapes, and text, a camera over the world, and the raw keyboard, mouse, and gamepad events. A game built on the [game engine](../game-engine/index.md) rarely touches this layer, because game-core draws its entities and [input actions](../game-engine/input.md) name its keys; reach for it when you draw something yourself or need an event the higher layers do not give.
+This page shows how to draw sprites, shapes, and text yourself, move the camera, and read the keyboard, mouse, and gamepads. A game built on the [game engine](../game-engine/index.md) rarely touches this layer, because game-core draws its entities and [input actions](../game-engine/input.md) name its keys; reach for it when you draw something yourself or need an event the higher layers do not give.
 
 **Kernel feature:** `presentation` (default) · **Builder:** `.window(title, width, height)` · **Examples:** [sprite-demo](../../../examples/extensions/sprite-demo/README.md), [keyecho-demo](../../../examples/extensions/keyecho-demo/README.md)
 
@@ -9,7 +9,7 @@ The lowest layer of what a player sees and does: draw commands for sprites, shap
 `.window(...)` opens a window and brings the **renderer**. Nobody draws into the window directly: every part publishes **draw commands** on `gfx/*`, and once per frame the renderer composites them.
 
 - **Each sender has a batch.** The commands one sender publishes in a frame are its batch, and a new batch replaces its previous one. A batch stays on screen until replaced, so publish the whole picture every frame you change it, and an extension that stops publishing leaves its last frame visible.
-- **Layers order the picture.** Every draw has a `layer` from 0 to 255; the renderer draws layers bottom-up and, within a layer, in arrival order.
+- **Layers order the picture.** Every draw has a `layer` from 0 to 255; the renderer draws layers bottom-up and, within a layer, senders in the order they first drew, and each sender's draws in the order it published them.
 - **Coordinates are logical.** They are in the window's size at start, whatever the window is resized to; the renderer scales the picture to fit, and announces that size as `renderer/logical-canvas`.
 - **World or screen.** Draws are in world space and move with the camera, unless they are marked `screen_space`, as a HUD is.
 

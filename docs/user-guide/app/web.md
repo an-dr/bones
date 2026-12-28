@@ -1,6 +1,6 @@
 # Web panels
 
-HTML, CSS, and JavaScript interfaces inside your bones window, shown in the system's own web view. For when an interface is easier to build with web technology — a rich editor, a chart library, a page you already have — while the logic stays in your module or extension.
+This page shows how to put an HTML page inside your window, in the system's own web view, and exchange data with it. It suits an interface that is easier to build with web technology, such as a rich editor or a chart, while the logic stays in your module or extension.
 
 **Kernel feature:** `web` · **Builder:** `.window(...).web()` · **Example:** [dashboard-demo](../../../examples/extensions/dashboard-demo/README.md), [walkthrough](../extensions/web-app.md)
 
@@ -10,9 +10,9 @@ A **panel** is a web page owned by one module or extension. The owner opens it, 
 
 ```mermaid
 flowchart LR
-    owner["your code"] -- "open, send JSON" --> web["web module"]
+    owner["your code"] -- "commands" --> web["web module"]
     web --> page["page (JS)"]
-    page -- "window.ipc.postMessage" --> web
+    page -- "postMessage" --> web
     web -- "web/page-message" --> owner
 ```
 
@@ -21,6 +21,8 @@ That boundary is the point: the page is a view, and your code decides what it ma
 Panels are OS web views (WebView2 on Windows, WebKitGTK on Linux) placed over the window's content and following its size.
 
 ## Try it
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example dashboard-demo
@@ -36,10 +38,13 @@ use bones_engine_messages::guest::bindings::bones::extension::host_api::subscrib
 use bones_engine_messages::web::{Command, OpenPanel, PanelSource};
 
 subscribe("web/*"); // every web/* event, a prefix pattern
-bus::web(&Command::Open(OpenPanel {
+let opened = bus::web(&Command::Open(OpenPanel {
     panel: "main",
     source: PanelSource::Html(PAGE),
-}))?;
+}));
+if opened.is_err() {
+    // the application was composed without web panels
+}
 ```
 
 <!-- /generated -->
@@ -95,11 +100,12 @@ Opening sends directly to the `web` endpoint, so a kernel built without web pane
 ## Limits
 
 - Linux needs WebKitGTK 4.1 and GTK 3; panels use X11, through Xwayland in a Wayland session.
+- A panel always covers the whole window and follows its size. To show several things, put them on one page.
 - An offscreen window cannot have panels, and canvas screenshots do not include them.
 - A panel opened while the frame thread is busy stays blank until the work ends.
 
 ## Go deeper
 
-- [Design: presentation](../../developer-guide/design/presentation.md#web--panels) — panel lifecycle, the page bridge, the backend seam.
+- [Design: presentation](../../developer-guide/design/presentation.md#web-panels) — panel lifecycle, the page bridge, the backend seam.
 - Decision: [ADR-006](../../developer-guide/architecture/adr/ADR-006-wry-web-panels.md).
 - [The module](../../../crates/bones-engine/src/modules/web/README.md) — working on web panels.

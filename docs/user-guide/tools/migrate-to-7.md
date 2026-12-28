@@ -1,34 +1,45 @@
-# Move from bones 6 to bones 7
+# Move to bones 7
 
-Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Extension files and saved data keep working, and most core messages are unchanged; the one wire break is `install/*` moving to `deployment/*` in ABI `4.0.0-pre.1`, so extensions that exchange update messages rebuild against the new ABI.
+This page shows how to bring a project from bones 6, or one from before that without an `app/` folder, to bones 7.
 
-`bones-develop` 1.0 works with bones 7 only, and `bones-develop upgrade` cannot cross this step. Do it by hand once; `upgrade` works again afterwards. A project without an `app/` folder is older still: follow [Migrate to application executables](migrate-to-app-executables.md) instead.
+Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working. Extension files built for bones 6 do too, except for those that exchange update messages: `install/*` became `deployment/*`, so these need a new build.
+
+`bones-develop` 1 works with bones 7 only and does not change your project for you. Do these steps once, by hand.
 
 ## 1. Make a project to copy from
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-engine-develop
+cargo install bones-engine-develop
 bones-develop new reference --kind game   # or app, egui, web: what your project is
 ```
 
-Run this outside your project. The result has the dependency lines, with matching engine and ABI tags, and the `launcher/` package used below.
+While bones 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
+
+**Your project has no `app/` folder?** Then it ran on a ready-made engine, and in bones 7 the application is your own. Do this first:
+
+1. Copy `app/` and `launcher/` from the reference project, and add both to `members` in the root `Cargo.toml`. Keep your `extension/`, `checks/`, and assets.
+2. Give the two packages your project's name: `<name>-app` and `<name>-launcher`.
+3. In `app/src/app.rs`, add the modules your product needs. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
+4. In `app/src/main.rs`, set the name to install under, and [where releases come from](../app/deployment.md) if you offer updates.
+
+Then continue with step 2 for your extension and its checks, and skip step 3.
 
 ## 2. Change the dependencies
 
-| In bones 6                          | In bones 7                                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `bones-kernel`                      | `bones-engine`                                                                           |
-| `bones-messages`                    | `bones-engine-messages`                                                                  |
-| `bones-test`                        | `bones-engine` with `default-features = false, features = ["test"]`, in the tests' crate |
-| `bones-test` with `render`          | the same, with `test-render`                                                             |
-| `bones-build`                       | `bones-engine` with `default-features = false, features = ["build"]`                     |
-| `bones-execs`, `bones-versioning`   | `bones-engine-lib-deployment`                                                            |
-| `bones-ai`                          | `bones-engine-lib-ai`                                                                    |
-| any other, such as `bones-module-*` | `bones-engine` with the module's feature                                                 |
+| In bones 6                          | In bones 7                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `bones-kernel`                      | `bones-engine`                                                                             |
+| `bones-messages`, `bones-wasm-sdk`  | `bones-engine-messages`, with its `guest` feature in an extension                          |
+| `bones-test`                        | `bones-engine` with `default-features = false, features = ["test"]`, in the tests' crate   |
+| `bones-test` with `render`          | the same, with `test-render`                                                               |
+| `bones-build`                       | `bones-engine` with `default-features = false, features = ["build"]`                       |
+| `bones-execs`, `bones-versioning`   | `bones-engine-lib-deployment`                                                              |
+| `bones-ai`                          | `bones-engine-lib-ai`                                                                      |
+| any other, such as `bones-module-*` | `bones-engine` with the module's [feature](../reference/kernel-builder.md#kernel-features) |
 
+- **They come from crates.io.** Replace each `git` and `tag` with the version from the reference project. The packages have versions of their own, so the numbers differ.
 - **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
-- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v4.0…`). Copy both from the reference project.
-- **A submodule** keeps working: check out the engine tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. Bones has no submodules of its own any more.
+- **A submodule** keeps working: check out the engine's tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. bones has no submodules of its own any more.
 
 ## 3. Give the launcher its own package
 
@@ -60,7 +71,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
-The game engine's modules nest under `bones_engine::game_engine`. The 7.0.0 pre-releases had them at the root of `bones_engine`, under the names of bones 6. Features and endpoints keep their names:
+The modules of the game engine are now under `bones_engine::game_engine`. Features and endpoints keep their names. The first pre-releases of 7.0.0 had the modules at the root of `bones_engine`, under their old names:
 
 | In bones 6                    | In bones 7                             |
 | ----------------------------- | -------------------------------------- |
@@ -78,9 +89,9 @@ A type of an internal crate that `bones_engine` does not export is private in bo
 ## 5. Check
 
 ```sh
-cargo test
 bones-develop doctor
+cargo test
 bones-develop watch
 ```
 
-Then run `bones-develop upgrade <tag>` with the tag you pinned: it changes no pin and refreshes `AGENTS.md` and `.mcp.json`.
+`doctor` compares the versions of your packages. Then copy `AGENTS.md` and `.mcp.json` from the reference project, and put your own additions back.

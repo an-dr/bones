@@ -1,6 +1,6 @@
 # Testing an extension
 
-Test a built extension in an ordinary `cargo test`, without a window: load the real `.wasm`, send it input, step frames, and check what it published, down to the draw commands of each frame. When the pixels matter, take a screenshot from an offscreen window.
+This page shows how to test a built extension in an ordinary `cargo test`, without a window: load the real `.wasm`, send it input, step frames, and check what it published, down to the draw commands of each frame. When the pixels matter, take a screenshot from an offscreen window.
 
 **API:** [`bones-engine`'s `test` feature](../../../crates/bones-engine/src/test/README.md) · **Example:** the `checks/` crate of any `bones-develop new --kind game` project
 
@@ -74,6 +74,10 @@ Each `App` gets its own empty save folder. To test that state survives a restart
 ## Reference
 
 The calls, in the order a test uses them, are listed in [the feature's README](../../../crates/bones-engine/src/test/README.md#public-shape): `build`, `App::load`, `App::with_kernel`, `send`, `send_raw`, `request`, `step`, `published`, `messages`, `clear`, `frame_text`, `is_running`, `logs`, `Stub`.
+
+## Test a native game or application
+
+The harness above needs an extension. To test native code, compose the kernel without `.window(...)`, step it with [`.build()`](../app/composing.md#run-your-own-loop), and register a small module that records the topics you care about. [`Areas::check()`](../game-engine/area.md#check-every-area-in-a-build) finds mistakes in level data without running anything.
 
 ## Limits
 

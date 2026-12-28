@@ -1,14 +1,14 @@
 # Lua guests
 
-Scripts on the bus: a folder of Luau source that subscribes, publishes, and sends like any extension, and that the application reloads in place while it runs. Edited in any text editor, with nothing to compile: suited to game logic, level scripts, and desktop automation that users change themselves.
+This page shows how to write an extension as a script: a folder of Luau source that uses the bus like any extension, and that the application reloads while it runs. There is nothing to compile, which suits game logic, level scripts, and automation that users change themselves.
 
-**Kernel feature:** `lua` · **Builder:** `.module(LuaHost::new(logger).guests_dir(dir))` · **Used by:** [Cozy Tools](https://github.com/an-dr/cozy-tools), a tiling window manager in Lua
+**Kernel feature:** `lua` · **Builder:** `.module(LuaHost::new(logger).guests_dir(dir))` · **Every call:** [Lua API](../reference/lua-api.md) · **Used by:** [Cozy Tools](https://github.com/an-dr/cozy-tools), a tiling window manager in Lua
 
 ## The idea
 
 A guest is a folder: its name is the guest's name and bus endpoint, `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and per-name deny-lists.
 
-Luau has no file, process, or network library, so a guest reaches the outside only through the bus, which is what makes it safe to run code a user wrote.
+Luau has no library for files, processes, or the network, so a guest does its work through the bus. One gap is known: `require` can load Lua source from any folder ([TD-010](../../developer-guide/techdebt.md)). Do not rely on it, and do not run Lua code from strangers yet.
 
 ## Try it
 
@@ -50,7 +50,7 @@ Kernel::new().module(lua).run()?;
 
 ### Reload after an edit
 
-The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or your own file watcher:
+The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or a [folder watcher](../app/programs-and-folders.md#react-to-changes-in-a-folder):
 
 <!-- generated: snippet examples/guide/app/src/lua.rs#reload -->
 
@@ -80,6 +80,28 @@ end
 
 Your own topics carry whatever you publish: `bones.publish("score/changed", { score = 10 })` sends a table as JSON.
 
+### Keep state between runs
+
+Publish the whole state on `persistence/save`, and read it back in `init` with an empty send to `persistence`:
+
+```lua
+local count = 0
+
+function init()
+  bones.subscribe("input/key-down")
+  count = tonumber(bones.send("persistence", "")) or 0 -- "" when nothing was saved
+end
+
+function on_message(topic, sender, payload)
+  if topic == "input/key-down" and bones.messages.decode(topic, payload).key == "Space" then
+    count = count + 1
+    bones.publish("persistence/save", tostring(count))
+  end
+end
+```
+
+A key that is held down reports `input/key-down` again and again, as in a text field.
+
 ### React to game events
 
 `bones.on_event(pattern, callback)` subscribes to `game/event` and calls back for an exact name or a prefix ending in `.*`:
@@ -96,7 +118,7 @@ end)
 
 ```lua
 bones.behaviour("circle", {
-  phase = "pre_physics",
+  moves = true, -- it stands still when nothing proposes a velocity
   configure = function(params)
     if type(params.speed) ~= "number" then return "speed must be a number" end
   end,
@@ -107,7 +129,7 @@ bones.behaviour("circle", {
 })
 ```
 
-Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` is a table kept per entity; [gameplay](../game-engine/gameplay.md#write-a-behaviour-in-lua) lists everything `ctx` holds and does. `bones.effect(name, spec)` does the same for a visual [effect](../game-engine/effects.md). A name the engine or the game already implements natively is refused.
+Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` is a table kept per entity; the [Lua API](../reference/lua-api.md#behaviours) lists everything `ctx` holds and does. `bones.effect(name, spec)` does the same for a visual [effect](../game-engine/effects.md). A name the engine or the game already implements natively is refused.
 
 ### Ask the game world
 
@@ -127,35 +149,13 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-To let the user decide what a guest may do, pair it with `bones_engine::consent`, which turns the user's answers into that deny-list.
-
-## Reference
-
-| Callback                             | Called                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `init()`                             | once, at load                                                                             |
-| `on_tick(dt)`                        | every frame, when subscribed to `core/tick`                                               |
-| `on_message(topic, sender, payload)` | every delivery, and every direct send with an empty `topic`; what it returns is the reply |
-| `shutdown()`                         | once, before an orderly unload or reload                                                  |
-
-| `bones.`                                                            | Does                                                                               |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `subscribe(pattern)`                                                | a topic, or a prefix ending in `*`                                                 |
-| `publish(topic, payload)`                                           | a string, or a table encoded as JSON                                               |
-| `send(endpoint, payload)`                                           | calls an endpoint; returns the reply, or `nil` and an error                        |
-| `on_event(pattern, callback)`                                       | `game/event` by name or `prefix.*`; the callback gets `{name, entity, data}`       |
-| `behaviour(name, spec)`                                             | implements a game engine behaviour; needs `gameplay/script-behaviour`              |
-| `effect(name, spec)`                                                | implements a game engine effect; needs `effects/script-effect`                     |
-| `query(request)`                                                    | a `game-core` query, decoded                                                       |
-| `messages.encode(topic, fields)`, `messages.decode(topic, payload)` | a core topic's payload from a table and back; `decode` returns `nil` on a mismatch |
-| `json.encode(value)`, `json.decode(text)`                           | JSON                                                                               |
-| `log(level, text)`, `info`, `warn`, `error`, `debug`                | writes to the guest's log                                                          |
-| `name`                                                              | the guest's name                                                                   |
+[Permissions](permissions.md) shows how to choose the list, and how to let the user decide.
 
 ## Limits
 
 - No automatic reload on save: the application calls `reload_all`.
-- In-memory state, `ctx.memory` included, does not survive a reload.
+- State in memory, `ctx.memory` included, does not survive a reload. Keep what must as [saved state](#keep-state-between-runs).
+- A guest gets 50 ms for a call, 500 ms to load, 1,024 messages in each direction for a frame, and 64 MiB of memory. The application can change all but the last.
 
 ## Go deeper
 

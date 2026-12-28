@@ -1,6 +1,6 @@
 # Installing and updating
 
-Ship an application outside a store: it installs itself for the current user, appears in the desktop's application list, checks for a newer release, downloads it safely, and can roll back when a release is broken.
+This page shows how to ship an application outside a store: it installs itself for the current user, appears in the desktop's application list, checks for a newer release, downloads it safely, and can go back when a release is broken.
 
 **Kernel feature:** `deployment` (plus `deployment-download` for built-in HTTPS) · **Builder:** `.deployment(config)` · **Example:** [self-updating-app](../../../examples/embedding/self-updating-app/README.md)
 
@@ -22,6 +22,8 @@ A running program cannot overwrite its own executable, so an installed bones app
 An update only ever adds a folder. A failed download leaves the installation as it was, and the previous version stays on disk for rollback.
 
 ## Try it
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example self-updating-app
@@ -102,6 +104,8 @@ A release is two files per platform: a ZIP holding a version folder's contents, 
 { "version": "1.3.0", "url": "https://…/myapp-windows-x64.zip", "sha256": "…" }
 ```
 
+Without the feature `deployment-download`, `Check` and `Stage` fail with a reason that names it, unless you give `InstallConfig::fetch` a downloader of your own.
+
 With `ReleaseSource::GitHub`, the manifest is the latest release's `myapp-<platform>.json` asset, for `windows-x64`, `windows-arm64`, or `linux-x64`. A manifest without `sha256` is refused. To let a user point at another source, use `ReleaseSource::with_override(default, user_value)`.
 
 ### Install and register
@@ -142,11 +146,15 @@ Startup code that runs before the kernel uses the same operations as methods of 
 
 ## Limits
 
-- macOS: updates work; desktop registration reports unsupported.
+- `bones-develop` finds the two packages by name, so keep them `<name>-app` and `<name>-launcher`.
+- What the application writes beside its executable stays with the old version. Keep [saved state](saved-state.md#choose-where-it-is-stored) beside the version folders.
+- macOS is neither built nor tested, and has no desktop registration.
+- On Windows, avoid `install`, `update`, `setup`, and `patch` in the names of your executables. The system takes such a program for an installer and asks for administrator rights.
+- An extension the user added apart from the version folder is not updated with the application. When an update changes the extension contract, the application refuses the old one until it is rebuilt.
 - A running application cannot delete itself on Windows: call `uninstall` from another process.
 
 ## Go deeper
 
-- [Upgrading a shipped application](../../developer-guide/architecture/upgrading.md) — why two executables and version folders.
+- [Deployment design](../../developer-guide/design/deployment.md) — why two executables and version folders.
 - Decisions: [ADR-086](../../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md).
 - [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.

@@ -1,8 +1,8 @@
 # Audio
 
-Sound effects and music by message. You load a sound once under an id and play it by that id; music loops on its own track; a mixer of buses with saved volumes, sounds placed in the world, and music that ducks under dialogue come for free.
+This page shows how to play sound effects and music, let the user set volumes, and place sounds in a world. You load a sound once under an id and play it by that id.
 
-**Kernel feature:** `audio` · **Builder:** `.module(Audio::new())` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
+**Kernel feature:** `audio` · **Builder:** `.module(Audio::new())`, from `bones_engine::audio` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
 
 ## The idea
 
@@ -15,11 +15,13 @@ Every sound plays on a **bus**: `sfx`, `music`, or `voice`, all under `master`. 
 
 Every volume is **linear amplitude**: `0.0` silent, `1.0` full. Not decibels.
 
-Failures are quiet. An unknown id or a file that will not decode plays nothing and stops nothing: a game without sound is diminished, a game that stops is broken.
+Failures while it plays are quiet. An unknown id or a file that will not decode plays nothing and stops nothing: a game without sound is diminished, a game that stops is broken.
 
 ## Try it
 
 The settings example is three sliders bound to the master, music, and sfx buses:
+
+In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools
@@ -90,7 +92,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 - One music track at a time.
 - A placed sound is attenuated and panned once, when it starts; a sound already playing does not follow its source.
-- Audio plays only when the composition registers it, since not every machine has an audio device.
+- Without an audio device the application does not start: `run` returns the error. Where that can happen, build the kernel again without `Audio` when it fails.
 
 ## Go deeper
 

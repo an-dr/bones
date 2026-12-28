@@ -1,6 +1,6 @@
 # Widget UI
 
-Desktop interfaces from widgets bones ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; bones draws it and tells you what the user did.
+This page shows how to build a desktop interface from the widgets bones ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; bones draws it and tells you what the user did.
 
 **Kernel feature:** `presentation` (default) · **Builder:** `.window(...).ui()` · **Example:** [notes-demo](../../../examples/extensions/notes-demo/README.md), [walkthrough](../extensions/egui-app.md)
 
@@ -10,8 +10,8 @@ The widget UI is **immediate-mode**: there is no tree of widget objects to keep 
 
 ```mermaid
 flowchart LR
-    state["your state"] -- "build a tree, every frame" --> ui["ui module"]
-    ui -- "events: clicked 2, changed 1" --> state
+    state["your state"] -- "widget tree" --> ui["ui module"]
+    ui -- "events" --> state
 ```
 
 Interactive widgets carry an **id** you choose. Events come back naming that id: `clicked 2`, `changed 1 "milk"`. The module remembers scroll positions, focus, and animations per id, so your state holds only what is yours.
@@ -64,7 +64,7 @@ fn on_message(state: &mut State, topic: &str, payload: &[u8]) {
 
 <!-- /generated -->
 
-Build and run it with `cargo xtask example notes-demo`. The [walkthrough](../extensions/egui-app.md) follows one click through the engine.
+It is the example [notes-demo](../../../examples/extensions/notes-demo/README.md). The [walkthrough](../extensions/egui-app.md) follows one click through the engine.
 
 ## How to
 
@@ -134,7 +134,7 @@ Put the `TitleBar` widget first in the Screen's top panel. The system frame goes
 
 ### Add a widget bones does not ship
 
-Implement `Kind`, drawing with the re-exported `egui`, and register it when composing: `.ui_kind(MyKind)`. Place it in a tree like any other kind.
+Implement `Kind`: name the type of its properties, and draw one widget with the re-exported `egui`, reporting what the user did through the context it is given. Register it when composing: `.ui_kind(MyKind)`. Place it in a tree like any other kind.
 
 ### Opt out of the desktop look
 
@@ -148,9 +148,9 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 
 | Topic            | Fields                              | What it does                                                                                                                                                                            |
 | ---------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui/spec`        | `root`, `body`                      | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-048). Not publishing it this frame draws nothing of the owner's. |
-| `ui/clicked`     | `id`                                | Published back to the owner when one of its `Button` widgets is clicked.                                                                                                                |
-| `ui/changed`     | `id`, `text`                        | Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.                                                                                         |
+| `ui/spec`        | `root`, `body`                      | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-082). Not publishing it this frame draws nothing of the owner's. |
+| `ui/clicked`     | `id`                                | Published when a `Button` widget is clicked.                                                                                                                                            |
+| `ui/changed`     | `id`, `text`                        | Published when a `TextEdit` widget changes, with the full new text.                                                                                                                     |
 | `ui/selected`    | `id`, `index`                       | A `select` widget's option was chosen.                                                                                                                                                  |
 | `ui/toggled`     | `id`, `on`                          | A `checkbox` widget was clicked.                                                                                                                                                        |
 | `ui/value`       | `id`, `value`                       | A `slider` widget was dragged.                                                                                                                                                          |
@@ -166,7 +166,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 <!-- /generated -->
 
-Each names the widget id. An extension receives only its own widgets' events.
+Each names the widget's id. Every subscriber receives every event, whoever placed the widget, so parts that show widgets side by side need ids that do not clash.
 
 ### Widget kinds
 
@@ -184,6 +184,7 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 
 ## Limits
 
+- An event published on `ui/*` does not say whose widget it comes from, only its id, and every subscribed extension receives it. Use ids that no other extension uses. A native `UiView` gets only its own.
 - bones draws its own widgets that resemble the platform's; they are not the platform's real controls.
 - Game menus and HUDs in the game's art belong in [game-ui](../game-engine/game-ui.md).
 

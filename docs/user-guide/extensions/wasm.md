@@ -1,6 +1,6 @@
 # WASM extensions
 
-Product code compiled to a WebAssembly component and loaded by the application: sandboxed, hot-reloaded when the file changes, and written in Rust, TypeScript, or any language that targets the component model.
+This page shows how to write an extension as a WebAssembly component: compiled code in a sandbox, reloaded when its file changes. You can write it in Rust, TypeScript, or any language that targets the component model.
 
 **Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-engine-messages`](../../../crates/bones-engine-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
 
@@ -20,7 +20,7 @@ cd pong
 bones-develop watch
 ```
 
-Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
+Edit `extension/src/lib.rs` and save: `watch` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
 
 <!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
 
@@ -66,7 +66,7 @@ Always pass the target: plain `cargo build` quietly builds a native library inst
 
 ### Read and send typed messages
 
-`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
+`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON. To keep data between runs, use [saved state](../app/saved-state.md).
 
 ### Answer a direct send
 
@@ -102,6 +102,8 @@ let kernel = Kernel::new()
 
 <!-- /generated -->
 
+[Permissions](permissions.md) shows what to deny, and how to let the user decide.
+
 ### Raise a budget
 
 `extension_call_timeout`, `extension_load_timeout`, and `extension_budget` set how long a call may run and how many messages an extension may send per frame. The log line that reports a quarantine names the limit that was hit and the setting that raises it.
@@ -123,18 +125,23 @@ The [ts-demo](../../../examples/extensions/ts-demo/README.md) builds a component
 | `on-message(topic, sender, payload)` | every delivery and every direct send             |
 | `shutdown`                           | once, before an orderly unload or reload         |
 
-| Host import               | Does                                                 |
-| ------------------------- | ---------------------------------------------------- |
-| `subscribe(topic)`        | a topic, or a prefix ending in `*`                   |
-| `publish(topic, payload)` | broadcasts to every subscriber                       |
-| `send(endpoint, payload)` | calls one endpoint and returns its reply or an error |
-| `log(level, text)`        | writes to the application's log under your name      |
+| Host import                                     | Does                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| `subscribe(topic)`                              | a topic, or a prefix ending in `*`                                            |
+| `publish(topic, payload)`                       | broadcasts to every subscriber                                                |
+| `send(endpoint, payload)`                       | calls one endpoint and returns its reply or an error                          |
+| `log(level, text)`                              | writes to the application's log under your name                               |
+| `request_exit()`                                | asks the application to close, in the usual order                             |
+| `list_display_modes()`, `native_display_mode()` | the display's resolutions when the application started, and the desktop's own |
 
 The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-messages/wit/extension.wit), and every core topic's fields in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 ## Limits
 
-- An extension's name comes from its file name; there is no manifest or version yet.
+- An extension's name comes from its file name, where Cargo writes `_` for `-`. bones reads no version from it.
+- By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
+- An extension must be built for the contract version the application uses. One that does not fit fails to load.
+- An extension can subscribe only in `init`.
 - Messages to an extension being replaced may be dropped; nothing is replayed into the replacement.
 
 ## Go deeper

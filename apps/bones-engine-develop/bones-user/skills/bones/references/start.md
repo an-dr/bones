@@ -228,84 +228,116 @@ Game menus, HUDs, and similar UI behavior belong to the application or its guest
 
 # docs/user-guide/tools/bones-develop.md
 
-# bones-develop manual
+# bones-develop
 
-`bones-develop` creates, runs, packages, and debugs products built on bones ([ADR-085](../../developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Each new product owns an editable Rust application executable and a launcher. The default project has no guest runtime; game, egui, and web starters add a WASM extension and headless checks. The application can also compose Lua guests.
+This page shows how to create, run, and package a product with `bones-develop`, and how to add bones to a program you already have.
 
-## Install
+**Install:** `cargo install bones-engine-develop` · **All commands:** [reference](../reference/bones-develop.md)
 
-Install Rust, a C compiler, and CMake. On Linux, install the development packages reported by `bones-develop doctor`. Then run:
+## The idea
+
+`bones-develop` writes a project that is an ordinary Cargo workspace and entirely yours. Your application is a normal Rust program with a `main` function, and bones is a dependency of it. The tool then takes over what Cargo alone does not do: rebuild and restart while you edit, build the parts that go together, and look at the running application.
+
+Nothing ties you to the tool. A project builds with `cargo build`, and bones works without `bones-develop`.
+
+## Try it
+
+You need Rust, a C compiler, and CMake.
 
 ```sh
 cargo install bones-engine-develop
 bones-develop doctor
 ```
 
-While only pre-releases are published, pass `--version <version>` to `cargo install`. Install the `wasm32-wasip2` target with `rustup target add wasm32-wasip2` for a WASM starter. To update `bones-develop` later, run `cargo install bones-engine-develop` again.
-
-`bones-develop` works with bones 7.0 and newer. In a project on an older engine it stops and names the repository, where each release has its own tools and manual. [Move from bones 6 to bones 7](migrate-to-7.md) brings such a project up to date.
-
-## Create and run a project
+While bones 7 is a pre-release, add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions). `doctor` names what is missing on your machine and how to install it. Then:
 
 ```sh
-bones-develop new pong
+bones-develop new pong --kind game
 cd pong
 bones-develop watch
+```
+
+A window opens. Change something in `extension/src/lib.rs` and save: the running game shows it.
+
+## How to
+
+### Choose what to start from
+
+| `--kind` | You get                                                                |
+| -------- | ---------------------------------------------------------------------- |
+| `app`    | a native application with a window and widgets; the default            |
+| `game`   | the same with a WASM extension that draws, and tests for it            |
+| `egui`   | the same with a WASM extension that shows widgets, and tests for it    |
+| `web`    | the same with a WASM extension that shows a web page, and tests for it |
+
+The last three need `rustup target add wasm32-wasip2`. To write the game itself as native code, start from `app` and follow [the game engine](../game-engine/index.md).
+
+### Find your way in the project
+
+`app/src/app.rs` says what the application is made of: this is where you add modules. `app/src/main.rs` holds its name and its command line. `launcher/` holds the small program that users start, and seldom changes. The [reference](../reference/bones-develop.md#project-files) lists every file.
+
+### Test
+
+```sh
 cargo test
 ```
 
-`new` works completely offline using its built-in templates and pins the crates.io versions of `bones-engine`, `bones-engine-messages`, and `bones-engine-lib-deployment` that this build of `bones-develop` matches (exact `=` for pre-releases, compatible versions for stable releases). Pass `--bones-path <checkout>` to point at a local bones checkout instead.
+In the kinds with an extension this also runs the built extension [without a window](testing.md).
 
-The default `app` kind is native. The `game`, `egui`, and `web` kinds add a starter WASM extension and checks; `embed` remains an alias for the game starter. All kinds generate an app and launcher.
-
-```text
-pong/
-├── app/                  editable application source
-├── launcher/             the program users start; rarely edited
-├── extension/            optional WASM guest (game, egui, web kinds)
-├── checks/               optional native checks of that guest
-├── Cargo.toml            workspace containing app and optional guest packages
-├── AGENTS.md             product guidance for an AI agent
-└── .mcp.json             bones-develop MCP server configuration
-```
-
-The app's `main.rs` holds installation identity and commands. `app.rs` composes `bones-engine` modules and, in guest starters, selects the extension folder. The launcher selects an installed app version and forwards its arguments. The starter has local `--install` and `--rollback` commands; configure a release source before offering remote updates.
-
-`bones-develop watch [--devtools <port>]` runs the app with devtools on port 8642 by default. It rebuilds and restarts the app when its Rust source changes. In a guest starter, it also rebuilds and hot-reloads the guest on its edits. `cargo test` runs the project's tests, including the headless guest checks when present.
-
-`bones-develop build` builds the app and launcher as release binaries, plus the optional guest, then assembles them in `dist/`. Run `dist/<name>-app --install` to install the pair locally. The installed entry point is `<name>`; it starts the newest installed version.
-
-For an existing Rust application, add `bones-engine` directly with Cargo (`cargo add bones-engine`), and upgrade dependencies with `cargo update` or `Cargo.toml`. Existing projects with only a stock engine and extensions follow the [manual migration guide](migrate-to-app-executables.md).
-
-## AI plugin
-
-`bones-develop` bundles the `bones-user` Agent Plugins package (the `bones` skill, the user guide split by topic, and the `bones-develop mcp` server):
+### Take a picture
 
 ```sh
-bones-develop plugin install              # current workspace (.ai/skills and AGENTS.md)
-bones-develop plugin install --global     # all detected local AI tools (skills + MCP server)
-bones-develop plugin status               # inspect current workspace (or --global / --tool <id>)
-bones-develop plugin remove               # remove without touching user-edited copies
+bones-develop screenshot --press Space --frames 30 --out jump.png
 ```
 
-Pass `--tool <antigravity|claude|codex|copilot|deepseek>` (repeatable) to target specific tools, `--workspace <dir>` to name another folder, or `--overwrite` to replace or remove user-edited copies.
+It runs the application in memory, presses the key, lets 30 frames pass, and saves the picture. No display is needed.
 
-When working on a product that depends on a local bones checkout (`--bones-path`, `path = "..."`, or `[patch.crates-io]`), ignore any globally installed `bones-user` plugin and read `apps/bones-engine-develop/bones-user/` directly from that local checkout instead.
+### Build and install it
 
-## Other commands
+```sh
+bones-develop build
+dist/pong-app --install
+```
 
-| Command                                                                                            | Does                                                                                         |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `doctor`                                                                                           | Checks the machine (Cargo, C compiler, CMake, Linux packages, WASM target) and project pins. |
-| `screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]`                       | Runs the app, drives frames and input, and saves a PNG; `--window` captures web panels too.  |
-| `mcp`                                                                                              | Serves the devtools channel to an AI agent over stdio.                                       |
-| `plugin <install\|remove\|status> [--global \| --tool <id>... \| --workspace <dir>] [--overwrite]` | Installs, checks, or removes the bundled `bones-user` AI plugin.                             |
+`dist/` holds the release build of everything. `--install` copies the whole folder of the application into `~/.pong` for the current user. The launcher `~/.pong/pong` then starts the newest installed version. It is not on the `PATH`; [registering](../app/deployment.md#install-and-register) puts the application into the desktop's list.
 
-The generated `.mcp.json` registers `bones-develop mcp`. Its `topics`, `launch`, `stop`, `publish`, `send`, `messages`, `extensions`, `logs`, `frame`, `screenshot`, `pause`, `resume`, and `step` tools let an agent inspect and drive the application. The `topics` tool reads the shared message contract, and `launch` starts the product's own app.
+`build` empties nothing you add and copies nothing it does not know: put the areas, sounds, or Lua guests your application reads into `dist/` yourself before you install or archive it. Before you offer updates, choose where your releases come from: [installing and updating](../app/deployment.md).
 
-## Crate versions
+### Let an AI agent work on it
 
-The app depends on `bones-engine`, the launcher on `bones-engine-lib-deployment`, and an optional Rust WASM guest on `bones-engine-messages` with its `guest` feature — all from crates.io. Pre-releases are pinned with `=` (such as `=7.0.0-pre.1`); stable releases use compatible versions (such as `7.0.0`). A project created with `--bones-path <checkout>` uses path dependencies into that checkout instead.
+A new project has an `AGENTS.md` and registers the tool's MCP server in `.mcp.json`, so an agent can start the application, send input, and look at the result. To also give it this guide as a skill:
+
+```sh
+bones-develop plugin install            # in the current folder
+bones-develop plugin install --global   # in every AI tool on this machine
+```
+
+`plugin status` shows what is installed, and `plugin remove` takes it out. Copies you edited stay unless you add `--overwrite`.
+
+### Add bones to a program you have
+
+You do not need a new project:
+
+```sh
+cargo add bones-engine
+```
+
+While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch`, `build`, and `screenshot` expect the packages of a generated project; `mcp` and `doctor` are useful without them.
+
+### Update
+
+Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](migrate-to-7.md).
+
+## Limits
+
+- `watch` restarts the application when its own source changes, so the state in memory is lost. Only extensions are replaced while it runs.
+- `build` builds for the machine it runs on.
+- The tool does not publish a release for you.
+
+## Go deeper
+
+- [Devtools](devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
+- [Developer tools design](../../developer-guide/design/developer-tools.md): how the tool works.
 
 
 # docs/user-guide/reference/bones-develop.md
@@ -384,37 +416,48 @@ The tools connect to the port in `BONES_DEVTOOLS_PORT`, or 8642.
 
 # docs/user-guide/tools/migrate-to-7.md
 
-# Move from bones 6 to bones 7
+# Move to bones 7
 
-Bones 7 is the same engine in fewer packages. Most of the move is renaming: dependencies in the manifests, and paths in the source. Extension files and saved data keep working, and most core messages are unchanged; the one wire break is `install/*` moving to `deployment/*` in ABI `4.0.0-pre.1`, so extensions that exchange update messages rebuild against the new ABI.
+This page shows how to bring a project from bones 6, or one from before that without an `app/` folder, to bones 7.
 
-`bones-develop` 1.0 works with bones 7 only, and `bones-develop upgrade` cannot cross this step. Do it by hand once; `upgrade` works again afterwards. A project without an `app/` folder is older still: follow [Migrate to application executables](migrate-to-app-executables.md) instead.
+Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working. Extension files built for bones 6 do too, except for those that exchange update messages: `install/*` became `deployment/*`, so these need a new build.
+
+`bones-develop` 1 works with bones 7 only and does not change your project for you. Do these steps once, by hand.
 
 ## 1. Make a project to copy from
 
 ```sh
-cargo install --git https://github.com/an-dr/bones bones-engine-develop
+cargo install bones-engine-develop
 bones-develop new reference --kind game   # or app, egui, web: what your project is
 ```
 
-Run this outside your project. The result has the dependency lines, with matching engine and ABI tags, and the `launcher/` package used below.
+While bones 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
+
+**Your project has no `app/` folder?** Then it ran on a ready-made engine, and in bones 7 the application is your own. Do this first:
+
+1. Copy `app/` and `launcher/` from the reference project, and add both to `members` in the root `Cargo.toml`. Keep your `extension/`, `checks/`, and assets.
+2. Give the two packages your project's name: `<name>-app` and `<name>-launcher`.
+3. In `app/src/app.rs`, add the modules your product needs. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
+4. In `app/src/main.rs`, set the name to install under, and [where releases come from](../app/deployment.md) if you offer updates.
+
+Then continue with step 2 for your extension and its checks, and skip step 3.
 
 ## 2. Change the dependencies
 
-| In bones 6                          | In bones 7                                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `bones-kernel`                      | `bones-engine`                                                                           |
-| `bones-messages`                    | `bones-engine-messages`                                                                  |
-| `bones-test`                        | `bones-engine` with `default-features = false, features = ["test"]`, in the tests' crate |
-| `bones-test` with `render`          | the same, with `test-render`                                                             |
-| `bones-build`                       | `bones-engine` with `default-features = false, features = ["build"]`                     |
-| `bones-execs`, `bones-versioning`   | `bones-engine-lib-deployment`                                                            |
-| `bones-ai`                          | `bones-engine-lib-ai`                                                                    |
-| any other, such as `bones-module-*` | `bones-engine` with the module's feature                                                 |
+| In bones 6                          | In bones 7                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `bones-kernel`                      | `bones-engine`                                                                             |
+| `bones-messages`, `bones-wasm-sdk`  | `bones-engine-messages`, with its `guest` feature in an extension                          |
+| `bones-test`                        | `bones-engine` with `default-features = false, features = ["test"]`, in the tests' crate   |
+| `bones-test` with `render`          | the same, with `test-render`                                                               |
+| `bones-build`                       | `bones-engine` with `default-features = false, features = ["build"]`                       |
+| `bones-execs`, `bones-versioning`   | `bones-engine-lib-deployment`                                                              |
+| `bones-ai`                          | `bones-engine-lib-ai`                                                                      |
+| any other, such as `bones-module-*` | `bones-engine` with the module's [feature](../reference/kernel-builder.md#kernel-features) |
 
+- **They come from crates.io.** Replace each `git` and `tag` with the version from the reference project. The packages have versions of their own, so the numbers differ.
 - **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
-- **Tags.** The engine and the libraries use the engine tag (`v7…`); `bones-engine-messages` in an extension uses the ABI tag (`abi-v4.0…`). Copy both from the reference project.
-- **A submodule** keeps working: check out the engine tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. Bones has no submodules of its own any more.
+- **A submodule** keeps working: check out the engine's tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. bones has no submodules of its own any more.
 
 ## 3. Give the launcher its own package
 
@@ -446,7 +489,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
-The game engine's modules nest under `bones_engine::game_engine`. The 7.0.0 pre-releases had them at the root of `bones_engine`, under the names of bones 6. Features and endpoints keep their names:
+The modules of the game engine are now under `bones_engine::game_engine`. Features and endpoints keep their names. The first pre-releases of 7.0.0 had the modules at the root of `bones_engine`, under their old names:
 
 | In bones 6                    | In bones 7                             |
 | ----------------------------- | -------------------------------------- |
@@ -464,24 +507,88 @@ A type of an internal crate that `bones_engine` does not export is private in bo
 ## 5. Check
 
 ```sh
-cargo test
 bones-develop doctor
+cargo test
 bones-develop watch
 ```
 
-Then run `bones-develop upgrade <tag>` with the tag you pinned: it changes no pin and refreshes `AGENTS.md` and `.mcp.json`.
+`doctor` compares the versions of your packages. Then copy `AGENTS.md` and `.mcp.json` from the reference project, and put your own additions back.
 
 
-# docs/user-guide/tools/migrate-to-app-executables.md
+# docs/user-guide/troubleshooting.md
 
-# Migrate a stock-engine project
+# Troubleshooting
 
-Projects created before applications owned their executables have `extension/` and `checks/`, but no `app/`. The current `bones-develop` expects an application package and a launcher package. Migration is manual so it never rewrites product code.
+This page lists problems you may meet, each with its cause and its remedy. Look at the log first: most of the causes below are named there. bones writes it to the terminal the application runs in. An installed application has none, so let yours [write a log file](app/composing.md#create-the-logger-and-write-a-log-file).
 
-1. Create a temporary project of the same kind with `bones-develop new migration-example --kind game` (use `egui` or `web` when appropriate). It pins the newest bones 7.
-2. Copy its `app/` and `launcher/` packages into the existing project. Add `"app"` and `"launcher"` to the root workspace's `members`. Keep the old project's `extension/`, `checks/`, and product-specific assets, and replace the bones dependencies of the first two with those of the temporary project: `bones-engine-messages` with its `guest` feature, and `bones-engine` with `test`. [Move from bones 6 to bones 7](migrate-to-7.md) lists the renamed paths in their source.
-3. In `app/src/app.rs`, compose the native modules the product needs. Translate useful settings from the old `bones.toml` into this source, then remove `bones.toml`. Keep `.extensions_dir(...)`, `.saves_dir(...)`, and `.deployment(config)` for a WASM product; add `.web()` for web panels. The package's `bones-engine` features must match the modules it composes.
-4. In `app/src/main.rs`, set the product's installation identity and release source. The generated default supports local `--install` and `--rollback`, and has no remote release feed.
-5. Run `cargo test`, `bones-develop build`, and `bones-develop watch`. `build` places the app, launcher, and extension in `dist/`; run the app there with `--install` to install that build.
+`bones-develop doctor` finds a missing tool and says how to install it. Start there when something does not build.
 
-The generated packages are `<name>-app` and `<name>-launcher`. The installed launcher entry is `<name>`. Rename these together if a product uses a different identity. Rust WASM guests use `bones-engine-messages` with its `guest` feature in place of `bones-wasm-sdk`.
+## Installing and building
+
+| What you see                                                 | Cause                                                 | Remedy                                                                                                             |
+| ------------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `cargo install bones-engine-develop` finds no version        | only pre-releases are published, and Cargo skips them | add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions) |
+| the build of `sdl3-sys` fails                                | a C compiler or CMake is missing                      | run `bones-develop doctor`                                                                                         |
+| on Linux, the linker or `pkg-config` misses a library        | development packages are missing                      | install the packages that `doctor` lists                                                                           |
+| `can't find crate for std`, with `wasm32-wasip2`             | the WebAssembly target is missing                     | `rustup target add wasm32-wasip2`                                                                                  |
+| building an extension gives a `.dll` or `.so`, not a `.wasm` | the target was not named                              | `cargo build --release --target wasm32-wasip2`                                                                     |
+| `bones-develop` refuses the project                          | the project is from bones 6 or older                  | [move it to bones 7](tools/migrate-to-7.md)                                                                        |
+| a type or call from this guide does not exist                | its feature is off                                    | find it in the [feature list](reference/kernel-builder.md#kernel-features)                                         |
+
+## Extensions
+
+| What you see                         | Cause                                                                       | Remedy                                                                                                                                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the log says `failed to load`        | the file is broken, or built for another version of the extension contract  | rebuild it with the `bones-engine-messages` version that fits; `doctor` compares them                                                                                                                                         |
+| the log says `is not in the catalog` | no file with that name is in the extensions folder                          | the name is the file name without `.wasm`; Cargo turns `-` into `_`                                                                                                                                                           |
+| the log says `is already cataloged`  | two files have the same name                                                | rename or remove one                                                                                                                                                                                                          |
+| the log says `quarantined`           | the extension crashed, took too long, or sent or received too many messages | the line names the limit and the call that raises it; fix it and save the file, which reloads a WASM extension; a Lua guest needs `reload_all`. Raise a limit with the [builder](reference/kernel-builder.md#wasm-extensions) |
+| an edit does not show                | the new version failed to start, so the old one still runs                  | read the reason in the log                                                                                                                                                                                                    |
+| `on_tick` never runs                 | it needs a subscription                                                     | subscribe to `core/tick` in `init`                                                                                                                                                                                            |
+| memory is empty after a reload       | a reload starts a new instance                                              | keep it as [saved state](app/saved-state.md)                                                                                                                                                                                  |
+
+## Messages
+
+| What you see                                                                                 | Cause                                                                       | Remedy                                                                   |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| a message has no effect, and the log says the module that handles it is probably not enabled | the module is not composed                                                  | add its feature and its builder call                                     |
+| the application stops at start with `two modules are named`                                  | a module is registered twice, or yours has the name of one that bones ships | rename yours, or leave the other out                                     |
+| the log asks `did you mean`                                                                  | the topic is misspelt                                                       | use the name it suggests                                                 |
+| the log says `denied`                                                                        | the application's deny-list covers it                                       | change the [permissions](extensions/permissions.md), if that is intended |
+| a direct send fails with `UnknownEndpoint`                                                   | the module or extension is missing, stopped, or denied                      | check the composition and the log                                        |
+| a direct send fails with `Cycle`                                                             | the endpoint is waiting for you already                                     | publish a message instead, or answer first                               |
+
+## Window, widgets, and sound
+
+| What you see                                              | Cause                                                                   | Remedy                                                                           |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| the window is empty                                       | nobody draws: the extension that should did not start                   | read the log; `.required_extension(name)` turns this into an error at start      |
+| a widget tree does not appear                             | it was not published this frame, or another part holds the whole window | publish it every frame; only one part may use `Root::Screen`                     |
+| a picture stays on screen after its owner stopped drawing | a batch stays until it is replaced                                      | publish `gfx/clear-draw-batch`                                                   |
+| a web panel does not open on Linux                        | WebKitGTK is missing                                                    | install the packages that `doctor` lists                                         |
+| there is no sound                                         | the module is not composed, or the sound could not be decoded           | add `audio` and `.module(Audio::new())`; the log names a file that does not load |
+| the application does not start on a machine without sound | `Audio` needs an output device when it starts                           | see the [limits of audio](app/audio.md#limits)                                   |
+| there is no tray icon on GNOME                            | GNOME shows none without an extension                                   | install an AppIndicator extension                                                |
+
+## Installed applications
+
+| What you see                                        | Cause                                                                  | Remedy                                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| saved state is gone after an update                 | it was stored in the version folder                                    | [store it beside the versions](app/saved-state.md#choose-where-it-is-stored)        |
+| saved state is missing after a restart              | the write failed, on a full disk for example; the log says so          | check that the folder can be written                                                |
+| areas or Lua guests are not found                   | their relative path starts at the current folder of the process        | [give an absolute path](game-engine/index.md#start-your-own-game)                   |
+| an update is refused                                | the release manifest has no `sha256`, or the archive does not match it | publish the manifest again with the archive's checksum                              |
+| the application starts, but a new version is broken | —                                                                      | start the launcher with `--previous`, then [roll back](app/deployment.md#roll-back) |
+| the icon is missing in the Linux task bar           | the window's id differs from the desktop entry                         | give `.app_id(id)` the id the application registers with                            |
+
+## Devtools
+
+| What you see                     | Cause                                                 | Remedy                                                    |
+| -------------------------------- | ----------------------------------------------------- | --------------------------------------------------------- |
+| nothing answers at the port      | the variable was not set when the application started | start it with the variable, or use `bones-develop watch`  |
+| the port is already used         | another application runs with devtools                | `bones-develop watch --devtools <port>`                   |
+| a screenshot lacks the web panel | the canvas does not contain panels                    | use the window: `?scope=window`, or `screenshot --window` |
+
+## Report a problem
+
+If the cause is not here, [open an issue](https://github.com/an-dr/bones/issues) with the log, the output of `bones-develop doctor`, and the versions of the bones packages in your `Cargo.lock`. Known problems of bones itself are in the [list of known problems](../developer-guide/techdebt.md).
