@@ -2,7 +2,7 @@
 
 This page explains how the 2D game engine fits together and builds a first game with it. The engine is composed from parts: a simulation, input actions, behaviours, areas written as data, effects, game screens, a state stack, and an inspector. Most of a game is data, an `area.json` and a key table, and the rest is your code reacting to messages.
 
-**Kernel features:** `game` (all parts below plus `audio`, without `area-scripts`) or one feature per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
+**Kernel features:** `game` (all parts below plus `audio`, without `game-area-scripts`) or one feature per part (table below) · **Builder:** `Kernel::game_engine(GameEngine::new()...)` · **Example:** [`platformer.rs`](../../../crates/bones-engine/examples/platformer.rs)
 
 ## The idea
 
@@ -10,19 +10,19 @@ The engine is not one big object. It is several [modules](../concepts.md#the-ker
 
 ```mermaid
 flowchart TD
-    actions["actions: keys become named actions"] --> gameplay["gameplay: behaviours decide"]
-    area["area: area.json becomes entities"] --> gameplay
+    input["game-input: keys become named actions"] --> behaviours["game-behaviours: behaviours decide"]
+    area["game-area: area.json becomes entities"] --> behaviours
     area --> core["game-core: moves, collides, draws"]
-    gameplay --> core
+    behaviours --> core
 ```
 
 - **game-core** simulates entities: where they are, how they collide, what they look like, and where the camera points.
-- **gameplay** decides what entities *do*: chase, jump, follow a state machine. Each such rule is a **behaviour**, attached to an entity by a **component** with its name.
+- **game-behaviours** decides what entities *do*: chase, jump, follow a state machine. Each such rule is a **behaviour**, attached to an entity by a **component** with its name.
 - **area** reads a folder of data — a map, sprites, prefabs, placed entities — and builds the world from it.
-- **actions** turns keys, buttons, and sticks into named actions like `jump`, so nothing else reads raw keys.
-- **effects**, **game-ui**, **states**, and **inspector** add fades and particles, menus and HUDs, a menu-and-pause flow, and a way to look inside a running game.
+- **game-input** turns keys, buttons, and sticks into named actions like `jump`, so nothing else reads raw keys.
+- **game-effects**, **game-ui**, **game-states**, and **game-inspector** add fades and particles, menus and HUDs, a menu-and-pause flow, and a way to look inside a running game.
 
-Your game is the code that gives this meaning: it listens to what happened (`area/picked`, `gameplay/defeated`, `actions/pressed`) and decides what follows. It can be a native module, a WASM or Lua extension, or several of each.
+Your game is the code that gives this meaning: it listens to what happened (`game-area/picked`, `game-behaviours/defeated`, `game-input/pressed`) and decides what follows. It can be a native module, a WASM or Lua extension, or several of each.
 
 ### Components and behaviours
 
@@ -36,7 +36,7 @@ Every entity carries named JSON values called **components**. Some are read by t
 }
 ```
 
-When a component's name is a registered **behaviour**, that behaviour runs for the entity, configured by the value. `character` and `jump` above are built in; `stamina` is just data your own code reads. Behaviours you write register the same way as the built-in ones, so you can add new ones or replace any of them ([gameplay](gameplay.md)).
+When a component's name is a registered **behaviour**, that behaviour runs for the entity, configured by the value. `character` and `jump` above are built in; `stamina` is just data your own code reads. Behaviours you write register the same way as the built-in ones, so you can add new ones or replace any of them ([behaviours](behaviours.md)).
 
 ### The frame
 
@@ -59,7 +59,7 @@ The platformer example is a whole game with no game code: an area with gravity a
 In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
-cargo run -p bones-engine --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
 ```
 
 Move with A and D, run with Shift, jump with Space, dash with J. Here is everything that makes it work.
@@ -121,7 +121,7 @@ Kernel::new()
 
 <!-- /generated -->
 
-What happens each frame: `actions` publishes `move` and `jump` from the keys; the hero's `run` and `jump` behaviours hear them and propose velocities; the `character` behaviour moves the hero through the ground and hills under gravity; game-core draws everything and the camera follows the hero.
+What happens each frame: `game-input` publishes `move` and `jump` from the keys; the hero's `run` and `jump` behaviours hear them and propose velocities; the `character` behaviour moves the hero through the ground and hills under gravity; game-core draws everything and the camera follows the hero.
 
 Change `"gravity": 900` to `0` and the same hero walks in four directions seen from above. That is the point of the design: the data decides what kind of game it is.
 
@@ -176,9 +176,9 @@ This makes a game of two areas from an empty project: a door between them, an en
 
 ```rust
 use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
-use bones_engine::messages::actions::Pressed;
-use bones_engine::messages::area::{LoadSlot, Loaded, SaveSlot, SlotLoaded};
-use bones_engine::messages::gameplay::{Damage, Target};
+use bones_engine::messages::game_area::{LoadSlot, Loaded, SaveSlot, SlotLoaded};
+use bones_engine::messages::game_behaviours::{Damage, Target};
+use bones_engine::messages::game_input::Pressed;
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 
 #[derive(Default)]
@@ -299,20 +299,20 @@ let engine = GameEngine::new()
     .states(States::new().controller("session")) // menu, play, pause
     .actions(InputActions::new(BINDINGS)?) // named input actions
     .effects() // fades and particles
-    .areas(Areas::new("areas")) // areas, and gameplay with them
+    .areas(Areas::new("areas")) // areas, and behaviours with them
     .ui() // menus and HUDs
     .inspector(Inspector::new()); // look inside, in development
 ```
 
 <!-- /generated -->
 
-`.gameplay()` adds behaviours without areas, for a game that spawns its own entities.
+`.behaviours()` adds behaviours without areas, for a game that spawns its own entities.
 
 ### Write your game's own logic
 
-Your game is usually a native module that subscribes to what it cares about and publishes what it decides. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a complete one: it listens for `actions/pressed`, shows a menu with game-ui, and saves with the area module. Register it next to the engine with `.module(...)`.
+Your game is usually a native module that subscribes to what it cares about and publishes what it decides. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a complete one: it listens for `game-input/pressed`, shows a menu with game-ui, and saves with the area module. Register it next to the engine with `.module(...)`.
 
-When a rule belongs to an entity rather than to the game — how a slime moves, when a door opens — write it as a [behaviour](gameplay.md#write-your-own-behaviour) instead, or as a [state machine](gameplay.md#state-machines) in data.
+When a rule belongs to an entity rather than to the game — how a slime moves, when a door opens — write it as a [behaviour](behaviours.md#write-your-own-behaviour) instead, or as a [state machine](behaviours.md#state-machines) in data.
 
 ### Add your own entity data
 
@@ -335,19 +335,19 @@ A value that does not deserialize fails the area check with the component's name
 
 ## Reference
 
-| Part          | Kernel feature         | Builder                               | Page                      |
-| ------------- | ---------------------- | ------------------------------------- | ------------------------- |
-| simulation    | `game-core`            | `GameEngine::new()`                   | [game-core](game-core.md) |
-| state stack   | `game-states`          | `.states(States::new())`              | [states](states.md)       |
-| input actions | `game-input`           | `.actions(InputActions::new())`       | [input](input.md)         |
-| effects       | `game-effects`         | `.effects()`                          | [effects](effects.md)     |
-| behaviours    | `gameplay`             | `.gameplay()`                         | [gameplay](gameplay.md)   |
-| areas         | `area`, `area-scripts` | `.areas(Areas::new())`                | [area](area.md)           |
-| inspector     | `game-inspector`       | `.inspector(Inspector::new())`        | [inspector](inspector.md) |
-| game screens  | `game-ui`              | `.ui()`                               | [game-ui](game-ui.md)     |
-| sound         | `audio`                | `.module(Audio::new())` on the kernel | [audio](../app/audio.md)  |
+| Part          | Kernel feature                   | Builder                               | Page                        |
+| ------------- | -------------------------------- | ------------------------------------- | --------------------------- |
+| simulation    | `game-core`                      | `GameEngine::new()`                   | [game-core](game-core.md)   |
+| state stack   | `game-states`                    | `.states(States::new())`              | [states](states.md)         |
+| input actions | `game-input`                     | `.actions(InputActions::new())`       | [input](input.md)           |
+| effects       | `game-effects`                   | `.effects()`                          | [effects](effects.md)       |
+| behaviours    | `game-behaviours`                | `.behaviours()`                       | [behaviours](behaviours.md) |
+| areas         | `game-area`, `game-area-scripts` | `.areas(Areas::new())`                | [area](area.md)             |
+| inspector     | `game-inspector`                 | `.inspector(Inspector::new())`        | [inspector](inspector.md)   |
+| game screens  | `game-ui`                        | `.ui()`                               | [game-ui](game-ui.md)       |
+| sound         | `audio`                          | `.module(Audio::new())` on the kernel | [audio](../app/audio.md)    |
 
-They register in the order `game-core`, `states`, `actions`, `effects`, `gameplay`, `area`, `inspector`, `game-ui`. Each keeps its own bus endpoint, and an application may register one alone with `.module(...)`.
+They register in the order `game-core`, `game-states`, `game-input`, `game-effects`, `game-behaviours`, `game-area`, `game-inspector`, `game-ui`. Each keeps its own bus endpoint, and an application may register one alone with `.module(...)`.
 
 | `GameEngine` call               | Does                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------ |

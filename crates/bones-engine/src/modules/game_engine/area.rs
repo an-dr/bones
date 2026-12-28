@@ -1,10 +1,10 @@
 //! Areas written as data. An area is a folder: `area.json` names a Tiled
-//! map, sprites, entity templates (prefabs) with gameplay behaviours, and
+//! map, sprites, entity templates (prefabs) with behaviours, and
 //! the entities placed at load; an optional `init.lua` scripts what the
-//! data cannot express, through the versioned area API (`area/*`).
+//! data cannot express, through the versioned area API (`game-area/*`).
 //!
 //! - [`Areas`] is the native module. Register it with `.module(...)` after
-//!   game-core and gameplay.
+//!   game-core and the behaviours.
 //! - [`Loader`] is the same logic with no engine attached; tests use it.
 //! - [`AreaFile`] is the area format; [`sheet`] reads sprite sheets and asset
 //!   pack manifests, for areas and for a game's own native code.

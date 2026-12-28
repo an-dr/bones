@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use bones_engine_messages::area::{SlotLoaded, Slots};
+use bones_engine_messages::game_area::{SlotLoaded, Slots};
 use bones_engine_messages::game_core::EntityOp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -59,7 +59,7 @@ impl Loader {
         .expect("saves serialise")
     }
 
-    /// `area/slots`.
+    /// `game-area/slots`.
     pub fn slots_out(&self) -> Out {
         let list: Vec<Value> = self
             .slots

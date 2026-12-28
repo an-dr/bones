@@ -15,12 +15,12 @@
 
 mod ai;
 mod area;
+mod behaviours;
 mod composing;
 mod concepts;
 mod effects;
 mod game_engine;
 mod game_ui;
-mod gameplay;
 mod input;
 mod inspector;
 mod install;

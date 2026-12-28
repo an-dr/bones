@@ -35,7 +35,7 @@ pub fn run(args: &[String]) -> Result {
                     "-p",
                     "bones-engine",
                     "--features",
-                    "area,game-ui",
+                    "game-area,game-ui",
                     "--lib",
                     test,
                     "--",

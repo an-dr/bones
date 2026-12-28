@@ -2,7 +2,7 @@
 
 This page shows how to write a level as data. An area is a folder with an `area.json`, a Tiled map, sprites, and sounds. The area module reads it and builds the world from it: the map, the entities and their behaviours, the camera, the music, the doors, and the pickups. It also keeps what outlives a level, which is saved flags and save slots.
 
-**Kernel feature:** `area` (`area-scripts` for Lua scripts) · **Builder:** `GameEngine::new().areas(Areas::new("areas"))` · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
+**Kernel feature:** `game-area` (`game-area-scripts` for Lua scripts) · **Builder:** `GameEngine::new().areas(Areas::new("areas"))` · **Example:** [`platformer`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json), [`slots.rs`](../../../crates/bones-engine/examples/slots.rs)
 
 ## The idea
 
@@ -16,12 +16,12 @@ An area file has three layers, and most of the work is in the middle one:
 flowchart LR
     assets["sprites, sounds, map"] --> prefabs["prefabs<br/>what a slime is"]
     prefabs --> entities["entities<br/>this slime, here"]
-    entities --> world["game-core + gameplay"]
+    entities --> world["game-core + behaviours"]
 ```
 
 Around them sit the level's rules: where the player starts (`spawn`), how the camera behaves, `gravity`, music, and **triggers** — named regions that report the player entering, or load another area like a door.
 
-Your code talks to a loaded area through a small, versioned API of messages: it hears `area/picked` and `area/entered`, and it may `area/spawn` or `area/despawn`. That API is also what an area's own Lua script uses.
+Your code talks to a loaded area through a small, versioned API of messages: it hears `game-area/picked` and `game-area/entered`, and it may `game-area/spawn` or `game-area/despawn`. That API is also what an area's own Lua script uses.
 
 ## Try it
 
@@ -30,7 +30,7 @@ The platformer example's `hills` area is complete and short. Run it, then open [
 In a clone of the [bones repository](https://github.com/an-dr/bones):
 
 ```sh
-cargo run -p bones-engine --example platformer --features area,game-input,devtools
+cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
 ```
 
 Now make a change and see it. Add a second hill by placing the existing prefab again in `entities`:
@@ -64,11 +64,11 @@ Run again: the hero can climb it. To skip the restarts while editing, give the c
 }
 ```
 
-Every field is in the [area format](../reference/area-format.md). Paths are relative to the area folder, or `assets:<path>` for the shared folder `Areas::assets` names. Load it by folder name with `area/load`, or have the module load one at start with `Areas::start("grass-field")`.
+Every field is in the [area format](../reference/area-format.md). Paths are relative to the area folder, or `assets:<path>` for the shared folder `Areas::assets` names. Load it by folder name with `game-area/load`, or have the module load one at start with `Areas::start("grass-field")`.
 
 ### Give entities behaviour
 
-Put behaviours in a prefab's `components`: `{"character": {}, "jump": {}}` makes a platformer hero, `{"health": {"max": 3}, "chase": {"speed": 60, "awareness": 200}}` a simple enemy. The [gameplay](gameplay.md) page lists them all. A prefab's `states` and `sounds` show a sprite and play a sound for each gameplay state:
+Put behaviours in a prefab's `components`: `{"character": {}, "jump": {}}` makes a platformer hero, `{"health": {"max": 3}, "chase": {"speed": 60, "awareness": 200}}` a simple enemy. The [behaviours](behaviours.md) page lists them all. A prefab's `states` and `sounds` show a sprite and play a sound for each gameplay state:
 
 ```json
 "slime": {
@@ -102,7 +102,7 @@ A placement merges over its prefab the same way, so one entity can differ from t
 
 - **Door** — a trigger with `load`: entering it loads that area.
 - **Camera room** — a trigger with `confine`: the camera stays inside it while the player is.
-- **Pickup** — a prefab with `"pickup": {"kind": "coins", "amount": 1}`: touching it publishes `area/picked` and `area/reward`, and removes it. With `once`, a placed pickup stays taken for good.
+- **Pickup** — a prefab with `"pickup": {"kind": "coins", "amount": 1}`: touching it publishes `game-area/picked` and `game-area/reward`, and removes it. With `once`, a placed pickup stays taken for good.
 - **Loot** — `"drops": "coin"` spawns a coin where the entity is defeated.
 - **Spawner** — `"spawner": {"prefab": "slime", "every": 3, "max": 4, "total": 10}` keeps up to four slimes alive, ten in all.
 
@@ -124,11 +124,11 @@ if envelope.topic == Reward::TOPIC {
 
 <!-- /generated -->
 
-The module publishes `area/entered` and `area/exited` for triggers, `area/picked` for pickups, `area/defeated` for named entities with behaviours, and `area/interacted` when the player interacts with an `interact` prefab.
+The module publishes `game-area/entered` and `game-area/exited` for triggers, `game-area/picked` for pickups, `game-area/defeated` for named entities with behaviours, and `game-area/interacted` when the player interacts with an `interact` prefab.
 
 ### Remember things between visits
 
-Each area keeps **flags**, small saved values that outlive the area and the session. A script sets one with `area/set-flag`; taken `once` pickups and spent `once` triggers set their own. After a load, and after each change, the module sends the area's flags as `area/flags`. `area/clear-flags` forgets them all, for a new game.
+Each area keeps **flags**, small saved values that outlive the area and the session. A script sets one with `game-area/set-flag`; taken `once` pickups and spent `once` triggers set their own. After a load, and after each change, the module sends the area's flags as `game-area/flags`. `game-area/clear-flags` forgets them all, for a new game.
 
 ### Save and load a game
 
@@ -141,7 +141,7 @@ A save slot keeps the loaded area, where the player stands, every area's flags, 
 <!-- generated: snippet examples/guide/guest/src/area.rs#slots -->
 
 ```rust
-use bones_engine_messages::area::{LoadSlot, SaveSlot};
+use bones_engine_messages::game_area::{LoadSlot, SaveSlot};
 
 bus::publish(&SaveSlot {
     slot: 1,
@@ -152,7 +152,7 @@ bus::publish(&LoadSlot { slot: 1 });
 
 <!-- /generated -->
 
-`area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a two-slot menu in about a hundred lines.
+`game-area/slots` lists the filled slots as JSON on the first frame and after each change, which is all a menu needs; `game-area/slot-loaded` hands back the position and your data after a load. The [slots example](../../../crates/bones-engine/examples/slots.rs) is a two-slot menu in about a hundred lines.
 
 Only the components a prefab lists are saved: the rest is tuning that lives in `area.json`, and saving it would freeze old numbers into every save.
 
@@ -162,13 +162,13 @@ An area folder with `init.lua` has a script, started when the area loads and sto
 
 ```lua
 function init()
-  bones.subscribe("area/interacted")
+  bones.subscribe("game-area/interacted")
 end
 
 function on_message(topic, sender, payload)
   local event = bones.messages.decode(topic, payload)
   if event.name == "merchant" then
-    bones.publish("area/reward", bones.messages.encode("area/reward", {kind = "coins", amount = 5}))
+    bones.publish("game-area/reward", bones.messages.encode("game-area/reward", {kind = "coins", amount = 5}))
   end
 end
 ```
@@ -198,38 +198,38 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 The topics marked "Area API" are what a script or any other owner may use, versioned by `api`; the rest — loading, unloading, flags, and save slots — belong to the application, limited to the controller.
 
-<!-- generated: topics area/ -->
+<!-- generated: topics game-area/ -->
 
-| Topic              | Fields                              | What it does                                                                                                            |
-| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `area/clear-flags` | none                                | Forgets every area's saved flags.                                                                                       |
-| `area/save-slot`   | `slot`, `data`                      | Saves the game into a numbered slot.                                                                                    |
-| `area/load-slot`   | `slot`                              | Brings a saved slot back.                                                                                               |
-| `area/clear-slot`  | `slot`                              | Empties a slot.                                                                                                         |
-| `area/slot-loaded` | `slot`, `x`, `y`, `area`, `data`    | A slot was brought back.                                                                                                |
-| `area/slots`       | `list`                              | The filled slots, at start and after each change.                                                                       |
-| `area/load`        | `area`                              | Loads an area by its folder name, unloading the current one first.                                                      |
-| `area/unload`      | none                                | Unloads the current area.                                                                                               |
-| `area/loaded`      | `api`, `spawn_x`, `spawn_y`, `area` | An area finished loading.                                                                                               |
-| `area/unloaded`    | `area`                              | The current area was unloaded.                                                                                          |
-| `area/spawn`       | `x`, `y`, `name`, `prefab`          | Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.                          |
-| `area/despawn`     | `name`                              | Area API: removes a named entity of the area.                                                                           |
-| `area/reward`      | `amount`, `kind`                    | Area API: grants the player a reward.                                                                                   |
-| `area/transition`  | `area`                              | Area API: asks the game to move the player to another area.                                                             |
-| `area/interact`    | `x`, `y`, `reach`                   | Asks which interactable entity the player faces; the module answers with `area/interacted`.                             |
-| `area/interacted`  | `name`                              | Area API: the player interacted with a named entity that declares `interact`.                                           |
-| `area/defeated`    | `name`, `prefab`                    | Area API: a named entity with behaviours was defeated.                                                                  |
-| `area/entered`     | `name`                              | Area API: the player entered a named trigger region.                                                                    |
-| `area/exited`      | `name`                              | Area API: the player left a named trigger region.                                                                       |
-| `area/picked`      | `name`, `prefab`                    | Area API: the player picked up a named pickup; its reward follows as `area/reward`.                                     |
-| `area/set-flag`    | `key`, `value`                      | Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session. |
-| `area/flags`       | `area`, `flags`                     | Area API: the current area's saved flags, published when its script starts and after each change.                       |
+| Topic                   | Fields                              | What it does                                                                                                            |
+| ----------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `game-area/clear-flags` | none                                | Forgets every area's saved flags.                                                                                       |
+| `game-area/save-slot`   | `slot`, `data`                      | Saves the game into a numbered slot.                                                                                    |
+| `game-area/load-slot`   | `slot`                              | Brings a saved slot back.                                                                                               |
+| `game-area/clear-slot`  | `slot`                              | Empties a slot.                                                                                                         |
+| `game-area/slot-loaded` | `slot`, `x`, `y`, `area`, `data`    | A slot was brought back.                                                                                                |
+| `game-area/slots`       | `list`                              | The filled slots, at start and after each change.                                                                       |
+| `game-area/load`        | `area`                              | Loads an area by its folder name, unloading the current one first.                                                      |
+| `game-area/unload`      | none                                | Unloads the current area.                                                                                               |
+| `game-area/loaded`      | `api`, `spawn_x`, `spawn_y`, `area` | An area finished loading.                                                                                               |
+| `game-area/unloaded`    | `area`                              | The current area was unloaded.                                                                                          |
+| `game-area/spawn`       | `x`, `y`, `name`, `prefab`          | Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.                          |
+| `game-area/despawn`     | `name`                              | Area API: removes a named entity of the area.                                                                           |
+| `game-area/reward`      | `amount`, `kind`                    | Area API: grants the player a reward.                                                                                   |
+| `game-area/transition`  | `area`                              | Area API: asks the game to move the player to another area.                                                             |
+| `game-area/interact`    | `x`, `y`, `reach`                   | Asks which interactable entity the player faces; the module answers with `game-area/interacted`.                        |
+| `game-area/interacted`  | `name`                              | Area API: the player interacted with a named entity that declares `interact`.                                           |
+| `game-area/defeated`    | `name`, `prefab`                    | Area API: a named entity with behaviours was defeated.                                                                  |
+| `game-area/entered`     | `name`                              | Area API: the player entered a named trigger region.                                                                    |
+| `game-area/exited`      | `name`                              | Area API: the player left a named trigger region.                                                                       |
+| `game-area/picked`      | `name`, `prefab`                    | Area API: the player picked up a named pickup; its reward follows as `game-area/reward`.                                |
+| `game-area/set-flag`    | `key`, `value`                      | Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session. |
+| `game-area/flags`       | `area`, `flags`                     | Area API: the current area's saved flags, published when its script starts and after each change.                       |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 <!-- /generated -->
 
-A direct send to `area` answers the areas as a JSON list of `{name, title, description}`.
+A direct send to `game-area` answers the areas as a JSON list of `{name, title, description}`.
 
 ## Limits
 

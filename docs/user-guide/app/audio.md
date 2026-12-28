@@ -1,6 +1,6 @@
 # Audio
 
-This page shows how to play sound effects and music, let the user set volumes, and place sounds in a world. You load a sound once under an id and play it by that id.
+This page shows how to play sound effects and music, let the user set volumes, and place sounds in a world. It works in every application, with or without the game engine. You load a sound once under an id and play it by that id.
 
 **Kernel feature:** `audio` · **Builder:** `.module(Audio::new())`, from `bones_engine::audio` · **Example:** [`settings.rs`](../../../crates/bones-engine/examples/settings.rs), [audio-demo](../../../examples/extensions/audio-demo/README.md)
 
@@ -11,11 +11,11 @@ Like drawing, sound is something you *ask for*: your code never opens a device o
 - **Effects** — loaded once, played many times, each play fire-and-forget: a footstep, a hit.
 - **Music** — one track at a time, looping; starting another replaces it.
 
-Every sound plays on a **bus**: `sfx`, `music`, or `voice`, all under `master`. A player turns buses down separately, and the module remembers their volumes itself, so every application has persistent volume settings without writing that code.
+Every sound plays on a **bus**: `sfx`, `music`, or `voice`, all under `master`. A user turns buses down separately, and the module remembers their volumes itself, so every application has persistent volume settings without writing that code.
 
 Every volume is **linear amplitude**: `0.0` silent, `1.0` full. Not decibels.
 
-Failures while it plays are quiet. An unknown id or a file that will not decode plays nothing and stops nothing: a game without sound is diminished, a game that stops is broken.
+Failures while it plays are quiet. An unknown id or a file that will not decode plays nothing and stops nothing: an application without a sound is diminished, one that stops is broken.
 
 ## Try it
 
@@ -61,9 +61,9 @@ Set a bus with `audio/set-bus { volume, muted, bus }`. The module announces each
 
 Play lines on the voice bus with `audio/play-on { id, volume, bus: "voice" }`: the music drops while any voice plays. `audio/duck` lowers it for as long as you ask, for anything else.
 
-### Pause sound with the game
+### Pause sound
 
-`audio/pause` holds effects and voices where they are; music plays on. The [state stack](../game-engine/states.md) sends it when a state pauses sound.
+`audio/pause` holds effects and voices where they are; music plays on. In a game, the [state stack](../game-engine/states.md) sends it when a state pauses sound.
 
 ## Reference
 

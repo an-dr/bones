@@ -120,7 +120,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 | `confine` | boolean, default `false`   | Keeps the camera inside the region while the followed entity is. |
 | `half`    | [number, number], required | The region's half extents.                                       |
 | `load`    | string                     | An area to load on entering: a door.                             |
-| `name`    | string, required           | Reported in `area/entered` and `area/exited`.                    |
+| `name`    | string, required           | Reported in `game-area/entered` and `game-area/exited`.          |
 | `once`    | boolean, default `false`   | Fires once, then never again; the saved flags remember it.       |
 
 <!-- /generated -->
@@ -131,7 +131,7 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 | Field        | Type                               | Meaning                                                                                  |
 | ------------ | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| `actor`      | any                                | Behaviours in the older `gameplay` actor format.                                         |
+| `actor`      | any                                | Behaviours in the older `game-behaviours` actor format.                                  |
 | `body`       | Body                               | How its body moves and blocks; `fixed` when absent.                                      |
 | `children`   | list of Child                      | Attached child prefabs, spawned recursively.                                             |
 | `collider`   | [number, number], default `[0, 0]` | Collider half extents; `[0, 0]` has no collider.                                         |
@@ -143,10 +143,10 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 | `pickup`     | Pickup                             | Picked up when the followed entity touches it.                                           |
 | `save`       | list of string                     | Components a save slot keeps for each placed entity of this prefab.                      |
 | `shape`      | Shape                              | The collider's outline; `rect` when absent.                                              |
-| `sounds`     | name → string                      | The sound to play at each `gameplay/state`, such as `{"hurt": "squish"}`.                |
+| `sounds`     | name → string                      | The sound to play at each `game-behaviours/state`, such as `{"hurt": "squish"}`.         |
 | `spawner`    | Spawner                            | Spawns another prefab over time.                                                         |
 | `sprite`     | string                             | The sprite it shows; none is an invisible entity.                                        |
-| `states`     | name → string                      | The sprite to show for each `gameplay/state`, such as `{"walk": "slime_walk"}`.          |
+| `states`     | name → string                      | The sprite to show for each `game-behaviours/state`, such as `{"walk": "slime_walk"}`.   |
 
 <!-- /generated -->
 
@@ -167,8 +167,8 @@ A sprite has one source: `image` alone, `sheet` with `animation`, or `pack` with
 
 | Field    | Type                     | Meaning                                                              |
 | -------- | ------------------------ | -------------------------------------------------------------------- |
-| `amount` | integer, default `1`     | Sent as `area/reward`'s amount.                                      |
-| `kind`   | string, required         | Sent as `area/reward`'s kind, such as `coins`.                       |
+| `amount` | integer, default `1`     | Sent as `game-area/reward`'s amount.                                 |
+| `kind`   | string, required         | Sent as `game-area/reward`'s kind, such as `coins`.                  |
 | `once`   | boolean, default `false` | A placed pickup taken once stays taken: the saved flags remember it. |
 | `reach`  | number, default `24`     | Distance from the pickup's centre that counts as touching it.        |
 

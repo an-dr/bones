@@ -149,7 +149,7 @@ Published by the platform when the pointer moves over the game.
 | `x`, `y` | `f32` each | window coordinate |
 | `dx`, `dy` | `f32` each | movement since the previous event |
 
-### `states/push`, `states/replace`, `states/reset`
+### `game-states/push`, `game-states/replace`, `game-states/reset`
 
 Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.
 
@@ -158,7 +158,7 @@ Changes the game's state stack: puts a state on top, replaces the top one, or le
 | `pauses` | `u8` | what the state pauses, as bits: 1 the world, 2 effects, 4 sound |
 | `name` | `str-rest` | the state's name |
 
-### `states/pop`
+### `game-states/pop`
 
 Removes the top state if it has this name; an empty name removes any.
 
@@ -166,7 +166,7 @@ Removes the top state if it has this name; an empty name removes any.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `states/entered`, `states/exited`
+### `game-states/entered`, `game-states/exited`
 
 A state joined or left the stack.
 
@@ -174,7 +174,7 @@ A state joined or left the stack.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `states/changed`
+### `game-states/changed`
 
 The state stack after a change.
 
@@ -183,7 +183,7 @@ The state stack after a change.
 | `paused` | `u8` | what the stack pauses, as bits |
 | `stack` | `str-rest` | the names bottom to top, one per line |
 
-### `effects/pause`
+### `game-effects/pause`
 
 Freezes or resumes every effect and particle where it is.
 
@@ -199,7 +199,7 @@ Holds or resumes sound effects and voices; music plays on.
 | --- | --- |
 | `paused` | `bool` |
 
-### `inspector/overlay`
+### `game-inspector/overlay`
 
 Shows or hides the inspector's overlay describing the entity under the cursor.
 
@@ -893,18 +893,18 @@ A named game event with optional entity and JSON data.
 | `entity` | `u32` | zero when no entity is associated |
 | `data` | `str-rest` | JSON event data |
 
-## `gameplay/*`
+## `game-behaviours/*`
 
-### `gameplay/actor`
+### `game-behaviours/actor`
 
 Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `entity_id` | `u32` | |
-| `config` | `str-rest` | the behaviours as JSON, in the `gameplay` actor format |
+| `config` | `str-rest` | the behaviours as JSON, in the `game-behaviours` actor format |
 
-### `gameplay/remove`
+### `game-behaviours/remove`
 
 Removes an actor's behaviours; the entity stays in game-core.
 
@@ -912,7 +912,7 @@ Removes an actor's behaviours; the entity stays in game-core.
 | --- | --- |
 | `entity_id` | `u32` |
 
-### `gameplay/target`
+### `game-behaviours/target`
 
 Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.
 
@@ -920,7 +920,7 @@ Adds an entity that actors pursue and hurt, such as a player; each actor goes fo
 | --- | --- |
 | `entity_id` | `u32` |
 
-### `gameplay/pause`
+### `game-behaviours/pause`
 
 Freezes or resumes every actor.
 
@@ -928,9 +928,9 @@ Freezes or resumes every actor.
 | --- | --- |
 | `paused` | `bool` |
 
-### `gameplay/script-behaviour`
+### `game-behaviours/script-behaviour`
 
-The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one.
+The sender implements behaviours for components of this name; the module calls it directly for every entity that carries one.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -939,7 +939,7 @@ The sender implements behaviours for components of this name; gameplay calls it 
 | `moves` | `bool` | its entities walk: stopped when nothing proposes |
 | `name` | `str-rest` | the component name |
 
-### `gameplay/tween`
+### `game-behaviours/tween`
 
 Attaches tweens to an entity, replacing those this topic set before.
 
@@ -948,7 +948,7 @@ Attaches tweens to an entity, replacing those this topic set before.
 | `entity_id` | `u32` | zero for the camera's zoom or a value |
 | `spec` | `str-rest` | one tween, or an array of them, as JSON |
 
-### `gameplay/timer`
+### `game-behaviours/timer`
 
 Attaches timers to an entity, replacing those this topic set before.
 
@@ -957,7 +957,7 @@ Attaches timers to an entity, replacing those this topic set before.
 | `entity_id` | `u32` | zero for none |
 | `spec` | `str-rest` | one timer, or an array of them, as JSON |
 
-### `gameplay/gravity`
+### `game-behaviours/gravity`
 
 The world's gravity for characters, down the screen; zero is a world seen from above.
 
@@ -965,7 +965,7 @@ The world's gravity for characters, down the screen; zero is a world seen from a
 | --- | --- | --- |
 | `y` | `f32` | world units per second squared |
 
-### `gameplay/attack`
+### `game-behaviours/attack`
 
 One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.
 
@@ -978,7 +978,7 @@ One melee swing. The module strikes at most the nearest living actor in the swin
 | `half_width` | `f32` | half the lane's width |
 | `damage` | `u8` | health the struck actor loses |
 
-### `gameplay/hit`
+### `game-behaviours/hit`
 
 The actor a swing struck, where it stood.
 
@@ -989,7 +989,7 @@ The actor a swing struck, where it stood.
 | `x` | `f32` |
 | `y` | `f32` |
 
-### `gameplay/damage`
+### `game-behaviours/damage`
 
 An actor's attack landed on the target.
 
@@ -999,7 +999,7 @@ An actor's attack landed on the target.
 | `amount` | `u8` | |
 | `source_x`, `source_y` | `f32` each | where the attacker stood |
 
-### `gameplay/state`
+### `game-behaviours/state`
 
 What an actor does now, published when it changes, so its owner can animate it.
 
@@ -1008,7 +1008,7 @@ What an actor does now, published when it changes, so its owner can animate it.
 | `entity_id` | `u32` | |
 | `state` | `str-rest` | `idle`, `walk`, `attack`, `hurt`, `death`, or `gone` once a death has played out |
 
-### `gameplay/defeated`
+### `game-behaviours/defeated`
 
 An actor lost its last health.
 
@@ -1019,7 +1019,7 @@ An actor lost its last health.
 | `y` | `f32` | |
 | `rewards` | `str-rest` | a JSON object of counts, such as `{"coins":2}` |
 
-### `gameplay/untarget`
+### `game-behaviours/untarget`
 
 Removes an entity from the targets actors pursue and hurt.
 
@@ -1027,7 +1027,7 @@ Removes an entity from the targets actors pursue and hurt.
 | --- | --- |
 | `entity_id` | `u32` |
 
-### `gameplay/obstacles`
+### `game-behaviours/obstacles`
 
 The static obstacles actors walk around, replacing earlier ones.
 
@@ -1035,7 +1035,7 @@ The static obstacles actors walk around, replacing earlier ones.
 | --- | --- | --- |
 | `rects` | `str-rest` | a JSON list of `[centre_x, centre_y, half_w, half_h]` boxes |
 
-### `gameplay/projectile`
+### `game-behaviours/projectile`
 
 An actor fired a projectile; the module moves it and resolves what it hits.
 
@@ -1049,7 +1049,7 @@ An actor fired a projectile; the module moves it and resolves what it hits.
 | `vy` | `f32` | |
 | `kind` | `str-rest` | what the actor's configuration calls it |
 
-### `gameplay/projectile-end`
+### `game-behaviours/projectile-end`
 
 A projectile stopped: it hit a target or an obstacle, or ran out of range.
 
@@ -1059,15 +1059,15 @@ A projectile stopped: it hit a target or an obstacle, or ran out of range.
 | `x` | `f32` |
 | `y` | `f32` |
 
-## `area/*`
+## `game-area/*`
 
-### `area/clear-flags`
+### `game-area/clear-flags`
 
 Forgets every area's saved flags.
 
 Empty payload, zero bytes.
 
-### `area/save-slot`
+### `game-area/save-slot`
 
 Saves the game into a numbered slot.
 
@@ -1076,7 +1076,7 @@ Saves the game into a numbered slot.
 | `slot` | `u32` | |
 | `data` | `str-rest` | the owner's own |
 
-### `area/load-slot`
+### `game-area/load-slot`
 
 Brings a saved slot back.
 
@@ -1084,7 +1084,7 @@ Brings a saved slot back.
 | --- | --- |
 | `slot` | `u32` |
 
-### `area/clear-slot`
+### `game-area/clear-slot`
 
 Empties a slot.
 
@@ -1092,7 +1092,7 @@ Empties a slot.
 | --- | --- |
 | `slot` | `u32` |
 
-### `area/slot-loaded`
+### `game-area/slot-loaded`
 
 A slot was brought back.
 
@@ -1104,7 +1104,7 @@ A slot was brought back.
 | `area` | `str` | |
 | `data` | `str-rest` | |
 
-### `area/slots`
+### `game-area/slots`
 
 The filled slots, at start and after each change.
 
@@ -1112,7 +1112,7 @@ The filled slots, at start and after each change.
 | --- | --- | --- |
 | `list` | `str-rest` | a JSON array of {slot, area, title, data} |
 
-### `area/load`
+### `game-area/load`
 
 Loads an area by its folder name, unloading the current one first.
 
@@ -1120,13 +1120,13 @@ Loads an area by its folder name, unloading the current one first.
 | --- | --- |
 | `area` | `str-rest` |
 
-### `area/unload`
+### `game-area/unload`
 
 Unloads the current area.
 
 Empty payload, zero bytes.
 
-### `area/loaded`
+### `game-area/loaded`
 
 An area finished loading.
 
@@ -1136,7 +1136,7 @@ An area finished loading.
 | `spawn_x`, `spawn_y` | `f32` each | where the player enters |
 | `area` | `str-rest` | |
 
-### `area/unloaded`
+### `game-area/unloaded`
 
 The current area was unloaded.
 
@@ -1144,7 +1144,7 @@ The current area was unloaded.
 | --- | --- |
 | `area` | `str-rest` |
 
-### `area/spawn`
+### `game-area/spawn`
 
 Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.
 
@@ -1155,7 +1155,7 @@ Area API: spawns one of the area's prefabs under a new name; a name already in u
 | `name` | `str` | |
 | `prefab` | `str-rest` | the prefab, as the area file names it |
 
-### `area/despawn`
+### `game-area/despawn`
 
 Area API: removes a named entity of the area.
 
@@ -1163,7 +1163,7 @@ Area API: removes a named entity of the area.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `area/reward`
+### `game-area/reward`
 
 Area API: grants the player a reward.
 
@@ -1172,7 +1172,7 @@ Area API: grants the player a reward.
 | `amount` | `u32` | |
 | `kind` | `str-rest` | what, such as `coins` or `experience` |
 
-### `area/transition`
+### `game-area/transition`
 
 Area API: asks the game to move the player to another area.
 
@@ -1180,16 +1180,16 @@ Area API: asks the game to move the player to another area.
 | --- | --- |
 | `area` | `str-rest` |
 
-### `area/interact`
+### `game-area/interact`
 
-Asks which interactable entity the player faces; the module answers with `area/interacted`.
+Asks which interactable entity the player faces; the module answers with `game-area/interacted`.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `x`, `y` | `f32` each | the player's position |
 | `reach` | `f32` | |
 
-### `area/interacted`
+### `game-area/interacted`
 
 Area API: the player interacted with a named entity that declares `interact`.
 
@@ -1197,7 +1197,7 @@ Area API: the player interacted with a named entity that declares `interact`.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `area/defeated`
+### `game-area/defeated`
 
 Area API: a named entity with behaviours was defeated.
 
@@ -1206,7 +1206,7 @@ Area API: a named entity with behaviours was defeated.
 | `name` | `str` |
 | `prefab` | `str-rest` |
 
-### `area/entered`
+### `game-area/entered`
 
 Area API: the player entered a named trigger region.
 
@@ -1214,7 +1214,7 @@ Area API: the player entered a named trigger region.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `area/exited`
+### `game-area/exited`
 
 Area API: the player left a named trigger region.
 
@@ -1222,16 +1222,16 @@ Area API: the player left a named trigger region.
 | --- | --- |
 | `name` | `str-rest` |
 
-### `area/picked`
+### `game-area/picked`
 
-Area API: the player picked up a named pickup; its reward follows as `area/reward`.
+Area API: the player picked up a named pickup; its reward follows as `game-area/reward`.
 
 | Field | Type |
 | --- | --- |
 | `name` | `str` |
 | `prefab` | `str-rest` |
 
-### `area/set-flag`
+### `game-area/set-flag`
 
 Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session.
 
@@ -1240,7 +1240,7 @@ Area API: sets one of the current area's saved flags; an empty value clears it. 
 | `key` | `str` |
 | `value` | `str-rest` |
 
-### `area/flags`
+### `game-area/flags`
 
 Area API: the current area's saved flags, published when its script starts and after each change.
 
@@ -1249,9 +1249,9 @@ Area API: the current area's saved flags, published when its script starts and a
 | `area` | `str` | |
 | `flags` | `str-rest` | a JSON object from flag to value |
 
-## `actions/*`
+## `game-input/*`
 
-### `actions/bind`
+### `game-input/bind`
 
 Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`.
 
@@ -1259,15 +1259,15 @@ Replaces every binding of the input part. A binding is a key name as `input/key-
 | --- | --- | --- |
 | `bindings` | `str-rest` | a JSON object from action name to a list of bindings |
 
-### `actions/capture`
+### `game-input/capture`
 
-Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.
+Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `game-input/bound`.
 
 | Field | Type |
 | --- | --- |
 | `action` | `str-rest` |
 
-### `actions/bound`
+### `game-input/bound`
 
 A capture finished: the action and the binding it now has.
 
@@ -1276,7 +1276,7 @@ A capture finished: the action and the binding it now has.
 | `action` | `str` |
 | `binding` | `str-rest` |
 
-### `actions/pressed`
+### `game-input/pressed`
 
 An action started: one of its bindings went down while none was held.
 
@@ -1284,7 +1284,7 @@ An action started: one of its bindings went down while none was held.
 | --- | --- |
 | `action` | `str-rest` |
 
-### `actions/released`
+### `game-input/released`
 
 An action stopped: its last held binding went up.
 
@@ -1292,7 +1292,7 @@ An action stopped: its last held binding went up.
 | --- | --- |
 | `action` | `str-rest` |
 
-### `actions/axis`
+### `game-input/axis`
 
 A two-way action moved: a vector no longer than 1.
 
@@ -1302,7 +1302,7 @@ A two-way action moved: a vector no longer than 1.
 | `y` | `f32` | down the screen, in -1..=1 |
 | `action` | `str-rest` | |
 
-### `actions/player`
+### `game-input/player`
 
 Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.
 
@@ -1311,9 +1311,9 @@ Gives a local player a device and optionally bindings; its actions are published
 | `player` | `u32` | from 1 |
 | `config` | `str-rest` | JSON with device (keyboard, pad:<n>, any) and optional bindings; empty removes the player |
 
-## `effects/*`
+## `game-effects/*`
 
-### `effects/fade`
+### `game-effects/fade`
 
 Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out.
 
@@ -1325,7 +1325,7 @@ Fades a full-screen colour to opacity `a` over `duration` seconds, above the sce
 | `a` | `u8` | the opacity to reach |
 | `duration` | `f32` | seconds; `0` is immediate |
 
-### `effects/particles`
+### `game-effects/particles`
 
 A burst of square particles in world space, flying outward and fading over `life` seconds.
 
@@ -1342,7 +1342,7 @@ A burst of square particles in world space, flying outward and fading over `life
 | `b` | `u8` | |
 | `a` | `u8` | starting opacity |
 
-### `effects/play`
+### `game-effects/play`
 
 Starts or replaces an effect instance.
 
@@ -1352,7 +1352,7 @@ Starts or replaces an effect instance.
 | `id` | `u32` | |
 | `params` | `str-rest` | JSON parameters |
 
-### `effects/stop`
+### `game-effects/stop`
 
 Stops an effect instance by id.
 
@@ -1360,7 +1360,7 @@ Stops an effect instance by id.
 | --- | --- |
 | `id` | `u32` |
 
-### `effects/script-effect`
+### `game-effects/script-effect`
 
 The sender implements the effect of this name; effects calls it directly to start and advance each instance.
 

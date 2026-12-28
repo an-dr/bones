@@ -32,7 +32,7 @@ web = ["presentation", "dep:gtk", "dep:serde_json", "dep:wry"]
 # embedder shipping a headless or game-only build has no use for.
 os = ["dep:arboard", "dep:base64", "dep:native-tls", "dep:open", "dep:rfd", "dep:ureq"]
 audio = ["dep:kira"]
-# All 2D game engine parts plus audio; leaves `area-scripts` opt-in so it
+# All 2D game engine parts plus audio; leaves `game-area-scripts` opt-in so it
 # does not pull in the Lua host unless requested.
 game = [
     "game-core",
@@ -41,8 +41,8 @@ game = [
     "game-effects",
     "game-states",
     "game-inspector",
-    "gameplay",
-    "area",
+    "game-behaviours",
+    "game-area",
     "audio",
 ]
 # The game engine (ADR-059): the 2D simulation, plus the parts below.
@@ -64,13 +64,13 @@ game-effects = ["game-core"]
 game-states = ["game-core"]
 # Looking into a running game: entities, events, and an overlay.
 game-inspector = ["presentation", "game-core"]
-# Reusable gameplay behaviours (health, rewards, chasing, melee) for
+# Reusable behaviours (health, rewards, chasing, melee) for
 # game-core entities, configured by data (ADR-057).
-gameplay = ["game-core"]
-# Areas as data: a map, placed entities with gameplay behaviours (ADR-058).
-area = ["gameplay", "dep:png", "dep:schemars"]
+game-behaviours = ["game-core"]
+# Areas as data: a map, placed entities with behaviours (ADR-058).
+game-area = ["game-behaviours", "dep:png", "dep:schemars"]
 # Each area's optional `init.lua`, run by the Lua host.
-area-scripts = ["area", "lua"]
+game-area-scripts = ["game-area", "lua"]
 # The application-shell set: each off by default, because each is something
 # an application chooses to be -- single-instance, registered with the
 # desktop, self-updating, or drivable from development tools -- not something an engine
@@ -221,7 +221,7 @@ gtk = { version = "0.18", optional = true }
 
 [[example]]
 name = "platformer"
-required-features = ["area", "game-input", "devtools"]
+required-features = ["game-area", "game-input", "devtools"]
 
 [[example]]
 name = "settings"
@@ -233,7 +233,7 @@ required-features = ["game-ui", "devtools"]
 
 [[example]]
 name = "slots"
-required-features = ["area", "game-input", "game-ui", "devtools"]
+required-features = ["game-area", "game-input", "game-ui", "devtools"]
 
 [[example]]
 name = "platform_smoke"

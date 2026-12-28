@@ -39,7 +39,7 @@ Start with the overview, which shows how the parts fit and which ones a game nee
 | [The game engine](game-engine/index.md) | see how the parts fit, and run a first game                                         |
 | [Game core](game-engine/game-core.md)   | create entities, move them, and work with physics, cameras, and tile maps           |
 | [Areas](game-engine/area.md)            | write levels as data, with doors, pickups, spawners, and save slots                 |
-| [Gameplay](game-engine/gameplay.md)     | give characters health, combat, movement, and state machines, or a rule of your own |
+| [Behaviours](game-engine/behaviours.md) | give characters health, combat, movement, and state machines, or a rule of your own |
 | [Input](game-engine/input.md)           | name actions instead of keys, and let players rebind them                           |
 | [Effects](game-engine/effects.md)       | add flashes, shakes, particles, and effects of your own                             |
 | [Game UI](game-engine/game-ui.md)       | build menus, a heads-up display, and settings screens                               |
@@ -499,7 +499,7 @@ The tools connect to the port in `BONES_DEVTOOLS_PORT`, or 8642.
 
 This page shows how to bring a project from bones 6, or one from before that without an `app/` folder, to bones 7.
 
-Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working. Extension files built for bones 6 do too, except for those that exchange update messages: `install/*` became `deployment/*`, so these need a new build.
+Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working, except that a game has to [rename one file](#5-keep-the-save-slots-of-a-game). Extension files built for bones 6 work too, except for those that exchange update messages or messages of the game engine: these topics [have new names](#4-rename-in-the-source), so the extensions need a new build.
 
 `bones-develop` 1 works with bones 7 only and does not change your project for you. Do these steps once, by hand.
 
@@ -568,22 +568,48 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
-The modules of the game engine are now under `bones_engine::game_engine`. Features and endpoints keep their names. The first pre-releases of 7.0.0 had the modules at the root of `bones_engine`, under their old names:
+The modules of the game engine are now under `bones_engine::game_engine`. The first pre-releases of 7.0.0 had the modules at the root of `bones_engine`, under their old names:
 
-| In bones 6                    | In bones 7                             |
-| ----------------------------- | -------------------------------------- |
-| `bones_kernel::game_core`     | `bones_engine::game_engine::core`      |
-| `bones_kernel::game_ui`       | `bones_engine::game_engine::ui`        |
-| `bones_kernel::input_actions` | `bones_engine::game_engine::input`     |
-| `bones_kernel::gameplay`      | `bones_engine::game_engine::gameplay`  |
-| `bones_kernel::area`          | `bones_engine::game_engine::area`      |
-| `bones_kernel::effects`       | `bones_engine::game_engine::effects`   |
-| `bones_kernel::inspector`     | `bones_engine::game_engine::inspector` |
-| `bones_kernel::states`        | `bones_engine::game_engine::states`    |
+| In bones 6                    | In bones 7                              |
+| ----------------------------- | --------------------------------------- |
+| `bones_kernel::game_core`     | `bones_engine::game_engine::core`       |
+| `bones_kernel::game_ui`       | `bones_engine::game_engine::ui`         |
+| `bones_kernel::input_actions` | `bones_engine::game_engine::input`      |
+| `bones_kernel::gameplay`      | `bones_engine::game_engine::behaviours` |
+| `bones_kernel::area`          | `bones_engine::game_engine::area`       |
+| `bones_kernel::effects`       | `bones_engine::game_engine::effects`    |
+| `bones_kernel::inspector`     | `bones_engine::game_engine::inspector`  |
+| `bones_kernel::states`        | `bones_engine::game_engine::states`     |
+
+Every part of the game engine now has one name that starts with `game-`. It is the endpoint, the prefix of the topics, the Cargo feature, and, with `_` for `-`, the module in `bones_engine_messages`. `game-core` and `game-ui` had such names already. The others changed:
+
+| Endpoint and topics in bones 6 | Feature in bones 6     | Endpoint, topics, and feature in bones 7        | Message module in bones 7 |
+| ------------------------------ | ---------------------- | ----------------------------------------------- | ------------------------- |
+| `actions`, `actions/*`         | `game-input`           | `game-input`, `game-input/*`                    | `game_input`              |
+| `area`, `area/*`               | `area`, `area-scripts` | `game-area`, `game-area/*`; `game-area-scripts` | `game_area`               |
+| `effects`, `effects/*`         | `game-effects`         | `game-effects`, `game-effects/*`                | `game_effects`            |
+| `gameplay`, `gameplay/*`       | `gameplay`             | `game-behaviours`, `game-behaviours/*`          | `game_behaviours`         |
+| `inspector`, `inspector/*`     | `game-inspector`       | `game-inspector`, `game-inspector/*`            | `game_inspector`          |
+| `states`, `states/*`           | `game-states`          | `game-states`, `game-states/*`                  | `game_states`             |
+
+Look for these names in Rust, in Lua and area scripts, in deny-lists, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
 
 A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
-## 5. Check
+## 5. Keep the save slots of a game
+
+Saved state is stored in a file named after its endpoint, so flags and save slots of areas move from `area.bin` to `game-area.bin`. Without this step your players start with empty slots. Rename the file before the kernel is built, in the folder you give to `.saves_dir(...)`:
+
+```rust
+let (old, new) = (saves.join("area.bin"), saves.join("game-area.bin"));
+if old.is_file() && !new.exists() {
+    std::fs::rename(old, new)?;
+}
+```
+
+An application without areas has nothing to rename.
+
+## 6. Check
 
 ```sh
 bones-develop doctor

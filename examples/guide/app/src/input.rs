@@ -23,7 +23,7 @@ impl Session {
 impl Handler for Session {
     // guide: pressed
     fn handle(&mut self, envelope: &Envelope) {
-        use bones_engine::messages::actions::Pressed;
+        use bones_engine::messages::game_input::Pressed;
 
         if envelope.topic == Pressed::TOPIC
             && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")

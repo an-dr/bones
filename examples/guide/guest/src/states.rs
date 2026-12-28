@@ -4,7 +4,7 @@ use bones_engine_messages::guest::bus;
 
 fn flow() {
     // guide: flow
-    use bones_engine_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+    use bones_engine_messages::game_states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
     bus::publish(&Reset {
         pauses: PAUSE_WORLD,

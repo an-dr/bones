@@ -10,14 +10,14 @@ fn the_panel_lists_behaviours_components_and_long_values_cut() {
         "components": {"note": "x".repeat(200)},
         "gameplay": {"mode": "attack", "health": 2,
             "behaviours": [{"name": "state_machine", "detail": {"state": "strike"}}]},
-        "events": [{"at": 1.25, "name": "gameplay.damage"}],
+        "events": [{"at": 1.25, "name": "game-behaviours.damage"}],
     }));
     for part in [
         "entity 7 at 3, 5",
         "mode attack, health 2",
         "strike",
         "...",
-        "gameplay.damage",
+        "game-behaviours.damage",
     ] {
         assert!(text.contains(part), "{part}: {text}");
     }

@@ -51,10 +51,10 @@ Compose `.game_engine(GameEngine::new()...)` in `app/src/app.rs`, adding only th
 
 - Levels are areas: a folder with `area.json` and a Tiled map. Repeated things are prefabs; doors, pickups, and spawners are placements.
 - Entities get behaviour from components: `"chase": {...}` on an actor or prefab switches the built-in behaviour on. Prefer a built-in behaviour, a state machine, or a tween over new code.
-- Code that plays the game hears input actions (`actions/pressed`), never keys.
+- Code that plays the game hears input actions (`game-input/pressed`), never keys.
 - Menus and HUDs are game-ui documents whose owner sets values and receives actions; the state stack decides what is paused.
 - When the built-ins do not cover it, implement the engine's contracts — `Behaviour`, `Effect`, `Widget`, or a registered component type — natively, or `bones.behaviour` and `bones.effect` in a Lua guest.
-- The inspector answers what an entity carries and what drives it; with devtools, `pause`, `step`, and `send` to `inspector` make it repeatable.
+- The inspector answers what an entity carries and what drives it; with devtools, `pause`, `step`, and `send` to `game-inspector` make it repeatable.
 
 ## Build an interface
 

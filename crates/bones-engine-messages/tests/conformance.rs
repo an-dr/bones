@@ -11,18 +11,24 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 
 use bones_engine_messages::ai::{Request as AiRequest, Result as AiResult};
-use bones_engine_messages::area::{
-    Defeated as AreaDefeated, Despawn as AreaDespawn, Interact as AreaInteract,
-    Interacted as AreaInteracted, Load as AreaLoad, Loaded as AreaLoaded, Reward as AreaReward,
-    Spawn as AreaSpawn, Transition as AreaTransition, Unload as AreaUnload,
-    Unloaded as AreaUnloaded,
-};
 use bones_engine_messages::audio::{LoadSound, PlayMusic, PlaySound, SetMusicVolume, StopMusic};
 use bones_engine_messages::deployment::{
     Action as InstallAction, Outcome as InstallOutcome, Request as InstallRequest,
     Result as InstallResult,
 };
 use bones_engine_messages::extension_control::{Load, Reload, Unload};
+use bones_engine_messages::game_area::{
+    Defeated as AreaDefeated, Despawn as AreaDespawn, Interact as AreaInteract,
+    Interacted as AreaInteracted, Load as AreaLoad, Loaded as AreaLoaded, Reward as AreaReward,
+    Spawn as AreaSpawn, Transition as AreaTransition, Unload as AreaUnload,
+    Unloaded as AreaUnloaded,
+};
+use bones_engine_messages::game_behaviours::{
+    Actor as GameplayActor, Attack as GameplayAttack, Damage as GameplayDamage,
+    Defeated as GameplayDefeated, Direction as GameplayDirection, Hit as GameplayHit,
+    Pause as GameplayPause, Remove as GameplayRemove, State as GameplayState,
+    Target as GameplayTarget,
+};
 use bones_engine_messages::game_core::{
     BodyKind, Collision, EntityOp, EntityOpMessage, EntityTransform, LoadTilemap, PhysicsWorlds,
     Shape, Sprite, SpritePresentation, TilesetImage,
@@ -30,12 +36,6 @@ use bones_engine_messages::game_core::{
 use bones_engine_messages::game_ui::{
     Action as GameUiAction, Frame as GameUiFrame, Hide as GameUiHide, Image as GameUiImage,
     Set as GameUiSet, Show as GameUiShow, Value as GameUiValue,
-};
-use bones_engine_messages::gameplay::{
-    Actor as GameplayActor, Attack as GameplayAttack, Damage as GameplayDamage,
-    Defeated as GameplayDefeated, Direction as GameplayDirection, Hit as GameplayHit,
-    Pause as GameplayPause, Remove as GameplayRemove, State as GameplayState,
-    Target as GameplayTarget,
 };
 use bones_engine_messages::gfx::{
     Clear, ClearDrawBatch, DrawCircle, DrawLine, DrawRect, DrawSprite, DrawText, DrawTriangle,
@@ -167,40 +167,40 @@ fn vectors() -> Vec<Vector> {
         vector(&MouseWheel { x: 0.0, y: 1.0 }, "x=0;y=1"),
         vector(&bones_engine_messages::input::Text { text: "Ada" }, "text=Ada"),
         vector(&bones_engine_messages::audio::Pause { paused: true }, "paused=true"),
-        vector(&bones_engine_messages::effects::Pause { paused: true }, "paused=true"),
+        vector(&bones_engine_messages::game_effects::Pause { paused: true }, "paused=true"),
         vector(
-            &bones_engine_messages::states::Push {
+            &bones_engine_messages::game_states::Push {
                 pauses: 1,
                 name: "pause",
             },
             "pauses=1;name=pause",
         ),
         vector(
-            &bones_engine_messages::states::Replace {
+            &bones_engine_messages::game_states::Replace {
                 pauses: 0,
                 name: "play",
             },
             "pauses=0;name=play",
         ),
         vector(
-            &bones_engine_messages::states::Reset {
+            &bones_engine_messages::game_states::Reset {
                 pauses: 1,
                 name: "start",
             },
             "pauses=1;name=start",
         ),
-        vector(&bones_engine_messages::states::Pop { name: "pause" }, "name=pause"),
-        vector(&bones_engine_messages::inspector::Overlay { on: true }, "on=true"),
+        vector(&bones_engine_messages::game_states::Pop { name: "pause" }, "name=pause"),
+        vector(&bones_engine_messages::game_inspector::Overlay { on: true }, "on=true"),
         vector(
-            &bones_engine_messages::states::Entered { name: "pause" },
+            &bones_engine_messages::game_states::Entered { name: "pause" },
             "name=pause",
         ),
         vector(
-            &bones_engine_messages::states::Exited { name: "pause" },
+            &bones_engine_messages::game_states::Exited { name: "pause" },
             "name=pause",
         ),
         vector(
-            &bones_engine_messages::states::Changed {
+            &bones_engine_messages::game_states::Changed {
                 paused: 7,
                 stack: "play",
             },
@@ -506,7 +506,7 @@ fn vectors() -> Vec<Vector> {
             "owner=menu;screen=pause;action=resume",
         ),
         vector(&GameUiFrame { text: "label" }, "text=label"),
-        // -- gameplay ---------------------------------------------------
+        // -- game-behaviours ---------------------------------------------------
         vector(
             &GameplayActor {
                 entity_id: 7,
@@ -795,37 +795,37 @@ fn vectors() -> Vec<Vector> {
         vector(&bones_engine_messages::audio::SetBus { volume: 0.25, muted: true, bus: "music" }, "volume=0.25;muted=true;bus=music"),
         vector(&bones_engine_messages::audio::Bus { volume: 1.0, muted: false, bus: "master" }, "volume=1;muted=false;bus=master"),
         vector(&bones_engine_messages::audio::Duck { level: 0.25, seconds: 2.0 }, "level=0.25;seconds=2"),
-        vector(&bones_engine_messages::actions::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
-        vector(&bones_engine_messages::actions::Capture { action: "attack" }, "action=attack"),
-        vector(&bones_engine_messages::actions::Bound { action: "attack", binding: "pad:a" }, "action=attack;binding=pad:a"),
-        vector(&bones_engine_messages::actions::Pressed { action: "move_left" }, "action=move_left"),
-        vector(&bones_engine_messages::actions::Released { action: "move_left" }, "action=move_left"),
-        vector(&bones_engine_messages::actions::Axis { x: -1.0, y: 0.5, action: "move" }, "x=-1;y=0.5;action=move"),
-        vector(&bones_engine_messages::actions::Player { player: 2, config: r#"{"device":"pad:2"}"# }, r#"player=2;config={"device":"pad:2"}"#),
-        vector(&bones_engine_messages::effects::Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.25 }, "r=0;g=0;b=0;a=255;duration=0.25"),
-        vector(&bones_engine_messages::effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
-        vector(&bones_engine_messages::effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),
-        vector(&bones_engine_messages::effects::Stop { id: 5 }, "id=5"),
-        vector(&bones_engine_messages::gameplay::Tween { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
-        vector(&bones_engine_messages::gameplay::Timer { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
-        vector(&bones_engine_messages::gameplay::Gravity { y: 900.0 }, "y=900"),
-        vector(&bones_engine_messages::effects::ScriptEffect { name: "flash" }, "name=flash"),
-        vector(&bones_engine_messages::gameplay::ScriptBehaviour { phase: 1, priority: -5, moves: true, name: "circle" }, "phase=1;priority=-5;moves=1;name=circle"),
-        vector(&bones_engine_messages::gameplay::Untarget { entity_id: 1 }, "entity_id=1"),
-        vector(&bones_engine_messages::gameplay::Obstacles { rects: "[[10,10,4,4]]" }, "rects=[[10,10,4,4]]"),
-        vector(&bones_engine_messages::gameplay::Projectile { id: 3, owner: 100001, x: 1.0, y: 2.0, vx: -120.0, vy: 0.0, kind: "spit" }, "id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit"),
-        vector(&bones_engine_messages::gameplay::ProjectileEnd { id: 3, x: 4.0, y: 2.0 }, "id=3;x=4;y=2"),
-        vector(&bones_engine_messages::area::Entered { name: "dock" }, "name=dock"),
-        vector(&bones_engine_messages::area::Exited { name: "dock" }, "name=dock"),
-        vector(&bones_engine_messages::area::Picked { name: "coin-1", prefab: "coin" }, "name=coin-1;prefab=coin"),
-        vector(&bones_engine_messages::area::SetFlag { key: "paid", value: "yes" }, "key=paid;value=yes"),
-        vector(&bones_engine_messages::area::ClearFlags, ""),
-        vector(&bones_engine_messages::area::SaveSlot { slot: 1, data: r#"{"coins":2}"# }, r#"slot=1;data={"coins":2}"#),
-        vector(&bones_engine_messages::area::LoadSlot { slot: 1 }, "slot=1"),
-        vector(&bones_engine_messages::area::ClearSlot { slot: 2 }, "slot=2"),
-        vector(&bones_engine_messages::area::SlotLoaded { slot: 1, x: 4.0, y: -8.0, area: "hills", data: "d" }, "slot=1;x=4;y=-8;area=hills;data=d"),
-        vector(&bones_engine_messages::area::Slots { list: "[]" }, "list=[]"),
-        vector(&bones_engine_messages::area::Flags { area: "white-harbour", flags: r#"{"paid":"yes"}"# }, r#"area=white-harbour;flags={"paid":"yes"}"#),
+        vector(&bones_engine_messages::game_input::Bind { bindings: r#"{"attack":["Space"]}"# }, r#"bindings={"attack":["Space"]}"#),
+        vector(&bones_engine_messages::game_input::Capture { action: "attack" }, "action=attack"),
+        vector(&bones_engine_messages::game_input::Bound { action: "attack", binding: "pad:a" }, "action=attack;binding=pad:a"),
+        vector(&bones_engine_messages::game_input::Pressed { action: "move_left" }, "action=move_left"),
+        vector(&bones_engine_messages::game_input::Released { action: "move_left" }, "action=move_left"),
+        vector(&bones_engine_messages::game_input::Axis { x: -1.0, y: 0.5, action: "move" }, "x=-1;y=0.5;action=move"),
+        vector(&bones_engine_messages::game_input::Player { player: 2, config: r#"{"device":"pad:2"}"# }, r#"player=2;config={"device":"pad:2"}"#),
+        vector(&bones_engine_messages::game_effects::Fade { r: 0, g: 0, b: 0, a: 255, duration: 0.25 }, "r=0;g=0;b=0;a=255;duration=0.25"),
+        vector(&bones_engine_messages::game_effects::Particles { x: 1.5, y: 2.0, count: 8, speed: 60.0, life: 0.5, size: 3.0, r: 255, g: 200, b: 0, a: 255 }, "x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255"),
+        vector(&bones_engine_messages::game_effects::Play { name: "flash", id: 5, params: "{}" }, "name=flash;id=5;params={}"),
+        vector(&bones_engine_messages::game_effects::Stop { id: 5 }, "id=5"),
+        vector(&bones_engine_messages::game_behaviours::Tween { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
+        vector(&bones_engine_messages::game_behaviours::Timer { entity_id: 7, spec: "{}" }, "entity_id=7;spec={}"),
+        vector(&bones_engine_messages::game_behaviours::Gravity { y: 900.0 }, "y=900"),
+        vector(&bones_engine_messages::game_effects::ScriptEffect { name: "flash" }, "name=flash"),
+        vector(&bones_engine_messages::game_behaviours::ScriptBehaviour { phase: 1, priority: -5, moves: true, name: "circle" }, "phase=1;priority=-5;moves=1;name=circle"),
+        vector(&bones_engine_messages::game_behaviours::Untarget { entity_id: 1 }, "entity_id=1"),
+        vector(&bones_engine_messages::game_behaviours::Obstacles { rects: "[[10,10,4,4]]" }, "rects=[[10,10,4,4]]"),
+        vector(&bones_engine_messages::game_behaviours::Projectile { id: 3, owner: 100001, x: 1.0, y: 2.0, vx: -120.0, vy: 0.0, kind: "spit" }, "id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit"),
+        vector(&bones_engine_messages::game_behaviours::ProjectileEnd { id: 3, x: 4.0, y: 2.0 }, "id=3;x=4;y=2"),
+        vector(&bones_engine_messages::game_area::Entered { name: "dock" }, "name=dock"),
+        vector(&bones_engine_messages::game_area::Exited { name: "dock" }, "name=dock"),
+        vector(&bones_engine_messages::game_area::Picked { name: "coin-1", prefab: "coin" }, "name=coin-1;prefab=coin"),
+        vector(&bones_engine_messages::game_area::SetFlag { key: "paid", value: "yes" }, "key=paid;value=yes"),
+        vector(&bones_engine_messages::game_area::ClearFlags, ""),
+        vector(&bones_engine_messages::game_area::SaveSlot { slot: 1, data: r#"{"coins":2}"# }, r#"slot=1;data={"coins":2}"#),
+        vector(&bones_engine_messages::game_area::LoadSlot { slot: 1 }, "slot=1"),
+        vector(&bones_engine_messages::game_area::ClearSlot { slot: 2 }, "slot=2"),
+        vector(&bones_engine_messages::game_area::SlotLoaded { slot: 1, x: 4.0, y: -8.0, area: "hills", data: "d" }, "slot=1;x=4;y=-8;area=hills;data=d"),
+        vector(&bones_engine_messages::game_area::Slots { list: "[]" }, "list=[]"),
+        vector(&bones_engine_messages::game_area::Flags { area: "white-harbour", flags: r#"{"paid":"yes"}"# }, r#"area=white-harbour;flags={"paid":"yes"}"#),
         vector(
             &EntityTransform {
                 entity_id: 3,

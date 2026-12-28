@@ -1,10 +1,10 @@
-//! The `effects` native module: runs [`EffectsState`] and draws it.
+//! The `game-effects` native module: runs [`EffectsState`] and draws it.
 
 use std::collections::BTreeMap;
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use crate::infra::runner::read_tick_dt;
-use bones_engine_messages::effects::{
+use bones_engine_messages::game_effects::{
     Fade, Particles, Pause, Play, ScriptEffect as ScriptRegistration, Stop,
 };
 use bones_engine_messages::gfx::ClearDrawBatch;
@@ -16,7 +16,7 @@ use crate::modules::game_engine::effects::script::ScriptEffect;
 use crate::modules::game_engine::effects::{DrawList, Effect, EffectFactory};
 
 /// The bus endpoint and the sender of everything the module publishes.
-const NAME: &str = "effects";
+const NAME: &str = "game-effects";
 /// The native module. Register it after game-core, so its batch draws above.
 pub struct Effects {
     fade: FadeEffect,

@@ -28,7 +28,7 @@ Drive a whole game's flow with four messages from the controller:
 <!-- generated: snippet examples/guide/guest/src/states.rs#flow -->
 
 ```rust
-use bones_engine_messages::states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+use bones_engine_messages::game_states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
 
 bus::publish(&Reset {
     pauses: PAUSE_WORLD,
@@ -47,7 +47,7 @@ bus::publish(&Pop { name: "pause" }); // back to playing
 
 <!-- /generated -->
 
-After each one the module publishes `states/changed` with the stack, bottom to top, and what it pauses. Hear it and show the top state's screen with [game-ui](game-ui.md):
+After each one the module publishes `game-states/changed` with the stack, bottom to top, and what it pauses. Hear it and show the top state's screen with [game-ui](game-ui.md):
 
 <!-- generated: snippet examples/guide/app/src/states.rs#changed -->
 
@@ -66,11 +66,11 @@ if envelope.topic == Changed::TOPIC {
 
 ### Decide who may change the stack
 
-`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller anyone may, so an application that runs scripts should name one, or deny them `states/*`.
+`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller anyone may, so an application that runs scripts should name one, or deny them `game-states/*`.
 
 ### Run code when a state begins or ends
 
-Subscribe to `states/entered` and `states/exited`; each names the state. That is the whole hook mechanism, and it works the same for native code, extensions, and tests.
+Subscribe to `game-states/entered` and `game-states/exited`; each names the state. That is the whole hook mechanism, and it works the same for native code, extensions, and tests.
 
 ### Keep the music playing in the pause menu
 
@@ -78,24 +78,24 @@ Leave `PAUSE_SOUND` out of the pause state's bits. `PAUSE_SOUND` holds sound eff
 
 ## Reference
 
-<!-- generated: topics states/ -->
+<!-- generated: topics game-states/ -->
 
-| Topic                                           | Fields            | What it does                                                                                                |
-| ----------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `states/push`, `states/replace`, `states/reset` | `pauses`, `name`  | Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one. |
-| `states/pop`                                    | `name`            | Removes the top state if it has this name; an empty name removes any.                                       |
-| `states/entered`, `states/exited`               | `name`            | A state joined or left the stack.                                                                           |
-| `states/changed`                                | `paused`, `stack` | The state stack after a change.                                                                             |
+| Topic                                                          | Fields            | What it does                                                                                                |
+| -------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `game-states/push`, `game-states/replace`, `game-states/reset` | `pauses`, `name`  | Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one. |
+| `game-states/pop`                                              | `name`            | Removes the top state if it has this name; an empty name removes any.                                       |
+| `game-states/entered`, `game-states/exited`                    | `name`            | A state joined or left the stack.                                                                           |
+| `game-states/changed`                                          | `paused`, `stack` | The state stack after a change.                                                                             |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 <!-- /generated -->
 
-| Bit             | Pauses                                                         |
-| --------------- | -------------------------------------------------------------- |
-| `PAUSE_WORLD`   | game-core (`SetPaused`) and gameplay (`gameplay/pause`)        |
-| `PAUSE_EFFECTS` | effects and particles hold still (`effects/pause`)             |
-| `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`) |
+| Bit             | Pauses                                                               |
+| --------------- | -------------------------------------------------------------------- |
+| `PAUSE_WORLD`   | game-core (`SetPaused`) and the behaviours (`game-behaviours/pause`) |
+| `PAUSE_EFFECTS` | effects and particles hold still (`game-effects/pause`)              |
+| `PAUSE_SOUND`   | sound effects and voices are held; music plays (`audio/pause`)       |
 
 ## Limits
 

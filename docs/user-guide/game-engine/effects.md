@@ -8,7 +8,7 @@ This page covers short-lived visuals: screen fades, particle bursts, and effects
 
 An effect is fire-and-forget. You publish one message — fade to black, burst of sparks here, play `flash` — and the effects module runs it every frame until it is done, then clears its drawing. Nothing in your game has to keep a timer.
 
-Two effects are built in, each with its own topic: a full-screen **fade** and world-space **particles**. Anything else is a **named effect**: a small type you register under a name and start with `effects/play`, as many instances at once as you like, each with an id you choose.
+Two effects are built in, each with its own topic: a full-screen **fade** and world-space **particles**. Anything else is a **named effect**: a small type you register under a name and start with `game-effects/play`, as many instances at once as you like, each with an id you choose.
 
 Camera shake is not here: game-core owns the camera, so it is game-core's `ShakeCamera` ([game-core](game-core.md#point-the-camera)).
 
@@ -19,7 +19,7 @@ Open an area out of black, and throw sparks where an enemy fell:
 <!-- generated: snippet examples/guide/guest/src/effects.rs#built-in -->
 
 ```rust
-use bones_engine_messages::effects::{Fade, Particles};
+use bones_engine_messages::game_effects::{Fade, Particles};
 
 // Black at once, then fade it out over half a second.
 bus::publish(&Fade {
@@ -121,7 +121,7 @@ let engine = GameEngine::new()
 <!-- generated: snippet examples/guide/guest/src/effects.rs#play -->
 
 ```rust
-use bones_engine_messages::effects::Play;
+use bones_engine_messages::game_effects::Play;
 
 bus::publish(&Play {
     name: "flash",
@@ -132,7 +132,7 @@ bus::publish(&Play {
 
 <!-- /generated -->
 
-Playing an id that is already running replaces it; `effects/stop` ends one early.
+Playing an id that is already running replaces it; `game-effects/stop` ends one early.
 
 ### Write an effect in Lua
 
@@ -140,20 +140,20 @@ A Lua guest implements one with `bones.effect(name, spec)`, with `start`, `tick`
 
 ### Hold effects still while paused
 
-`effects/pause` freezes every effect where it is. The [state stack](states.md) sends it for you when a state pauses effects.
+`game-effects/pause` freezes every effect where it is. The [state stack](states.md) sends it for you when a state pauses effects.
 
 ## Reference
 
-<!-- generated: topics effects/ -->
+<!-- generated: topics game-effects/ -->
 
-| Topic                   | Fields                                                         | What it does                                                                                                                     |
-| ----------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `effects/pause`         | `paused`                                                       | Freezes or resumes every effect and particle where it is.                                                                        |
-| `effects/fade`          | `r`, `g`, `b`, `a`, `duration`                                 | Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out. |
-| `effects/particles`     | `x`, `y`, `count`, `speed`, `life`, `size`, `r`, `g`, `b`, `a` | A burst of square particles in world space, flying outward and fading over `life` seconds.                                       |
-| `effects/play`          | `name`, `id`, `params`                                         | Starts or replaces an effect instance.                                                                                           |
-| `effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
-| `effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
+| Topic                        | Fields                                                         | What it does                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `game-effects/pause`         | `paused`                                                       | Freezes or resumes every effect and particle where it is.                                                                        |
+| `game-effects/fade`          | `r`, `g`, `b`, `a`, `duration`                                 | Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out. |
+| `game-effects/particles`     | `x`, `y`, `count`, `speed`, `life`, `size`, `r`, `g`, `b`, `a` | A burst of square particles in world space, flying outward and fading over `life` seconds.                                       |
+| `game-effects/play`          | `name`, `id`, `params`                                         | Starts or replaces an effect instance.                                                                                           |
+| `game-effects/stop`          | `id`                                                           | Stops an effect instance by id.                                                                                                  |
+| `game-effects/script-effect` | `name`                                                         | The sender implements the effect of this name; effects calls it directly to start and advance each instance.                     |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

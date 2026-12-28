@@ -62,7 +62,7 @@ fn game_parts_share_infra_and_components_only() {
                 use super::loader::Loader;\n";
     assert_eq!(found("modules::game_engine::area::module", text), []);
     for text in [
-        "use crate::modules::game_engine::gameplay::Actors;",
+        "use crate::modules::game_engine::behaviours::Actors;",
         "use super::super::core::GameCore;",
         "use crate::modules::game_engine::GameEngine;",
         "use crate::modules::lua::LuaControl;",

@@ -32,7 +32,7 @@ Start with the overview, which shows how the parts fit and which ones a game nee
 | [The game engine](game-engine/index.md) | see how the parts fit, and run a first game                                         |
 | [Game core](game-engine/game-core.md)   | create entities, move them, and work with physics, cameras, and tile maps           |
 | [Areas](game-engine/area.md)            | write levels as data, with doors, pickups, spawners, and save slots                 |
-| [Gameplay](game-engine/gameplay.md)     | give characters health, combat, movement, and state machines, or a rule of your own |
+| [Behaviours](game-engine/behaviours.md) | give characters health, combat, movement, and state machines, or a rule of your own |
 | [Input](game-engine/input.md)           | name actions instead of keys, and let players rebind them                           |
 | [Effects](game-engine/effects.md)       | add flashes, shakes, particles, and effects of your own                             |
 | [Game UI](game-engine/game-ui.md)       | build menus, a heads-up display, and settings screens                               |

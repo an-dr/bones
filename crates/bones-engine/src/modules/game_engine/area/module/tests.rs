@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::infra::bus::{Bus, Envelope, Module, ModuleContext, ServiceRegistry};
-use bones_engine_messages::area::{Load, Loaded, Unload, Unloaded};
+use bones_engine_messages::game_area::{Load, Loaded, Unload, Unloaded};
 use bones_engine_messages::{EncodeMessage, Message};
 
 use super::*;
@@ -54,7 +54,7 @@ fn harness() -> Harness {
     let listener = bus.register("listener", move |e: &Envelope| {
         sink.lock().unwrap().push(e.clone())
     });
-    listener.subscribe("area/*");
+    listener.subscribe("game-area/*");
     Harness {
         module,
         bus,

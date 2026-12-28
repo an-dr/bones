@@ -12,7 +12,7 @@ You change the world by publishing **entity operations** on one topic, `game-cor
 
 ```mermaid
 flowchart LR
-    you["your game, area, gameplay"] -->|operations| core["game-core"]
+    you["your game, areas, behaviours"] -->|operations| core["game-core"]
     core -->|positions, collisions| you
     core -->|draws| renderer["renderer"]
 ```
@@ -23,7 +23,7 @@ Three things make this easy to drive:
 - **Body kinds instead of physics tuning.** A collider is `Dynamic` (pushed, carries momentum), `Kinematic` (moves exactly as told, never pushed), `Fixed` (never moves), or `Frictionless` (pushed, but stops the moment nothing pushes it).
 - **Collision layers.** Each collider is a member of some layers and collides with others, as two 32-bit masks, so "player shots ignore the player" is data instead of an `if`.
 
-Most games never send entity operations themselves: the [area](area.md) module spawns what `area.json` describes, and [behaviours](gameplay.md) move it. You use game-core directly for what those do not cover, and to ask it questions.
+Most games never send entity operations themselves: the [area](area.md) module spawns what `area.json` describes, and [behaviours](behaviours.md) move it. You use game-core directly for what those do not cover, and to ask it questions.
 
 ## Try it
 
@@ -93,7 +93,7 @@ Ask game-core with a direct send of JSON to the endpoint `game-core`:
 | `{"entity": 7}`          | entity 7's components, as a JSON object         |
 | `{"component": "score"}` | the ids of every entity that has one, ascending |
 
-A malformed request answers `{"error": "..."}`. A Lua guest asks with `bones.query(request)`; a behaviour reads components through its context instead ([gameplay](gameplay.md)).
+A malformed request answers `{"error": "..."}`. A Lua guest asks with `bones.query(request)`; a behaviour reads components through its context instead ([behaviours](behaviours.md)).
 
 ### Ask what is where
 

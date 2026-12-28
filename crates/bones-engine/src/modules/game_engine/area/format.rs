@@ -89,7 +89,7 @@ fn full() -> f32 {
 #[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Trigger {
-    /// Reported in `area/entered` and `area/exited`.
+    /// Reported in `game-area/entered` and `game-area/exited`.
     pub name: String,
     /// The region's centre, in world units.
     pub at: [f32; 2],
@@ -315,16 +315,16 @@ pub struct Prefab {
     /// How its body moves and blocks; `fixed` when absent.
     #[serde(default)]
     pub body: Body,
-    /// The sprite to show for each `gameplay/state`, such as `{"walk": "slime_walk"}`.
+    /// The sprite to show for each `game-behaviours/state`, such as `{"walk": "slime_walk"}`.
     #[serde(default)]
     pub states: BTreeMap<String, String>,
-    /// Behaviours in the older `gameplay` actor format.
+    /// Behaviours in the older `game-behaviours` actor format.
     #[serde(default)]
     pub actor: Option<serde_json::Value>,
     /// Whether the player can interact with it.
     #[serde(default)]
     pub interact: bool,
-    /// The sound to play at each `gameplay/state`, such as `{"hurt": "squish"}`.
+    /// The sound to play at each `game-behaviours/state`, such as `{"hurt": "squish"}`.
     #[serde(default)]
     pub sounds: BTreeMap<String, String>,
     /// Picked up when the followed entity touches it.
@@ -353,9 +353,9 @@ pub struct ChildPrefab {
 #[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Pickup {
-    /// Sent as `area/reward`'s kind, such as `coins`.
+    /// Sent as `game-area/reward`'s kind, such as `coins`.
     pub kind: String,
-    /// Sent as `area/reward`'s amount.
+    /// Sent as `game-area/reward`'s amount.
     #[serde(default = "one")]
     pub amount: u32,
     /// Distance from the pickup's centre that counts as touching it.

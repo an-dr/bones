@@ -6,26 +6,26 @@
 //! - [`ui`]: game screens as data (ADR-056), with the `game-ui` feature.
 //! - [`input`]: input actions with rebinding, with the `game-input` feature.
 //! - [`effects`]: screen fades and particles, with the `game-effects` feature.
-//! - [`gameplay`]: behaviours configured per entity (ADR-057), with the
-//!   `gameplay` feature.
-//! - [`area`]: areas as data with optional scripts (ADR-058), with the
-//!   `area` feature.
+//! - [`behaviours`]: rules configured per entity (ADR-074), with the
+//!   `game-behaviours` feature.
+//! - [`area`]: areas as data with optional scripts (ADR-075), with the
+//!   `game-area` feature.
 //!
 //! [`GameEngine`] registers the parts an application picks, in the order
 //! they depend on each other. Each part stays a module on its own bus
-//! endpoint (`game-core`, `gameplay`, `area`, `game-ui`), so messages keep
+//! endpoint (`game-core`, `game-behaviours`, `game-area`, …), so messages keep
 //! naming the part that sent them.
 
 use crate::infra::bus::Module;
 
-#[cfg(feature = "area")]
+#[cfg(feature = "game-area")]
 pub(crate) mod area;
+#[cfg(feature = "game-behaviours")]
+pub(crate) mod behaviours;
 pub(crate) mod components;
 pub(crate) mod core;
 #[cfg(feature = "game-effects")]
 pub(crate) mod effects;
-#[cfg(feature = "gameplay")]
-pub(crate) mod gameplay;
 #[cfg(feature = "game-input")]
 pub(crate) mod input;
 #[cfg(feature = "game-inspector")]
@@ -43,7 +43,7 @@ pub(crate) mod ui;
 ///     .window("My game", 800, 600)
 ///     .game_engine(
 ///         GameEngine::new()
-///             .gameplay()
+///             .behaviours()
 ///             .areas(Areas::new("areas").assets("assets").controller("session"))
 ///             .ui(),
 ///     )
@@ -54,9 +54,9 @@ pub struct GameEngine {
     actions: Option<input::InputActions>,
     #[cfg(feature = "game-effects")]
     effects: Option<effects::Effects>,
-    #[cfg(feature = "gameplay")]
-    gameplay: Option<gameplay::Gameplay>,
-    #[cfg(feature = "area")]
+    #[cfg(feature = "game-behaviours")]
+    behaviours: Option<behaviours::Behaviours>,
+    #[cfg(feature = "game-area")]
     areas: Option<area::Areas>,
     #[cfg(feature = "game-states")]
     states: Option<states::States>,
@@ -75,9 +75,9 @@ impl GameEngine {
             actions: None,
             #[cfg(feature = "game-effects")]
             effects: None,
-            #[cfg(feature = "gameplay")]
-            gameplay: None,
-            #[cfg(feature = "area")]
+            #[cfg(feature = "game-behaviours")]
+            behaviours: None,
+            #[cfg(feature = "game-area")]
             areas: None,
             #[cfg(feature = "game-states")]
             states: None,
@@ -150,46 +150,46 @@ impl GameEngine {
         Ok(self)
     }
 
-    /// Adds gameplay behaviours.
-    #[cfg(feature = "gameplay")]
-    pub fn gameplay(mut self) -> Self {
-        if self.gameplay.is_none() {
-            let gameplay = gameplay::Gameplay::new();
-            self.describe(&gameplay);
-            self.gameplay = Some(gameplay);
+    /// Adds the behaviours.
+    #[cfg(feature = "game-behaviours")]
+    pub fn behaviours(mut self) -> Self {
+        if self.behaviours.is_none() {
+            let behaviours = behaviours::Behaviours::new();
+            self.describe(&behaviours);
+            self.behaviours = Some(behaviours);
         }
         self
     }
 
     /// Registers a native behaviour for a component name, replacing a
     /// built-in one of that name.
-    #[cfg(feature = "gameplay")]
+    #[cfg(feature = "game-behaviours")]
     pub fn behaviour<F>(mut self, name: &str, factory: F) -> Result<Self, String>
     where
-        F: Fn() -> Box<dyn gameplay::Behaviour> + Send + Sync + 'static,
+        F: Fn() -> Box<dyn behaviours::Behaviour> + Send + Sync + 'static,
     {
-        self = self.gameplay();
-        let mut gameplay = self.gameplay.take().unwrap_or_default();
-        let registered = gameplay.behaviour(name, Box::new(factory));
-        self.describe(&gameplay);
-        self.gameplay = Some(gameplay);
+        self = self.behaviours();
+        let mut behaviours = self.behaviours.take().unwrap_or_default();
+        let registered = behaviours.behaviour(name, Box::new(factory));
+        self.describe(&behaviours);
+        self.behaviours = Some(behaviours);
         registered.map(|()| self)
     }
 
     /// Lets the component store reject parameters a behaviour would reject.
-    #[cfg(feature = "gameplay")]
-    fn describe(&mut self, gameplay: &gameplay::Gameplay) {
-        for (name, check) in gameplay.validators() {
+    #[cfg(feature = "game-behaviours")]
+    fn describe(&mut self, behaviours: &behaviours::Behaviours) {
+        for (name, check) in behaviours.validators() {
             self.core.components_mut().set_schema(&name, check);
         }
     }
 
-    /// Adds the area loader, configured by the caller, and the gameplay
+    /// Adds the area loader, configured by the caller, and the
     /// behaviours it declares actors to.
-    #[cfg(feature = "area")]
+    #[cfg(feature = "game-area")]
     pub fn areas(mut self, areas: area::Areas) -> Self {
         self.areas = Some(areas.components(self.core.component_service()));
-        self.gameplay()
+        self.behaviours()
     }
 
     /// Adds game screens. Needs a window.
@@ -209,7 +209,7 @@ impl GameEngine {
     }
 
     /// The parts as modules, in registration order: the simulation first,
-    /// then input actions and effects, then gameplay and areas, which act on it, and
+    /// then input actions and effects, then behaviours and areas, which act on it, and
     /// screens last, so they
     /// draw above the scene and are offered input first.
     pub fn into_modules(self) -> Vec<Box<dyn Module>> {
@@ -228,11 +228,11 @@ impl GameEngine {
         if let Some(effects) = self.effects {
             modules.push(Box::new(effects));
         }
-        #[cfg(feature = "gameplay")]
-        if let Some(gameplay) = self.gameplay {
-            modules.push(Box::new(gameplay));
+        #[cfg(feature = "game-behaviours")]
+        if let Some(behaviours) = self.behaviours {
+            modules.push(Box::new(behaviours));
         }
-        #[cfg(feature = "area")]
+        #[cfg(feature = "game-area")]
         if let Some(areas) = self.areas {
             modules.push(Box::new(areas));
         }

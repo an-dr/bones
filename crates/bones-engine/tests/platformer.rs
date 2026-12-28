@@ -1,7 +1,7 @@
 //! The platformer example played headlessly: its area and nothing but key
 //! presses.
 
-#![cfg(all(feature = "area", feature = "game-input"))]
+#![cfg(all(feature = "game-area", feature = "game-input"))]
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -10,8 +10,8 @@ use bones_engine::bus::{Endpoint, Envelope};
 use bones_engine::game_engine::area::Areas;
 use bones_engine::game_engine::input::InputActions;
 use bones_engine::game_engine::GameEngine;
-use bones_engine::messages::area::{LoadSlot, SaveSlot};
 use bones_engine::messages::game::Event;
+use bones_engine::messages::game_area::{LoadSlot, SaveSlot};
 use bones_engine::messages::game_core::EntityTransform;
 use bones_engine::messages::gfx::{SetCamera, SetView};
 use bones_engine::messages::input::{GamepadButtonDown, KeyDown, KeyUp};

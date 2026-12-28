@@ -127,7 +127,7 @@
           }
         },
         {
-          "topics": ["states/push", "states/replace", "states/reset"],
+          "topics": ["game-states/push", "game-states/replace", "game-states/reset"],
           "description": "Changes the game's state stack: puts a state on top, replaces the top one, or leaves them all for this one.",
           "payload": { "fields": [
             { "name": "pauses", "type": "u8", "meaning": "what the state pauses, as bits: 1 the world, 2 effects, 4 sound" },
@@ -135,17 +135,17 @@
           ] }
         },
         {
-          "topics": ["states/pop"],
+          "topics": ["game-states/pop"],
           "description": "Removes the top state if it has this name; an empty name removes any.",
           "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
         },
         {
-          "topics": ["states/entered", "states/exited"],
+          "topics": ["game-states/entered", "game-states/exited"],
           "description": "A state joined or left the stack.",
           "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
         },
         {
-          "topics": ["states/changed"],
+          "topics": ["game-states/changed"],
           "description": "The state stack after a change.",
           "payload": { "fields": [
             { "name": "paused", "type": "u8", "meaning": "what the stack pauses, as bits" },
@@ -153,7 +153,7 @@
           ] }
         },
         {
-          "topics": ["effects/pause"],
+          "topics": ["game-effects/pause"],
           "description": "Freezes or resumes every effect and particle where it is.",
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
@@ -163,7 +163,7 @@
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
-          "topics": ["inspector/overlay"],
+          "topics": ["game-inspector/overlay"],
           "description": "Shows or hides the inspector's overlay describing the entity under the cursor.",
           "payload": { "fields": [{ "name": "on", "type": "bool" }] }
         },
@@ -856,34 +856,34 @@
       ]
     },
     {
-      "name": "gameplay/*",
+      "name": "game-behaviours/*",
       "entries": [
         {
-          "topics": ["gameplay/actor"],
+          "topics": ["game-behaviours/actor"],
           "description": "Declares, or replaces, the behaviours of a game-core entity the sender spawned: health, rewards, chasing, and melee.",
           "payload": { "fields": [
             { "name": "entity_id", "type": "u32" },
-            { "name": "config", "type": "str-rest", "meaning": "the behaviours as JSON, in the `gameplay` actor format" }
+            { "name": "config", "type": "str-rest", "meaning": "the behaviours as JSON, in the `game-behaviours` actor format" }
           ] }
         },
         {
-          "topics": ["gameplay/remove"],
+          "topics": ["game-behaviours/remove"],
           "description": "Removes an actor's behaviours; the entity stays in game-core.",
           "payload": { "fields": [{ "name": "entity_id", "type": "u32" }] }
         },
         {
-          "topics": ["gameplay/target"],
+          "topics": ["game-behaviours/target"],
           "description": "Adds an entity that actors pursue and hurt, such as a player; each actor goes for the nearest target.",
           "payload": { "fields": [{ "name": "entity_id", "type": "u32" }] }
         },
         {
-          "topics": ["gameplay/pause"],
+          "topics": ["game-behaviours/pause"],
           "description": "Freezes or resumes every actor.",
           "payload": { "fields": [{ "name": "paused", "type": "bool" }] }
         },
         {
-          "topics": ["gameplay/script-behaviour"],
-          "description": "The sender implements behaviours for components of this name; gameplay calls it directly for every entity that carries one.",
+          "topics": ["game-behaviours/script-behaviour"],
+          "description": "The sender implements behaviours for components of this name; the module calls it directly for every entity that carries one.",
           "payload": { "fields": [
             { "name": "phase", "type": "u8", "meaning": "the frame phase it ticks in, as core/phase numbers them" },
             { "name": "priority", "type": "i32", "meaning": "tick order within the phase: higher runs first" },
@@ -892,7 +892,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/tween"],
+          "topics": ["game-behaviours/tween"],
           "description": "Attaches tweens to an entity, replacing those this topic set before.",
           "payload": { "fields": [
             { "name": "entity_id", "type": "u32", "meaning": "zero for the camera's zoom or a value" },
@@ -900,16 +900,16 @@
           ] }
         },
         {
-          "topics": ["gameplay/timer"],
+          "topics": ["game-behaviours/timer"],
           "description": "Attaches timers to an entity, replacing those this topic set before.",
           "payload": { "fields": [
             { "name": "entity_id", "type": "u32", "meaning": "zero for none" },
             { "name": "spec", "type": "str-rest", "meaning": "one timer, or an array of them, as JSON" }
           ] }
         },
-        { "topics": ["gameplay/gravity"], "description": "The world's gravity for characters, down the screen; zero is a world seen from above.", "payload": { "fields": [{ "name": "y", "type": "f32", "meaning": "world units per second squared" }] } },
+        { "topics": ["game-behaviours/gravity"], "description": "The world's gravity for characters, down the screen; zero is a world seen from above.", "payload": { "fields": [{ "name": "y", "type": "f32", "meaning": "world units per second squared" }] } },
         {
-          "topics": ["gameplay/attack"],
+          "topics": ["game-behaviours/attack"],
           "description": "One melee swing. The module strikes at most the nearest living actor in the swing's lane; a repeated sequence is ignored.",
           "payload": { "fields": [
             { "name": "sequence", "type": "u32" },
@@ -931,7 +931,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/hit"],
+          "topics": ["game-behaviours/hit"],
           "description": "The actor a swing struck, where it stood.",
           "payload": { "fields": [
             { "name": "sequence", "type": "u32" },
@@ -941,7 +941,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/damage"],
+          "topics": ["game-behaviours/damage"],
           "description": "An actor's attack landed on the target.",
           "payload": { "fields": [
             { "name": "target", "type": "u32" },
@@ -951,7 +951,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/state"],
+          "topics": ["game-behaviours/state"],
           "description": "What an actor does now, published when it changes, so its owner can animate it.",
           "payload": { "fields": [
             { "name": "entity_id", "type": "u32" },
@@ -959,7 +959,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/defeated"],
+          "topics": ["game-behaviours/defeated"],
           "description": "An actor lost its last health.",
           "payload": { "fields": [
             { "name": "entity_id", "type": "u32" },
@@ -969,21 +969,21 @@
           ] }
         },
         {
-          "topics": ["gameplay/untarget"],
+          "topics": ["game-behaviours/untarget"],
           "description": "Removes an entity from the targets actors pursue and hurt.",
           "payload": { "fields": [
             {"name": "entity_id", "type": "u32"}
           ] }
         },
         {
-          "topics": ["gameplay/obstacles"],
+          "topics": ["game-behaviours/obstacles"],
           "description": "The static obstacles actors walk around, replacing earlier ones.",
           "payload": { "fields": [
             {"name": "rects", "type": "str-rest", "meaning": "a JSON list of `[centre_x, centre_y, half_w, half_h]` boxes"}
           ] }
         },
         {
-          "topics": ["gameplay/projectile"],
+          "topics": ["game-behaviours/projectile"],
           "description": "An actor fired a projectile; the module moves it and resolves what it hits.",
           "payload": { "fields": [
             {"name": "id", "type": "u32", "meaning": "unique while it flies"},
@@ -996,7 +996,7 @@
           ] }
         },
         {
-          "topics": ["gameplay/projectile-end"],
+          "topics": ["game-behaviours/projectile-end"],
           "description": "A projectile stopped: it hit a target or an obstacle, or ran out of range.",
           "payload": { "fields": [
             {"name": "id", "type": "u32"},
@@ -1007,50 +1007,50 @@
       ]
     },
     {
-      "name": "area/*",
+      "name": "game-area/*",
       "entries": [
         {
-          "topics": ["area/clear-flags"],
+          "topics": ["game-area/clear-flags"],
           "description": "Forgets every area's saved flags.",
           "payload": { "fields": [  ] }
         },
         {
-          "topics": ["area/save-slot"],
+          "topics": ["game-area/save-slot"],
           "description": "Saves the game into a numbered slot.",
           "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "data", "type": "str-rest", "meaning": "the owner's own"} ] }
         },
         {
-          "topics": ["area/load-slot"],
+          "topics": ["game-area/load-slot"],
           "description": "Brings a saved slot back.",
           "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
         },
         {
-          "topics": ["area/clear-slot"],
+          "topics": ["game-area/clear-slot"],
           "description": "Empties a slot.",
           "payload": { "fields": [ {"name": "slot", "type": "u32"} ] }
         },
         {
-          "topics": ["area/slot-loaded"],
+          "topics": ["game-area/slot-loaded"],
           "description": "A slot was brought back.",
           "payload": { "fields": [ {"name": "slot", "type": "u32"}, {"name": "x", "type": "f32", "meaning": "where the followed entity was"}, {"name": "y", "type": "f32"}, {"name": "area", "type": "str"}, {"name": "data", "type": "str-rest"} ] }
         },
         {
-          "topics": ["area/slots"],
+          "topics": ["game-area/slots"],
           "description": "The filled slots, at start and after each change.",
           "payload": { "fields": [ {"name": "list", "type": "str-rest", "meaning": "a JSON array of {slot, area, title, data}"} ] }
         },
         {
-          "topics": ["area/load"],
+          "topics": ["game-area/load"],
           "description": "Loads an area by its folder name, unloading the current one first.",
           "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
         },
         {
-          "topics": ["area/unload"],
+          "topics": ["game-area/unload"],
           "description": "Unloads the current area.",
           "payload": { "fields": [] }
         },
         {
-          "topics": ["area/loaded"],
+          "topics": ["game-area/loaded"],
           "description": "An area finished loading.",
           "payload": { "fields": [
             { "name": "api", "type": "u32", "meaning": "the area API major version the area was written for" },
@@ -1060,12 +1060,12 @@
           ] }
         },
         {
-          "topics": ["area/unloaded"],
+          "topics": ["game-area/unloaded"],
           "description": "The current area was unloaded.",
           "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
         },
         {
-          "topics": ["area/spawn"],
+          "topics": ["game-area/spawn"],
           "description": "Area API: spawns one of the area's prefabs under a new name; a name already in use is refused.",
           "payload": { "fields": [
             { "name": "x", "type": "f32" },
@@ -1075,12 +1075,12 @@
           ] }
         },
         {
-          "topics": ["area/despawn"],
+          "topics": ["game-area/despawn"],
           "description": "Area API: removes a named entity of the area.",
           "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
         },
         {
-          "topics": ["area/reward"],
+          "topics": ["game-area/reward"],
           "description": "Area API: grants the player a reward.",
           "payload": { "fields": [
             { "name": "amount", "type": "u32" },
@@ -1088,13 +1088,13 @@
           ] }
         },
         {
-          "topics": ["area/transition"],
+          "topics": ["game-area/transition"],
           "description": "Area API: asks the game to move the player to another area.",
           "payload": { "fields": [{ "name": "area", "type": "str-rest" }] }
         },
         {
-          "topics": ["area/interact"],
-          "description": "Asks which interactable entity the player faces; the module answers with `area/interacted`.",
+          "topics": ["game-area/interact"],
+          "description": "Asks which interactable entity the player faces; the module answers with `game-area/interacted`.",
           "payload": { "fields": [
             { "name": "x", "type": "f32", "meaning": "the player's position" },
             { "name": "y", "type": "f32", "meaning": "the player's position" },
@@ -1102,12 +1102,12 @@
           ] }
         },
         {
-          "topics": ["area/interacted"],
+          "topics": ["game-area/interacted"],
           "description": "Area API: the player interacted with a named entity that declares `interact`.",
           "payload": { "fields": [{ "name": "name", "type": "str-rest" }] }
         },
         {
-          "topics": ["area/defeated"],
+          "topics": ["game-area/defeated"],
           "description": "Area API: a named entity with behaviours was defeated.",
           "payload": { "fields": [
             { "name": "name", "type": "str" },
@@ -1115,29 +1115,29 @@
           ] }
         },
         {
-          "topics": ["area/entered"],
+          "topics": ["game-area/entered"],
           "description": "Area API: the player entered a named trigger region.",
           "payload": { "fields": [
             {"name": "name", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["area/exited"],
+          "topics": ["game-area/exited"],
           "description": "Area API: the player left a named trigger region.",
           "payload": { "fields": [
             {"name": "name", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["area/picked"],
-          "description": "Area API: the player picked up a named pickup; its reward follows as `area/reward`.",
+          "topics": ["game-area/picked"],
+          "description": "Area API: the player picked up a named pickup; its reward follows as `game-area/reward`.",
           "payload": { "fields": [
             {"name": "name", "type": "str"},
             {"name": "prefab", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["area/set-flag"],
+          "topics": ["game-area/set-flag"],
           "description": "Area API: sets one of the current area's saved flags; an empty value clears it. Flags outlive the area and the session.",
           "payload": { "fields": [
             {"name": "key", "type": "str"},
@@ -1145,7 +1145,7 @@
           ] }
         },
         {
-          "topics": ["area/flags"],
+          "topics": ["game-area/flags"],
           "description": "Area API: the current area's saved flags, published when its script starts and after each change.",
           "payload": { "fields": [
             {"name": "area", "type": "str"},
@@ -1155,24 +1155,24 @@
       ]
     },
     {
-      "name": "actions/*",
+      "name": "game-input/*",
       "entries": [
         {
-          "topics": ["actions/bind"],
+          "topics": ["game-input/bind"],
           "description": "Replaces every binding of the input part. A binding is a key name as `input/key-down` gives it, `pad:<button>`, or `axis:<axis>:+` / `axis:<axis>:-`.",
           "payload": { "fields": [
             {"name": "bindings", "type": "str-rest", "meaning": "a JSON object from action name to a list of bindings"}
           ] }
         },
         {
-          "topics": ["actions/capture"],
-          "description": "Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `actions/bound`.",
+          "topics": ["game-input/capture"],
+          "description": "Binds the next key, button, or stick direction pressed to an action, replacing its bindings; answered by `game-input/bound`.",
           "payload": { "fields": [
             {"name": "action", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["actions/bound"],
+          "topics": ["game-input/bound"],
           "description": "A capture finished: the action and the binding it now has.",
           "payload": { "fields": [
             {"name": "action", "type": "str"},
@@ -1180,21 +1180,21 @@
           ] }
         },
         {
-          "topics": ["actions/pressed"],
+          "topics": ["game-input/pressed"],
           "description": "An action started: one of its bindings went down while none was held.",
           "payload": { "fields": [
             {"name": "action", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["actions/released"],
+          "topics": ["game-input/released"],
           "description": "An action stopped: its last held binding went up.",
           "payload": { "fields": [
             {"name": "action", "type": "str-rest"}
           ] }
         },
         {
-          "topics": ["actions/axis"],
+          "topics": ["game-input/axis"],
           "description": "A two-way action moved: a vector no longer than 1.",
           "payload": { "fields": [
             {"name": "x", "type": "f32", "meaning": "right of 0, in -1..=1"},
@@ -1203,7 +1203,7 @@
           ] }
         },
         {
-          "topics": ["actions/player"],
+          "topics": ["game-input/player"],
           "description": "Gives a local player a device and optionally bindings; its actions are published as p<number>:<action>.",
           "payload": { "fields": [
             {"name": "player", "type": "u32", "meaning": "from 1"},
@@ -1213,10 +1213,10 @@
       ]
     },
     {
-      "name": "effects/*",
+      "name": "game-effects/*",
       "entries": [
         {
-          "topics": ["effects/fade"],
+          "topics": ["game-effects/fade"],
           "description": "Fades a full-screen colour to opacity `a` over `duration` seconds, above the scene and below game screens; `a = 0` fades it out.",
           "payload": { "fields": [
             {"name": "r", "type": "u8"},
@@ -1227,7 +1227,7 @@
           ] }
         },
         {
-          "topics": ["effects/particles"],
+          "topics": ["game-effects/particles"],
           "description": "A burst of square particles in world space, flying outward and fading over `life` seconds.",
           "payload": { "fields": [
             {"name": "x", "type": "f32"},
@@ -1242,9 +1242,9 @@
             {"name": "a", "type": "u8", "meaning": "starting opacity"}
           ] }
         },
-        { "topics": ["effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
-        { "topics": ["effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } },
-        { "topics": ["effects/script-effect"], "description": "The sender implements the effect of this name; effects calls it directly to start and advance each instance.", "payload": { "fields": [{ "name": "name", "type": "str-rest" }] } }
+        { "topics": ["game-effects/play"], "description": "Starts or replaces an effect instance.", "payload": { "fields": [{ "name": "name", "type": "str" }, { "name": "id", "type": "u32" }, { "name": "params", "type": "str-rest", "meaning": "JSON parameters" }] } },
+        { "topics": ["game-effects/stop"], "description": "Stops an effect instance by id.", "payload": { "fields": [{ "name": "id", "type": "u32" }] } },
+        { "topics": ["game-effects/script-effect"], "description": "The sender implements the effect of this name; effects calls it directly to start and advance each instance.", "payload": { "fields": [{ "name": "name", "type": "str-rest" }] } }
       ]
     },
     {

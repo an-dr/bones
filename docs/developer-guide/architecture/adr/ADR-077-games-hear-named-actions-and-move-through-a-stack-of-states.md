@@ -8,7 +8,7 @@ A game that reads raw keys cannot let the player rebind them, and needs separate
 
 ## Decision
 
-- **Input is bound to named actions.** Keys, buttons, and stick directions are bound in a JSON table; actions are buttons or two-way vectors, with hold, tap, and double-tap. The `actions` part publishes when an action starts and stops. Code that plays the game hears actions, not keys.
+- **Input is bound to named actions.** Keys, buttons, and stick directions are bound in a JSON table; actions are buttons or two-way vectors, with hold, tap, and double-tap. The `game-input` part publishes when an action starts and stops. Code that plays the game hears actions, not keys.
 - **Rebinding is a message.** One replaces the table, another binds the next input.
 - **Each local player has a binding map,** fed by one device.
 - **The game's flow is a stack of named states.** Entering, leaving, and changing are messages; a hook is a subscription, not registered code. An application may name the one sender allowed to change the stack.

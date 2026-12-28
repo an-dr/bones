@@ -28,7 +28,7 @@ fn values_become_the_line_the_file_already_has() {
 #[test]
 fn a_rounded_float_is_written_as_given() {
     let line = added(
-        "effects/fade",
+        "game-effects/fade",
         r#"{"r":0,"g":0,"b":0,"a":9,"duration":0.1}"#,
     )
     .unwrap();

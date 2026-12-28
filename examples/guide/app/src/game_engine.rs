@@ -29,7 +29,7 @@ fn parts() -> Result<GameEngine, String> {
         .states(States::new().controller("session")) // menu, play, pause
         .actions(InputActions::new(BINDINGS)?) // named input actions
         .effects() // fades and particles
-        .areas(Areas::new("areas")) // areas, and gameplay with them
+        .areas(Areas::new("areas")) // areas, and behaviours with them
         .ui() // menus and HUDs
         .inspector(Inspector::new()); // look inside, in development
 
@@ -54,9 +54,9 @@ mod first_game {
 
     // guide: session
     use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
-    use bones_engine::messages::actions::Pressed;
-    use bones_engine::messages::area::{LoadSlot, Loaded, SaveSlot, SlotLoaded};
-    use bones_engine::messages::gameplay::{Damage, Target};
+    use bones_engine::messages::game_area::{LoadSlot, Loaded, SaveSlot, SlotLoaded};
+    use bones_engine::messages::game_behaviours::{Damage, Target};
+    use bones_engine::messages::game_input::Pressed;
     use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 
     #[derive(Default)]

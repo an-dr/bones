@@ -3,11 +3,11 @@ use crate::infra::draw_target::DrawTargetService;
 use crate::infra::runner::read_tick_dt;
 use crate::modules::game_engine::components::{ColliderSnapshot, ComponentService, QueryService};
 use bones_engine_messages::game::Event as GameEvent;
+use bones_engine_messages::game_behaviours::Damage;
+use bones_engine_messages::game_inspector::Overlay;
 use bones_engine_messages::game_ui::{Hide, Set, Show, Value as UiValue};
-use bones_engine_messages::gameplay::Damage;
 use bones_engine_messages::gfx::{ClearDrawBatch, DrawRect, SetCamera, SetView};
 use bones_engine_messages::input::{KeyDown, MouseMove};
-use bones_engine_messages::inspector::Overlay;
 use bones_engine_messages::renderer::LogicalCanvas;
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 use serde_json::{json, Value};
@@ -17,7 +17,7 @@ use crate::modules::game_engine::inspector::trace::Trace;
 use crate::modules::game_engine::inspector::view::View;
 
 /// The bus endpoint and the sender of everything the module publishes.
-const NAME: &str = "inspector";
+const NAME: &str = "game-inspector";
 
 /// How near its center the cursor finds an entity without a collider.
 const REACH: f32 = 16.0;
@@ -145,7 +145,7 @@ impl Inspector {
             .as_ref()
             .and_then(|registry| {
                 let ask = json!({ "inspect": entity }).to_string();
-                registry.call(NAME, "gameplay", ask.as_bytes()).ok()
+                registry.call(NAME, "game-behaviours", ask.as_bytes()).ok()
             })
             .and_then(|reply| serde_json::from_slice::<Value>(&reply).ok());
         json!({
@@ -338,7 +338,8 @@ impl Handler for Inspector {
             Damage::TOPIC => {
                 if let Ok(damage) = Damage::decode(payload) {
                     let data = json!({"from": envelope.sender});
-                    self.trace.record(damage.target, "gameplay.damage", data);
+                    self.trace
+                        .record(damage.target, "game-behaviours.damage", data);
                 }
             }
             _ => {}

@@ -72,47 +72,47 @@ export interface InputMouseMove {
   dy: number;
 }
 
-/** `states/push` */
-export interface StatesPush {
+/** `game-states/push` */
+export interface GameStatesPush {
   pauses: number;
   name: string;
 }
 
-/** `states/replace` */
-export interface StatesReplace {
+/** `game-states/replace` */
+export interface GameStatesReplace {
   pauses: number;
   name: string;
 }
 
-/** `states/reset` */
-export interface StatesReset {
+/** `game-states/reset` */
+export interface GameStatesReset {
   pauses: number;
   name: string;
 }
 
-/** `states/pop` */
-export interface StatesPop {
+/** `game-states/pop` */
+export interface GameStatesPop {
   name: string;
 }
 
-/** `states/entered` */
-export interface StatesEntered {
+/** `game-states/entered` */
+export interface GameStatesEntered {
   name: string;
 }
 
-/** `states/exited` */
-export interface StatesExited {
+/** `game-states/exited` */
+export interface GameStatesExited {
   name: string;
 }
 
-/** `states/changed` */
-export interface StatesChanged {
+/** `game-states/changed` */
+export interface GameStatesChanged {
   paused: number;
   stack: string;
 }
 
-/** `effects/pause` */
-export interface EffectsPause {
+/** `game-effects/pause` */
+export interface GameEffectsPause {
   paused: boolean;
 }
 
@@ -121,8 +121,8 @@ export interface AudioPause {
   paused: boolean;
 }
 
-/** `inspector/overlay` */
-export interface InspectorOverlay {
+/** `game-inspector/overlay` */
+export interface GameInspectorOverlay {
   on: boolean;
 }
 
@@ -445,54 +445,54 @@ export interface GameEvent {
   data: string;
 }
 
-/** `gameplay/actor` */
-export interface GameplayActor {
+/** `game-behaviours/actor` */
+export interface GameBehavioursActor {
   entity_id: number;
   config: string;
 }
 
-/** `gameplay/remove` */
-export interface GameplayRemove {
+/** `game-behaviours/remove` */
+export interface GameBehavioursRemove {
   entity_id: number;
 }
 
-/** `gameplay/target` */
-export interface GameplayTarget {
+/** `game-behaviours/target` */
+export interface GameBehavioursTarget {
   entity_id: number;
 }
 
-/** `gameplay/pause` */
-export interface GameplayPause {
+/** `game-behaviours/pause` */
+export interface GameBehavioursPause {
   paused: boolean;
 }
 
-/** `gameplay/script-behaviour` */
-export interface GameplayScriptBehaviour {
+/** `game-behaviours/script-behaviour` */
+export interface GameBehavioursScriptBehaviour {
   phase: number;
   priority: number;
   moves: boolean;
   name: string;
 }
 
-/** `gameplay/tween` */
-export interface GameplayTween {
+/** `game-behaviours/tween` */
+export interface GameBehavioursTween {
   entity_id: number;
   spec: string;
 }
 
-/** `gameplay/timer` */
-export interface GameplayTimer {
+/** `game-behaviours/timer` */
+export interface GameBehavioursTimer {
   entity_id: number;
   spec: string;
 }
 
-/** `gameplay/gravity` */
-export interface GameplayGravity {
+/** `game-behaviours/gravity` */
+export interface GameBehavioursGravity {
   y: number;
 }
 
-/** `gameplay/attack` */
-export interface GameplayAttack {
+/** `game-behaviours/attack` */
+export interface GameBehavioursAttack {
   sequence: number;
   x: number;
   y: number;
@@ -502,48 +502,48 @@ export interface GameplayAttack {
   damage: number;
 }
 
-/** `gameplay/hit` */
-export interface GameplayHit {
+/** `game-behaviours/hit` */
+export interface GameBehavioursHit {
   sequence: number;
   entity_id: number;
   x: number;
   y: number;
 }
 
-/** `gameplay/damage` */
-export interface GameplayDamage {
+/** `game-behaviours/damage` */
+export interface GameBehavioursDamage {
   target: number;
   amount: number;
   source_x: number;
   source_y: number;
 }
 
-/** `gameplay/state` */
-export interface GameplayState {
+/** `game-behaviours/state` */
+export interface GameBehavioursState {
   entity_id: number;
   state: string;
 }
 
-/** `gameplay/defeated` */
-export interface GameplayDefeated {
+/** `game-behaviours/defeated` */
+export interface GameBehavioursDefeated {
   entity_id: number;
   x: number;
   y: number;
   rewards: string;
 }
 
-/** `gameplay/untarget` */
-export interface GameplayUntarget {
+/** `game-behaviours/untarget` */
+export interface GameBehavioursUntarget {
   entity_id: number;
 }
 
-/** `gameplay/obstacles` */
-export interface GameplayObstacles {
+/** `game-behaviours/obstacles` */
+export interface GameBehavioursObstacles {
   rects: string;
 }
 
-/** `gameplay/projectile` */
-export interface GameplayProjectile {
+/** `game-behaviours/projectile` */
+export interface GameBehavioursProjectile {
   id: number;
   owner: number;
   x: number;
@@ -553,35 +553,35 @@ export interface GameplayProjectile {
   kind: string;
 }
 
-/** `gameplay/projectile-end` */
-export interface GameplayProjectileEnd {
+/** `game-behaviours/projectile-end` */
+export interface GameBehavioursProjectileEnd {
   id: number;
   x: number;
   y: number;
 }
 
-/** `area/clear-flags` */
-export interface AreaClearFlags {
+/** `game-area/clear-flags` */
+export interface GameAreaClearFlags {
 }
 
-/** `area/save-slot` */
-export interface AreaSaveSlot {
+/** `game-area/save-slot` */
+export interface GameAreaSaveSlot {
   slot: number;
   data: string;
 }
 
-/** `area/load-slot` */
-export interface AreaLoadSlot {
+/** `game-area/load-slot` */
+export interface GameAreaLoadSlot {
   slot: number;
 }
 
-/** `area/clear-slot` */
-export interface AreaClearSlot {
+/** `game-area/clear-slot` */
+export interface GameAreaClearSlot {
   slot: number;
 }
 
-/** `area/slot-loaded` */
-export interface AreaSlotLoaded {
+/** `game-area/slot-loaded` */
+export interface GameAreaSlotLoaded {
   slot: number;
   x: number;
   y: number;
@@ -589,144 +589,144 @@ export interface AreaSlotLoaded {
   data: string;
 }
 
-/** `area/slots` */
-export interface AreaSlots {
+/** `game-area/slots` */
+export interface GameAreaSlots {
   list: string;
 }
 
-/** `area/load` */
-export interface AreaLoad {
+/** `game-area/load` */
+export interface GameAreaLoad {
   area: string;
 }
 
-/** `area/unload` */
-export interface AreaUnload {
+/** `game-area/unload` */
+export interface GameAreaUnload {
 }
 
-/** `area/loaded` */
-export interface AreaLoaded {
+/** `game-area/loaded` */
+export interface GameAreaLoaded {
   api: number;
   spawn_x: number;
   spawn_y: number;
   area: string;
 }
 
-/** `area/unloaded` */
-export interface AreaUnloaded {
+/** `game-area/unloaded` */
+export interface GameAreaUnloaded {
   area: string;
 }
 
-/** `area/spawn` */
-export interface AreaSpawn {
+/** `game-area/spawn` */
+export interface GameAreaSpawn {
   x: number;
   y: number;
   name: string;
   prefab: string;
 }
 
-/** `area/despawn` */
-export interface AreaDespawn {
+/** `game-area/despawn` */
+export interface GameAreaDespawn {
   name: string;
 }
 
-/** `area/reward` */
-export interface AreaReward {
+/** `game-area/reward` */
+export interface GameAreaReward {
   amount: number;
   kind: string;
 }
 
-/** `area/transition` */
-export interface AreaTransition {
+/** `game-area/transition` */
+export interface GameAreaTransition {
   area: string;
 }
 
-/** `area/interact` */
-export interface AreaInteract {
+/** `game-area/interact` */
+export interface GameAreaInteract {
   x: number;
   y: number;
   reach: number;
 }
 
-/** `area/interacted` */
-export interface AreaInteracted {
+/** `game-area/interacted` */
+export interface GameAreaInteracted {
   name: string;
 }
 
-/** `area/defeated` */
-export interface AreaDefeated {
-  name: string;
-  prefab: string;
-}
-
-/** `area/entered` */
-export interface AreaEntered {
-  name: string;
-}
-
-/** `area/exited` */
-export interface AreaExited {
-  name: string;
-}
-
-/** `area/picked` */
-export interface AreaPicked {
+/** `game-area/defeated` */
+export interface GameAreaDefeated {
   name: string;
   prefab: string;
 }
 
-/** `area/set-flag` */
-export interface AreaSetFlag {
+/** `game-area/entered` */
+export interface GameAreaEntered {
+  name: string;
+}
+
+/** `game-area/exited` */
+export interface GameAreaExited {
+  name: string;
+}
+
+/** `game-area/picked` */
+export interface GameAreaPicked {
+  name: string;
+  prefab: string;
+}
+
+/** `game-area/set-flag` */
+export interface GameAreaSetFlag {
   key: string;
   value: string;
 }
 
-/** `area/flags` */
-export interface AreaFlags {
+/** `game-area/flags` */
+export interface GameAreaFlags {
   area: string;
   flags: string;
 }
 
-/** `actions/bind` */
-export interface ActionsBind {
+/** `game-input/bind` */
+export interface GameInputBind {
   bindings: string;
 }
 
-/** `actions/capture` */
-export interface ActionsCapture {
+/** `game-input/capture` */
+export interface GameInputCapture {
   action: string;
 }
 
-/** `actions/bound` */
-export interface ActionsBound {
+/** `game-input/bound` */
+export interface GameInputBound {
   action: string;
   binding: string;
 }
 
-/** `actions/pressed` */
-export interface ActionsPressed {
+/** `game-input/pressed` */
+export interface GameInputPressed {
   action: string;
 }
 
-/** `actions/released` */
-export interface ActionsReleased {
+/** `game-input/released` */
+export interface GameInputReleased {
   action: string;
 }
 
-/** `actions/axis` */
-export interface ActionsAxis {
+/** `game-input/axis` */
+export interface GameInputAxis {
   x: number;
   y: number;
   action: string;
 }
 
-/** `actions/player` */
-export interface ActionsPlayer {
+/** `game-input/player` */
+export interface GameInputPlayer {
   player: number;
   config: string;
 }
 
-/** `effects/fade` */
-export interface EffectsFade {
+/** `game-effects/fade` */
+export interface GameEffectsFade {
   r: number;
   g: number;
   b: number;
@@ -734,8 +734,8 @@ export interface EffectsFade {
   duration: number;
 }
 
-/** `effects/particles` */
-export interface EffectsParticles {
+/** `game-effects/particles` */
+export interface GameEffectsParticles {
   x: number;
   y: number;
   count: number;
@@ -748,20 +748,20 @@ export interface EffectsParticles {
   a: number;
 }
 
-/** `effects/play` */
-export interface EffectsPlay {
+/** `game-effects/play` */
+export interface GameEffectsPlay {
   name: string;
   id: number;
   params: string;
 }
 
-/** `effects/stop` */
-export interface EffectsStop {
+/** `game-effects/stop` */
+export interface GameEffectsStop {
   id: number;
 }
 
-/** `effects/script-effect` */
-export interface EffectsScriptEffect {
+/** `game-effects/script-effect` */
+export interface GameEffectsScriptEffect {
   name: string;
 }
 
@@ -1095,16 +1095,16 @@ export interface Messages {
   "input/mouse-down": InputMouseDown;
   "input/mouse-up": InputMouseUp;
   "input/mouse-move": InputMouseMove;
-  "states/push": StatesPush;
-  "states/replace": StatesReplace;
-  "states/reset": StatesReset;
-  "states/pop": StatesPop;
-  "states/entered": StatesEntered;
-  "states/exited": StatesExited;
-  "states/changed": StatesChanged;
-  "effects/pause": EffectsPause;
+  "game-states/push": GameStatesPush;
+  "game-states/replace": GameStatesReplace;
+  "game-states/reset": GameStatesReset;
+  "game-states/pop": GameStatesPop;
+  "game-states/entered": GameStatesEntered;
+  "game-states/exited": GameStatesExited;
+  "game-states/changed": GameStatesChanged;
+  "game-effects/pause": GameEffectsPause;
   "audio/pause": AudioPause;
-  "inspector/overlay": InspectorOverlay;
+  "game-inspector/overlay": GameInspectorOverlay;
   "input/text": InputText;
   "input/mouse-wheel": InputMouseWheel;
   "input/gamepad-connected": InputGamepadConnected;
@@ -1148,57 +1148,57 @@ export interface Messages {
   "game-ui/action": GameUiAction;
   "game-ui/frame": GameUiFrame;
   "game/event": GameEvent;
-  "gameplay/actor": GameplayActor;
-  "gameplay/remove": GameplayRemove;
-  "gameplay/target": GameplayTarget;
-  "gameplay/pause": GameplayPause;
-  "gameplay/script-behaviour": GameplayScriptBehaviour;
-  "gameplay/tween": GameplayTween;
-  "gameplay/timer": GameplayTimer;
-  "gameplay/gravity": GameplayGravity;
-  "gameplay/attack": GameplayAttack;
-  "gameplay/hit": GameplayHit;
-  "gameplay/damage": GameplayDamage;
-  "gameplay/state": GameplayState;
-  "gameplay/defeated": GameplayDefeated;
-  "gameplay/untarget": GameplayUntarget;
-  "gameplay/obstacles": GameplayObstacles;
-  "gameplay/projectile": GameplayProjectile;
-  "gameplay/projectile-end": GameplayProjectileEnd;
-  "area/clear-flags": AreaClearFlags;
-  "area/save-slot": AreaSaveSlot;
-  "area/load-slot": AreaLoadSlot;
-  "area/clear-slot": AreaClearSlot;
-  "area/slot-loaded": AreaSlotLoaded;
-  "area/slots": AreaSlots;
-  "area/load": AreaLoad;
-  "area/unload": AreaUnload;
-  "area/loaded": AreaLoaded;
-  "area/unloaded": AreaUnloaded;
-  "area/spawn": AreaSpawn;
-  "area/despawn": AreaDespawn;
-  "area/reward": AreaReward;
-  "area/transition": AreaTransition;
-  "area/interact": AreaInteract;
-  "area/interacted": AreaInteracted;
-  "area/defeated": AreaDefeated;
-  "area/entered": AreaEntered;
-  "area/exited": AreaExited;
-  "area/picked": AreaPicked;
-  "area/set-flag": AreaSetFlag;
-  "area/flags": AreaFlags;
-  "actions/bind": ActionsBind;
-  "actions/capture": ActionsCapture;
-  "actions/bound": ActionsBound;
-  "actions/pressed": ActionsPressed;
-  "actions/released": ActionsReleased;
-  "actions/axis": ActionsAxis;
-  "actions/player": ActionsPlayer;
-  "effects/fade": EffectsFade;
-  "effects/particles": EffectsParticles;
-  "effects/play": EffectsPlay;
-  "effects/stop": EffectsStop;
-  "effects/script-effect": EffectsScriptEffect;
+  "game-behaviours/actor": GameBehavioursActor;
+  "game-behaviours/remove": GameBehavioursRemove;
+  "game-behaviours/target": GameBehavioursTarget;
+  "game-behaviours/pause": GameBehavioursPause;
+  "game-behaviours/script-behaviour": GameBehavioursScriptBehaviour;
+  "game-behaviours/tween": GameBehavioursTween;
+  "game-behaviours/timer": GameBehavioursTimer;
+  "game-behaviours/gravity": GameBehavioursGravity;
+  "game-behaviours/attack": GameBehavioursAttack;
+  "game-behaviours/hit": GameBehavioursHit;
+  "game-behaviours/damage": GameBehavioursDamage;
+  "game-behaviours/state": GameBehavioursState;
+  "game-behaviours/defeated": GameBehavioursDefeated;
+  "game-behaviours/untarget": GameBehavioursUntarget;
+  "game-behaviours/obstacles": GameBehavioursObstacles;
+  "game-behaviours/projectile": GameBehavioursProjectile;
+  "game-behaviours/projectile-end": GameBehavioursProjectileEnd;
+  "game-area/clear-flags": GameAreaClearFlags;
+  "game-area/save-slot": GameAreaSaveSlot;
+  "game-area/load-slot": GameAreaLoadSlot;
+  "game-area/clear-slot": GameAreaClearSlot;
+  "game-area/slot-loaded": GameAreaSlotLoaded;
+  "game-area/slots": GameAreaSlots;
+  "game-area/load": GameAreaLoad;
+  "game-area/unload": GameAreaUnload;
+  "game-area/loaded": GameAreaLoaded;
+  "game-area/unloaded": GameAreaUnloaded;
+  "game-area/spawn": GameAreaSpawn;
+  "game-area/despawn": GameAreaDespawn;
+  "game-area/reward": GameAreaReward;
+  "game-area/transition": GameAreaTransition;
+  "game-area/interact": GameAreaInteract;
+  "game-area/interacted": GameAreaInteracted;
+  "game-area/defeated": GameAreaDefeated;
+  "game-area/entered": GameAreaEntered;
+  "game-area/exited": GameAreaExited;
+  "game-area/picked": GameAreaPicked;
+  "game-area/set-flag": GameAreaSetFlag;
+  "game-area/flags": GameAreaFlags;
+  "game-input/bind": GameInputBind;
+  "game-input/capture": GameInputCapture;
+  "game-input/bound": GameInputBound;
+  "game-input/pressed": GameInputPressed;
+  "game-input/released": GameInputReleased;
+  "game-input/axis": GameInputAxis;
+  "game-input/player": GameInputPlayer;
+  "game-effects/fade": GameEffectsFade;
+  "game-effects/particles": GameEffectsParticles;
+  "game-effects/play": GameEffectsPlay;
+  "game-effects/stop": GameEffectsStop;
+  "game-effects/script-effect": GameEffectsScriptEffect;
   "audio/play-on": AudioPlayOn;
   "audio/play-at": AudioPlayAt;
   "audio/set-listener": AudioSetListener;
@@ -1261,16 +1261,16 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "input/mouse-down": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-up": [["button", "u8"], ["x", "f32"], ["y", "f32"]],
   "input/mouse-move": [["x", "f32"], ["y", "f32"], ["dx", "f32"], ["dy", "f32"]],
-  "states/push": [["pauses", "u8"], ["name", "str-rest"]],
-  "states/replace": [["pauses", "u8"], ["name", "str-rest"]],
-  "states/reset": [["pauses", "u8"], ["name", "str-rest"]],
-  "states/pop": [["name", "str-rest"]],
-  "states/entered": [["name", "str-rest"]],
-  "states/exited": [["name", "str-rest"]],
-  "states/changed": [["paused", "u8"], ["stack", "str-rest"]],
-  "effects/pause": [["paused", "bool"]],
+  "game-states/push": [["pauses", "u8"], ["name", "str-rest"]],
+  "game-states/replace": [["pauses", "u8"], ["name", "str-rest"]],
+  "game-states/reset": [["pauses", "u8"], ["name", "str-rest"]],
+  "game-states/pop": [["name", "str-rest"]],
+  "game-states/entered": [["name", "str-rest"]],
+  "game-states/exited": [["name", "str-rest"]],
+  "game-states/changed": [["paused", "u8"], ["stack", "str-rest"]],
+  "game-effects/pause": [["paused", "bool"]],
   "audio/pause": [["paused", "bool"]],
-  "inspector/overlay": [["on", "bool"]],
+  "game-inspector/overlay": [["on", "bool"]],
   "input/text": [["text", "str-rest"]],
   "input/mouse-wheel": [["x", "f32"], ["y", "f32"]],
   "input/gamepad-connected": [["id", "u32"]],
@@ -1314,57 +1314,57 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "game-ui/action": [["owner", "str"], ["screen", "str"], ["action", "str-rest"]],
   "game-ui/frame": [["text", "str-rest"]],
   "game/event": [["name", "str"], ["entity", "u32"], ["data", "str-rest"]],
-  "gameplay/actor": [["entity_id", "u32"], ["config", "str-rest"]],
-  "gameplay/remove": [["entity_id", "u32"]],
-  "gameplay/target": [["entity_id", "u32"]],
-  "gameplay/pause": [["paused", "bool"]],
-  "gameplay/script-behaviour": [["phase", "u8"], ["priority", "i32"], ["moves", "bool"], ["name", "str-rest"]],
-  "gameplay/tween": [["entity_id", "u32"], ["spec", "str-rest"]],
-  "gameplay/timer": [["entity_id", "u32"], ["spec", "str-rest"]],
-  "gameplay/gravity": [["y", "f32"]],
-  "gameplay/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
-  "gameplay/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
-  "gameplay/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],
-  "gameplay/state": [["entity_id", "u32"], ["state", "str-rest"]],
-  "gameplay/defeated": [["entity_id", "u32"], ["x", "f32"], ["y", "f32"], ["rewards", "str-rest"]],
-  "gameplay/untarget": [["entity_id", "u32"]],
-  "gameplay/obstacles": [["rects", "str-rest"]],
-  "gameplay/projectile": [["id", "u32"], ["owner", "u32"], ["x", "f32"], ["y", "f32"], ["vx", "f32"], ["vy", "f32"], ["kind", "str-rest"]],
-  "gameplay/projectile-end": [["id", "u32"], ["x", "f32"], ["y", "f32"]],
-  "area/clear-flags": [],
-  "area/save-slot": [["slot", "u32"], ["data", "str-rest"]],
-  "area/load-slot": [["slot", "u32"]],
-  "area/clear-slot": [["slot", "u32"]],
-  "area/slot-loaded": [["slot", "u32"], ["x", "f32"], ["y", "f32"], ["area", "str"], ["data", "str-rest"]],
-  "area/slots": [["list", "str-rest"]],
-  "area/load": [["area", "str-rest"]],
-  "area/unload": [],
-  "area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],
-  "area/unloaded": [["area", "str-rest"]],
-  "area/spawn": [["x", "f32"], ["y", "f32"], ["name", "str"], ["prefab", "str-rest"]],
-  "area/despawn": [["name", "str-rest"]],
-  "area/reward": [["amount", "u32"], ["kind", "str-rest"]],
-  "area/transition": [["area", "str-rest"]],
-  "area/interact": [["x", "f32"], ["y", "f32"], ["reach", "f32"]],
-  "area/interacted": [["name", "str-rest"]],
-  "area/defeated": [["name", "str"], ["prefab", "str-rest"]],
-  "area/entered": [["name", "str-rest"]],
-  "area/exited": [["name", "str-rest"]],
-  "area/picked": [["name", "str"], ["prefab", "str-rest"]],
-  "area/set-flag": [["key", "str"], ["value", "str-rest"]],
-  "area/flags": [["area", "str"], ["flags", "str-rest"]],
-  "actions/bind": [["bindings", "str-rest"]],
-  "actions/capture": [["action", "str-rest"]],
-  "actions/bound": [["action", "str"], ["binding", "str-rest"]],
-  "actions/pressed": [["action", "str-rest"]],
-  "actions/released": [["action", "str-rest"]],
-  "actions/axis": [["x", "f32"], ["y", "f32"], ["action", "str-rest"]],
-  "actions/player": [["player", "u32"], ["config", "str-rest"]],
-  "effects/fade": [["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["duration", "f32"]],
-  "effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
-  "effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
-  "effects/stop": [["id", "u32"]],
-  "effects/script-effect": [["name", "str-rest"]],
+  "game-behaviours/actor": [["entity_id", "u32"], ["config", "str-rest"]],
+  "game-behaviours/remove": [["entity_id", "u32"]],
+  "game-behaviours/target": [["entity_id", "u32"]],
+  "game-behaviours/pause": [["paused", "bool"]],
+  "game-behaviours/script-behaviour": [["phase", "u8"], ["priority", "i32"], ["moves", "bool"], ["name", "str-rest"]],
+  "game-behaviours/tween": [["entity_id", "u32"], ["spec", "str-rest"]],
+  "game-behaviours/timer": [["entity_id", "u32"], ["spec", "str-rest"]],
+  "game-behaviours/gravity": [["y", "f32"]],
+  "game-behaviours/attack": [["sequence", "u32"], ["x", "f32"], ["y", "f32"], ["direction", "u8"], ["reach", "f32"], ["half_width", "f32"], ["damage", "u8"]],
+  "game-behaviours/hit": [["sequence", "u32"], ["entity_id", "u32"], ["x", "f32"], ["y", "f32"]],
+  "game-behaviours/damage": [["target", "u32"], ["amount", "u8"], ["source_x", "f32"], ["source_y", "f32"]],
+  "game-behaviours/state": [["entity_id", "u32"], ["state", "str-rest"]],
+  "game-behaviours/defeated": [["entity_id", "u32"], ["x", "f32"], ["y", "f32"], ["rewards", "str-rest"]],
+  "game-behaviours/untarget": [["entity_id", "u32"]],
+  "game-behaviours/obstacles": [["rects", "str-rest"]],
+  "game-behaviours/projectile": [["id", "u32"], ["owner", "u32"], ["x", "f32"], ["y", "f32"], ["vx", "f32"], ["vy", "f32"], ["kind", "str-rest"]],
+  "game-behaviours/projectile-end": [["id", "u32"], ["x", "f32"], ["y", "f32"]],
+  "game-area/clear-flags": [],
+  "game-area/save-slot": [["slot", "u32"], ["data", "str-rest"]],
+  "game-area/load-slot": [["slot", "u32"]],
+  "game-area/clear-slot": [["slot", "u32"]],
+  "game-area/slot-loaded": [["slot", "u32"], ["x", "f32"], ["y", "f32"], ["area", "str"], ["data", "str-rest"]],
+  "game-area/slots": [["list", "str-rest"]],
+  "game-area/load": [["area", "str-rest"]],
+  "game-area/unload": [],
+  "game-area/loaded": [["api", "u32"], ["spawn_x", "f32"], ["spawn_y", "f32"], ["area", "str-rest"]],
+  "game-area/unloaded": [["area", "str-rest"]],
+  "game-area/spawn": [["x", "f32"], ["y", "f32"], ["name", "str"], ["prefab", "str-rest"]],
+  "game-area/despawn": [["name", "str-rest"]],
+  "game-area/reward": [["amount", "u32"], ["kind", "str-rest"]],
+  "game-area/transition": [["area", "str-rest"]],
+  "game-area/interact": [["x", "f32"], ["y", "f32"], ["reach", "f32"]],
+  "game-area/interacted": [["name", "str-rest"]],
+  "game-area/defeated": [["name", "str"], ["prefab", "str-rest"]],
+  "game-area/entered": [["name", "str-rest"]],
+  "game-area/exited": [["name", "str-rest"]],
+  "game-area/picked": [["name", "str"], ["prefab", "str-rest"]],
+  "game-area/set-flag": [["key", "str"], ["value", "str-rest"]],
+  "game-area/flags": [["area", "str"], ["flags", "str-rest"]],
+  "game-input/bind": [["bindings", "str-rest"]],
+  "game-input/capture": [["action", "str-rest"]],
+  "game-input/bound": [["action", "str"], ["binding", "str-rest"]],
+  "game-input/pressed": [["action", "str-rest"]],
+  "game-input/released": [["action", "str-rest"]],
+  "game-input/axis": [["x", "f32"], ["y", "f32"], ["action", "str-rest"]],
+  "game-input/player": [["player", "u32"], ["config", "str-rest"]],
+  "game-effects/fade": [["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"], ["duration", "f32"]],
+  "game-effects/particles": [["x", "f32"], ["y", "f32"], ["count", "u8"], ["speed", "f32"], ["life", "f32"], ["size", "f32"], ["r", "u8"], ["g", "u8"], ["b", "u8"], ["a", "u8"]],
+  "game-effects/play": [["name", "str"], ["id", "u32"], ["params", "str-rest"]],
+  "game-effects/stop": [["id", "u32"]],
+  "game-effects/script-effect": [["name", "str-rest"]],
   "audio/play-on": [["id", "u32"], ["volume", "f32"], ["bus", "str-rest"]],
   "audio/play-at": [["id", "u32"], ["volume", "f32"], ["x", "f32"], ["y", "f32"], ["range", "f32"]],
   "audio/set-listener": [["x", "f32"], ["y", "f32"]],

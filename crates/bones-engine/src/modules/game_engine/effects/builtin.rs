@@ -1,6 +1,6 @@
 //! Built-in effects implement the same contract as game effects.
 
-use bones_engine_messages::effects::{Fade, Particles};
+use bones_engine_messages::game_effects::{Fade, Particles};
 use bones_engine_messages::gfx::DrawRect;
 use serde::Deserialize;
 

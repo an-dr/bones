@@ -2,14 +2,14 @@
 //! and the area module keeps the slots across sessions.
 //!
 //! Run with:
-//! `cargo run -p bones-engine --example slots --features area,game-input,game-ui,devtools`
+//! `cargo run -p bones-engine --example slots --features game-area,game-input,game-ui,devtools`
 
 use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_engine::game_engine::area::Areas;
 use bones_engine::game_engine::input::InputActions;
 use bones_engine::game_engine::GameEngine;
-use bones_engine::messages::actions::Pressed;
-use bones_engine::messages::area::{LoadSlot, SaveSlot, Slots};
+use bones_engine::messages::game_area::{LoadSlot, SaveSlot, Slots};
+use bones_engine::messages::game_input::Pressed;
 use bones_engine::messages::game_ui::{Action, Hide, Set, Show, Value};
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_engine::Kernel;

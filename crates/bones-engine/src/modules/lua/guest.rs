@@ -258,7 +258,7 @@ impl Guest {
 /// modules that run them are answered this way; the registry stamps the
 /// sender, so a guest cannot pose as one.
 fn extension_request(sender: &str, payload: &[u8]) -> Option<serde_json::Value> {
-    if sender != "gameplay" && sender != "effects" {
+    if sender != "game-behaviours" && sender != "game-effects" {
         return None;
     }
     let request: serde_json::Value = serde_json::from_slice(payload).ok()?;

@@ -2,8 +2,8 @@
 //! named actions such as `attack` or `move`, so the code that plays a game
 //! reads actions and a player may rebind them.
 //!
-//! - [`InputActions`] is the native module, endpoint `actions`. Owners
-//!   talk to it over `actions/*`.
+//! - [`InputActions`] is the native module, endpoint `game-input`. Owners
+//!   talk to it over `game-input/*`.
 //! - [`Mapper`] holds the shared action map and one per local player;
 //!   [`Bindings`] is one map. Both work with no engine attached: inputs in,
 //!   [`Event`]s out.

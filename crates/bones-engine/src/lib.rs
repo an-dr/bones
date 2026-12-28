@@ -433,18 +433,18 @@ pub mod game_engine {
         };
     }
 
-    /// Reusable gameplay behaviours — health, rewards, chasing, and melee —
+    /// Reusable behaviours — health, rewards, chasing, and melee —
     /// attached to game-core entities by configuration (ADR-057).
-    /// Add it with `GameEngine::gameplay`.
-    #[cfg(feature = "gameplay")]
-    pub mod gameplay {
-        pub use crate::modules::game_engine::gameplay::*;
+    /// Add it with `GameEngine::behaviours`.
+    #[cfg(feature = "game-behaviours")]
+    pub mod behaviours {
+        pub use crate::modules::game_engine::behaviours::*;
     }
 
-    /// Areas written as data — a Tiled map, placed entities with gameplay
+    /// Areas written as data — a Tiled map, placed entities with
     /// behaviours, and an optional Lua script behind the versioned area API
-    /// (ADR-058). Add it with `GameEngine::areas`, and with `area-scripts` give it the Lua host's control.
-    #[cfg(feature = "area")]
+    /// (ADR-075). Add it with `GameEngine::areas`, and with `game-area-scripts` give it the Lua host's control.
+    #[cfg(feature = "game-area")]
     pub mod area {
         pub use crate::modules::game_engine::area::*;
     }

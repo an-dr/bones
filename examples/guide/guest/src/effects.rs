@@ -4,7 +4,7 @@ use bones_engine_messages::guest::bus;
 
 fn built_in() {
     // guide: built-in
-    use bones_engine_messages::effects::{Fade, Particles};
+    use bones_engine_messages::game_effects::{Fade, Particles};
 
     // Black at once, then fade it out over half a second.
     bus::publish(&Fade {
@@ -40,7 +40,7 @@ fn built_in() {
 
 fn play() {
     // guide: play
-    use bones_engine_messages::effects::Play;
+    use bones_engine_messages::game_effects::Play;
 
     bus::publish(&Play {
         name: "flash",

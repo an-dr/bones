@@ -46,17 +46,17 @@ Each is a folder behind a feature, so a disabled one never compiles. `cargo xtas
 
 The parts of the game engine, each also registrable alone:
 
-| Part                                                                    | Responsibility                                                                                         |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [core](bones-engine/src/modules/game_engine/core/README.md)             | ECS, collision, tilemaps, sprite animation                                                             |
-| [input](bones-engine/src/modules/game_engine/input/README.md)           | Input actions: keys, buttons, and sticks bound to named actions, rebindable                            |
-| [effects](bones-engine/src/modules/game_engine/effects/README.md)       | Screen fades and particle bursts                                                                       |
-| [ui](bones-engine/src/modules/game_engine/ui/README.md)                 | Game screens as data: menus, HUDs, dialogs, images                                                     |
-| [gameplay](bones-engine/src/modules/game_engine/gameplay/README.md)     | Gameplay behaviours by configuration: health, rewards, chase, melee, ranged, patrol, flee, pathfinding |
-| [area](bones-engine/src/modules/game_engine/area/README.md)             | Areas as data: map, prefabs, sounds, triggers, pickups, spawners, saved flags, optional Lua script     |
-| [states](bones-engine/src/modules/game_engine/states/README.md)         | The state stack, and what each state pauses                                                            |
-| [inspector](bones-engine/src/modules/game_engine/inspector/README.md)   | What an entity carries and what drives it, as an overlay                                               |
-| [components](bones-engine/src/modules/game_engine/components/README.md) | Named component storage and its query service, shared by the other parts                               |
+| Part                                                                    | Responsibility                                                                                     |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [core](bones-engine/src/modules/game_engine/core/README.md)             | ECS, collision, tilemaps, sprite animation                                                         |
+| [input](bones-engine/src/modules/game_engine/input/README.md)           | Input actions: keys, buttons, and sticks bound to named actions, rebindable                        |
+| [effects](bones-engine/src/modules/game_engine/effects/README.md)       | Screen fades and particle bursts                                                                   |
+| [ui](bones-engine/src/modules/game_engine/ui/README.md)                 | Game screens as data: menus, HUDs, dialogs, images                                                 |
+| [behaviours](bones-engine/src/modules/game_engine/behaviours/README.md) | Behaviours by configuration: health, rewards, chase, melee, ranged, patrol, flee, pathfinding      |
+| [area](bones-engine/src/modules/game_engine/area/README.md)             | Areas as data: map, prefabs, sounds, triggers, pickups, spawners, saved flags, optional Lua script |
+| [states](bones-engine/src/modules/game_engine/states/README.md)         | The state stack, and what each state pauses                                                        |
+| [inspector](bones-engine/src/modules/game_engine/inspector/README.md)   | What an entity carries and what drives it, as an overlay                                           |
+| [components](bones-engine/src/modules/game_engine/components/README.md) | Named component storage and its query service, shared by the other parts                           |
 
 ### Support libraries
 

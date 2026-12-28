@@ -8,10 +8,11 @@ A game needs a simulation, behaviours, areas, screens, controls, effects, and a 
 
 ## Decision
 
-- **One composition.** `GameEngine` collects the parts an application picks, and the kernel's `.game_engine(...)` registers them in dependency order: the simulation, states, input actions, effects, gameplay, areas, the inspector, and screens. Screens come last, so they draw above the scene and are offered input first. The simulation is always present; every other part is a method.
-- **Parts stay modules.** Each part has its own bus endpoint: `game-core`, `states`, `actions`, `effects`, `gameplay`, `area`, `inspector`, and `game-ui`. Messages name the part that sent them, and an application may register a part alone with `.module(...)`.
-- **Features select parts.** `game-core`, `game-states`, `game-input`, `game-effects`, `gameplay`, `area`, `game-inspector`, and `game-ui` turn on the matching parts, and every one includes the simulation. `game` turns on all of them and audio. `area-scripts` stays apart, because it brings the Lua host.
-- **Public paths nest.** The types of the parts are in `bones_engine::game_engine::{core, states, input, effects, gameplay, area, inspector, ui}`, beside `GameEngine`. The crate root names no part.
+- **One composition.** `GameEngine` collects the parts an application picks, and the kernel's `.game_engine(...)` registers them in dependency order: the simulation, states, input actions, effects, behaviours, areas, the inspector, and screens. Screens come last, so they draw above the scene and are offered input first. The simulation is always present; every other part is a method.
+- **Parts stay modules.** Each part has its own bus endpoint: `game-core`, `game-states`, `game-input`, `game-effects`, `game-behaviours`, `game-area`, `game-inspector`, and `game-ui`. Messages name the part that sent them, and an application may register a part alone with `.module(...)`.
+- **Features select parts.** `game-core`, `game-states`, `game-input`, `game-effects`, `game-behaviours`, `game-area`, `game-inspector`, and `game-ui` turn on the matching parts, and every one includes the simulation. `game` turns on all of them and audio. `game-area-scripts` stays apart, because it brings the Lua host.
+- **One name for each part.** Its endpoint, the prefix of its topics, its feature, and its message module are the same word and start with `game-`, so a reader knows from any of them that it belongs to the game engine. Named game events travel on `game/event`, which no part owns.
+- **Public paths nest.** The types of the parts are in `bones_engine::game_engine::{core, states, input, effects, behaviours, area, inspector, ui}`, beside `GameEngine`. The crate root names no part.
 - **A part owns its data, and with it its pause and its saving.** game-core owns entities, sprites (a sprite may play from a shared sheet), and the camera with its shake, bounds, look-ahead, and viewports. Effects owns fades and particles, drawn above the scene and below screens. The audio module, which is not a game part, owns volume buses, placed sounds, ducking, and its pause. No part saves, pauses, or describes another's data by copying it.
 - **The inspector is an opt-in part.** It answers what an entity carries and what drives it, and draws an overlay; a behaviour describes itself. The raw event trace stays in devtools.
 
@@ -20,7 +21,7 @@ A new game system is a part here, not a module at the kernel's level, unless app
 ## Rationale
 
 - Engines present their game layer as one engine with subsystems: Godot's servers, Unity's packages under one runtime, Bevy's `DefaultPlugins`. Grouping says what belongs together, and keeping each part a module keeps it replaceable.
-- One endpoint per part keeps sender checks meaningful: the area part accepts states only from `gameplay`.
+- One endpoint per part keeps sender checks meaningful: the area part accepts states only from `game-behaviours`.
 - Owners of data are the only parts that can save, pause, or describe it without a second copy that drifts.
 - Nested paths show the grouping where a reader looks for it, in the API reference, and leave short names such as `ui` and `area` to the engine's own modules.
 - An opt-in inspector costs a release build nothing and grants no power a composition root cannot withhold.
