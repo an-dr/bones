@@ -268,14 +268,15 @@ impl Tools {
                 let empty = Map::new();
                 self.catalogue
                     .encode(topic, fields.as_object().unwrap_or(&empty))
-                    .map_err(|error| format!("{error}; send an application topic as hex"))?
+                    .map_err(|error| {
+                        format!("{error}; give the payload of an application's own topic as hex")
+                    })?
             }
             (None, Some(hex)) => hex::parse(hex.as_str().unwrap_or_default())
                 .ok_or("hex must be two digits per byte")?,
-            (None, None) => self
-                .catalogue
-                .encode(topic, &Map::new())
-                .map_err(|error| format!("{error}; send an application topic as hex"))?,
+            (None, None) => self.catalogue.encode(topic, &Map::new()).map_err(|error| {
+                format!("{error}; give the payload of an application's own topic as hex")
+            })?,
         };
         let sender = match arguments["sender"].as_str() {
             Some(sender) => sender.to_string(),

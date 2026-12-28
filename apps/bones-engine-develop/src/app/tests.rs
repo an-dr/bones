@@ -31,6 +31,13 @@ fn after_two_dashes_everything_is_a_plain_value() {
 }
 
 #[test]
+fn publish_takes_fields_or_hex() {
+    let publish = line("publish", &["my/topic", "--hex", "01ff"]).unwrap();
+    assert_eq!(publish, json!({ "topic": "my/topic", "hex": "01ff" }));
+    assert!(line("publish", &["my/topic", "{}", "--hex", "01ff"]).is_err());
+}
+
+#[test]
 fn a_number_before_the_command_is_the_port() {
     let args = |list: &[&str]| -> Vec<String> { list.iter().map(|arg| arg.to_string()).collect() };
     let typed = args(&["9000", "step", "5"]);

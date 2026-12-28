@@ -121,7 +121,7 @@ fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static s
         "screenshot" => (&[], 0, &["--out", "--window"]),
         "messages" => (&["topic"], 0, &["--limit"]),
         "logs" => (&["category"], 0, &["--limit"]),
-        "publish" => (&["topic", "fields"], 1, &[]),
+        "publish" => (&["topic", "fields"], 1, &["--hex"]),
         "send" => (&["endpoint", "text"], 1, &[]),
         "default" => (&["port"], 0, &[]),
         "load" | "unload" | "reload" => (&["name"], 1, &[]),
@@ -172,7 +172,8 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
         };
         arguments.insert(name.into(), value);
     }
-    match given < needed {
+    let two_payloads = arguments.contains_key("fields") && arguments.contains_key("hex");
+    match given < needed || two_payloads {
         true => help::error(command),
         false => Ok(Value::Object(arguments)),
     }

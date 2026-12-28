@@ -133,11 +133,11 @@ bones-develop app frame
 ### publish and send
 
 ```text
-bones-develop app publish <topic> [<fields>]
+bones-develop app publish <topic> [<fields> | --hex <bytes>]
 bones-develop app send <endpoint> [<text>]
 ```
 
-`publish` publishes a message of the engine with its fields as JSON, such as `publish input/key-down '{"key": "Left"}'`. `send` asks one module or extension directly and prints its answer.
+`publish` publishes a message of the engine with its fields as JSON, such as `publish input/key-down '{"key": "Left"}'`. The tool does not know the fields of your application's own topics, so give their payload as hex: `publish my/topic --hex 01ff`. `send` asks one module or extension directly and prints its answer.
 
 ### extensions, load, unload, and reload
 
