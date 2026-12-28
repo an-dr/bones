@@ -1,6 +1,6 @@
 # Code style
 
-Precise, code-level conventions for Rust source in this repo: how to lay out files and modules, and what a crate's README should say. This is the one exception to [index.md](../../index.md)'s "behavior and boundaries, not code" altitude rule — file layout *is* the subject here, not a side effect of it. The [bones-dev skill](../../../agent-plugins/bones-dev/skills/bones-dev/SKILL.md) directs engine changes here; keep these patterns in sync with what the codebase actually converged on.
+Precise, code-level conventions for Rust source in this repo: how to lay out files and modules, and what a crate's README should say. This is the one exception to the rule that a [page needs no change when code moves](documentation.md#rules): file layout is the subject here. The [bones-dev skill](../../../agent-plugins/bones-dev/skills/bones-dev/SKILL.md) directs engine changes here; keep these patterns in sync with what the codebase actually converged on.
 
 ## One type per file
 
@@ -139,7 +139,3 @@ For a flat file with no submodule split (a true single-type file), the same rule
 ## READMEs
 
 Every crate under `crates/` has a `README.md` at its root, and every module of `bones-engine` one in its folder. Keep it short and behavioral, matching the tone of existing ones (`crates/bones-engine/src/modules/renderer/README.md`, `crates/bones-engine/src/infra/README.md`): what it is for, its wire contract or public shape if it has one, and any non-obvious constraint a caller needs to know before depending on it — not a restatement of what the code already says via doc comments.
-
-## What this document is not
-
-This is not architecture, design, or decision documentation — that's [architecture/](../architecture/index.md), `design/`, and `adr/`. Nothing here should ever need to change because of a refactoring that keeps the same file-layout conventions; it changes only when the conventions themselves change (a new exception discovered, a new pattern adopted).

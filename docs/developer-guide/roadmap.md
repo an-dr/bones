@@ -1,21 +1,34 @@
 # Roadmap
 
-Add future work here only when it has a demonstrable completion artifact; completed work belongs in git history.
+This page holds planned work in the order it will be done, each entry with the result that shows it is finished. Finished work leaves the page: the [changelog](../../CHANGELOG.md) and the other pages describe it. Known problems are in [technical debt](techdebt.md); one that was chosen for fixing has an entry here that names its ID.
 
-## v7
+## Version 7
 
-The next breaking release. It starts from engine 6.3.0 and ABI 3.0.0, and every dependency line changes. An item leaves this section when it is done, and a lasting decision becomes an ADR. The examples of what products need come from [Commits](https://github.com/an-dr/commits), a Git client with a desktop app built on bones and a VS Code extension.
+The next breaking release puts bones on crates.io, so that an application needs no copy of the repository. Pre-releases are published; the entries below stand between them and the final version.
 
-### Goals
+### 1. Test what users get
 
-1. **bones on crates.io**: an app adds `bones-engine` like any Rust dependency, and the developer tool installs with `cargo install`. No submodule.
-2. **Portable libraries**: logic shared by bones applications and programs that cannot run bones. `bones-engine-lib-ai` (`@bones-engine/lib-ai` on npm) is the first and only one.
-3. **Documentation**: review it all, and rework what needs it.
-4. **Testing**: prove the published packages, not only the repository.
+`cargo xtask check-packages` proves that each packaged crate compiles, not that a product made from them works. A CI job creates a project with `bones-develop new`, builds it against the packaged crates, installs it, and starts it through its launcher. This comes before the final version, because a published version cannot be replaced.
 
-### The main use case
+**Done when** the job passes for every project kind on Windows and Linux, and the [release guide](contributing/releasing.md) names it as a gate before any upload.
 
-The guides, the README, and the acceptance test of v7 all follow this path:
+### 2. Use the AI setup library in Commits
+
+[Commits](https://github.com/an-dr/commits), a Git client with a bones application and a VS Code extension, is the reason the library also ships as an npm package.
+
+**Done when** the Commits extension sets up AI tools through `@bones-engine/lib-ai` and its three native programs and their CI job are deleted.
+
+### 3. Decide on wrapped screen labels
+
+The branch `feature/label-wrap` holds one commit that wraps the labels of game screens to their width.
+
+**Done when** the commit is part of version 7, or the branch is deleted.
+
+### 4. Publish the final version
+
+`bones-engine` 7.0.0, `bones-engine-messages` 4.0.0, version 1.0.0 of `bones-engine-develop`, `bones-engine-lib-ai`, and `bones-engine-lib-deployment`, and the npm package.
+
+**Done when** both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of bones:
 
 ```sh
 cargo install bones-engine-develop
@@ -26,178 +39,83 @@ bones-develop watch
 bones-develop build
 ```
 
-An existing Rust project adds the engine alone:
-
 ```toml
+# An existing Rust project
 [dependencies]
 bones-engine = { version = "7", features = ["web", "deployment"] }
 ```
 
-### 1. bones on crates.io
+## Additions for 7.x
 
-#### Three main crates and optional libraries
+Commits needs these, and each can land without another breaking release. They are independent of each other.
 
-An application adds `bones-engine` and turns on the modules it needs as features. The engine's modules are parts of that one crate, because crates.io would require every internal crate to be published although nobody should depend on it ([ADR-085](architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). The launcher and installation are one library ([ADR-086](architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)), and AI setup another ([ADR-087](architecture/adr/ADR-087-ai-setup-is-an-optional-library.md)).
+| Addition                                | Why                                                                                       | Done when                                                                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                    | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                     |
+| A setting for the web panel data folder | An update probably resets what a page stored; reproduce it before designing the setting   | A page's stored value survives an update in a test, or the report is shown to be wrong                                                  |
+| A log file and a startup error window   | An application without a console fails without a trace; Commits wrote its own             | A bones application that fails to start shows why, and the file holds the same lines as the log                                         |
+| Release packaging in `bones-develop`    | Every product writes the archive, the checksum manifest, and the architecture check again | The command's output is accepted by the update of the example [self-updating-app](../../examples/embedding/self-updating-app/README.md) |
+| Installing from a local build           | Commits copies the folder layout of the deployment library in a script                    | A product installs its own `dist/` through the library, with a test                                                                     |
 
-| Crate                         | Version line  | For                                                                                |
-| ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
-| `bones-engine`                | engine, `v*`  | every application; the `build` and `test` features replace two crates              |
-| `bones-engine-messages`       | ABI, `abi-v*` | authors of WASM extensions; contains the `wit/` contract                           |
-| `bones-engine-develop`        | its own       | the developer tool; its command stays `bones-develop`                              |
-| `bones-engine-lib-ai`         | its own       | setting up AI tools (portable Rust + `@bones-engine/lib-ai` WASM/TS)               |
-| `bones-engine-lib-deployment` | its own       | the launcher, version folders, install, update, rollback, and desktop registration |
+## Later
 
-The first three are the main crates. A `bones-engine-lib-*` crate is an optional library: it works without the engine, never depends on `bones-engine`, and has its own version line. Tags of the three own lines are `develop-v*`, `lib-ai-v*`, and `lib-deployment-v*`: a tag starting with `v` is an engine release.
+### 1. Supply-chain checks and the rest of the platform matrix
 
-Not published: `xtask`, the examples, and the guide crates.
+[CI](../../.github/workflows/ci.yml) tests on Windows and Linux, x64 and ARM64. It has no scan of dependencies for advisories and licences, which matters because an application links the whole tree statically. No minimum Rust version is stated. macOS is not compiled or tested at all.
 
-Crates.io distribution, offline `bones-develop` templates, and the bundled `bones-user` plugin are decided in [ADR-085](architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+**Done when** CI scans advisories and licences on every pull request, `cargo xtask test` passes on macOS, and a `rust-version` or a documented policy is enforced by CI.
 
-### 2. Portable libraries
+### 2. Panels that paint while the frame thread is busy
 
-#### Definition
+A web panel opened just before a long step on the frame thread, such as loading a large extension, stays blank until the step ends. On Windows this was measured with every way of serving a page, a `data:` address included, so the likely cause is the panel's child window waiting for the thread that owns its parent. Either long work leaves the frame thread, or the panel is hosted by composition, which the `wry` library does not offer.
 
-**Portable library**: a Rust library with product-independent logic that works the same in an application that runs the bones kernel and in a program that does not, such as a VS Code extension. It reaches the system only through an interface its host implements, so it can be linked natively or compiled to WASM.
+**Done when** a test opens a panel, blocks the frame thread for 3 s, and receives a timestamp from the page earlier than the end of the block.
 
-#### Why
+### 3. The extension contract as packages for other languages
 
-Some products have a part that cannot run on bones: an extension inside VS Code, or a program on a system bones does not support. That part often needs the same logic as the bones application beside it. Writing the logic again gives two copies that drift apart. Shipping it as a native program needs a build for every platform, and the feature is missing where there is none.
+Rust authors get the contract from crates.io. Others copy the `wit/` folder by hand.
 
-Commits shows both: three bugs that each existed in only one of its products (its ADR-028), and an extension without AI setup on macOS and Linux ARM64.
+- **npm**: `extension.wit` with the TypeScript messages. Their codec covers only messages with a plain field list, so the rest must be added or listed as missing.
+- **CMake**: `extension.wit`, generated C headers, and a C codec, once a real C or C++ extension needs them.
 
-A portable library shares logic, not bones itself: windows, rendering, and the bus stay in the kernel.
+**Done when** [ts-demo](../../examples/extensions/ts-demo/README.md) builds against the npm package, and, for CMake, an example in C or C++ passes the conformance vectors.
 
-#### Rules
+### 4. Message documentation from one source
 
-1. It depends on no kernel crate, module, or bus message.
-2. It reaches files, processes, the network, the clock, and the environment only through its host interface. A native implementation may ship with it, but is left out of the WASM build.
-3. Its tests pass natively and as WASM, with the same results.
-4. Its callers only translate: a bones module, a command, or a TypeScript package.
+The meaning of a message field is written twice, in `wit/wire-format.json` and in the Rust documentation, and nothing compares them.
 
-Create one only when a real program without the kernel needs the logic.
+**Done when** a test fails on a disagreement, or one is generated from the other.
 
-#### How it is delivered
+### 5. Android
 
-One separate `bones-engine-lib-*` crate per library, never part of `bones-engine`, so that a program without the kernel can depend on it alone.
+bones runs as a library inside an application's own APK, for `arm64-v8a` and API level 26 and up. As on the desktop, the application owns its executable and extensions are optional.
 
-| Consumer                          | Gets `bones-ai` through                                                       |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| A bones application               | `bones-engine` with the `ai` feature, which re-exports it and adds the module |
-| A Rust program without the kernel | the `bones-engine-lib-ai` crate                                               |
-| A TypeScript program              | an npm package with the WASM build and generated types                        |
+- **Packaging**: SDL3 brings the Android activity and loads the application as `libmain.so`. A new crate provides the entry point around the same kernel builder.
+- **Modules**: renderer, input, ui, audio, game engine, and persistence. Web panels, tray, updates, single instance, desktop registration, and the os module stay on the desktop.
+- **First step**: the desktop-only dependencies are left out when compiling for `aarch64-linux-android`.
+- **Build**: `cargo xtask android` checks its prerequisites, says where to get a missing one, and produces a debug APK.
 
-#### Rust to TypeScript
+**Done when** that command, on a clean clone, produces an APK of a native example that runs on an arm64 device.
 
-Decided in [ADR-071](architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md): a WIT interface (`crates/bones-engine-lib-ai/wit/world.wit`) describes the library and its host, an optional `wasm` feature maps Rust types exhaustively to WIT, and `jco transpile` generates the JavaScript glue and TypeScript `.d.ts` definitions for `@bones-engine/lib-ai` with zero runtime npm dependencies.
+### 6. An Android example that manages extensions
 
-There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, which handles asynchronous Git calls.
+An example application that bundles extensions or lets its user add them, and offers a screen to enable, disable, and reload them. It uses the messages that exist; the engine gets no extension manager.
 
-#### Work
+**Done when** the APK adds an extension on a device while running and toggles it from its own screen.
 
-- [x] Trial: one real `bones-ai` operation through WIT and `jco` in Node. Check package size, Windows paths, folder links, and how long the extension host waits.
-- [x] Write the ADR ([ADR-071](architecture/adr/ADR-071-portable-libraries-and-bridge-modules.md)) and the glossary entries for portable libraries and bridge modules, and update the structure page.
-- [x] Put the file access of `bones-engine-lib-ai` behind a `Host` interface, with `NativeHost` as the default, and drop the obsolete `bones-ai` CLI.
-- [x] Handle what is not plain file access: the home folder, optional folder links capability (reporting unsupported when absent while copying works everywhere), and Windows paths on WASM (`portable_path`).
-- [x] Fix the WASM build (`wasm32-wasip2`, gating native-only deps and OS links).
-- [x] Generate the TypeScript types from the Rust/WIT contract (`@bones-engine/lib-ai`, checked with `tsc --noEmit`).
-- [x] Run the tests against the WASM build in CI, on Windows and Linux.
-- [x] Decide the npm package name (`@bones-engine/lib-ai`) and verify it is free.
-- [ ] Follow-up in `an-dr/commits`: use `@bones-engine/lib-ai` in the Commits extension, and delete its three native programs and their CI job.
+### 7. A deadline for direct sends
 
-### 3. Documentation
+A native module that hangs while it answers hangs the application, and the extension contract has no error for it ([TD-001 and TD-002](techdebt.md)). The two belong together and need a new version of the contract.
 
-- [ ] Decide where known limits are listed. Today several are only in ADR consequences.
-- [ ] Rewrite the README and the start of the user guide around the main use case above.
-- [ ] Review the user guide page by page: is it correct, findable, and free of repetition? Longest pages first: `area.md`, `gameplay.md`, `game-ui.md`.
-- [ ] Review the developer guide: architecture, design pages, and use cases.
-- [ ] Add a page on using `bones-ai` from TypeScript.
-- [ ] Update the agent plugins with the install steps from crates.io.
-- [ ] Make docs.rs show the whole engine. No crate has docs.rs settings, so [its page](https://docs.rs/bones-engine) documents the default features only: no audio, game engine, Lua, WASM, or install. Set the features to document, label each item with the feature it needs, and check that docs.rs can build the web panels.
-- [ ] Add publishing to crates.io to the [release guide](contributing/releasing.md): the order of the crates, and what to do when an upload fails midway, since a version cannot be uploaded twice.
-- [ ] State in the install instructions that a pre-release needs its version named: `cargo install bones-engine-develop --version <version>`.
+**Done when** a send to a module that does not answer returns an error in time, for native code and for guests, in a test.
 
-### 4. Testing
+## Out of scope
 
-After the documentation and before the final 7.0.0, because a published version cannot be replaced.
-
-- [ ] Add a CI job that tests what users get: create a project with `bones-develop new`, build it against the packaged crates, install it, and start it through its launcher. `cargo xtask check-packages` proves only that each crate compiles.
-- [ ] Run the job for every project kind, on Windows and Linux.
-- [ ] Run it before every upload to crates.io, and name it as a gate in the release guide.
-
-### Not in v7
-
-**Proposed for 7.x**, because Commits needs them and they can land without another breaking release. Commits' `techdebt.md` lists the last three as "To upstream".
-
-| Addition                                                                         | Why                                                                                                        |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Watching that skips ignored folders                                              | Commits' BUG-008: about 20 s on Linux to watch 5,921 folders, of which 834 matter                          |
-| A setting for the web panel data folder                                          | An update probably resets what a page stores (Commits' BUG-017). Reproduce it before designing the setting |
-| Log file and startup error window                                                | Commits has its own in `diagnostics.rs`                                                                    |
-| Release packaging in `bones-develop`: ZIP, checksum manifest, architecture check | Commits has its own in `xtask/src/package.rs`                                                              |
-| Install from a local build                                                       | Commits' `scripts/install.ps1` copies the folder layout of the install module by hand                      |
-
-**No known user:** the kernel as WASM, a native bones process that TypeScript talks to, web VS Code, and prebuilt binaries of `bones-develop`.
-
-### Order
-
-1. Trial the WIT route for `bones-ai`, write the portable library ADR, make `bones-ai` portable, and use it in Commits.
-2. Consolidate the game engine ADRs, at any time.
-3. Review the guides against the final names.
-4. Add the tests of the published packages.
-5. Publish the final `7.0.0` of `bones-engine`, `3.1.0` of `bones-engine-messages`, `1.0.0` of the other three, and the npm package.
-
-### Also to decide
-
-- [ ] `feature/label-wrap`: one unmerged commit that wraps game-ui labels. Take it into v7 or drop it?
-
-Completion artifact: the main use case above, both the new project and the existing one, working on clean Windows and Linux machines that have only the documented prerequisites and no bones checkout; and the Commits extension setting up AI tools through the npm package, with no native program inside.
-
-## The extension contract for other languages
-
-Rust authors get the contract from the `bones-engine-messages` crate. Authors in other languages copy `wit/` or an example by hand. The same folder can also be published for them, one package at a time.
-
-- **npm**: `extension.wit` with the message types and codec in `wit/typescript/`. The codec covers only messages whose payload is a plain field list, so the rest must be added or listed as missing. This package is for extensions that run inside bones, unlike the `bones-ai` package, which is for programs without the kernel.
-- **CMake**: `extension.wit` and C headers generated from it, once a real C or C++ extension needs them. It also needs a C codec, because the WIT file does not describe the bytes inside a message.
-
-**Completion artifact:** `ts-demo` building against the npm package instead of the repository folder; and, for CMake, a C or C++ example extension passing the conformance vectors.
-
-## Android
-
-bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-086](architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)) and extensions are optional ([ADR-081](architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Other ABIs and Play Store signing are out of scope for the first version.
-
-- **Packaging.** SDL3 ships Android support — a Java `SDLActivity` plus a native `SDL_main` — and the engine already sits on SDL3, so an application's APK is SDL's activity loading the application as `libmain.so`. A `bones-android` crate provides the `SDL_main` glue around the same `Kernel` builder an embedder uses on the desktop.
-- **Modules.** Only what works on Android out of the box: renderer, input, egui UI, kira audio, game-core, and persistence. wry web panels stay desktop-only — wry needs its own Android activity and cannot share SDL's. Tray, self-update, single-instance, desktop registration, and the OS module are desktop concepts. The `wasm` module is the application's choice, as on the desktop.
-- **Portability work first.** The kernel and the enabled modules must compile for `aarch64-linux-android`, which means gating the desktop-only dependencies (single-instance, the file watcher, desktop paths) behind `cfg`.
-- **Build.** `cargo xtask android` builds `libmain.so` with `cargo-ndk` and produces a debug APK from an example's Gradle project, optionally installing it over `adb`. Its prerequisite checks cover JDK 17, the Android SDK (platform 35 and build-tools), the NDK, the `aarch64-linux-android` Rust target, `cargo-ndk`, and `adb`, each failing with where to install it; nothing is installed automatically.
-
-Completion artifact: `cargo xtask android` producing an APK of a native example application from a clean clone on a machine with the prerequisites, running on an arm64 device.
-
-## An Android example that manages its extensions
-
-Once the library runs on Android, an example APK showing an application that hosts extensions there: it enables the `wasm` module, bundles extensions in its assets or lets the user add them, and gives the user a screen to enable, disable, and reload them. It is an example of what an application builds on the existing runtime activation (startup allow-list, `core/extensions/load`, `unload`, `reload`, and `core/lifecycle`), not an extension manager inside the engine.
-
-Completion artifact: the example APK on an arm64 device, adding an extension at runtime and toggling it from its own screen.
-
-## Supply-chain checks and the rest of the platform matrix
-
-[CI](../../.github/workflows/ci.yml) runs `cargo xtask test` on Windows and Linux, x64 and ARM64, and builds the developer tool and a sample application there. Three gaps remain, and they are separable:
-
-- **A dependency advisory and licence scan.** It matters more than usual here because the engine links its whole dependency tree statically and ships generated third-party notices.
-- **An MSRV policy**, or an explicit, documented decision that the policy is current-stable-only. Today there is neither.
-- **macOS.** It has no CI runner at all, so nothing is compiled or tested there.
-
-Completion artifact: CI running an advisory and licence scan on every pull request, `cargo xtask test` running on macOS, and a `rust-version` in `[workspace.package]` or a documented policy that CI enforces.
-
-## Message rustdoc checked against the specification
-
-`bones-engine-messages` documents the shared and guest API, and `wit/wire-format.json` ties each topic's field names to the codec. The field descriptions themselves are written twice, once in `wire-format.json` and once in rustdoc, and nothing compares them.
-
-Completion artifact: a test that fails when a message field's rustdoc and its `wire-format.md` meaning disagree, or rustdoc generated from the catalogue.
-
-## Panels that paint while the frame thread is busy
-
-A web panel opened just before a long step on the frame thread — loading a large extension at startup — stays blank until the step ends. Measured on Windows with a test that opens a panel and then blocks the frame thread for 3 s: the page's script runs only after the thread resumes, whether the page is served through the custom protocol, a WebView2 virtual-host folder mapping, a `data:` URL, or a loopback HTTP server, and whether or not the window had settled first. Serving the page differently does not fix it. Since even a `data:` URL waits, the likely cause is the webview's child window waiting on the thread that owns its parent window, not the page request.
-
-Two ways out remain, and each is a design decision rather than a patch: move long work such as extension instantiation off the frame thread, or host the webview by composition (WebView2's composition controller) rather than as a child window, which wry does not offer.
-
-Completion artifact: a test that opens an `Html` panel, blocks the frame thread for 3 s, and receives a timestamp from the page earlier than the end of the block.
+| Not planned                                                    | Why                                                                    |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| The kernel compiled to WebAssembly, and VS Code in the browser | No known user                                                          |
+| A native bones process that TypeScript talks to                | No known user; a portable library covers the shared logic              |
+| Prebuilt binaries of `bones-develop`                           | Its users have a Rust toolchain, and `cargo install` is enough         |
+| A general bridge from Rust to TypeScript                       | One library needs it, and its own contract is smaller than a framework |
+| A 3D renderer, or custom shaders                               | bones is for desktop applications and 2D games                         |
+| Android on other processors, and signing for the Play Store    | Left out of the first Android version                                  |
