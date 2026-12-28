@@ -1,4 +1,4 @@
-//! `bones-develop plugin`: installs, removes, or checks the bundled
+//! `bones-develop ai-plugin`: installs, removes, or checks the bundled
 //! `bones-user` AI plugin using `bones-engine-lib-ai` (ADR-069, ADR-070).
 //!
 //! By default it targets the current workspace (`.ai/skills` and `AGENTS.md`).
@@ -12,7 +12,7 @@ use bones_engine_lib_ai::{Method, Request, Response, Setup, Target, Tool};
 use crate::Result;
 
 const USAGE: &str = "\
-usage: bones-develop plugin <install|remove|status> [--global | --tool <id>... | --workspace <dir>] [--overwrite]
+usage: bones-develop ai-plugin <install|remove|status> [--global | --tool <id>... | --workspace <dir>] [--overwrite]
 
 targets (default: current workspace):
   --workspace <dir>  install into <dir>/.ai/skills and <dir>/AGENTS.md

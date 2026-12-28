@@ -89,11 +89,11 @@ dist/pong-app --install
 A new project has an `AGENTS.md` and registers the tool's MCP server in `.mcp.json`, so an agent can start the application, send input, and look at the result. To also give it this guide as a skill:
 
 ```sh
-bones-develop plugin install            # in the current folder
-bones-develop plugin install --global   # in every AI tool on this machine
+bones-develop ai-plugin install            # in the current folder
+bones-develop ai-plugin install --global   # in every AI tool on this machine
 ```
 
-`plugin status` shows what is installed, and `plugin remove` takes it out. Copies you edited stay unless you add `--overwrite`.
+`ai-plugin status` shows what is installed, and `ai-plugin remove` takes it out. Copies you edited stay unless you add `--overwrite`.
 
 ### Add bones to a program you have
 

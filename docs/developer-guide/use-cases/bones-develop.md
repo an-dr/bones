@@ -29,7 +29,7 @@
 
 - **Actor**: product developer, AI agent.
 - **Goal**: give local AI tools or a workspace the `bones-user` skill and MCP server without cloning the bones repository.
-- **Flow**: run `bones-develop plugin install` (workspace by default, or `--global` / `--tool <id>`) and `bones-develop plugin remove` or `status`.
+- **Flow**: run `bones-develop ai-plugin install` (workspace by default, or `--global` / `--tool <id>`) and `bones-develop ai-plugin remove` or `status`.
 - **Success**: the bundled `bones-user` skill is installed, inspectable, and cleanly removable without touching user-edited copies.
 
 ## Creating a product

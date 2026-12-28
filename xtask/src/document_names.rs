@@ -29,7 +29,7 @@ const EXCEPTIONS: [(&str, &str); 9] = [
     ("docs/", "a page's own attachments"),
     (".transparent-agent/", "the record of work in progress"),
     (
-        "apps/bones-engine-develop/src/plugin.rs",
+        "apps/bones-engine-develop/src/ai_plugin.rs",
         "embeds the bundled plugin's own files",
     ),
     (

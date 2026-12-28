@@ -10,7 +10,7 @@ Everything bones offers an AI agent for bones itself, as [Agent Plugins](https:/
 ## Use
 
 - **A client that loads Agent Plugins** — install the plugin directory the way the client does; every `cargo xtask dist` build carries `bones-user`.
-- **With `bones-develop`** — after `cargo install bones-engine-develop`, `bones-develop plugin install` installs `bones-user` into the current workspace (`.ai/skills` and `AGENTS.md`), or into local AI tools with `--global`; `bones-develop plugin remove` removes it.
+- **With `bones-develop`** — after `cargo install bones-engine-develop`, `bones-develop ai-plugin install` installs `bones-user` into the current workspace (`.ai/skills` and `AGENTS.md`), or into local AI tools with `--global`; `bones-develop ai-plugin remove` removes it.
 - **A client that only reads skills** — copy a plugin's `skills/<name>/` folder into the client's skills directory, such as `~/.claude/skills/` for Claude Code.
 - **A client that reads `AGENTS.md` and `.mcp.json`** — `bones-develop new` writes both into every project, generated from `bones-user`: `AGENTS.md` is its rules reference, and `.mcp.json` its MCP server with the path of the `bones-develop` that wrote it.
 

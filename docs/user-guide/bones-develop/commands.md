@@ -13,7 +13,7 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `build`                            | builds release versions of the application, the launcher, and the extension, and puts them in `dist/`              |
 | `screenshot`                       | builds the application, runs it without a visible window, and saves one frame as a PNG                             |
 | `mcp`                              | serves the running application to an AI agent over standard input and output                                       |
-| `plugin <install\|remove\|status>` | installs, removes, or inspects the instructions for AI agents                                                      |
+| `ai-plugin <install\|remove\|status>` | installs, removes, or inspects the instructions for AI agents                                                      |
 | `doctor`                           | checks the machine and the project, and says how to fix what is missing                                            |
 
 | Option                                                   | Of           | Means                                                                     |
@@ -26,7 +26,7 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `--press <key>`                                          | `screenshot` | presses a key first; may be repeated                                      |
 | `--frames <n>`                                           | `screenshot` | how many frames to run after the keys; 1 by default                       |
 | `--window`                                               | `screenshot` | takes the whole visible window, web panels included                       |
-| `--global`                                               | `plugin`     | every AI tool found on this machine, instead of the current folder        |
-| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | `plugin`     | one tool; may be repeated                                                 |
-| `--workspace <dir>`                                      | `plugin`     | another folder                                                            |
-| `--overwrite`                                            | `plugin`     | also replaces or removes copies the user edited                           |
+| `--global`                                               | `ai-plugin`  | every AI tool found on this machine, instead of the current folder        |
+| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | `ai-plugin`  | one tool; may be repeated                                                 |
+| `--workspace <dir>`                                      | `ai-plugin`  | another folder                                                            |
+| `--overwrite`                                            | `ai-plugin`  | also replaces or removes copies the user edited                           |

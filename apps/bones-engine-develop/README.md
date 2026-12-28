@@ -23,7 +23,7 @@ While only pre-releases are published, add `--version <version>`. The [guide](..
 | `scaffold`                                 | The generated application and launcher packages.                      |
 | `versions`, `supported`                    | Compile-time crate versions and minimum supported engine check.       |
 | `project`, `watch`, `screenshot`, `doctor` | Product build, watch/hot-reload loop, captures, and diagnosis.        |
-| `plugin`                                   | Bundled `bones-user` plugin install, remove, and status via `lib-ai`. |
+| `ai_plugin`                                | Bundled `bones-user` plugin install, remove, and status via `lib-ai`. |
 | `mcp`, `devtools_client`, `catalogue`      | Agent tools, app devtools transport, and message descriptions.        |
 
 ## Tests
