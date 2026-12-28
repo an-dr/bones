@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap};
 
 use ab_glyph::FontRef;
@@ -14,11 +15,18 @@ use crate::modules::renderer::circle_geometry::{circle_fill_lines, circle_outlin
 use crate::modules::renderer::pass::{passes, Pass};
 use crate::modules::renderer::retained_draw::RetainedDraw;
 use crate::modules::renderer::screen::Screen;
+use crate::modules::renderer::straight_alpha;
 use crate::modules::renderer::text_alignment::aligned_text_x;
 use crate::modules::renderer::text_rasterizer::rasterize_text;
 
+/// The name SDL gives its software renderer.
+const SOFTWARE: &str = "software";
+
 pub(crate) struct Inner {
     pub(crate) canvas: Canvas<Window>,
+    // SDL's software renderer, which an offscreen window gets, ignores the
+    // premultiplied blend mode for triangles and would replace what is below.
+    straight_alpha: bool,
     pub(crate) texture_creator: TextureCreator<WindowContext>,
     // `unsafe_textures` (sdl3 feature): a `Texture<'r>` borrowing from
     // `texture_creator` can't be cached in the same struct as its own
@@ -73,8 +81,10 @@ impl Inner {
         font: FontRef<'static>,
     ) -> Self {
         let reference_size = canvas.window().size();
+        let straight_alpha = canvas.renderer_name == SOFTWARE;
         Self {
             canvas,
+            straight_alpha,
             texture_creator,
             textures: HashMap::new(),
             ui_textures: HashMap::new(),
@@ -469,9 +479,18 @@ impl Inner {
             .texture_creator
             .create_texture_streaming(PixelFormat::RGBA32, width, height)
             .map_err(|e| e.to_string())?;
-        set_premultiplied_blend(&mut texture)?;
+        let rgba = match self.straight_alpha {
+            true => {
+                texture.set_blend_mode(sdl3::render::BlendMode::Blend);
+                straight_alpha::pixels(rgba)
+            }
+            false => {
+                set_premultiplied_blend(&mut texture)?;
+                Cow::Borrowed(rgba)
+            }
+        };
         texture
-            .update(None, rgba, width as usize * 4)
+            .update(None, &rgba, width as usize * 4)
             .map_err(|e| e.to_string())?;
         self.ui_textures.insert(id, texture);
         Ok(())
@@ -490,6 +509,10 @@ impl Inner {
         height: u32,
         rgba: &[u8],
     ) -> Result<(), String> {
+        let rgba = match self.straight_alpha {
+            true => straight_alpha::pixels(rgba),
+            false => Cow::Borrowed(rgba),
+        };
         let texture = self
             .ui_textures
             .get_mut(&id)
@@ -497,7 +520,7 @@ impl Inner {
         texture
             .update(
                 Rect::new(x as i32, y as i32, width, height),
-                rgba,
+                &rgba,
                 width as usize * 4,
             )
             .map_err(|e| e.to_string())
@@ -508,16 +531,21 @@ impl Inner {
             .ui_textures
             .get(&mesh.texture)
             .ok_or_else(|| format!("unknown ui texture id {}", mesh.texture))?;
+        let mut colors: Vec<[u8; 4]> = mesh.vertices.iter().map(|v| [v.r, v.g, v.b, v.a]).collect();
+        if self.straight_alpha {
+            straight_alpha::vertices(&mut colors, &mesh.indices);
+        }
         let vertices: Vec<Vertex> = mesh
             .vertices
             .iter()
-            .map(|v| Vertex {
+            .zip(colors)
+            .map(|(v, [r, g, b, a])| Vertex {
                 position: FPoint::new(v.x, v.y),
                 color: FColor {
-                    r: v.r as f32 / 255.0,
-                    g: v.g as f32 / 255.0,
-                    b: v.b as f32 / 255.0,
-                    a: v.a as f32 / 255.0,
+                    r: r as f32 / 255.0,
+                    g: g as f32 / 255.0,
+                    b: b as f32 / 255.0,
+                    a: a as f32 / 255.0,
                 },
                 tex_coord: FPoint::new(v.u, v.v),
             })

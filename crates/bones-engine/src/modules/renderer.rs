@@ -12,6 +12,7 @@ mod renderer_module;
 mod retained_draw;
 mod screen;
 mod shared_inner;
+mod straight_alpha;
 mod text_alignment;
 mod text_rasterizer;
 mod window_capture;

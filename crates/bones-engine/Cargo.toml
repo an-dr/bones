@@ -256,6 +256,10 @@ name = "harness_rendered"
 required-features = ["test-render"]
 
 [[test]]
+name = "rendered_widgets"
+required-features = ["test-render"]
+
+[[test]]
 name = "harness_stub"
 required-features = ["test"]
 
