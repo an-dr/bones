@@ -31,7 +31,7 @@ usage: bones-develop <command>
 
 commands:
   new <name> [--kind app|game|egui|web] [--extension] [--bones-path <checkout>]
-                 write an application that builds and passes its checks, pinning
+                 write a native application that builds and passes its checks, pinning
                  crates.io versions (or a local checkout with --bones-path);
                  --extension: also host WASM extensions, and start with one
   watch [--devtools <port>]

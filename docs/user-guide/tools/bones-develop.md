@@ -33,14 +33,14 @@ A window opens with a square that the arrow keys move. Change `SPEED` in `app/sr
 
 ### Choose what to start from
 
-Every kind comes with a test for what it shows, except the empty window. All but `web` are native applications in Rust:
+Every kind is a native application in Rust. All but the empty window come with a test for what they show:
 
 | `--kind` | You get                                                                                              |
 | -------- | ---------------------------------------------------------------------------------------------------- |
 | `app`    | an empty window; the default                                                                         |
 | `game`   | the [game engine](../game-engine/index.md) with a key table and a square to move, in `game.rs`       |
 | `egui`   | a screen of [widgets](../app/ui.md) that counts clicks, in `screen.rs`                               |
-| `web`    | a [web page](../app/web.md) that counts clicks, in a WASM extension                                  |
+| `web`    | a [web page](../app/web.md) that counts clicks, its logic in `page.rs` and its HTML in `page.html`   |
 
 ### Let others extend it
 

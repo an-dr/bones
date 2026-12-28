@@ -39,7 +39,7 @@
 - **Actor**: product developer.
 - **Goal**: start a product with an editable native app and launcher, adding a WASM extension only when requested.
 - **Flow**: create the default app project or select a game, egui, or web kind with `bones-develop new`; add `--extension` for a product that others extend.
-- **Success**: the project is generated offline with crates.io version pins; the app of a native kind carries no guest runtime; what a kind shows has tests, and they pass; with `--extension` the starter pins the matching ABI and passes its headless checks.
+- **Success**: the project is generated offline with crates.io version pins; the app of every kind is native and carries no guest runtime; what a kind shows has tests, and they pass; with `--extension` the starter pins the matching ABI and passes its headless checks.
 
 ### UC-DEV-04: Compose native modules in the application
 

@@ -192,7 +192,7 @@ impl Request {
         Ok(Self {
             name,
             kind,
-            extension: extension || kind == Kind::Web,
+            extension,
             dependencies,
             pin,
             cli,
@@ -203,10 +203,7 @@ impl Request {
     /// an extension need.
     fn kernel(&self) -> String {
         let extension = self.extension.then_some("wasm");
-        let kind = match self.kind {
-            Kind::Web => Some("web"),
-            kind => kind.starter().and_then(|starter| starter.feature),
-        };
+        let kind = self.kind.starter().and_then(|starter| starter.feature);
         [extension, kind]
             .into_iter()
             .flatten()
@@ -218,10 +215,7 @@ impl Request {
     fn fill(&self, template: &str) -> String {
         let starter = self.kind.starter();
         let imports = starter.map_or("use bones_engine::Kernel;\n", |starter| starter.imports);
-        let calls = match self.kind {
-            Kind::Web => "        .web()\n",
-            _ => starter.map_or("", |starter| starter.calls),
-        };
+        let calls = starter.map_or("", |starter| starter.calls);
         let (members, default_members) = match self.extension {
             true => (
                 "\"extension\", \"checks\", \"app\", \"launcher\"",

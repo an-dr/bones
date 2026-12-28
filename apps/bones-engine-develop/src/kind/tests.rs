@@ -5,5 +5,9 @@
 mod game;
 
 #[allow(dead_code)]
+#[path = "../../templates/web/page.rs"]
+mod page;
+
+#[allow(dead_code)]
 #[path = "../../templates/egui/screen.rs"]
 mod screen;

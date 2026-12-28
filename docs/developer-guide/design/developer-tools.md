@@ -12,7 +12,7 @@ A product should start as a working application its team owns completely, and st
 
 ### Creating a project
 
-`new` writes a workspace from templates inside the tool, so it works offline. It contains two packages: `app`, with `main`, the composition, and what the chosen kind starts with, and `launcher`. The kinds `app`, `game`, and `egui` are native, because an application or a game needs no guest. `--extension` adds `extension` and `checks` to them: a floating panel beside what the kind shows. `web` always has an extension, which holds its page.
+`new` writes a workspace from templates inside the tool, so it works offline. It contains two packages: `app`, with `main`, the composition, and what the chosen kind starts with, and `launcher`. Every kind is native, because an application or a game needs no guest. `--extension` adds `extension` and `checks` to any kind. The starter extension stands beside what the kind shows and never replaces it: a floating panel, or for `web`, where a page covers the whole window, a listener to the page's messages.
 
 **The application and the launcher are separate packages because Cargo merges features.** Built together, the deployment library would be compiled once with the application's features, and the launcher would carry download code. The tool therefore builds each with its own command, and a test of a generated project checks what the launcher depends on.
 
