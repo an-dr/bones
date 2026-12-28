@@ -29,12 +29,12 @@ Everything else in `wit/` — `extension.wit`, `wire-format.json`, `vectors/vect
 
 A message is written twice by hand, in the specification and as a Rust type, and tests hold the two together.
 
-1. **Specify it.** Add an entry to `wit/wire-format.json`. Its `description` is what the user guide will show.
+1. **Specify it.** Add an entry to `wit/wire-format.json`. Its `description` is what the user guide will show. Describe what the message is for on the user page and the design page of the part that owns it, before any code.
 2. **Write the Rust type** in `src/<area>/` of `bones-engine-messages`, with its topic, encoder, and decoder. Add the topic to `TOPICS` in `src/catalogue.rs`, and a variant to `Inbound` in `src/guest/inbound.rs` when extensions receive it.
 3. **Pin the bytes** with `cargo wit add-vector <topic> '<values as JSON>'`, then run `cargo wit update` and `cargo test -p bones-engine-messages --all-features`.
 4. **Handle it** in the module that owns it, with a test there.
-5. **Show it in the user guide.** A page whose `topics` block covers the prefix picks it up with `cargo xtask guide`; a new prefix needs a block. A test fails while a topic is on no page.
-6. **Run `cargo xtask test`.**
+5. **Fill the guide's topic table.** A page whose `topics` block covers the prefix picks it up with `cargo xtask guide`; a new prefix needs a block. A test fails while a topic is on no page.
+6. **Compare** the pages with what was built, then run `cargo xtask test`.
 
 A field cannot be added to an existing message without breaking built extensions, except at the end of a tagged union as a new variant. The crate's version moves at the [release](releasing.md), not with the change.
 
