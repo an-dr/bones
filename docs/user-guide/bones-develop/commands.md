@@ -60,7 +60,16 @@ An application is found by its port on this machine. The first of these that is 
 
 1. the port in the command, such as `bones-develop app 9000 pause`;
 2. the variable `BONES_DEVTOOLS_PORT`;
-3. 8642.
+3. the port the project remembers;
+4. 8642.
+
+A project remembers the port you set:
+
+```text
+bones-develop app default [<port>]
+```
+
+Without a port, `default` prints the one in use. The port is kept in the project's `.bones/` folder, which is not committed.
 
 ### pause, resume, and step
 

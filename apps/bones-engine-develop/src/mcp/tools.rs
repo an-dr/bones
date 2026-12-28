@@ -19,21 +19,27 @@ const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 60);
 /// The tools, the channel they call, and the engine `launch` started.
 pub struct Tools {
     client: DevtoolsClient,
+    /// Whether `client` stays; otherwise each call follows the port the
+    /// project remembers, so a later change of it is followed.
+    fixed: bool,
     catalogue: Catalogue,
     engine: Option<Child>,
 }
 
 impl Tools {
     pub fn new() -> Self {
-        Self::on(DevtoolsClient {
+        let mut tools = Self::on(DevtoolsClient {
             port: port::choose(None),
-        })
+        });
+        tools.fixed = false;
+        tools
     }
 
     /// The tools for the application that listens on `client`'s port.
     pub fn on(client: DevtoolsClient) -> Self {
         Self {
             client,
+            fixed: true,
             catalogue: Project::find()
                 .ok()
                 .map(|project| crate::catalogue::for_project(&project))
@@ -91,6 +97,15 @@ impl Tools {
 
     /// Runs one tool; a failure is a result flagged `isError`, as MCP asks.
     pub fn call(&mut self, name: &str, arguments: &Value) -> Value {
+        // An engine that ended by itself no longer decides the port.
+        if let Some(engine) = &mut self.engine {
+            if matches!(engine.try_wait(), Ok(Some(_))) {
+                self.engine = None;
+            }
+        }
+        if !self.fixed && self.engine.is_none() {
+            self.client.port = port::choose(None);
+        }
         match self.run(name, arguments) {
             Ok(content) => json!({ "content": content }),
             Err(error) => json!({ "content": [text(&error)], "isError": true }),

@@ -26,7 +26,7 @@ One name gives the executables, the install folder, and the variable that moves 
 
 The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `watch`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step.
 
-An application is named by its port alone, because devtools answers only on its own machine. A port in the command comes first, then one in the environment, then 8642.
+An application is named by its port alone, because devtools answers only on its own machine. A project can remember another port than 8642 in its `.bones/` folder, so the commands find the application without being told; a port in the command or in the environment comes first.
 
 There are two ways in, as gdb has its commands and gdb/mi: a command for each operation, for people and scripts, and `mcp`, which offers the same operations to an AI agent as tools. Both run the same code. It describes every core topic from the message library, so nobody has to know a message's bytes.
 
