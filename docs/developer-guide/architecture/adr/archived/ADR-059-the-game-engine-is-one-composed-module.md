@@ -1,5 +1,7 @@
 # ADR-059: The game engine is one composed module
 
+Superseded by [ADR-072](../ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md).
+
 ## Problem
 
 A game on bones registers four modules that only make sense together: game-core, gameplay, area, and game-ui. Each is its own crate at the top of the kernel, and the application registers them one by one, in the order they depend on each other. Nothing says which modules form the game engine, a wrong order fails at run time, and each new game repeats the same composition.

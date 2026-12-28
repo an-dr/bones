@@ -1,6 +1,6 @@
 # ADR-057: Gameplay behaviours are a module configured by data
 
-Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-062](ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md), and [ADR-063](ADR-063-characters-are-moved-by-a-built-in-controller.md).
+Superseded by [ADR-074](../ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md).
 
 ## Problem
 

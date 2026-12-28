@@ -1,6 +1,6 @@
 # ADR-060: Game engine parts for input, effects, and world state
 
-Superseded in part by [ADR-061](ADR-061-game-engine-extension-contracts.md), [ADR-063](ADR-063-characters-are-moved-by-a-built-in-controller.md), and [ADR-064](ADR-064-game-engine-systems-saves-screens-states-and-inspection.md).
+Superseded by [ADR-072](../ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md), [ADR-074](../ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md), [ADR-075](../ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md), [ADR-076](../ADR-076-game-screens-are-a-native-module-driven-by-data.md), and [ADR-077](../ADR-077-games-hear-named-actions-and-move-through-a-stack-of-states.md).
 
 ## Problem
 

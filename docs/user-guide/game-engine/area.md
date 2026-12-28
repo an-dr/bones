@@ -463,5 +463,5 @@ A direct send to `area` answers the areas as a JSON list of `{name, title, descr
 
 ## Go deeper
 
-- Decisions: [ADR-058](../../developer-guide/architecture/adr/ADR-058-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data), [ADR-062](../../developer-guide/architecture/adr/ADR-062-game-data-composes-into-prefabs-state-machines-and-tweens.md) (prefab composition), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (save slots).
+- Decision: [ADR-075](../../developer-guide/architecture/adr/ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md) (areas as data, prefab composition, flags, and save slots).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/area/README.md) — working on the area module, and its sprite-sheet reader.

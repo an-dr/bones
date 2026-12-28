@@ -1,5 +1,7 @@
 # ADR-022: Physics stays inside game-core: internal physics/tiles/graphics grouping, no separate crates
 
+Superseded by [ADR-083](../ADR-083-physics-is-internal-to-game-core-with-several-worlds-per-entity.md).
+
 ## Problem
 
 ADR-021 split physics out of `game-core` into three crates — `core/physics` (the `PhysicsBackend` trait), `core/physics-rapier2d`, and `core/physics-retro` — reasoning that the trait boundary and swappable backends warranted independent crates on `structure.md`'s "one directory per component" model. On review, that split surfaces `physics` as a sibling of `game-core` in the workspace and `structure.md`'s dependency graph — implying it's a component other native modules might reasonably depend on independently — when in practice nothing outside `game-core` uses it, and it exists purely to serve `game-core`'s own internal ECS/simulation loop. The question is where the trait-based backend abstraction should live, not whether it should exist at all.

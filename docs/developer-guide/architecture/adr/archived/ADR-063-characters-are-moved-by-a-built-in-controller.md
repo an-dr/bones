@@ -1,5 +1,7 @@
 # ADR-063: Characters are moved by a built-in controller
 
+Superseded by [ADR-074](../ADR-074-gameplay-behaviours-and-characters-are-configured-by-data.md).
+
 Supersedes parts of [ADR-057](ADR-057-gameplay-behaviours-are-a-module-configured-by-data.md) and [ADR-060](ADR-060-game-engine-parts-for-input-effects-and-world-state.md).
 
 ## Problem

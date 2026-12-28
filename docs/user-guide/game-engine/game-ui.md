@@ -325,5 +325,5 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Go deeper
 
-- Decisions: [ADR-056](../../developer-guide/architecture/adr/ADR-056-game-screens-are-a-native-module-driven-by-data.md) (screens as data), [ADR-064](../../developer-guide/architecture/adr/ADR-064-game-engine-systems-saves-screens-states-and-inspection.md) (widgets, inputs, strings, transitions).
+- Decision: [ADR-076](../../developer-guide/architecture/adr/ADR-076-game-screens-are-a-native-module-driven-by-data.md) (screens as data, one stack, widgets of your own).
 - [The module](../../../crates/bones-engine/src/modules/game_engine/ui/README.md) — working on game-ui: fonts, images, and the plain `Ui` type.
