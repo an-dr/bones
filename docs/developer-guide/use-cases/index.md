@@ -1,6 +1,6 @@
 # Use cases
 
-A use case is one goal that someone reaches with bones, and what they observe when it worked. These pages say what must keep working; [architecture](../architecture/index.md) and [design](../design/index.md) say how. They describe only what is visible from outside, so refactoring never changes one. A change that breaks a use case is a breaking change, whatever the code looks like, and a new capability arrives with the use case it serves.
+A use case is one goal that someone reaches with **bones**, and what they observe when it worked. These pages say what must keep working; [architecture](../architecture/index.md) and [design](../design/index.md) say how. They describe only what is visible from outside, so refactoring never changes one. A change that breaks a use case is a breaking change, whatever the code looks like, and a new capability arrives with the use case it serves.
 
 ## Areas
 
@@ -21,10 +21,10 @@ A use case is one goal that someone reaches with bones, and what they observe wh
 | **Product developer**     | Creates, builds, and ships a product with `bones-develop`                                              |
 | **Application developer** | Writes the native Rust code of an application that links `bones-engine`                                |
 | **Extension author**      | Writes a sandboxed extension, in Lua or for WebAssembly, for an application that somebody else may own |
-| **Product user**          | Uses the finished application and never meets bones                                                    |
+| **Product user**          | Uses the finished application and never meets **bones**                                                |
 | **AI agent**              | Does the work of any developer above through commands and tools                                        |
 | **CI**                    | Builds and checks without a screen or a person                                                         |
-| **bones maintainer**      | Changes and releases bones itself                                                                      |
+| **bones maintainer**      | Changes and releases **bones** itself                                                                  |
 
 ## Format
 

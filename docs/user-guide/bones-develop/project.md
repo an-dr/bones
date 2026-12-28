@@ -28,4 +28,4 @@ The packages are named `<name>-app` and `<name>-launcher`; `bones-develop` finds
 | `extension` | `bones-engine-messages` with its `guest` feature |
 | `checks`    | `bones-engine` with its `test` feature           |
 
-`new` writes the versions that this `bones-develop` was built with. A pre-release is pinned exactly, such as `=7.0.0-pre.2`, because Cargo picks one only when asked; a stable release allows compatible updates. `bones-develop` 1 works with bones 7 and newer, and stops with an explanation in an older project.
+`new` writes the versions that this `bones-develop` was built with. A pre-release is pinned exactly, such as `=7.0.0-pre.2`, because Cargo picks one only when asked; a stable release allows compatible updates. `bones-develop` 1 works with **bones** 7 and newer, and stops with an explanation in an older project.

@@ -1,11 +1,11 @@
 # agent-plugins
 
-Everything bones offers an AI agent for bones itself, as [Agent Plugins](https://agent-plugins.org/) 1.0.0 packages: one directory per plugin, a `plugin.json`, skills, and an optional `mcp.json`. Any client that implements the standard loads them. Other files that agents read are generated from these.
+Everything **bones** offers an AI agent for **bones** itself, as [Agent Plugins](https://agent-plugins.org/) 1.0.0 packages: one directory per plugin, a `plugin.json`, skills, and an optional `mcp.json`. Any client that implements the standard loads them. Other files that agents read are generated from these.
 
-| Plugin                                                            | For                                   | Holds                                                                                                                                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [bones-user](../apps/bones-engine-develop/bones-user/plugin.json) | an agent building a product on bones  | the `bones` skill, the product rules and the [user guide](../docs/user-guide/index.md) split by topic as its references, and the `bones` MCP server (`bones-develop mcp`)                             |
-| [bones-dev](bones-dev/plugin.json)                                | an agent working on the engine itself | the `bones-dev` skill: the wire format, the gates, the invariants a change is judged against, and how to document a change; it reads the [developer guide](../docs/developer-guide/index.md) in place |
+| Plugin                                                            | For                                      | Holds                                                                                                                                                                                                 |
+| ----------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [bones-user](../apps/bones-engine-develop/bones-user/plugin.json) | an agent building a product on **bones** | the `bones` skill, the product rules and the [user guide](../docs/user-guide/index.md) split by topic as its references, and the `bones` MCP server (`bones-develop mcp`)                             |
+| [bones-dev](bones-dev/plugin.json)                                | an agent working on the engine itself    | the `bones-dev` skill: the wire format, the gates, the invariants a change is judged against, and how to document a change; it reads the [developer guide](../docs/developer-guide/index.md) in place |
 
 ## Use
 

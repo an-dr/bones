@@ -1,6 +1,6 @@
 # Built-in behaviours
 
-This page lists the behaviours that bones ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [behaviours](../game-engine/behaviours.md).
+This page lists the behaviours that **bones** ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [behaviours](../game-engine/behaviours.md).
 
 A behaviour runs for each entity that carries a component of its name, with the component's value as its parameters.
 

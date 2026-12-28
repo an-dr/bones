@@ -46,7 +46,7 @@ Subscribe to `instance/launched`; it carries the arguments and the launching pro
 
 ### Choose the application id
 
-The first argument of `claim` identifies the *application*, not one run of it: every launch passes the same value, which is how a later launch finds the running one and what keeps two bones applications apart. Use 1 to 64 ASCII letters, digits, `.`, `_`, or `-`, normally the executable's name. It is scoped to the current user for you.
+The first argument of `claim` identifies the *application*, not one run of it: every launch passes the same value, which is how a later launch finds the running one and what keeps two **bones** applications apart. Use 1 to 64 ASCII letters, digits, `.`, `_`, or `-`, normally the executable's name. It is scoped to the current user for you.
 
 ## Reference
 

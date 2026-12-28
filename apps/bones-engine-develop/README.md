@@ -1,6 +1,6 @@
 # bones-develop
 
-The offline developer tool for products built on bones ([ADR-085](../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). It creates an application package, launcher, optional starter extension, and checks; runs the app with devtools; pauses, steps, and inspects a running app; builds the product for distribution; manages the bundled `bones-user` AI plugin; and serves the MCP devtools channel.
+The offline developer tool for products built on **bones** ([ADR-085](../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). It creates an application package, launcher, optional starter extension, and checks; runs the app with devtools; pauses, steps, and inspects a running app; builds the product for distribution; manages the bundled `bones-user` AI plugin; and serves the MCP devtools channel.
 
 ```sh
 cargo install bones-engine-develop

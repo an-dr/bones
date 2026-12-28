@@ -1,6 +1,6 @@
 # Releasing
 
-This page is the procedure for publishing a version of bones: crates on crates.io, the AI setup library on npm, tags, and the GitHub release. Each crate has a version line of its own ([ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)), so the first step decides which lines this release moves. A release publishes source, never binaries.
+This page is the procedure for publishing a version of **bones**: crates on crates.io, the AI setup library on npm, tags, and the GitHub release. Each crate has a version line of its own ([ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)), so the first step decides which lines this release moves. A release publishes source, never binaries.
 
 **What was uploaded can never be replaced.** A version on crates.io or npm is final, even when its upload was a mistake. Every step before the first upload exists to find the mistake earlier.
 

@@ -28,7 +28,7 @@ Failures while it plays are quiet. An unknown id or a file that will not decode 
 
 The settings example is three sliders bound to the master, music, and sfx buses:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools
@@ -162,7 +162,7 @@ Then add [a module of your own](../extensions/modules.md) and publish a widget t
 
 ### Add a module of your own
 
-Your application's own code joins the bus as a module too: a type that you register with `.module(...)`, beside the ones bones ships. [Native modules](../extensions/modules.md) shows how to write one, from the first message to a crate of its own.
+Your application's own code joins the bus as a module too: a type that you register with `.module(...)`, beside the ones **bones** ships. [Native modules](../extensions/modules.md) shows how to write one, from the first message to a crate of its own.
 
 A module's name is its address on the bus. Other parts can send to it, and an area or a state stack can name it as their **controller**, the one sender whose commands they obey.
 
@@ -243,7 +243,7 @@ This page shows how to ship an application outside a store: it installs itself f
 
 ## The idea
 
-A running program cannot overwrite its own executable, so an installed bones application is **two executables**:
+A running program cannot overwrite its own executable, so an installed **bones** application is **two executables**:
 
 ```text
 ~/.myapp/
@@ -260,7 +260,7 @@ An update only ever adds a folder. A failed download leaves the installation as 
 
 ## Try it
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example self-updating-app
@@ -394,7 +394,7 @@ Startup code that runs before the kernel uses the same operations as methods of 
 
 - [Deployment design](../../developer-guide/design/deployment.md) — why two executables and version folders.
 - Decisions: [ADR-086](../../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md).
-- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.
+- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without **bones**.
 
 
 # docs/user-guide/app/drawing-and-input.md
@@ -817,7 +817,7 @@ Extensions have no file access, and a module should not have to invent its own f
 - **`persistence`** keeps one block of bytes for each part, stored under its name. The kernel knows who sent a message, so nobody can read or replace the state of another.
 - **`files`** reads files from the one folder that the application grants. It exists only when the application names that folder.
 
-What the bytes mean is your choice: text, JSON, or a format of your own. The modules of bones use the same store: audio keeps its volumes there, and areas keep their save slots.
+What the bytes mean is your choice: text, JSON, or a format of your own. The modules of **bones** use the same store: audio keeps its volumes there, and areas keep their save slots.
 
 ## Try it
 
@@ -1022,7 +1022,7 @@ Subscribe to `instance/launched`; it carries the arguments and the launching pro
 
 ### Choose the application id
 
-The first argument of `claim` identifies the *application*, not one run of it: every launch passes the same value, which is how a later launch finds the running one and what keeps two bones applications apart. Use 1 to 64 ASCII letters, digits, `.`, `_`, or `-`, normally the executable's name. It is scoped to the current user for you.
+The first argument of `claim` identifies the *application*, not one run of it: every launch passes the same value, which is how a later launch finds the running one and what keeps two **bones** applications apart. Use 1 to 64 ASCII letters, digits, `.`, `_`, or `-`, normally the executable's name. It is scoped to the current user for you.
 
 ## Reference
 
@@ -1168,7 +1168,7 @@ The icon is a PNG of any size; the platform scales it.
 
 # Widget UI
 
-This page shows how to build a desktop interface from the widgets bones ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; bones draws it and tells you what the user did.
+This page shows how to build a desktop interface from the widgets **bones** ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; **bones** draws it and tells you what the user did.
 
 **Kernel feature:** `presentation` (default) · **Builder:** `.window(...).ui()` · **Example:** [notes-demo](../../../examples/extensions/notes-demo/README.md), [walkthrough](../extensions/egui-app.md)
 
@@ -1286,7 +1286,7 @@ A `Scroll` container with an id reports `ui/reached-end` when the user nears its
 
 ### Show pages behind tabs
 
-A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
+A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. **bones** keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 
 ### Use an icon
 
@@ -1353,7 +1353,7 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 ## Limits
 
 - An event published on `ui/*` does not say whose widget it comes from, only its id, and every subscribed extension receives it. Use ids that no other extension uses. A native `UiView` gets only its own.
-- bones draws its own widgets that resemble the platform's; they are not the platform's real controls.
+- **bones** draws its own widgets that resemble the platform's; they are not the platform's real controls.
 - Game menus and HUDs in the game's art belong in [game-ui](../game-engine/game-ui.md).
 
 ## Go deeper
@@ -1389,7 +1389,7 @@ Panels are OS web views (WebView2 on Windows, WebKitGTK on Linux) placed over th
 
 ## Try it
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example dashboard-demo
@@ -1616,15 +1616,15 @@ Feature `presentation`, which is on by default, unless the row names another.
 
 ## Modules
 
-| Call                             | Feature      | Does                                                                          |
-| -------------------------------- | ------------ | ----------------------------------------------------------------------------- |
-| `.module(module)`                | —            | registers any module: one bones ships or [your own](../extensions/modules.md) |
-| `.os()`                          | `os`         | [clipboard, dialogs, browser, fetch](../app/os.md) for code on the bus        |
-| `.game_engine(engine)`           | `game-core`  | the parts of the [game engine](../game-engine/index.md), after `.window(...)` |
-| `.single_instance(primary)`      | `instance`   | receives later launches; [the claim](../app/single-instance.md) comes first   |
-| `.deployment(config)`            | `deployment` | [installation and updates](../app/deployment.md) over the bus                 |
-| `.devtools_from_env(variable)`   | `devtools`   | opens [devtools](../tools/devtools.md) when the variable holds a port number  |
-| `.devtools_redacting(predicate)` | `devtools`   | records matching messages without their content                               |
+| Call                             | Feature      | Does                                                                              |
+| -------------------------------- | ------------ | --------------------------------------------------------------------------------- |
+| `.module(module)`                | —            | registers any module: one **bones** ships or [your own](../extensions/modules.md) |
+| `.os()`                          | `os`         | [clipboard, dialogs, browser, fetch](../app/os.md) for code on the bus            |
+| `.game_engine(engine)`           | `game-core`  | the parts of the [game engine](../game-engine/index.md), after `.window(...)`     |
+| `.single_instance(primary)`      | `instance`   | receives later launches; [the claim](../app/single-instance.md) comes first       |
+| `.deployment(config)`            | `deployment` | [installation and updates](../app/deployment.md) over the bus                     |
+| `.devtools_from_env(variable)`   | `devtools`   | opens [devtools](../tools/devtools.md) when the variable holds a port number      |
+| `.devtools_redacting(predicate)` | `devtools`   | records matching messages without their content                                   |
 
 ## Storage
 

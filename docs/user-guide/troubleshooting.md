@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This page lists problems you may meet, each with its cause and its remedy. Look at the log first: most of the causes below are named there. bones writes it to the terminal the application runs in. An installed application has none, so let yours [write a log file](app/composing.md#create-the-logger-and-write-a-log-file).
+This page lists problems you may meet, each with its cause and its remedy. Look at the log first: most of the causes below are named there. **bones** writes it to the terminal the application runs in. An installed application has none, so let yours [write a log file](app/composing.md#create-the-logger-and-write-a-log-file).
 
 `bones-develop doctor` finds a missing tool and says how to install it. Start there when something does not build.
 
@@ -13,7 +13,7 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 | on Linux, the linker or `pkg-config` misses a library        | development packages are missing                      | install the packages that `doctor` lists                                                                           |
 | `can't find crate for std`, with `wasm32-wasip2`             | the WebAssembly target is missing                     | `rustup target add wasm32-wasip2`                                                                                  |
 | building an extension gives a `.dll` or `.so`, not a `.wasm` | the target was not named                              | `cargo build --release --target wasm32-wasip2`                                                                     |
-| `bones-develop` refuses the project                          | the project is from bones 6 or older                  | [move it to bones 7](tools/migrate-to-7.md)                                                                        |
+| `bones-develop` refuses the project                          | the project is from **bones** 6 or older              | [move it to **bones** 7](tools/migrate-to-7.md)                                                                    |
 | a type or call from this guide does not exist                | its feature is off                                    | find it in the [feature list](reference/kernel-builder.md#kernel-features)                                         |
 
 ## Extensions
@@ -30,14 +30,14 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 ## Messages
 
-| What you see                                                                                 | Cause                                                                       | Remedy                                                                   |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| a message has no effect, and the log says the module that handles it is probably not enabled | the module is not composed                                                  | add its feature and its builder call                                     |
-| the application stops at start with `two modules are named`                                  | a module is registered twice, or yours has the name of one that bones ships | rename yours, or leave the other out                                     |
-| the log asks `did you mean`                                                                  | the topic is misspelt                                                       | use the name it suggests                                                 |
-| the log says `denied`                                                                        | the application's deny-list covers it                                       | change the [permissions](extensions/permissions.md), if that is intended |
-| a direct send fails with `UnknownEndpoint`                                                   | the module or extension is missing, stopped, or denied                      | check the composition and the log                                        |
-| a direct send fails with `Cycle`                                                             | the endpoint is waiting for you already                                     | publish a message instead, or answer first                               |
+| What you see                                                                                 | Cause                                                                           | Remedy                                                                   |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| a message has no effect, and the log says the module that handles it is probably not enabled | the module is not composed                                                      | add its feature and its builder call                                     |
+| the application stops at start with `two modules are named`                                  | a module is registered twice, or yours has the name of one that **bones** ships | rename yours, or leave the other out                                     |
+| the log asks `did you mean`                                                                  | the topic is misspelt                                                           | use the name it suggests                                                 |
+| the log says `denied`                                                                        | the application's deny-list covers it                                           | change the [permissions](extensions/permissions.md), if that is intended |
+| a direct send fails with `UnknownEndpoint`                                                   | the module or extension is missing, stopped, or denied                          | check the composition and the log                                        |
+| a direct send fails with `Cycle`                                                             | the endpoint is waiting for you already                                         | publish a message instead, or answer first                               |
 
 ## Window, widgets, and sound
 
@@ -72,4 +72,4 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 ## Report a problem
 
-If the cause is not here, [open an issue](https://github.com/an-dr/bones/issues) with the log, the output of `bones-develop doctor`, and the versions of the bones packages in your `Cargo.lock`. Known problems of bones itself are in the [list of known problems](../developer-guide/techdebt.md).
+If the cause is not here, [open an issue](https://github.com/an-dr/bones/issues) with the log, the output of `bones-develop doctor`, and the versions of the **bones** packages in your `Cargo.lock`. Known problems of **bones** itself are in the [list of known problems](../developer-guide/techdebt.md).

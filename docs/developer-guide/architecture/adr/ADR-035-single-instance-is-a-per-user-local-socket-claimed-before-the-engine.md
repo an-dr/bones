@@ -16,7 +16,7 @@ Single instance is one module crate, `bones-module-single-instance`, whose two h
 
 The claim is a **named local endpoint scoped to the user**: a named pipe `\\.\pipe\bones-single-instance-<user-sid>-<app_uid>` on Windows, created with `FILE_FLAG_FIRST_PIPE_INSTANCE`, and a Unix domain socket named for the `app_uid` in `$XDG_RUNTIME_DIR` (or a private per-user temporary folder when that is unset) elsewhere. Holding the endpoint is holding the claim.
 
-The `app_uid` names the application, not one run of it: every launch of one application passes the same value, which is how a later launch finds the running one and what keeps two applications built on bones apart. It is a plain string, not the self-update identity, so single instance does not depend on `bones-upgrader`.
+The `app_uid` names the application, not one run of it: every launch of one application passes the same value, which is how a later launch finds the running one and what keeps two applications built on **bones** apart. It is a plain string, not the self-update identity, so single instance does not depend on `bones-upgrader`.
 
 A primary that does not acknowledge a handoff within the caller's timeout is treated as gone: the new process starts as an instance of its own. A hung window must never stop the user opening the application.
 
@@ -35,7 +35,7 @@ A primary that does not acknowledge a handoff within the caller's timeout is tre
 ## Consequences
 
 - An application that wants single instance writes four lines in `main` and adds `.single_instance(primary)` to its composition.
-- The claim lives in the module's crate rather than a crate of its own: every caller is a bones application that links the kernel anyway, so a second crate would add a name and nothing else.
+- The claim lives in the module's crate rather than a crate of its own: every caller is a **bones** application that links the kernel anyway, so a second crate would add a name and nothing else.
 - On Windows the handing-off process calls `AllowSetForegroundWindow` with the primary's process id, which the primary sends in the handshake; without it Windows refuses to raise another process's window.
 - On Windows a client confirms the pipe's server runs as the same user before handing anything to it, so another account that creates the pipe name first cannot capture launches.
 - Startup arguments are not republished. The application reads its own as it always has; the module carries only later launches.

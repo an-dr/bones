@@ -1,6 +1,6 @@
 # ts-demo
 
-A bones extension written in TypeScript: a square the arrow keys move, the same product as the Rust `game` template. It shows that the ABI is language-neutral in practice, and it is the starting point for a guest in TypeScript or JavaScript.
+A **bones** extension written in TypeScript: a square the arrow keys move, the same product as the Rust `game` template. It shows that the ABI is language-neutral in practice, and it is the starting point for a guest in TypeScript or JavaScript.
 
 ## Build and run
 

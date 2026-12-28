@@ -6,7 +6,7 @@ This page shows how to ship an application outside a store: it installs itself f
 
 ## The idea
 
-A running program cannot overwrite its own executable, so an installed bones application is **two executables**:
+A running program cannot overwrite its own executable, so an installed **bones** application is **two executables**:
 
 ```text
 ~/.myapp/
@@ -23,7 +23,7 @@ An update only ever adds a folder. A failed download leaves the installation as 
 
 ## Try it
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example self-updating-app
@@ -157,4 +157,4 @@ Startup code that runs before the kernel uses the same operations as methods of 
 
 - [Deployment design](../../developer-guide/design/deployment.md) — why two executables and version folders.
 - Decisions: [ADR-086](../../developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md).
-- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without bones.
+- [bones-engine-lib-deployment](../../../crates/bones-engine-lib-deployment/README.md) — the library, which also works in a program without **bones**.

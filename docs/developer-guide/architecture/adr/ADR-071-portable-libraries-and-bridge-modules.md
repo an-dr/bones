@@ -4,7 +4,7 @@ Refines [ADR-067](archived/ADR-067-bones-is-three-main-crates-and-optional-libra
 
 ## Problem
 
-Some products built on bones have a companion program that cannot run the bones kernel — such as a VS Code extension running in Node, or a tool on a platform bones does not support — yet needs the exact same product-independent logic as the bones application beside it. Duplicating the logic in TypeScript creates two implementations that drift apart, and shipping per-platform native CLI binaries (`bones-ai`) leaves platforms without a binary unable to run the feature.
+Some products built on **bones** have a companion program that cannot run the **bones** kernel — such as a VS Code extension running in Node, or a tool on a platform **bones** does not support — yet needs the exact same product-independent logic as the **bones** application beside it. Duplicating the logic in TypeScript creates two implementations that drift apart, and shipping per-platform native CLI binaries (`bones-ai`) leaves platforms without a binary unable to run the feature.
 
 At the same time, optional libraries (`bones-engine-lib-*`) wired into `bones-engine` had no explicit structural rule separating them from self-contained engine modules, and `bones-engine-lib-deployment` was wired under the mismatched feature and module name `install`.
 
@@ -12,7 +12,7 @@ At the same time, optional libraries (`bones-engine-lib-*`) wired into `bones-en
 
 ### Portable libraries
 
-A **portable library** is an optional `bones-engine-lib-*` Rust crate whose product-independent logic works identically in a bones application and in a program that does not run the kernel, linked natively or compiled to WebAssembly (`wasm32-wasip2`).
+A **portable library** is an optional `bones-engine-lib-*` Rust crate whose product-independent logic works identically in a **bones** application and in a program that does not run the kernel, linked natively or compiled to WebAssembly (`wasm32-wasip2`).
 
 - **No kernel dependencies.** A portable library never depends on `bones-engine`, a native module, or bus messages.
 - **Host interface boundary.** It reaches files, directories, links, processes, the network, the clock, and the environment only through a host interface (`Host` trait) its caller supplies. A native implementation (`NativeHost`) may ship behind the default `native` feature and is left out of the WASM build.
@@ -55,4 +55,4 @@ Naming bridge modules `bridge_<name>` internally while exposing `<name>` publicl
 - **A manual JSON-over-WASM boundary.** Works, but requires maintaining TypeScript types by hand alongside Rust types, reintroducing drift.
 - **A separate `bones-engine-lib-ai-wasm` workspace crate.** Adds another crate under `crates/`, working against ADR-067's four-crate layout when an optional `wasm` feature compiled with `--crate-type cdylib` produces the component cleanly.
 - **Prefixing public engine features as `lib-ai` / `lib-deployment`.** Leaks internal crate packaging into application manifests; `bridge_*` belongs inside `bones-engine/src/modules/`, while public features stay capability names.
-- **Keeping the `bones-ai` CLI.** Nothing in bones calls it, and its sole non-Rust consumer moves to `@bones-engine/lib-ai`.
+- **Keeping the `bones-ai` CLI.** Nothing in **bones** calls it, and its sole non-Rust consumer moves to `@bones-engine/lib-ai`.

@@ -1,14 +1,14 @@
 # bones-develop
 
-This page shows how to create, run, and package a product with `bones-develop`, and how to add bones to a program you already have.
+This page shows how to create, run, and package a product with `bones-develop`, and how to add **bones** to a program you already have.
 
 **Install:** `cargo install bones-engine-develop` · **All commands:** [reference](commands.md)
 
 ## The idea
 
-`bones-develop` writes a project that is an ordinary Cargo workspace and entirely yours. Your application is a normal Rust program with a `main` function, and bones is a dependency of it. The tool then takes over what Cargo alone does not do: build the parts that go together, start them ready for inspection, and look at the running application.
+`bones-develop` writes a project that is an ordinary Cargo workspace and entirely yours. Your application is a normal Rust program with a `main` function, and **bones** is a dependency of it. The tool then takes over what Cargo alone does not do: build the parts that go together, start them ready for inspection, and look at the running application.
 
-Nothing ties you to the tool. A project builds with `cargo build`, and bones works without `bones-develop`.
+Nothing ties you to the tool. A project builds with `cargo build`, and **bones** works without `bones-develop`.
 
 ## Try it
 
@@ -19,7 +19,7 @@ cargo install bones-engine-develop
 bones-develop doctor
 ```
 
-While bones 7 is a pre-release, add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions). `doctor` names what is missing on your machine and how to install it. Then:
+While **bones** 7 is a pre-release, add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions). `doctor` names what is missing on your machine and how to install it. Then:
 
 ```sh
 bones-develop new pong --kind game
@@ -113,7 +113,7 @@ While only pre-releases exist, Cargo adds the newest one. Then build a kernel in
 
 ### Update
 
-Install `bones-develop` again with the same command. In a project, change the versions of the bones packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from bones 6 or older follows [Move to bones 7](../tools/migrate-to-7.md).
+Install `bones-develop` again with the same command. In a project, change the versions of the **bones** packages in `Cargo.toml`; the [changelog](../../../CHANGELOG.md) says what to adapt. A project from **bones** 6 or older follows [Move to **bones** 7](../tools/migrate-to-7.md).
 
 ## Limits
 

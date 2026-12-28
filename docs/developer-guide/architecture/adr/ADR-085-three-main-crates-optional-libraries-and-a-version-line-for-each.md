@@ -4,7 +4,7 @@ Supersedes [ADR-029](archived/ADR-029-the-two-version-lines-are-the-two-public-s
 
 ## Problem
 
-An application, an extension, and a developer's machine need different things from bones and break for different reasons: an application on a changed Rust API, an extension on a changed guest contract, possibly in a language without crates. Each needs one thing to depend on, a version that predicts its breakage, and a place to get it.
+An application, an extension, and a developer's machine need different things from **bones** and break for different reasons: an application on a changed Rust API, an extension on a changed guest contract, possibly in a language without crates. Each needs one thing to depend on, a version that predicts its breakage, and a place to get it.
 
 ## Decision
 
@@ -24,7 +24,7 @@ An application, an extension, and a developer's machine need different things fr
 
 **Versions.** The five lines move independently. The ABI line moves only with the guest contract. A host matches the ABI version of the WIT package exactly, so any change of it breaks every extension: a new topic is preferred to a new WIT function. Only engine tags start with `v`.
 
-**Distribution.** crates.io is how every consumer gets bones, and `@bones-engine/lib-ai` comes from npm. A pre-release is pinned exactly; a release takes any compatible version. A Git tag marks each release, and an engine tag publishes its changelog section as a GitHub release, without binaries. CI builds every platform as a check.
+**Distribution.** crates.io is how every consumer gets **bones**, and `@bones-engine/lib-ai` comes from npm. A pre-release is pinned exactly; a release takes any compatible version. A Git tag marks each release, and an engine tag publishes its changelog section as a GitHub release, without binaries. CI builds every platform as a check.
 
 **The developer tool.** `bones-develop` does what Cargo does not: create, build, run, and inspect a project, serve devtools over MCP, manage the agent plugin it carries, and diagnose the machine. It is separate from every application, wraps no Cargo command, and needs no network. It supports engine 7 and newer, and uses the engine only for `build`, without a window or a guest runtime. What it, the test harness, and the repository's automation share is the engine's `build` feature.
 

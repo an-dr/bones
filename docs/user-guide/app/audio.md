@@ -21,7 +21,7 @@ Failures while it plays are quiet. An unknown id or a file that will not decode 
 
 The settings example is three sliders bound to the master, music, and sfx buses:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools

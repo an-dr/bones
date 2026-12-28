@@ -8,7 +8,7 @@ A handler that publishes in response to a message is normal here. If delivery ha
 
 ## Decision
 
-- **The bus wraps `pubsub-bus`.** Topics are strings; prefix patterns are matched on the bones side.
+- **The bus wraps `pubsub-bus`.** Topics are strings; prefix patterns are matched on the **bones** side.
 - **Each endpoint has one persistent adapter,** registered for the endpoint's lifetime. Subscribing and releasing change the adapter's pattern set. The adapter's lock serialises the endpoint's handler.
 - **A handler never publishes directly.** Its messages are queued, and the frame loop's dispatch is the only caller of the underlying `publish`, outside any handler. This is permanent, whatever `pubsub-bus` does.
 - **An envelope names its sender** by the endpoint's registered name, stamped by the bus and not by the sender.

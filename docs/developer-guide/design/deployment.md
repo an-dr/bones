@@ -45,7 +45,7 @@ The library can add the application to the desktop's list, start it with the ses
 
 ### Companions
 
-An application may carry the release archive of another bones application and install it. By default one that is already there is left alone, because it updates itself; the application may ask for an older one to be brought forward. The companion registers itself with the desktop when it runs.
+An application may carry the release archive of another **bones** application and install it. By default one that is already there is left alone, because it updates itself; the application may ask for an older one to be brought forward. The companion registers itself with the desktop when it runs.
 
 ### On the bus
 

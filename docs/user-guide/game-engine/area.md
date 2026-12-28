@@ -27,7 +27,7 @@ Your code talks to a loaded area through a small, versioned API of messages: it 
 
 The platformer example's `hills` area is complete and short. Run it, then open [`hills/area.json`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json) beside it:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools

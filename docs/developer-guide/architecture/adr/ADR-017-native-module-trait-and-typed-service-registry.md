@@ -14,7 +14,7 @@ ADR-011 established the two-tier model (fixed kernel, optional native modules) b
 ## Rationale
 
 - Reuses `Handler` instead of inventing a second message-dispatch mechanism — one bus-endpoint contract for extensions and modules alike.
-- A `TypeId`-keyed registry is the smallest mechanism that lets an embedder's own module both provide and consume services bones doesn't know about in advance, which named getter methods on `Engine` couldn't.
+- A `TypeId`-keyed registry is the smallest mechanism that lets an embedder's own module both provide and consume services **bones** doesn't know about in advance, which named getter methods on `Engine` couldn't.
 - Explicit registration-order dependency (rather than a dependency graph or lazy resolution) matches the project's stated pre-1.0 stance: the simplest thing that works, not the most general.
 
 ## Rejected alternatives

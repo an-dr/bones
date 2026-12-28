@@ -8,7 +8,7 @@ An application's modules, permissions, identity, and packaging belong to its aut
 
 ## Decision
 
-- **Every application is a native executable of its own** that composes the kernel. bones ships none. Guests are an option the application chooses, never a requirement.
+- **Every application is a native executable of its own** that composes the kernel. **bones** ships none. Guests are an option the application chooses, never a requirement.
 - **`bones-engine-lib-deployment` owns the whole mechanism**: the version folders, the launcher, installation, update checks, staging, rollback, desktop registration, and autostart. It never depends on the engine, and an application may use neither half.
 - **A small permanent launcher starts the newest version folder.** It selects, starts, and forwards arguments, and changes nothing: it does not install, download, delete, or register. It is a package of its own, built by its own Cargo command, so it carries none of the application's features.
 - **The version folder layout is a compatibility promise.** A launcher already installed understands what a newer application writes, and a test holds it to a stored layout.

@@ -1,6 +1,6 @@
 # bones-engine
 
-The bones engine: the kernel, its infrastructure, and every optional module, in the one crate an application depends on.
+The **bones** engine: the kernel, its infrastructure, and every optional module, in the one crate an application depends on.
 
 ```sh
 cargo add bones-engine

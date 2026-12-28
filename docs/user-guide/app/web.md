@@ -22,7 +22,7 @@ Panels are OS web views (WebView2 on Windows, WebKitGTK on Linux) placed over th
 
 ## Try it
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example dashboard-demo

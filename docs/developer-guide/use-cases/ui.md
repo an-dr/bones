@@ -1,6 +1,6 @@
 # Use cases: interfaces
 
-An interface is everything an application shows in its window: widgets, web pages, and drawings of its own, alone or together. bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
+An interface is everything an application shows in its window: widgets, web pages, and drawings of its own, alone or together. **bones** draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
 
 ## Building an interface from widgets
 
@@ -8,7 +8,7 @@ An interface is everything an application shows in its window: widgets, web page
 
 - **Actor**: application developer, AI agent.
 - **Goal**: a whole-window application interface (title bar, panels, lists, image grids, forms, dialogs) without writing widgets.
-- **Flow**: each frame, build the screen from the application's state out of bones widgets and layouts, then handle the events bones returns, each naming the widget that produced it.
+- **Flow**: each frame, build the screen from the application's state out of **bones** widgets and layouts, then handle the events **bones** returns, each naming the widget that produced it.
 - **Success**: the window shows the screen, and clicks, edits, selections, and drops arrive as events for the named widgets.
 
 ### UC-UI-02: Show a panel from an extension
@@ -30,7 +30,7 @@ An interface is everything an application shows in its window: widgets, web page
 - **Actor**: application developer.
 - **Goal**: one widget specific to the product, used next to the standard ones.
 - **Flow**: register a widget kind with the engine when composing it, then place that kind in the screen like any other widget.
-- **Success**: the widget is drawn and reports events like the standard ones; no bones source was changed.
+- **Success**: the widget is drawn and reports events like the standard ones; no **bones** source was changed.
 
 ## Looking native
 

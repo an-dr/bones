@@ -4,7 +4,7 @@ This page holds planned work in the order it will be done, each entry with the r
 
 ## Version 7
 
-The next breaking release puts bones on crates.io, so that an application needs no copy of the repository. Pre-releases are published; the entries below stand between them and the final version.
+The next breaking release puts **bones** on crates.io, so that an application needs no copy of the repository. Pre-releases are published; the entries below stand between them and the final version.
 
 ### 1. Test what users get
 
@@ -14,7 +14,7 @@ The next breaking release puts bones on crates.io, so that an application needs 
 
 ### 2. Use the AI setup library in Commits
 
-[Commits](https://github.com/an-dr/commits), a Git client with a bones application and a VS Code extension, is the reason the library also ships as an npm package.
+[Commits](https://github.com/an-dr/commits), a Git client with a **bones** application and a VS Code extension, is the reason the library also ships as an npm package.
 
 **Done when** the Commits extension sets up AI tools through `@bones-engine/lib-ai` and its three native programs and their CI job are deleted.
 
@@ -28,7 +28,7 @@ The branch `feature/label-wrap` holds one commit that wraps the labels of game s
 
 `bones-engine` 7.0.0, `bones-engine-messages` 4.0.0, version 1.0.0 of `bones-engine-develop`, `bones-engine-lib-ai`, and `bones-engine-lib-deployment`, and the npm package.
 
-**Done when** both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of bones:
+**Done when** both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of **bones**:
 
 ```sh
 cargo install bones-engine-develop
@@ -53,7 +53,7 @@ Commits needs these, and each can land without another breaking release. They ar
 | --------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                    | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                     |
 | A setting for the web panel data folder | An update probably resets what a page stored; reproduce it before designing the setting   | A page's stored value survives an update in a test, or the report is shown to be wrong                                                  |
-| A log file and a startup error window   | An application without a console fails without a trace; Commits wrote its own             | A bones application that fails to start shows why, and the file holds the same lines as the log                                         |
+| A log file and a startup error window   | An application without a console fails without a trace; Commits wrote its own             | A **bones** application that fails to start shows why, and the file holds the same lines as the log                                     |
 | Release packaging in `bones-develop`    | Every product writes the archive, the checksum manifest, and the architecture check again | The command's output is accepted by the update of the example [self-updating-app](../../examples/embedding/self-updating-app/README.md) |
 | Installing from a local build           | Commits copies the folder layout of the deployment library in a script                    | A product installs its own `dist/` through the library, with a test                                                                     |
 
@@ -88,7 +88,7 @@ The meaning of a message field is written twice, in `wit/wire-format.json` and i
 
 ### 5. Android
 
-bones runs as a library inside an application's own APK, for `arm64-v8a` and API level 26 and up. As on the desktop, the application owns its executable and extensions are optional.
+**bones** runs as a library inside an application's own APK, for `arm64-v8a` and API level 26 and up. As on the desktop, the application owns its executable and extensions are optional.
 
 - **Packaging**: SDL3 brings the Android activity and loads the application as `libmain.so`. A new crate provides the entry point around the same kernel builder.
 - **Modules**: renderer, input, ui, audio, game engine, and persistence. Web panels, tray, updates, single instance, desktop registration, and the os module stay on the desktop.
@@ -114,8 +114,8 @@ A native module that hangs while it answers hangs the application, and the exten
 | Not planned                                                    | Why                                                                    |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | The kernel compiled to WebAssembly, and VS Code in the browser | No known user                                                          |
-| A native bones process that TypeScript talks to                | No known user; a portable library covers the shared logic              |
+| A native **bones** process that TypeScript talks to            | No known user; a portable library covers the shared logic              |
 | Prebuilt binaries of `bones-develop`                           | Its users have a Rust toolchain, and `cargo install` is enough         |
 | A general bridge from Rust to TypeScript                       | One library needs it, and its own contract is smaller than a framework |
-| A 3D renderer, or custom shaders                               | bones is for desktop applications and 2D games                         |
+| A 3D renderer, or custom shaders                               | **bones** is for desktop applications and 2D games                     |
 | Android on other processors, and signing for the Play Store    | Left out of the first Android version                                  |

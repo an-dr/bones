@@ -27,7 +27,7 @@ game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool
 
 The settings example is a sound settings screen with three sliders:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools

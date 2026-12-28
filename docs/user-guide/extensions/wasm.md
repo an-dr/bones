@@ -138,7 +138,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 ## Limits
 
-- An extension's name comes from its file name, where Cargo writes `_` for `-`. bones reads no version from it.
+- An extension's name comes from its file name, where Cargo writes `_` for `-`. **bones** reads no version from it.
 - By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
 - An extension must be built for the contract version the application uses. One that does not fit fails to load.
 - An extension can subscribe only in `init`.

@@ -1,6 +1,6 @@
 # Building
 
-This page says what a machine needs to build bones, and which commands build, check, and regenerate it.
+This page says what a machine needs to build **bones**, and which commands build, check, and regenerate it.
 
 ## What you need
 

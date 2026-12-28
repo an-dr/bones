@@ -1,6 +1,6 @@
 # Documentation
 
-This page says how bones documents itself: the rules a page follows, where each fact goes, what is generated, and which checks hold it all together.
+This page says how **bones** documents itself: the rules a page follows, where each fact goes, what is generated, and which checks hold it all together.
 
 ## Rules
 
@@ -8,16 +8,17 @@ This page says how bones documents itself: the rules a page follows, where each 
 - **It is always right:** no gaps, nothing outdated, no mistakes. A change that leaves a page wrong is not finished.
 - **A page describes the present.** It is written before the code and lands with it. Only the [roadmap](../roadmap.md) looks ahead, and only the changelog and archived decisions look back.
 - **A refactoring needs no change to a page.** Pages change with behaviour, a contract, or the border of a part, not when code moves or is renamed. A page that keeps needing edits says too much: raise it. [Code style](code-style.md) is the exception, because file layout is its subject.
+- **The product's name is bold:** `**bones**`, wherever running text names it, so a reader sees at once that it is a name. Headings, link addresses, code, generated blocks, and the names of its packages, such as `bones-engine`, stay as they are. So do the changelog, archived decisions, and AI instructions.
 - **Every page opens with what it covers**, has a title no other page has, and is listed in the `index.md` of its folder with when to read it. Decisions are the exception: there are many, their file names say what was decided, and the pages in force link them.
 - **Code never names a file under `docs/`.** A comment names a decision by its number (`ADR-010`) or a page by its title (`Docs: Messaging design`), so a page can move without touching code. `cargo xtask lint` checks this.
 - **A decision that is integrated is superseded, not edited.** A new ADR replaces it, and the old one moves to `archived/` with a status line that names its successor.
 
 ## Two audiences
 
-| Audience                                                               | Reads                                       | Wants                                                                                |
-| ---------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
-| **Users**: people who build an application, a tool, or a game on bones | [the user guide](../../user-guide/index.md) | to get something working, then to understand it well enough to do it themselves      |
-| **Developers**: people who change bones itself                         | [this guide](../index.md)                   | to know the current system, its contracts, and why it is that way before changing it |
+| Audience                                                                   | Reads                                       | Wants                                                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Users**: people who build an application, a tool, or a game on **bones** | [the user guide](../../user-guide/index.md) | to get something working, then to understand it well enough to do it themselves      |
+| **Developers**: people who change **bones** itself                         | [this guide](../index.md)                   | to know the current system, its contracts, and why it is that way before changing it |
 
 A page has one audience. When both need a fact, it lives with the audience that acts on it, and the other links to it.
 

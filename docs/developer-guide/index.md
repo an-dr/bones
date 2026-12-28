@@ -1,10 +1,10 @@
 # Developer guide
 
-This guide is for people and agents who change bones itself. To build something on bones, read the [user guide](../user-guide/index.md) instead.
+This guide is for people and agents who change **bones** itself. To build something on **bones**, read the [user guide](../user-guide/index.md) instead.
 
 ## Reading order for a newcomer
 
-1. [What bones is for](../index.md), then the [use cases](use-cases/index.md): who relies on what.
+1. [What **bones** is for](../index.md), then the [use cases](use-cases/index.md): who relies on what.
 2. [Structure](architecture/structure.md): the parts, what each is responsible for, and [where a new ability goes](architecture/structure.md#where-a-new-ability-goes): most often into a module.
 3. [Concepts](architecture/concepts.md): the rules every part keeps.
 4. [Runtime](architecture/runtime.md): startup, a frame, and shutdown, step by step, and what happens when a step fails.

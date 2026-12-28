@@ -29,7 +29,7 @@ Most games never send entity operations themselves: the [area](area.md) module s
 
 The game-core demo spawns a controllable sprite, pushable boxes, and walls from a tilemap, and moves the sprite from the keyboard:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example game-core-demo

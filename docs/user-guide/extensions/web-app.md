@@ -4,7 +4,7 @@ This page follows two extensions that work together: one measures, the other sho
 
 ## Run it
 
-From the root of the bones repository:
+From the root of the **bones** repository:
 
 ```sh
 cargo xtask example dashboard-demo
@@ -22,7 +22,7 @@ The numbers change by themselves. A click asks for their history.
 | the page                | HTML and JavaScript, built into the dashboard extension                           |
 | the `web` module        | shows the page, and carries JSON between it and its owner                         |
 
-`metrics/updated` is a topic these two agreed on. bones does not know it.
+`metrics/updated` is a topic these two agreed on. **bones** does not know it.
 
 ## Start
 
@@ -57,4 +57,4 @@ When the metrics extension is missing or answers nonsense, the dashboard sends t
 - **The page reaches nothing by itself.** Everything passes through the extension that owns it, so that is the place to check what a page may do.
 - **Check owner and panel.** Every subscriber of `web/page-message` receives the messages of every page.
 - **Opening can fail.** Without the web module the send fails at once with `UnknownEndpoint`; a later problem arrives as `web/panel-failed`. Log both.
-- **The page closes with its owner.** When the extension stops or faults, bones closes its panels.
+- **The page closes with its owner.** When the extension stops or faults, **bones** closes its panels.

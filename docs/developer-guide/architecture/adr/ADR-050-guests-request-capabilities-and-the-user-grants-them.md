@@ -11,7 +11,7 @@ ADR-042 lets the composition root deny a guest topics and endpoints, and rejects
 - **`bones-kernel-consent` asks the user and remembers the answer** per guest and request. An unchanged request keeps its answer; a changed one asks again. A guest waiting for an answer is denied every capability.
 - **The answer becomes an ADR-042 deny-list**: the patterns of every capability not granted, which the composition root hands to the guest host. Hosts, the bus, and the ABI are unchanged.
 - **A guest's manifest also declares its settings** (number, choice, colour, hotkey, and the like) with defaults, and the library merges the user's stored values over them for the host to hand the guest.
-- **A kernel library, not a module**, behind the `consent` feature. It depends on `bones-messages` only, to build the prompt as a widget subtree; that vocabulary is the one bones crate a kernel library may use.
+- **A kernel library, not a module**, behind the `consent` feature. It depends on `bones-messages` only, to build the prompt as a widget subtree; that vocabulary is the one **bones** crate a kernel library may use.
 
 ## Rationale
 

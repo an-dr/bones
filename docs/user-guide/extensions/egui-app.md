@@ -4,7 +4,7 @@ This page follows a small extension from start to end: a text field, an *Add* bu
 
 ## Run it
 
-From the root of the bones repository:
+From the root of the **bones** repository:
 
 ```sh
 cargo xtask example notes-demo

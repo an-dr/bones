@@ -4,7 +4,7 @@ Supersedes [ADR-005](archived/ADR-005-egui-ui-layer.md) and [ADR-048](archived/A
 
 ## Problem
 
-An extension cannot call a widget toolkit through the sandbox, and a native application that owns one writes its own widgets, theme, and title bar. Products should build interfaces from widgets bones ships, the same ones from both sides.
+An extension cannot call a widget toolkit through the sandbox, and a native application that owns one writes its own widgets, theme, and title bar. Products should build interfaces from widgets **bones** ships, the same ones from both sides.
 
 ## Decision
 

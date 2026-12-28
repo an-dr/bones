@@ -1,6 +1,6 @@
 # bones-engine-messages
 
-The messages of the [bones engine](https://github.com/an-dr/bones), typed, for native modules and for extensions written in Rust. [WASM extensions](../../docs/user-guide/extensions/wasm.md) in the user guide shows how to write one.
+The messages of the [**bones** engine](https://github.com/an-dr/bones), typed, for native modules and for extensions written in Rust. [WASM extensions](../../docs/user-guide/extensions/wasm.md) in the user guide shows how to write one.
 
 Each exact topic has a message type implementing the common `Message`, `EncodeMessage`, and `DecodeMessage` interfaces. Decoding uses one structured `DecodeError` and may borrow strings or large byte fields from the payload.
 
@@ -73,4 +73,4 @@ let payload = request.encode();
 // bones::core::host_api::send(ENDPOINT, &payload)
 ```
 
-Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageMessage`. Pub/sub is broadcast, so every event includes the host-derived `owner` as well as its owner-local `panel`; guests filter events to their own extension name. JSON strings are opaque to bones and are not validated by the codec.
+Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageMessage`. Pub/sub is broadcast, so every event includes the host-derived `owner` as well as its owner-local `panel`; guests filter events to their own extension name. JSON strings are opaque to **bones** and are not validated by the codec.

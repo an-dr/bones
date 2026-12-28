@@ -1,6 +1,6 @@
 # Architecture
 
-These pages explain how bones is built as a whole. Read them in this order when you are new; afterwards, each answers one kind of question. Behaviour inside one part belongs to the [design pages](../design/index.md).
+These pages explain how **bones** is built as a whole. Read them in this order when you are new; afterwards, each answers one kind of question. Behaviour inside one part belongs to the [design pages](../design/index.md).
 
 | Page                      | Read it when you ask                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------ |

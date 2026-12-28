@@ -56,7 +56,7 @@ So a velocity proposed in `pre-physics` moves the entity in the same frame, and 
 
 The platformer example is a whole game with no game code: an area with gravity and a key table.
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools

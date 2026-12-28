@@ -6,7 +6,7 @@ Decisions: [ADR-084](../architecture/adr/ADR-084-bones-is-built-for-ai-assisted-
 
 ## Purpose
 
-Everything in bones happens as a message, so messages are both the evidence and the controls. A tool that reads and posts them can prove a change against the real application without looking at pixels, and the same check still works when a layout moves.
+Everything in **bones** happens as a message, so messages are both the evidence and the controls. A tool that reads and posts them can prove a change against the real application without looking at pixels, and the same check still works when a layout moves.
 
 ## Behaviour
 

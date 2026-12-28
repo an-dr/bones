@@ -1,10 +1,10 @@
 # Structure
 
-This page shows what bones consists of, from the outside in: the system and its users, the pieces that are built and shipped, and the parts inside the engine. It ends with the source tree and a map from a kind of change to the folder it belongs in. Rules that hold across parts are in [concepts.md](concepts.md); how the parts act together is in [runtime.md](runtime.md).
+This page shows what **bones** consists of, from the outside in: the system and its users, the pieces that are built and shipped, and the parts inside the engine. It ends with the source tree and a map from a kind of change to the folder it belongs in. Rules that hold across parts are in [concepts.md](concepts.md); how the parts act together is in [runtime.md](runtime.md).
 
 ## Context
 
-bones is a set of Rust libraries and developer tools for building desktop applications and 2D games. A product team, human or AI, uses it to build an application; the people who use that application never meet bones itself.
+**bones** is a set of Rust libraries and developer tools for building desktop applications and 2D games. A product team, human or AI, uses it to build an application; the people who use that application never meet **bones** itself.
 
 ```mermaid
 flowchart LR
@@ -13,18 +13,18 @@ flowchart LR
     User["Product user"] -->|uses| App
 ```
 
-| Neighbour       | What passes between it and bones                                                                                                   |
+| Neighbour       | What passes between it and **bones**                                                                                               |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Product team    | Writes the application's `main`, its native modules, and its guests; drives and tests the running application with `bones-develop` |
 | Product user    | Input, a window, sound; approval when a guest asks for a capability                                                                |
 | Guest authors   | Extensions built against the message contract, possibly by people outside the product team                                         |
 | Desktop system  | Windows, Linux, or macOS: window, input, audio, clipboard, dialogs, tray, webview                                                  |
 | Release feed    | A manifest and an archive per platform, by default from the product's GitHub releases                                              |
-| Package indexes | crates.io, npm, and GitHub releases carry what bones publishes ([releasing](../contributing/releasing.md))                         |
+| Package indexes | crates.io, npm, and GitHub releases carry what **bones** publishes ([releasing](../contributing/releasing.md))                     |
 
 ## Containers
 
-Each piece below is built, versioned, and published by itself. A product links libraries into its own executables; bones ships no application of its own ([ADR-086](adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
+Each piece below is built, versioned, and published by itself. A product links libraries into its own executables; **bones** ships no application of its own ([ADR-086](adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
 
 ```mermaid
 flowchart TD
@@ -41,11 +41,11 @@ flowchart TD
 | `bones-engine-lib-deployment` | The launcher's work, and installing, updating, and registering an application                                         | Launchers, applications, any other program   | [Deployment design](../design/deployment.md)           |
 | `bones-engine-lib-ai`         | Installing instructions, skills, and tool servers for a user's AI agents; also the npm package `@bones-engine/lib-ai` | Applications, any Rust or TypeScript program | [AI setup design](../design/ai-setup.md)               |
 | `bones-engine-develop`        | The `bones-develop` command: create, build, run, inspect, and drive a product                                         | Product developers and their agents          | [Developer tools design](../design/developer-tools.md) |
-| `agent-plugins/`              | Skills that teach AI agents to use bones (`bones-user`) and to change it (`bones-dev`)                                | AI agents                                    | [Developer tools design](../design/developer-tools.md) |
+| `agent-plugins/`              | Skills that teach AI agents to use **bones** (`bones-user`) and to change it (`bones-dev`)                            | AI agents                                    | [Developer tools design](../design/developer-tools.md) |
 
-The two `bones-engine-lib-*` crates never depend on the engine, so a program that is not a bones application can use them ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
+The two `bones-engine-lib-*` crates never depend on the engine, so a program that is not a **bones** application can use them ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
 
-A product built with bones has pieces of its own:
+A product built with **bones** has pieces of its own:
 
 | Product piece | Contains                                                                                                                |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -75,7 +75,7 @@ flowchart TD
 | needs the desktop, a device, a library, or work in every frame, and more than one application wants it | **a new module**                                             | it can be left out, tested, and replaced alone                                                         |
 | extends what a module already owns, such as a widget or a behaviour                                    | that module                                                  | one part owns each thing                                                                               |
 | is useful without the engine too                                                                       | a library crate, and a bridge module that puts it on the bus | the library stays free of the engine ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)) |
-| is wanted by one application                                                                           | a module in that application, not in bones                   | it has the same contract, and can move here later                                                      |
+| is wanted by one application                                                                           | a module in that application, not in **bones**               | it has the same contract, and can move here later                                                      |
 | is content or a rule that should change while the application runs                                     | a guest                                                      | modules are compiled in                                                                                |
 | is a function that only native code may call                                                           | `support`                                                    | it must not be reachable from a guest                                                                  |
 | is what every module needs, without a dependency or hardware of its own                                | the kernel's infrastructure                                  | everything depends on it, so this is a decision of its own                                             |
