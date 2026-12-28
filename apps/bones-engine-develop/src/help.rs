@@ -64,6 +64,8 @@ Works on an application that runs already, as a debugger does. Nothing is built 
   step         run a number of frames while paused
   resume       let time run again
   press        press a key, hold it, and release it
+  type         type a text into the focused field
+  click        click at a position in the window
   screenshot   save what the application shows as a PNG
   messages     print the recorded messages
   logs         print the last log lines
@@ -110,10 +112,27 @@ Lets time run again."
             "\
 usage: bones-develop app [<port>] press <key> [--frames <n>]
 
-Presses a key, such as Left, Space, or A, holds it, and releases it.
+Presses a key, such as Left, Space, or A, holds it, and releases it. Join keys that are
+held together with +, as in Ctrl+A. Widgets get the key first, as from the user.
 
   --frames <n>       how long to hold it, 1 frame by default; a paused application is
                      stepped by as many"
+        }
+        "type" => {
+            "\
+usage: bones-develop app [<port>] type <text>
+
+Types a text into the focused field. A line break is the Return key. A paused
+application reacts with the next step. Put -- before a text that begins with two dashes."
+        }
+        "click" => {
+            "\
+usage: bones-develop app [<port>] click <x> <y> [--button <button>]
+
+Clicks at a position, counted from the top left corner of the window as the pixels of a
+screenshot are. A web page does not get it. A paused application reacts with the next step.
+
+  --button <left|right|middle>  the mouse button; left by default"
         }
         "screenshot" => {
             "\

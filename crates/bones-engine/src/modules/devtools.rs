@@ -18,6 +18,8 @@ mod devtools_module;
 mod direct_send;
 mod frame_routes;
 mod frames;
+#[cfg(feature = "presentation")]
+mod input;
 mod log_history;
 mod recorded;
 mod recording;

@@ -386,6 +386,14 @@ bones-develop app messages game-core/
 bones-develop app resume
 ```
 
+In an application with widgets, `click` and `type` fill in a form:
+
+```sh
+bones-develop app click 120 80
+bones-develop app type "Buy milk"
+bones-develop app press Return
+```
+
 Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside the project they find the port that `run` used; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`, or once `bones-develop app default 9000`. On a machine without a display, start it with `bones-develop run --offscreen`.
 
 ### Build and install it
@@ -527,21 +535,26 @@ bones-develop app step [<frames>]
 bones-develop app resume
 ```
 
-`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing, and widgets and pages still answer. `step` then runs exactly that many frames, 1 by default, and returns when they are done. `resume` lets time run again.
+`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing and takes input, and the application reacts to it with the next `step`. `step` then runs exactly that many frames, 1 by default, and returns when they are done. `resume` lets time run again.
 
-### press
-
-Presses a key, holds it, and releases it, as if the user had.
+### press, type, and click
 
 ```text
 bones-develop app press <key> [--frames <n>]
+bones-develop app type <text>
+bones-develop app click <x> <y> [--button <button>]
 ```
 
-| Option         | Means                                                                               |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `--frames <n>` | how long to hold it, 1 frame by default; a paused application is stepped by as many |
+These act in the window as the user does. A focused text field or a button takes the input first, and what no widget takes reaches the rest of the application as an [`input/*` message](../app/drawing-and-input.md#reference). So they work on a form as well as on a game. Each returns when the application has reacted. A paused application reacts to a text or a click with the next `app step`.
 
-Keys have the names of the message [`input/key-down`](../app/drawing-and-input.md#reference), such as `Left`, `Space`, or `A`.
+`press` presses a key, holds it, and releases it. Keys have the names of the message `input/key-down`, such as `Left`, `Space`, or `A`. Join keys that are held together with `+`, as in `Ctrl+A`. `type` enters a text into the focused field; a line break in it is the Return key. Put `--` before a text that begins with two dashes, as in `type -- --help`. `click` moves the mouse to a position and clicks there. Positions are counted from the top left corner of the window and match the pixels of a screenshot while the window has the size it started with.
+
+| Option                           | Means                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `--frames <n>`                   | how long to hold the key, 1 frame by default; a paused application is stepped by as many |
+| `--button <left\|right\|middle>` | the mouse button; `left` by default                                                      |
+
+A [web page](../app/web.md) does not get this input, because the system draws it and not **bones**. Send [what the page would send](../tools/devtools.md#act-as-the-user) instead.
 
 ### screenshot
 
@@ -624,16 +637,16 @@ This page lists the tools that `bones-develop mcp` offers to an AI agent. They d
 
 A generated project registers the server in `.mcp.json`. The tools connect to [the same port](commands.md#which-application) as the commands, so they also reach an application that somebody else started.
 
-| Tool                                     | Does                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `topics`                                 | lists the core topics with their fields, without a running application         |
-| `launch`, `stop`                         | builds and starts the project's application, in a window or in memory; ends it |
-| `press`                                  | presses a key, holds it for a number of frames, and releases it                |
-| `publish`, `send`                        | publishes a message; asks an endpoint and returns its reply                    |
-| `messages`, `logs`                       | the recorded messages, decoded where possible; the log                         |
-| `extensions`, `load`, `unload`, `reload` | the state of each extension; changes it                                        |
-| `frame`, `screenshot`                    | the last frame's draw commands as text; a picture                              |
-| `pause`, `resume`, `step`                | holds the simulation, lets it run, or runs an exact number of frames           |
+| Tool                                     | Does                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `topics`                                 | lists the core topics with their fields, without a running application                       |
+| `launch`, `stop`                         | builds and starts the project's application, in a window or in memory; ends it               |
+| `press`, `type`, `click`                 | act in the window as the user does: a key held for a number of frames, a text, a mouse click |
+| `publish`, `send`                        | publishes a message; asks an endpoint and returns its reply                                  |
+| `messages`, `logs`                       | the recorded messages, decoded where possible; the log                                       |
+| `extensions`, `load`, `unload`, `reload` | the state of each extension; changes it                                                      |
+| `frame`, `screenshot`                    | the last frame's draw commands as text; a picture                                            |
+| `pause`, `resume`, `step`                | holds the simulation, lets it run, or runs an exact number of frames                         |
 
 
 # docs/user-guide/bones-develop/project.md

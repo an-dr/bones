@@ -76,6 +76,7 @@ The Rust contract is `Module` in `bones_engine::bus`; a bridge implements `Bridg
 | `registry`       | builder     | any module that sends                         | Direct sends                                                            |
 | `logger`         | builder     | any module that logs                          | The log of the application                                              |
 | `exit-request`   | builder     | tray, devtools, the WASM host                 | Asking the application to close                                         |
+| `window-input`   | builder     | devtools                                      | Giving the window input as from the user                                |
 | `display-info`   | builder     | the WASM host                                 | The display's resolutions when the application started                  |
 | `frame-control`  | builder     | devtools                                      | Pausing and stepping the simulation                                     |
 | `draw-target`    | renderer    | ui, game ui, inspector                        | Textures and meshes above the scene; each user keeps a share of its own |

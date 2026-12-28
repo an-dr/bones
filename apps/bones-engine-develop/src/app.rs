@@ -18,6 +18,8 @@ pub const COMMANDS: &[&str] = &[
     "step",
     "resume",
     "press",
+    "type",
+    "click",
     "screenshot",
     "messages",
     "logs",
@@ -114,6 +116,8 @@ fn takes(command: &str) -> (&'static [&'static str], usize, &'static [&'static s
     match command {
         "step" => (&["frames"], 0, &[]),
         "press" => (&["key"], 1, &["--frames"]),
+        "type" => (&["text"], 1, &[]),
+        "click" => (&["x", "y"], 2, &["--button"]),
         "screenshot" => (&[], 0, &["--out", "--window"]),
         "messages" => (&["topic"], 0, &["--limit"]),
         "logs" => (&["category"], 0, &["--limit"]),
@@ -130,9 +134,14 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
     let (names, needed, options) = takes(command);
     let mut arguments = Map::new();
     let mut given = 0;
+    let mut plain_only = false;
     let mut args = args.iter();
     while let Some(arg) = args.next() {
-        let option = options.contains(&arg.as_str());
+        if arg == "--" && !plain_only {
+            plain_only = true;
+            continue;
+        }
+        let option = !plain_only && options.contains(&arg.as_str());
         let (name, value) = match (option, names.get(given)) {
             (true, _) if arg == "--window" => {
                 arguments.insert("window".into(), json!(true));
@@ -142,7 +151,7 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
                 Some(value) => (arg.trim_start_matches("--"), value),
                 None => return help::error(command),
             },
-            (false, Some(name)) if !arg.starts_with("--") => {
+            (false, Some(name)) if plain_only || !arg.starts_with("--") => {
                 given += 1;
                 (*name, arg)
             }
@@ -150,6 +159,7 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
         };
         let value = match name {
             "frames" | "limit" => json!(whole(name, value)?),
+            "x" | "y" => json!(position(name, value)?),
             "fields" => serde_json::from_str(value)
                 .ok()
                 .filter(Value::is_object)
@@ -166,6 +176,11 @@ fn parse(command: &str, args: &[String]) -> Result<Value> {
         true => help::error(command),
         false => Ok(Value::Object(arguments)),
     }
+}
+
+fn position(name: &str, value: &str) -> Result<f64> {
+    let number = value.parse().ok().filter(|number: &f64| *number >= 0.0);
+    number.ok_or_else(|| format!("{name} is a position in the window, not '{value}'"))
 }
 
 fn whole(name: &str, value: &str) -> Result<u32> {

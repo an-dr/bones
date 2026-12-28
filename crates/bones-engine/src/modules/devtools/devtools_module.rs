@@ -245,6 +245,10 @@ impl Module for Devtools {
             extensions: Arc::clone(&self.extensions),
             logs: self.logs.clone(),
             frame_control: context.get_service::<FrameControl>().cloned(),
+            #[cfg(feature = "presentation")]
+            window_input: context
+                .get_service::<crate::infra::window_input::WindowInput>()
+                .cloned(),
             frames: self.frames.last(),
             captures: Arc::clone(&self.captures),
             next_capture: Arc::new(AtomicU32::new(0)),

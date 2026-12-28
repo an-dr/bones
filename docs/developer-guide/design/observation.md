@@ -12,7 +12,7 @@ Everything in **bones** happens as a message, so messages are both the evidence 
 
 ### Devtools
 
-The module is a small HTTP server inside the application. It can publish any message, make a direct send, post what a web page would post, list guests and reload them, and end the application. It records the last 500 messages, the last log lines, and each guest's state. A tick is recorded once a second and frame phases not at all, so the recording is not filled with them.
+The module is a small HTTP server inside the application. It can put input into the window, publish any message, make a direct send, post what a web page would post, list guests and reload them, and end the application. It records the last 500 messages, the last log lines, and each guest's state. A tick is recorded once a second and frame phases not at all, so the recording is not filled with them.
 
 Its safety is that it is not there:
 
@@ -22,6 +22,12 @@ Its safety is that it is not there:
 - An application can mark messages as private, and then only topic, sender, and length are recorded.
 
 There is no password. Any program of any user on the machine can act as the user while it is on, so nothing that ships sets the variable.
+
+### Input
+
+**Input enters where the user's input enters.** Keys, text, and mouse events go into a queue that the window layer reads together with the events of the system, so they pass the same chain: a widget may take them, and only what is left becomes an `input/*` message. Publishing `input/key-down` instead would skip the widgets, and a text field would never see it. The queue is the window layer's own, because SDL's cannot carry typed text.
+
+The answer waits until the frames that show the effect have run, so what is read next includes it. A web page is a window of the system and gets its messages through its own route.
 
 ### Frame control
 
@@ -46,6 +52,7 @@ A capture is the next frame the renderer draws, as a PNG. With window scope it i
 | What fails                                               | What happens                                   |
 | -------------------------------------------------------- | ---------------------------------------------- |
 | The variable is not set or not a port                    | No server; nothing is recorded                 |
+| Input is sent to an application without a window         | The answer is 404 and says so                  |
 | The window cannot be captured                            | The canvas is returned, and the answer says so |
 | A guest is commanded, but devtools is not the controller | The guest host refuses and logs it             |
 | A test names an extension that is not built              | The harness fails with the build error         |

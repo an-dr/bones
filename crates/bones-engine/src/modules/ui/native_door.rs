@@ -1,11 +1,8 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::infra::ui_port::{Theme, UiPort};
 use bones_engine_messages::ui::{Event, Spec};
 
-/// The ui module's side of the `ui` service: trees native modules showed
-/// this frame, in the order their owners first showed them, and the events
-/// waiting for them.
 /// An image upload or release, applied at the start of the next frame.
 pub(crate) enum ImageOp {
     Set {
@@ -19,8 +16,14 @@ pub(crate) enum ImageOp {
     },
 }
 
+/// The ui module's side of the `ui` service: the trees native modules
+/// showed, in the order their owners first showed them, and the events
+/// waiting for them.
 pub(crate) struct NativeDoor {
     pub(crate) shown: Vec<(String, Spec)>,
+    /// The owners whose tree in `shown` was drawn already: the next tick
+    /// drops it, unless they show a new one first.
+    pub(crate) drawn: HashSet<String>,
     pub(crate) images: Vec<(String, ImageOp)>,
     pub(crate) events: HashMap<String, Vec<Event>>,
     pub(crate) zoom: f32,
@@ -31,6 +34,7 @@ impl Default for NativeDoor {
     fn default() -> Self {
         Self {
             shown: Vec::new(),
+            drawn: HashSet::new(),
             images: Vec::new(),
             events: HashMap::new(),
             zoom: 1.0,
@@ -39,8 +43,23 @@ impl Default for NativeDoor {
     }
 }
 
+impl NativeDoor {
+    /// The trees to draw, which stay for the frames without a tick.
+    pub(crate) fn trees_to_draw(&mut self) -> Vec<(String, Spec)> {
+        self.drawn = self.shown.iter().map(|(owner, _)| owner.clone()).collect();
+        self.shown.clone()
+    }
+
+    /// Drops the trees drawn before this tick.
+    pub(crate) fn tick(&mut self) {
+        let drawn = std::mem::take(&mut self.drawn);
+        self.shown.retain(|(owner, _)| !drawn.contains(owner));
+    }
+}
+
 impl UiPort for NativeDoor {
     fn show(&mut self, owner: &str, spec: Spec) {
+        self.drawn.remove(owner);
         upsert(&mut self.shown, owner, spec);
     }
 

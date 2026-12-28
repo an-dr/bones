@@ -28,6 +28,8 @@ pub struct Platform {
     // — event polling only needs the `Sdl` context, not this value itself.
     window: Option<sdl3::video::Window>,
     events: sdl3::EventPump,
+    // Input a tool gives in the user's place, read beside `events`.
+    input: crate::infra::window_input::WindowInput,
     quit_requested: bool,
     gamepad_subsystem: sdl3::GamepadSubsystem,
     // A gamepad only generates axis/button events while its `Gamepad`
@@ -101,6 +103,7 @@ impl Platform {
             sdl,
             window: Some(window),
             events,
+            input: Default::default(),
             quit_requested: false,
             gamepad_subsystem,
             gamepads: HashMap::new(),
@@ -231,7 +234,8 @@ impl Platform {
         sender: &str,
         mut consumed: impl FnMut(&sdl3::event::Event) -> bool,
     ) {
-        for event in self.events.poll_iter() {
+        let given = self.input.take();
+        for event in self.events.poll_iter().chain(given) {
             if matches!(event, sdl3::event::Event::Quit { .. }) {
                 self.quit_requested = true;
                 continue;
@@ -275,6 +279,11 @@ impl Platform {
                 bus.publish(envelope);
             }
         }
+    }
+
+    /// The queue whose input arrives as if the OS had delivered it.
+    pub fn window_input(&self) -> crate::infra::window_input::WindowInput {
+        self.input.clone()
     }
 
     /// Whether the OS asked to close the window (e.g. the close button)

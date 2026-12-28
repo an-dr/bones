@@ -7,7 +7,7 @@ This page follows the three flows that every application goes through and that i
 **Starts when** the application's `main` calls `run` or `build` on its composition.
 
 1. The **builder** opens the window through the platform, or an invisible one when the composition asks for offscreen. Without `.window(...)` there is no window and no renderer.
-2. The builder provides the kernel's services: the bus, the endpoint registry, the logger, the window, the exit request, display facts, and frame control.
+2. The builder provides the kernel's services: the bus, the endpoint registry, the logger, the window and its input, the exit request, display facts, and frame control.
 3. It registers the kernel's two storage endpoints: `persistence`, which keeps the saved state of every part, and `files`, which reads from the folder the application granted, if it granted one. They come first so that whatever starts afterwards can already load ([persistence design](../design/persistence.md)). Then come the modules, one at a time: renderer, ui, web, single instance, devtools, the application's own in the order they were added, and the WASM host last. Registering gives a module its endpoint, calls its `init`, and applies the subscriptions `init` asked for. The calls `.os()`, `.deployment(...)`, and `.game_engine(...)` add modules of the application's own, so their place is where the application wrote them.
 4. The **WASM host** loads the extensions chosen for startup. It comes last so an extension's `init` can already send to every module. The **Lua host** is a module of the application's own, so its guests start at its place in the order: a guest's `init` reaches storage and the modules before it.
 5. `run` starts the loop.

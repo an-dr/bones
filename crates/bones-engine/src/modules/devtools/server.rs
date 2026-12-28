@@ -31,7 +31,7 @@ const ROUTES: &str = "routes: GET /health, POST /page-message?owner=&panel=, \
 POST /publish?topic=[&sender=], GET /messages[?topic=&limit=&format=json], \
 POST /messages/clear, GET /extensions, POST /extensions/{load,unload,reload}?name=, \
 GET /logs[?category=&level=&limit=], POST /pause, POST /resume, POST /step?frames=, \
-GET /frame, GET /screenshot[?scope=window], POST /send?endpoint=, POST /exit\n";
+POST /input, GET /frame, GET /screenshot[?scope=window], POST /send?endpoint=, POST /exit\n";
 
 /// What the routes need: the bus to post to, what the module recorded, and
 /// Captures the renderer answered, by request id, until `/screenshot`
@@ -49,6 +49,9 @@ pub(crate) struct State {
     pub(crate) logs: Option<LogHistory>,
     /// The `frame-control` service, when the composition offers it.
     pub(crate) frame_control: Option<FrameControl>,
+    /// Where `/input` goes, when the application has a window.
+    #[cfg(feature = "presentation")]
+    pub(crate) window_input: Option<crate::infra::window_input::WindowInput>,
     /// Each sender's latest `gfx/*` batch, for `/frame`.
     pub(crate) frames: Batches,
     /// `renderer/captured` PNGs not yet collected, by request id.
@@ -130,6 +133,13 @@ pub(crate) fn route(request: &Request, state: &State) -> Response {
         ("POST", "/pause") => frame_routes::pause(state),
         ("POST", "/resume") => frame_routes::resume(state),
         ("POST", "/step") => frame_routes::step(query, state),
+        #[cfg(feature = "presentation")]
+        ("POST", "/input") => crate::modules::devtools::input::input(&request.body, state),
+        #[cfg(not(feature = "presentation"))]
+        ("POST", "/input") => Response::text(
+            "404 Not Found",
+            "this application has no window to give input to\n",
+        ),
         ("GET", "/frame") => frame_routes::frame(state),
         ("GET", "/screenshot") => frame_routes::screenshot(query, state),
         ("POST", "/send") => control::send(query, &request.body, state),

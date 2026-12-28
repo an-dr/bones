@@ -124,7 +124,7 @@ pub(crate) fn screenshot(query: &str, state: &State) -> Response {
 }
 
 /// Polls `done` until it holds or [`WAIT`] passes; whether it held.
-fn wait_for(mut done: impl FnMut() -> bool) -> bool {
+pub(crate) fn wait_for(mut done: impl FnMut() -> bool) -> bool {
     let deadline = Instant::now() + WAIT;
     while Instant::now() < deadline {
         if done() {

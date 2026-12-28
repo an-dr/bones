@@ -187,10 +187,11 @@ impl Ui {
                 keymod,
                 ..
             } => {
+                // Before the return: letting go of Ctrl itself must end it.
+                self.modifiers = compute_modifiers(*keymod);
                 let Some(mapped) = translate_key(*key) else {
                     return false;
                 };
-                self.modifiers = compute_modifiers(*keymod);
                 let pressed = matches!(event, E::KeyDown { .. });
                 // egui reads the clipboard only through these events.
                 if pressed && self.modifiers.command {
@@ -265,7 +266,7 @@ impl Ui {
 
         // Extension trees and native trees draw alike; only where their
         // events go differs.
-        let native = std::mem::take(&mut self.door.lock().unwrap().shown);
+        let native = self.door.lock().unwrap().trees_to_draw();
         self.drawn = self
             .pending
             .iter()
@@ -570,6 +571,7 @@ impl Handler for Ui {
         if envelope.topic == Tick::TOPIC {
             let drawn = std::mem::take(&mut self.drawn);
             self.pending.retain(|(owner, _)| !drawn.contains(owner));
+            self.door.lock().unwrap().tick();
             return;
         }
         let owner = envelope.sender.clone();
