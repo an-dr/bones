@@ -22,7 +22,7 @@ pub fn run(args: &[String]) -> Result {
     let client = DevtoolsClient {
         port: port.parse().expect("start accepted the port"),
     };
-    println!("devtools: http://127.0.0.1:{port} (bones-develop mcp serves it to an agent)");
+    println!("devtools: port {port}; bones-develop app works on the application while it runs");
     println!("watching app/ and extension/ for changes; close the window to stop");
 
     let app_dir = project.root.join("app");
@@ -134,7 +134,7 @@ pub fn start(project: &Project, port: &str, output: Output, window: Window) -> R
 }
 
 /// Waits until the application answers on its devtools channel.
-pub fn wait_until_ready(_project: &Project, client: &DevtoolsClient, child: &mut Child) -> Result {
+pub fn wait_until_ready(client: &DevtoolsClient, child: &mut Child) -> Result {
     let wait = Duration::from_secs(300);
     let deadline = Instant::now() + wait;
     while Instant::now() < deadline {
@@ -167,14 +167,6 @@ pub fn stop(client: &DevtoolsClient, mut child: Child) {
     }
     let _ = child.kill();
     let _ = child.wait();
-}
-
-/// A port on `127.0.0.1` that nothing listens on right now.
-pub fn free_port() -> Result<u16> {
-    std::net::TcpListener::bind(("127.0.0.1", 0))
-        .and_then(|listener| listener.local_addr())
-        .map(|address| address.port())
-        .map_err(|error| format!("finding a free port: {error}"))
 }
 
 /// Fails with the fix when the devtools port is taken, usually by another

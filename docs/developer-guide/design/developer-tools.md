@@ -24,7 +24,11 @@ One name gives the executables, the install folder, and the variable that moves 
 
 ### Observing
 
-`screenshot` starts the application without a visible window, runs frames and keys, and saves a picture. `mcp` offers devtools to an AI agent as tools and describes every core topic from the message library, so an agent can encode a message without knowing its bytes. Both use the [devtools channel](observation.md).
+The tool works on a running application as a debugger does, over the [devtools channel](observation.md). Building and starting belong to `watch`; the commands under `app` attach to an application that runs already, do one thing each, and leave it running. Input, time, and pictures are separate commands, so any sequence can be composed from them and none hides a step.
+
+An application is named by its port alone, because devtools answers only on its own machine. A port in the command comes first, then one in the environment, then 8642.
+
+There are two ways in, as gdb has its commands and gdb/mi: a command for each operation, for people and scripts, and `mcp`, which offers the same operations to an AI agent as tools. Both run the same code. It describes every core topic from the message library, so nobody has to know a message's bytes.
 
 ### Checking
 
@@ -49,7 +53,7 @@ Each command is one module of the tool, and `main` only picks one and prints its
 | A project uses an engine before 7.0       | The command stops and names the repository, where that version has its own tools |
 | Cargo, a compiler, or a target is missing | The command says what is missing and how to get it                               |
 | The build fails while watching            | The error is shown, and the old version keeps running                            |
-| The application does not open devtools    | `screenshot` and `mcp` report that it did not answer                             |
+| The application does not open devtools    | A command says that nothing answers on the port, and how to start or name one    |
 
 ## Limits
 

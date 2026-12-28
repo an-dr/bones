@@ -374,13 +374,18 @@ cargo test
 
 With `--extension` this also runs the built extension [without a window](../tools/testing.md).
 
-### Take a picture
+### Look into the running application
+
+While the application runs, a second terminal can work on it as a debugger does: hold it, press a key, let an exact number of frames pass, and look.
 
 ```sh
-bones-develop screenshot --press Space --frames 30 --out jump.png
+bones-develop app pause
+bones-develop app press Right --frames 30
+bones-develop app screenshot --out moved.png
+bones-develop app resume
 ```
 
-It runs the application in memory, presses the key, lets 30 frames pass, and saves the picture. No display is needed.
+Each command does one thing to the application that is running, and none of them builds or starts it. So you can join at any moment. Inside a project they use port 8642, which `watch` opens; for an application you started yourself with [devtools](../tools/devtools.md) on, name the port: `bones-develop app 9000 pause`.
 
 ### Build and install it
 
@@ -412,7 +417,7 @@ You do not need a new project:
 cargo add bones-engine
 ```
 
-While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch`, `build`, and `screenshot` expect the packages of a generated project; `mcp` and `doctor` are useful without them.
+While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `watch` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
 
 ### Update
 
@@ -427,7 +432,7 @@ Install `bones-develop` again with the same command. In a project, change the ve
 ## Go deeper
 
 - [Commands](commands.md), [the files of a project](project.md), and [MCP tools](mcp.md).
-- [Devtools](../tools/devtools.md): the channel that `watch`, `screenshot`, and `mcp` use.
+- [Devtools](../tools/devtools.md): the channel that `mcp` and the commands for a running application use.
 - [Developer tools design](../../developer-guide/design/developer-tools.md): how the tool works.
 
 
@@ -441,7 +446,7 @@ This page lists the commands of `bones-develop` with their options. The [guide](
 
 ## Work on a project
 
-`watch`, `build`, and `screenshot` work anywhere inside a project. `new` and `doctor` work everywhere.
+`watch` and `build` work anywhere inside a project. `new` and `doctor` work everywhere.
 
 ### new
 
@@ -465,9 +470,9 @@ Builds the application and starts it with devtools on. When its source changes, 
 bones-develop watch [--devtools <port>]
 ```
 
-| Option              | Means                              |
-| ------------------- | ---------------------------------- |
-| `--devtools <port>` | the devtools port, 8642 by default |
+| Option              | Means                                                         |
+| ------------------- | ------------------------------------------------------------- |
+| `--devtools <port>` | the port that `bones-develop app` connects to; 8642 by default |
 
 ### build
 
@@ -477,30 +482,76 @@ Builds release versions of the application, the launcher, and the extension, and
 bones-develop build
 ```
 
-### screenshot
-
-Builds the application, runs it without a visible window, and saves one frame as a PNG.
-
-```text
-bones-develop screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]
-```
-
-| Option             | Means                                                          |
-| ------------------ | -------------------------------------------------------------- |
-| `--out <file.png>` | where to save the picture; `screenshot.png` by default         |
-| `--press <key>`    | presses a key first; may be repeated                           |
-| `--frames <n>`     | how many frames to run after the keys; 1 by default            |
-| `--window`         | uses a visible window and takes all of it, web panels included |
-
 ### doctor
 
 Checks the machine and the project, and says how to fix what is missing. It has no options.
+
+## Work on a running application
+
+`bones-develop app` connects to an application that runs already, whether `watch` started it or you did. Its commands build and start nothing, and each does one thing, like the commands of a debugger. The application needs [devtools](../tools/devtools.md) switched on, as in every project that `watch` starts.
+
+```text
+bones-develop app [<port>] <command>
+```
+
+### Which application
+
+An application is found by its port on this machine. The first of these that is set decides:
+
+1. the port in the command, such as `bones-develop app 9000 pause`;
+2. the variable `BONES_DEVTOOLS_PORT`;
+3. 8642.
+
+### pause, resume, and step
+
+```text
+bones-develop app pause
+bones-develop app step [<frames>]
+bones-develop app resume
+```
+
+`pause` stops time in any application, not only in a game: no part of it gets another tick, so games, animations, and timers in extensions stand still. The window keeps drawing, and widgets and pages still answer. `step` then runs exactly that many frames, 1 by default, and returns when they are done. `resume` lets time run again.
+
+### press
+
+Presses a key, holds it, and releases it, as if the user had.
+
+```text
+bones-develop app press <key> [--frames <n>]
+```
+
+| Option         | Means                                                                               |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `--frames <n>` | how long to hold it, 1 frame by default; a paused application is stepped by as many |
+
+Keys have the names of the message [`input/key-down`](../app/drawing-and-input.md#reference), such as `Left`, `Space`, or `A`.
+
+### screenshot
+
+Saves what the application shows at this moment as a PNG. It presses nothing and moves no time.
+
+```text
+bones-develop app screenshot [--out <file.png>] [--window]
+```
+
+| Option             | Means                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `--out <file.png>` | where to save the picture; `screenshot.png` by default                             |
+| `--window`         | the whole visible window, web pages included, instead of what the engine draws     |
+
+### stop
+
+```text
+bones-develop app stop
+```
+
+Asks the application to close, as the user would.
 
 ## Work with AI agents
 
 ### mcp
 
-Offers the running application to an AI agent over standard input and output, as [MCP tools](mcp.md). It has no options; the agent's own program starts it.
+Offers the commands above to an AI agent over standard input and output, as [MCP tools](mcp.md). It has no options; the agent's own program starts it.
 
 ### ai-plugin
 
@@ -522,19 +573,20 @@ bones-develop ai-plugin <install|remove|status> [<where>] [--overwrite]
 
 # MCP tools
 
-This page lists the tools that `bones-develop mcp` offers to an AI agent. A generated project registers the server in `.mcp.json`.
+This page lists the tools that `bones-develop mcp` offers to an AI agent. They include what the [commands for a running application](commands.md#work-on-a-running-application) do, with structured fields and answers, as gdb/mi does for gdb.
+
+A generated project registers the server in `.mcp.json`. The tools connect to [the same port](commands.md#which-application) as the commands, so they also reach an application that somebody else started.
 
 | Tool                                     | Does                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------------ |
 | `topics`                                 | lists the core topics with their fields, without a running application         |
 | `launch`, `stop`                         | builds and starts the project's application, in a window or in memory; ends it |
+| `press`                                  | presses a key, holds it for a number of frames, and releases it                |
 | `publish`, `send`                        | publishes a message; asks an endpoint and returns its reply                    |
 | `messages`, `logs`                       | the recorded messages, decoded where possible; the log                         |
 | `extensions`, `load`, `unload`, `reload` | the state of each extension; changes it                                        |
 | `frame`, `screenshot`                    | the last frame's draw commands as text; a picture                              |
 | `pause`, `resume`, `step`                | holds the simulation, lets it run, or runs an exact number of frames           |
-
-The tools connect to the port in `BONES_DEVTOOLS_PORT`, or 8642.
 
 
 # docs/user-guide/bones-develop/project.md

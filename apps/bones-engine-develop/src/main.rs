@@ -5,6 +5,7 @@
 //! reports a failure as one message with what to do about it.
 
 mod ai_plugin;
+mod app;
 mod base64;
 mod catalogue;
 mod dependencies;
@@ -15,6 +16,7 @@ mod hex;
 mod kind;
 mod mcp;
 mod new_project;
+mod port;
 mod project;
 mod scaffold;
 mod screenshot;
@@ -33,11 +35,15 @@ fn main() -> ExitCode {
     let command = args.first().map(String::as_str);
     // `--help` anywhere is a request for help, never a name or a value.
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        let own = command.and_then(help::of);
+        let own = match command {
+            Some("app") => app::help_for(rest),
+            command => command.and_then(help::of),
+        };
         println!("{}", own.as_deref().unwrap_or(help::OVERVIEW));
         return ExitCode::SUCCESS;
     }
     let result = match command {
+        Some("app") => app::run(rest),
         Some("new") => new_project::run(rest),
         Some("watch") => watch::run(rest),
         Some("build") => project::Project::find().and_then(|project| {
@@ -46,7 +52,6 @@ fn main() -> ExitCode {
             println!("Launcher: {}", artifacts.launcher.display());
             Ok(())
         }),
-        Some("screenshot") => screenshot::run(rest),
         Some("mcp") => mcp::run(),
         Some("ai-plugin") => ai_plugin::run(rest),
         Some("doctor") => doctor::run(),

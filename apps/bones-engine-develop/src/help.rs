@@ -6,15 +6,17 @@ pub const OVERVIEW: &str = "\
 usage: bones-develop <command>
 
 Work on a project:
-  new         write a project that builds and passes its tests
-  watch       run the application, and build and start it again when it changes
-  build       build release versions into dist/
-  screenshot  run the application without a window and save one frame as a PNG
-  doctor      check the machine and the project, and say how to fix them
+  new        write a project that builds and passes its tests
+  watch      run the application, and build and start it again when it changes
+  build      build release versions into dist/
+  doctor     check the machine and the project, and say how to fix them
+
+Work on a running application, as a debugger does:
+  app        pause it, step it, press keys, and save a picture
 
 Work with AI agents:
-  mcp         offer the running application to an AI agent over MCP
-  ai-plugin   install the instructions that teach an AI agent to build on bones
+  mcp        offer the commands of app to an AI agent over MCP
+  ai-plugin  install the instructions that teach an AI agent to build on bones
 
 bones-develop <command> --help shows the options of one command.
 bones-develop --version prints the versions of the tool, the engine, and the ABI.";
@@ -39,7 +41,7 @@ usage: bones-develop watch [--devtools <port>]
 Builds the application and starts it with devtools on. When its source changes, it is
 built and started again; when an extension changes, only the extension is replaced.
 
-  --devtools <port>  the devtools port; 8642 by default"
+  --devtools <port>  the port that bones-develop app connects to; 8642 by default"
         }
         "build" => {
             "\
@@ -47,16 +49,22 @@ usage: bones-develop build
 
 Builds release versions of the application, the launcher, and the extension into dist/."
         }
-        "screenshot" => {
+        "app" => {
             "\
-usage: bones-develop screenshot [--out <file.png>] [--frames <n>] [--press <key>]... [--window]
+usage: bones-develop app [<port>] <command>
 
-Builds the application, runs it without a visible window, and saves one frame as a PNG.
+Works on an application that runs already, as a debugger does. Nothing is built or started.
 
-  --out <file.png>   where to save it; screenshot.png by default
-  --press <key>      press a key first; may be repeated
-  --frames <n>       how many frames to run after the keys; 1 by default
-  --window           use a visible window and capture all of it, web pages included"
+  pause        stop time; the window keeps drawing
+  step         run a number of frames while paused
+  resume       let time run again
+  press        press a key, hold it, and release it
+  screenshot   save what the application shows as a PNG
+  stop         ask the application to close
+
+<port> is where the application's devtools listen. Without it: BONES_DEVTOOLS_PORT, then 8642.
+
+bones-develop app <command> --help shows the options of one command."
         }
         "doctor" => {
             "\
@@ -64,11 +72,55 @@ usage: bones-develop doctor
 
 Checks the machine and the project, and says how to fix what is missing."
         }
+        "pause" => {
+            "\
+usage: bones-develop app [<port>] pause
+
+Stops time: no part of the application gets another tick, so games, animations, and timers
+in extensions stand still. The window keeps drawing."
+        }
+        "step" => {
+            "\
+usage: bones-develop app [<port>] step [<frames>]
+
+Runs this many frames of a paused application, 1 by default, and returns when they are done."
+        }
+        "resume" => {
+            "\
+usage: bones-develop app [<port>] resume
+
+Lets time run again."
+        }
+        "press" => {
+            "\
+usage: bones-develop app [<port>] press <key> [--frames <n>]
+
+Presses a key, such as Left, Space, or A, holds it, and releases it.
+
+  --frames <n>       how long to hold it, 1 frame by default; a paused application is
+                     stepped by as many"
+        }
+        "screenshot" => {
+            "\
+usage: bones-develop app [<port>] screenshot [--out <file.png>] [--window]
+
+Saves what the application shows at this moment. It presses nothing and moves no time.
+
+  --out <file.png>   where to save it; screenshot.png by default
+  --window           the whole visible window, web pages included, instead of what the
+                     engine draws"
+        }
+        "stop" => {
+            "\
+usage: bones-develop app [<port>] stop
+
+Asks the application to close, as the user would."
+        }
         "mcp" => {
             "\
 usage: bones-develop mcp
 
-Offers the running application to an AI agent over standard input and
+Offers the commands of bones-develop app to an AI agent over standard input and
 output. The agent's own program starts it."
         }
         "ai-plugin" => {

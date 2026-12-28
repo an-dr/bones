@@ -84,7 +84,7 @@ Test with `Setup::home` set to a temporary folder, never with the user's own.
 With the MCP server (`.mcp.json` registers it):
 
 1. `launch` builds and starts the engine with devtools open; `"offscreen": true` keeps it off the screen.
-2. `publish` sends input, such as `{"topic":"input/key-down","fields":{"key":"Left"}}`.
+2. `press` holds a key for a number of frames, and `publish` sends any other message, such as `{"topic":"input/mouse-move","fields":{…}}`.
 3. `pause` holds the simulation, and `step` advances it a set number of frames, so what you read next is repeatable.
 4. `frame` returns the draw commands as text, `screenshot` returns the picture, `messages` the decoded traffic, and `logs` the warnings.
 5. `stop` closes the engine.
@@ -93,8 +93,8 @@ Without MCP, `bones-develop watch` runs the same engine with the devtools channe
 
 ## Look at it
 
-- `bones-develop screenshot --press Space --frames 60 --out shot.png` saves a frame with no window on screen. Open the PNG to judge a layout, or commit it as a documentation image.
-- Web panels are child windows, so only a window capture shows them: `bones-develop screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"` on an engine `launch`ed without `offscreen`.
+- On a running application, `bones-develop app pause`, `bones-develop app press Space --frames 60`, and `bones-develop app screenshot --out shot.png` save what it shows after the key. They build and start nothing. Open the PNG to judge a layout, or commit it as a documentation image.
+- Web panels are child windows, so only a window capture shows them: `bones-develop app screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"`, on an application started without `offscreen`.
 - In a check, enable `bones-engine`'s `test-render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
 
 ## When something is wrong

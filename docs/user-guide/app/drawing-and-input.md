@@ -127,7 +127,7 @@ Subscribe to the `input/*` topics you need. Keys arrive by SDL's name — `A`, `
 
 ### Capture a frame
 
-Publish `renderer/capture` with your own id; `renderer/captured` answers with a PNG of the next frame. Scope `0` is the canvas, which works everywhere; scope `1` is the whole window, web panels included. [Devtools](../tools/devtools.md) and `bones-develop screenshot` use this.
+Publish `renderer/capture` with your own id; `renderer/captured` answers with a PNG of the next frame. Scope `0` is the canvas, which works everywhere; scope `1` is the whole window, web panels included. [Devtools](../tools/devtools.md) and `bones-develop app screenshot` use this.
 
 ### Run without a display
 

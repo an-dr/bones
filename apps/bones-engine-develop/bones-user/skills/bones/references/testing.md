@@ -204,7 +204,7 @@ curl -s 'localhost:8642/messages?topic=input/&limit=20'
 curl -s localhost:8642/screenshot -o now.png
 ```
 
-Press a few keys in the window and ask for the messages again.
+Press a few keys in the window and ask for the messages again. [`bones-develop`](../bones-develop/commands.md#work-on-a-running-application) has a command for each of these, such as `bones-develop app screenshot --out now.png`.
 
 In an application of your own, compose it with a variable and set that when you start:
 

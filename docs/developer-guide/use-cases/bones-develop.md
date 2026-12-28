@@ -66,10 +66,10 @@
 
 ### UC-DEV-08: Get visual feedback from the application
 
-- **Actor**: product developer, CI.
-- **Goal**: inspect what the product shows after input and frames.
-- **Flow**: run the screenshot command with input and frame options.
-- **Success**: a PNG records the app's output; a visible-window capture includes web panels.
+- **Actor**: product developer, AI agent, CI.
+- **Goal**: see what the running application shows after a certain input.
+- **Flow**: while the application runs, pause it, press keys, step frames, and take a screenshot, each with a command of its own.
+- **Success**: a PNG records what the application showed at that moment; a capture of the visible window includes web pages. The application was neither built nor restarted, and goes on when resumed.
 
 ### UC-DEV-09: Let an AI agent drive the product
 

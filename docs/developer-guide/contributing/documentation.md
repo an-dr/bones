@@ -113,7 +113,7 @@ docs/user-guide/game-engine/
 
 The one exception is the repository's root `README.md`, whose images are in `docs/README/` so the root stays clean. There is no shared media folder: an image that two pages show belongs to one of them, and the other links to that page.
 
-Capture images from the running engine (`bones-develop screenshot`, or the `test-render` feature's rendered `App`), so they can be taken again when the look changes.
+Capture images from the running engine (`bones-develop app screenshot` on a running application, or the `test-render` feature's rendered `App`), so they can be taken again when the look changes.
 
 ## Checks
 
