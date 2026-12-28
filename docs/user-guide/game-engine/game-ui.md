@@ -1,4 +1,4 @@
-# game-ui
+# Game UI
 
 Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
 

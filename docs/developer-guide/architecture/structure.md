@@ -1,4 +1,4 @@
-# Static structure
+# Structure
 
 Component inventory, dependency rules, and source layout. Code-agnostic: components are logical units — how they map to crates/modules may change without touching this document.
 

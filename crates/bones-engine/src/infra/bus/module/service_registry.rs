@@ -2,7 +2,7 @@ use std::any::{Any, TypeId};
 use std::collections::HashMap;
 
 /// `TypeId`-keyed store for the services modules provide to and consume
-/// from each other (`window-surface`, `draw-target`, design/modules.md).
+/// from each other (`window-surface`, `draw-target`, Docs: Native modules design).
 /// Owned services retain single-consumer transfer semantics through
 /// `consume`. `get` additionally permits build-time borrowing for consumers
 /// such as web that only need to derive a native child handle before the
@@ -22,7 +22,7 @@ impl ServiceRegistry {
 
     /// Registers `value` as the service of its own type. Errors if a
     /// service of the same type was already provided — provider/consumer
-    /// registration order is a build-time contract (design/modules.md),
+    /// registration order is a build-time contract (Docs: Native modules design),
     /// not something to silently overwrite.
     pub fn provide<T: 'static>(&mut self, value: T) -> Result<(), String> {
         if self.services.contains_key(&TypeId::of::<T>()) {

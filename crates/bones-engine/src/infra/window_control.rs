@@ -1,4 +1,4 @@
-//! The `window-control` service (design/modules.md, ADR-035): acting on the
+//! The `window-control` service (Docs: Native modules design, ADR-035): acting on the
 //! window without owning it.
 //!
 //! - `window-surface` is the SDL window itself. The renderer consumes it, and

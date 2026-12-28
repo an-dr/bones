@@ -1,4 +1,4 @@
-//! docs/user-guide/app/ui.md
+//! Snippets of Docs: Widget UI
 
 use bones_engine::Kernel;
 

@@ -1,5 +1,5 @@
 //! `bones-develop watch`: build the guest, run the product app, restart on
-//! app edits, and hot-reload the `.wasm` on guest changes (design/extensions.md).
+//! app edits, and hot-reload the `.wasm` on guest changes (Docs: Extensions design).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

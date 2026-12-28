@@ -15,7 +15,7 @@ use crate::{
 use crate::{game, persistence, renderer, states, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
-/// Every core topic, in the order `wit/docs/wire-format.md` specifies them.
+/// Every core topic, in the order Docs: Wire format specifies them.
 pub const TOPICS: &[&str] = &[
     tick::Tick::TOPIC,
     tick::Phase::TOPIC,
@@ -405,9 +405,9 @@ fn edit_distance(a: &str, b: &str) -> usize {
 /// The rendered wire format this crate was built with, on the web: a program
 /// that got bones from a registry has no copy of the page.
 ///
-/// `abi-v3.0.0` was tagged before `wit/docs/wire-format.md` existed, so any
+/// `abi-v3.0.0` was tagged before that page existed, so any
 /// engine release that ships this link must follow a new `abi-v*` release
-/// (see `docs/developer-guide/contributing/releasing.md`).
+/// (Docs: Cutting a release).
 const LAYOUTS: &str = concat!(
     "https://github.com/an-dr/bones/blob/abi-v",
     env!("CARGO_PKG_VERSION"),

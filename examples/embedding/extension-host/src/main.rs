@@ -1,4 +1,4 @@
-//! The engine executable (structure.md): default composition, built solely
+//! The engine executable (Docs: Structure): default composition, built solely
 //! on runner's public builder API (ADR-011) — no access an embedder lacks.
 //! Reads `bones.toml` next to wherever the executable itself lives by
 //! default, or from `BONES_CONFIG` when set (paths.rs) — never the

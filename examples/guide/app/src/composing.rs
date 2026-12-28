@@ -1,4 +1,4 @@
-//! docs/user-guide/app/composing.md
+//! Snippets of Docs: Composing the kernel
 
 use bones_engine::logging::Logger;
 use bones_engine::tray::Tray;

@@ -214,7 +214,7 @@ impl Ui {
 
     /// Runs one egui frame and draws it through the `draw-target` service.
     /// Caller must call this after `gfx/*` draws for the frame (ui draws
-    /// above all gfx layers, design/presentation.md) and before the target
+    /// above all gfx layers, Docs: Presentation design) and before the target
     /// presents.
     ///
     /// A no-op before `Module::init` has supplied a target.
@@ -545,7 +545,7 @@ impl Module for Ui {
     }
 
     /// Draws this frame's egui output above every `gfx/*` batch the target
-    /// composited in its own `render` (design/presentation.md), which
+    /// composited in its own `render` (Docs: Presentation design), which
     /// registration order guarantees has already run.
     fn render(&mut self) {
         self.update();

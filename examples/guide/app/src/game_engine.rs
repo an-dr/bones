@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/index.md
+//! Snippets of Docs: The game engine
 
 use bones_engine::area::Areas;
 use bones_engine::game_engine::GameEngine;

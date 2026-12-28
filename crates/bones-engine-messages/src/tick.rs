@@ -1,4 +1,4 @@
-//! `core/tick` (messaging.md): frame tick with delta time. The one place
+//! `core/tick` (Docs: Messaging design): frame tick with delta time. The one place
 //! the wire format is defined — both the host (runner, host) and any
 //! guest that wants to read it agree on this layout.
 

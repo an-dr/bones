@@ -1,4 +1,4 @@
-//! docs/user-guide/extensions/wasm.md
+//! Snippets of Docs: WASM extensions
 
 use bones_engine::Kernel;
 

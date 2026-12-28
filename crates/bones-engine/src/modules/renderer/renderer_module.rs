@@ -32,8 +32,8 @@ pub struct Renderer(SendWrapper<State>);
 // constructed or named outside this file, never meaningful on its own.
 struct State {
     logger: Logger,
-    // Taken directly rather than through `ServiceRegistry::consume` (design/
-    // modules.md's single-consumer semantics): `Bus` is cheap to clone (an
+    // Taken directly rather than through `ServiceRegistry::consume` (one
+    // consumer per service, Docs: Native modules design): `Bus` is cheap to clone (an
     // `Arc` internally, `Kernel::build`'s own reasoning for handing it to
     // `.module(...)`-injected modules too), the same way `Ui::new` already
     // takes its own clone directly instead of competing for the registry's
@@ -224,7 +224,7 @@ impl Module for Renderer {
         "renderer"
     }
 
-    /// Consumes the `window-surface` service (design/modules.md), builds
+    /// Consumes the `window-surface` service (Docs: Native modules design), builds
     /// the real SDL canvas/texture-creator state, and provides that state
     /// back as the `draw-target` service; errors if no window was provided
     /// (e.g. a `.module(Renderer)` without `.window(...)`).
@@ -255,7 +255,7 @@ impl Module for Renderer {
 
     /// Composites this frame's retained `gfx/*` batches (clear, then every
     /// sender's most recent draw batch) before `ui` draws above them and
-    /// `present` runs (design/modules.md's `render` phase).
+    /// `present` runs (the `render` phase, Docs: Native modules design).
     fn render(&mut self) {
         if let Err(err) = self.0.inner_mut().composite() {
             self.0

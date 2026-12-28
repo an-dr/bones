@@ -1,4 +1,4 @@
-# effects
+# Effects
 
 The short-lived visuals that make a game feel alive: screen fades, particle bursts, and effects of your own such as a damage flash. They draw above the world and below game screens, and finish by themselves.
 

@@ -160,7 +160,7 @@ pub mod bus {
     pub use crate::infra::bus::{offer_event, PlatformEvent};
 }
 
-/// The OS window and its event source (design/platform.md).
+/// The OS window and its event source (Docs: Platform design).
 ///
 /// Present because [`BuiltKernel::platform`](crate::BuiltKernel) hands one
 /// back, not because an embedder is expected to build one: `.window(...)`
@@ -238,7 +238,7 @@ pub mod exit {
     pub use crate::infra::exit::ExitRequest;
 }
 
-/// The `frame-control` service (design/modules.md): pause the simulation and
+/// The `frame-control` service (Docs: Native modules design): pause the simulation and
 /// step it frame by frame. [`BuiltKernel::frame_control`](crate::BuiltKernel)
 /// is the same control.
 pub mod frame_control {

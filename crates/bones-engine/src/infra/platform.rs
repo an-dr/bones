@@ -1,4 +1,4 @@
-//! Platform layer (design/platform.md): the only component touching the OS.
+//! Platform layer (Docs: Platform design): the only component touching the OS.
 //! Opens one SDL window, publishes keyboard, mouse, and gamepad events onto
 //! `input/*`. TODO: tray and timing sources aren't published onto `input/*`
 //! yet — text-input events are captured (`poll_events_with`) but only ever
@@ -14,7 +14,7 @@ use bones_engine_messages::input::{
 use bones_engine_messages::{EncodeMessage, Message};
 
 /// The value registered under the `window-surface` service: the OS window
-/// itself, handed to whichever module claims it (design/modules.md).
+/// itself, handed to whichever module claims it (Docs: Native modules design).
 ///
 /// An alias rather than a wrapper, for the reason
 /// [`PlatformEvent`](crate::infra::bus::PlatformEvent) is one: a module consuming
@@ -142,9 +142,9 @@ impl Platform {
         self.window.take()
     }
 
-    /// Provides the window as the `window-surface` service (design/
-    /// modules.md, ADR-017), for whichever module's `init` ends up
-    /// consuming it — a no-op if already taken. The only place that ever
+    /// Provides the window as the `window-surface` service
+    /// (Docs: Native modules design, ADR-017), for whichever module's `init`
+    /// ends up consuming it — a no-op if already taken. The only place that ever
     /// provides a `Window`, so a duplicate-provide error here would mean a
     /// logic bug in `Kernel::build`, not a normal runtime condition.
     ///

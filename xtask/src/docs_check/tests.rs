@@ -14,9 +14,10 @@ fn kernel_code_without_a_guide_page_is_reported() {
 
 #[test]
 fn a_guide_page_in_the_same_range_explains_it() {
+    let page = format!("{GUIDE}/any-page.md");
     let changed = [
         "crates/bones-engine/src/modules/audio/audio_module.rs",
-        "docs/user-guide/app/audio.md",
+        page.as_str(),
     ];
     assert!(unexplained_changes(&changed).is_empty());
 }

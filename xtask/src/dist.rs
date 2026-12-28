@@ -113,7 +113,7 @@ fn write_release_archive(root: &Path, dist: &Path, bundle_name: &str) -> Result 
     // This verifies a *download*, not a *build*: zip entries carry
     // modification times, so two runs produce different hashes from
     // identical inputs. Byte-reproducible builds are separate work
-    // (docs/developer-guide/roadmap.md).
+    // (Docs: Roadmap).
     let hash = sha256_hex(&archive)?;
     write_file(
         &root.join(format!("{archive_name}.sha256")),
@@ -192,7 +192,7 @@ fn platform_arch() -> &'static str {
 }
 
 // Private to this file: dist's parsed command line, never named outside it
-// (docs/developer-guide/code-style.md's exception).
+// (the exception in Docs: Code style).
 /// What `cargo xtask dist` was asked for.
 struct Options {
     /// Whether to zip dist/ into a release archive.

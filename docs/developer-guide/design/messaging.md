@@ -1,4 +1,4 @@
-# Messaging
+# Messaging design
 
 Detailed design of the message bus: the envelope, the topic namespace, and how each guarantee is actually enforced. The topology and what it promises are in [architecture/messaging.md](../architecture/messaging.md); this page is the level below it.
 

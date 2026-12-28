@@ -1,4 +1,4 @@
-# inspector
+# Inspector
 
 A window into a running game. Point at an entity and see what it carries, what drives it, and what just happened to it: its components, its gameplay mode and health, each behaviour's own state, and its recent events. For finding out *why* an enemy does what it does by looking instead of logging.
 

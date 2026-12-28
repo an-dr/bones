@@ -1,4 +1,4 @@
-# Extensions and the extension host
+# Extensions design
 
 Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
 

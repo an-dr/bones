@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/game-core.md
+//! Snippets of Docs: Game core
 
 use bones_engine_messages::game_core::{EntityOp, EntityOpMessage};
 use bones_engine_messages::guest::bus;

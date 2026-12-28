@@ -1,4 +1,4 @@
-//! The `frame-control` service (design/modules.md): lets a module pause the
+//! The `frame-control` service (Docs: Native modules design): lets a module pause the
 //! simulation and step it frame by frame, for a test or an agent that needs
 //! repeatable observations.
 

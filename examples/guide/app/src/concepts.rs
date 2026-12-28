@@ -1,4 +1,4 @@
-//! docs/user-guide/concepts.md
+//! Snippets of Docs: Concepts
 
 // guide: main
 use bones_engine::Kernel;

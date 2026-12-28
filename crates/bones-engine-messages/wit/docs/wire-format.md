@@ -1,4 +1,4 @@
-# bones core message wire format
+# Wire format
 
 <!-- Generated from ../wire-format.json by `cargo wit update`. Do not edit. -->
 

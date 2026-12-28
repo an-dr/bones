@@ -1,4 +1,4 @@
-//! docs/user-guide/tools/testing.md: a test of the drawing page's
+//! Snippets of Docs: Testing an extension: a test of the drawing page's
 //! extension, in examples/guide/extension.
 
 // guide: test

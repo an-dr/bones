@@ -785,7 +785,7 @@ fn a_runaway_extension_is_quarantined_while_the_engine_keeps_running() {
 
     // A quarantined extension must be unreachable by direct send too, not
     // just off the bus -- otherwise Registry::call succeeds with a silent
-    // empty reply instead of the error messaging.md promises.
+    // empty reply instead of the error that Docs: Messaging design promises.
     assert_eq!(
         registry.call("test", "runaway_demo", b"hi"),
         Err(bones_engine::bus::SendError::UnknownEndpoint),

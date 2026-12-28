@@ -34,7 +34,7 @@ mod ui;
 mod wasm;
 mod window_manager;
 
-// The key table of docs/user-guide/game-engine/index.md and input.md.
+// The key table of Docs: The game engine and Docs: Input actions.
 // guide: bindings
 const BINDINGS: &str = r#"{
     "move": {

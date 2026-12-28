@@ -1,4 +1,4 @@
-//! The public builder API (design/modules.md, ADR-017): discovers WASM
+//! The public builder API (Docs: Native modules design, ADR-017): discovers WASM
 //! extensions and runs them, plus `.module(...)` for injecting custom
 //! native modules.
 //!
@@ -85,7 +85,7 @@ fn exe_dir() -> Option<PathBuf> {
 }
 
 /// The composition root: everything the engine will be made of, before it is
-/// made (design/modules.md, ADR-017).
+/// made (Docs: Native modules design, ADR-017).
 ///
 /// - Every method takes and returns `self`, so a composition reads as one
 ///   chain and nothing is half-configured in between.
@@ -281,11 +281,11 @@ impl Kernel {
         self
     }
 
-    /// Opens one SDL window (platform/design.md) and feeds its keyboard
+    /// Opens one SDL window (Docs: Platform design) and feeds its keyboard
     /// events onto `input/*` each frame of `run`'s loop. No window
     /// configured here means no platform at all — a headless engine.
     ///
-    /// The window brings the renderer (design/modules.md, ADR-002), which
+    /// The window brings the renderer (Docs: Native modules design, ADR-002), which
     /// executes `gfx/*` draw commands published by extensions, provides the
     /// `draw-target` service `.ui()` draws through, and presents once per
     /// `run` iteration. [`Kernel::without_renderer`] opens the window
@@ -355,7 +355,7 @@ impl Kernel {
         self
     }
 
-    /// Attaches the egui ui module (ADR-005, design/presentation.md):
+    /// Attaches the egui ui module (ADR-005, Docs: Presentation design):
     /// decodes `ui/spec` messages and draws them each `run` iteration.
     ///
     /// Sugar for `.module(Ui::new(...))`. It needs *some* module to have
@@ -471,7 +471,7 @@ impl Kernel {
         self
     }
 
-    /// Registers a custom native module (design/modules.md, ADR-017):
+    /// Registers a custom native module (Docs: Native modules design, ADR-017):
     /// runs `init` in registration order at `build()` time, then hooks its
     /// `filter_event`/`render`/`present` each `run` iteration. Every module
     /// the engine ships arrives through this same method — including
@@ -695,7 +695,7 @@ impl Kernel {
         // this. Seeded with `window-surface` unconditionally (not just for
         // the built-in renderer) so a `.module(...)`-injected replacement renderer
         // can consume it too, same as the built-in one — no privileged
-        // access (design/modules.md). Reclaimed by `platform` below if
+        // access (Docs: Native modules design). Reclaimed by `platform` below if
         // nothing ends up consuming it, so an unclaimed window stays open
         // instead of closing with the registry it briefly lived in.
         let mut services = ServiceRegistry::new();
@@ -978,7 +978,7 @@ impl Kernel {
             }
 
             // render then present, both over every module in registration
-            // order (design/modules.md). The renderer composites its
+            // order (Docs: Native modules design). The renderer composites its
             // retained `gfx/*` batches, ui draws above that, and only then
             // does the frame flip — layering that comes from the order
             // modules were composed in, not from naming any of them here.

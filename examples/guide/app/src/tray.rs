@@ -1,4 +1,4 @@
-//! docs/user-guide/app/tray.md
+//! Snippets of Docs: Tray icon
 
 use bones_engine::logging::Logger;
 use bones_engine::Kernel;

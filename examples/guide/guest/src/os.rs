@@ -1,4 +1,4 @@
-//! docs/user-guide/app/os.md
+//! Snippets of Docs: Desktop capabilities
 
 use bones_engine_messages::guest::bus;
 use bones_engine_messages::DecodeMessage;

@@ -1,4 +1,4 @@
-/// Answers a direct `send` (ADR-010, messaging.md) with a reply, unlike
+/// Answers a direct `send` (ADR-010, Docs: Messaging design) with a reply, unlike
 /// `Handler` which never returns anything back to the sender.
 pub trait Respond: Send + Sync {
     /// The reply to `payload` from `sender`; `None` when there is none.

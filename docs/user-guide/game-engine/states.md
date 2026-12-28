@@ -1,4 +1,4 @@
-# states
+# Game states
 
 The game's flow as a stack: title, play, pause, a dialog over the pause menu. Each state says what it pauses — the world, effects, sound — and the stack pauses exactly that, so no game forgets to stop the music or the particles when the menu opens.
 

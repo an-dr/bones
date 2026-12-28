@@ -1,4 +1,4 @@
-//! docs/user-guide/app/single-instance.md
+//! Snippets of Docs: Single instance
 
 use bones_engine::Kernel;
 

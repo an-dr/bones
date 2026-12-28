@@ -17,7 +17,7 @@ use crate::modules::wasm::host::{DisplayInfo, ExtensionTimeouts, Host};
 
 pub use shared_host::SharedHost;
 
-/// Publishes lifecycle events as this component (design/extensions.md).
+/// Publishes lifecycle events as this component (Docs: Extensions design).
 pub const ENGINE_SENDER: &str = "engine";
 
 /// Loads `path` as an extension named `name`, registers it on `bus`
