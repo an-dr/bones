@@ -1,4 +1,4 @@
-//! docs/user-guide/app/install.md
+//! Snippets of Docs: Installing and updating
 
 use bones_engine::Kernel;
 

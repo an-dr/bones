@@ -1,4 +1,4 @@
-# gameplay
+# Gameplay
 
 What entities *do*. A **behaviour** is a small piece of logic that runs for one entity every frame — chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name; the built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own register the same way.
 

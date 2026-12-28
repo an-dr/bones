@@ -1,4 +1,4 @@
-//! docs/user-guide/app/audio.md
+//! Snippets of Docs: Audio
 
 use bones_engine_messages::guest::bus;
 

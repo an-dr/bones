@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/gameplay.md, and the inspector page's
+//! Snippets of Docs: Gameplay, and the inspector page's
 //! `inspect`.
 
 use bones_engine::game_engine::GameEngine;

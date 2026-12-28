@@ -1,4 +1,4 @@
-# Code style and file structure
+# Code style
 
 Precise, code-level conventions for Rust source in this repo: how to lay out files and modules, and what a crate's README should say. This is the one exception to [index.md](../index.md)'s "behavior and boundaries, not code" altitude rule — file layout *is* the subject here, not a side effect of it. The [bones-dev skill](../../agent-plugins/bones-dev/skills/bones-dev/SKILL.md) directs engine changes here; keep these patterns in sync with what the codebase actually converged on.
 
@@ -112,6 +112,16 @@ impl<'a> Command<'a> {
 ```
 
 Not every module needs one — only add it when there's a real dispatch enum, not preemptively.
+
+## Naming a document in code
+
+Code, comments, scripts, and configuration name a document by its ID (`ADR-017`, `UC-DEV-01`) or by its title, written `Docs: <title>`. They never hold its path, file name, or a link, so moving, splitting, or archiving a document changes no code.
+
+```rust
+/// Registers a custom native module (Docs: Native modules design, ADR-017).
+```
+
+The number of an archived ADR stays in the code: the archived ADR names its successor. `cargo xtask lint` rejects the path or file name of a page in `docs/`, and of the wire format page. Code that reads or writes a document itself is the exception, listed with its reason in `xtask/src/document_names.rs`. READMEs are documents and link as usual.
 
 ## Tests: always out of line
 

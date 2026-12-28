@@ -61,6 +61,10 @@ pub fn package_version(root: &Path, name: &str) -> Result<String> {
 /// The extension contract: the WIT package, the wire format, and its vectors.
 pub const CONTRACT: &str = "crates/bones-engine-messages/wit";
 
+/// The user guide, relative to the repository root. The one documentation
+/// folder the tools know by its path.
+pub const GUIDE: &str = "docs/user-guide";
+
 /// The `bones:extension` ABI version declared in `extension.wit`.
 pub fn abi_version(root: &Path) -> Result<String> {
     let wit = root.join(CONTRACT).join("extension.wit");

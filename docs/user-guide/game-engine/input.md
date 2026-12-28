@@ -1,4 +1,4 @@
-# input
+# Input actions
 
 Named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
 

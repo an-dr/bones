@@ -1,4 +1,4 @@
-//! docs/user-guide/extensions/lua.md
+//! Snippets of Docs: Lua guests
 
 use bones_engine::logging::Logger;
 use bones_engine::Kernel;

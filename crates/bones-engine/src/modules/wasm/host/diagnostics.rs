@@ -5,7 +5,7 @@ use crate::infra::logging::Logger;
 use bones_engine_messages::catalogue;
 
 /// Reports the mistakes one extension makes without faulting
-/// (design/extensions.md, "Diagnostics").
+/// (Docs: Extensions design, "Diagnostics").
 ///
 /// - Each kind of mistake is reported once per topic, so a mistake repeated
 ///   every frame produces one log line rather than sixty a second.

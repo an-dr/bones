@@ -1,4 +1,4 @@
-//! The `Audio` native module (design/modules.md, ADR-011, ADR-018): plays
+//! The `Audio` native module (Docs: Native modules design, ADR-011, ADR-018): plays
 //! sound effects and music via `audio/*` commands, backed by `kira`
 //! (engine-agnostic, no window/App coupling — see ADR-019's
 //! crate-sourcing rationale).

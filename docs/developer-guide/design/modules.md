@@ -1,4 +1,4 @@
-# Native modules and the composition root
+# Native modules design
 
 Detailed design of the module system. Decisions: [ADR-011](../adr/ADR-011-native-core-modules.md) (kernel infrastructure + consumer-composed modules), [ADR-017](../adr/ADR-017-native-module-trait-and-typed-service-registry.md) (the concrete `Module` trait and service registry), [ADR-031](../adr/ADR-031-native-modules-reach-each-other-only-through-services.md) (modules reach each other only through services). All six shipped modules implement this contract for real, and all six arrive through `.module(...)` — the renderer `.window(...)` brings, `.ui()`, `.web()`, and `.os()` are sugar over it, not a second route in. `wasm-extensions::persistence` also implements it (reusing `init`/`handle`/`respond` rather than duplicating that machinery) but, unlike the others, isn't part of the optional consumer-composed set — `Kernel::build` always registers it (ADR-020).
 

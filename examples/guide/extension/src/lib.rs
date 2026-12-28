@@ -1,4 +1,4 @@
-//! docs/user-guide/app/drawing-and-input.md: a rectangle that follows the
+//! Snippets of Docs: Drawing and input: a rectangle that follows the
 //! arrow keys. `examples/guide/app/src/testing.rs` tests it.
 
 // guide: rectangle

@@ -1,4 +1,4 @@
-# area
+# Areas
 
 Levels written as data. An area is a folder holding `area.json`, a Tiled map, sprites, and sounds; the area module reads it and builds the world: the map, the entities and their behaviours, the camera, the music, the doors, the pickups. It also keeps what must outlive a level: saved flags and save slots.
 

@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/inspector.md
+//! Snippets of Docs: Inspector
 
 use bones_engine::area::Areas;
 use bones_engine::game_engine::GameEngine;

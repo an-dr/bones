@@ -64,7 +64,7 @@ pub trait Message {
 
 /// Encodes a typed message into its stable bus payload representation.
 pub trait EncodeMessage: Message {
-    /// The payload bytes, as `wit/docs/wire-format.md` specifies them.
+    /// The payload bytes, as Docs: Wire format specifies them.
     fn encode(&self) -> Vec<u8>;
 }
 

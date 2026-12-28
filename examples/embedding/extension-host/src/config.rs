@@ -1,5 +1,5 @@
 //! `bones.toml` in the working directory configures the default composition
-//! (structure.md); every field defaults to today's hardcoded values, so
+//! (Docs: Structure); every field defaults to today's hardcoded values, so
 //! running with no config file is unchanged.
 
 use std::collections::BTreeMap;

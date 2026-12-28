@@ -216,7 +216,7 @@ They register in the order `game-core`, `states`, `actions`, `effects`, `gamepla
 
 # docs/user-guide/game-engine/area.md
 
-# area
+# Areas
 
 Levels written as data. An area is a folder holding `area.json`, a Tiled map, sprites, and sounds; the area module reads it and builds the world: the map, the entities and their behaviours, the camera, the music, the doors, the pickups. It also keeps what must outlive a level: saved flags and save slots.
 
@@ -687,7 +687,7 @@ A direct send to `area` answers the areas as a JSON list of `{name, title, descr
 
 # docs/user-guide/game-engine/effects.md
 
-# effects
+# Effects
 
 The short-lived visuals that make a game feel alive: screen fades, particle bursts, and effects of your own such as a damage flash. They draw above the world and below game screens, and finish by themselves.
 
@@ -866,7 +866,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 # docs/user-guide/game-engine/game-core.md
 
-# game-core
+# Game core
 
 The simulation under every game: entities with positions, sprites, colliders, and named components; physics; tilemaps; and the camera. It owns *where things are and how they collide*; what they mean is up to your game.
 
@@ -1068,7 +1068,7 @@ A spawn chooses its physics world: `RAPIER2D`, a full rigid-body simulation, `RE
 
 # docs/user-guide/game-engine/game-ui.md
 
-# game-ui
+# Game UI
 
 Menus, HUDs, and dialogs described as JSON documents. You say *what* a screen holds — a column of buttons, a health bar bound to `player.hp` — and game-ui lays it out with flexbox, draws it above the game, and drives it with keyboard, mouse, or gamepad. You never write coordinates and never draw.
 
@@ -1401,7 +1401,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 # docs/user-guide/game-engine/gameplay.md
 
-# gameplay
+# Gameplay
 
 What entities *do*. A **behaviour** is a small piece of logic that runs for one entity every frame — chase the player, jump when `jump` is pressed, follow a state machine, fade in. You attach one by giving the entity a component with its name; the built-in ones cover common enemies, platformer movement, state machines, tweens, and timers, and your own register the same way.
 
@@ -1735,7 +1735,7 @@ A direct send of `{"inspect": id}` to `gameplay` answers that entity's mode, hea
 
 # docs/user-guide/game-engine/input.md
 
-# input
+# Input actions
 
 Named actions instead of keys. You write a table — `jump` is Space or the gamepad's South button — and the rest of the game hears `jump` pressed and released, never a key code. Players can rebind any action while the game runs, and each local player can have a device of their own.
 
@@ -1902,7 +1902,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 # docs/user-guide/game-engine/inspector.md
 
-# inspector
+# Inspector
 
 A window into a running game. Point at an entity and see what it carries, what drives it, and what just happened to it: its components, its gameplay mode and health, each behaviour's own state, and its recent events. For finding out *why* an enemy does what it does by looking instead of logging.
 
@@ -2004,7 +2004,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 # docs/user-guide/game-engine/states.md
 
-# states
+# Game states
 
 The game's flow as a stack: title, play, pause, a dialog over the pause menu. Each state says what it pauses — the world, effects, sound — and the stack pauses exactly that, so no game forgets to stop the music or the particles when the menu opens.
 

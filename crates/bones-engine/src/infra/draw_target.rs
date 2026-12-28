@@ -1,4 +1,4 @@
-//! The `draw-target` service (design/modules.md): the contract a module
+//! The `draw-target` service (Docs: Native modules design): the contract a module
 //! that owns a drawing surface offers to a module that has pixels to draw
 //! but no surface of its own: `renderer` provides it, and `ui` and any
 //! other module that draws above the gfx scene share it.
@@ -105,7 +105,7 @@ pub trait DrawTarget: Send {
     fn share(&self) -> DrawTargetService;
 
     /// Draws one textured triangle mesh above every batch composited this
-    /// frame (design/presentation.md). The caller is responsible for
+    /// frame (Docs: Presentation design). The caller is responsible for
     /// calling this after the surface's own `render` phase has run.
     fn draw_ui_mesh(&mut self, mesh: &UiMesh) -> Result<(), String>;
 }

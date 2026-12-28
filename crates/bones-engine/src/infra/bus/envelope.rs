@@ -1,4 +1,4 @@
-/// Every message on the bus (messaging.md). TODO: `correlation` stays
+/// Every message on the bus (Docs: Messaging design). TODO: `correlation` stays
 /// unused — synchronous send's (ADR-010) reply is the call's return value,
 /// not a separate correlated message; kept for a future async pattern that
 /// needs one.

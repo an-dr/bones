@@ -18,7 +18,7 @@
 use std::path::Path;
 
 use crate::files::write_file;
-use crate::metadata::CONTRACT;
+use crate::metadata::{CONTRACT, GUIDE};
 use crate::process::repo_root;
 use crate::Result;
 use bones_engine_messages::generate::{self, Spec};
@@ -31,9 +31,6 @@ mod topics;
 
 #[cfg(test)]
 mod tests;
-
-/// The guide, relative to the repository root.
-pub const GUIDE: &str = "docs/user-guide";
 
 pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {

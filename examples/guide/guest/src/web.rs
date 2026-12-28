@@ -1,4 +1,4 @@
-//! docs/user-guide/app/web.md
+//! Snippets of Docs: Web panels
 
 const PAGE: &str = "<h1>Hello</h1>";
 

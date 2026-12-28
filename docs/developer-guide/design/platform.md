@@ -1,4 +1,4 @@
-# Platform layer
+# Platform design
 
 Detailed design of the platform layer — the only component that touches the OS. Everything it observes becomes bus messages; everything it does is requested via bus messages.
 

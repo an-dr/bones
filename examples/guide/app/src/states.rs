@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/states.md
+//! Snippets of Docs: Game states
 
 use bones_engine::bus::{Envelope, Handler};
 use bones_engine::messages::states::Changed;

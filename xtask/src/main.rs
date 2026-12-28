@@ -16,6 +16,7 @@ mod dist;
 mod docs_check;
 #[cfg(test)]
 mod docs_coverage;
+mod document_names;
 mod example;
 mod files;
 mod fixtures;

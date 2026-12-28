@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/input.md
+//! Snippets of Docs: Input actions
 
 use bones_engine::bus::{Envelope, Handler};
 use bones_engine::game_engine::GameEngine;

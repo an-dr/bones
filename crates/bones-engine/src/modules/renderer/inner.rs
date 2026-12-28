@@ -28,7 +28,7 @@ pub(crate) struct Inner {
     // Separate id space from `textures` (gfx sprite ids are extension-
     // assigned `u32`s; ui texture ids are egui's own `u64` texture ids).
     ui_textures: HashMap<u64, Texture>,
-    // Retained gfx/* state (design/presentation.md): the most recent clear
+    // Retained gfx/* state (Docs: Presentation design): the most recent clear
     // color, and each sender's most recently *completed* draw batch —
     // composited every frame regardless of whether that sender published
     // again, so a paused extension keeps its last frame visible. `pending`

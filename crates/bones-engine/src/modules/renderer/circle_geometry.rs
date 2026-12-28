@@ -4,7 +4,7 @@ use sdl3::render::FPoint;
 // circle helpers below loop and do `2 * radius` arithmetic proportional to
 // it; without a cap, a hostile or buggy extension could overflow that
 // arithmetic or hang the render phase, which — unlike an extension — has no
-// time budget (design/modules.md's trust model) and would stall the engine.
+// time budget (the trust model, Docs: Native modules design) and would stall the engine.
 // Far larger than any real screen, so this never clips an intentional draw.
 const MAX_CIRCLE_RADIUS: i32 = 10_000;
 

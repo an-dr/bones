@@ -1,4 +1,4 @@
-# game-core
+# Game core
 
 The simulation under every game: entities with positions, sprites, colliders, and named components; physics; tilemaps; and the camera. It owns *where things are and how they collide*; what they mean is up to your game.
 

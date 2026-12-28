@@ -1,5 +1,5 @@
 //! Watches loaded extensions for faults (ADR-007) or changed files
-//! (design/extensions.md's Reloading state) and reacts, independent of the
+//! (the Reloading state, Docs: Extensions design) and reacts, independent of the
 //! rest of the engine.
 
 mod owned_command;
@@ -123,7 +123,7 @@ impl Supervisor {
             // Also drop the Registry entry -- otherwise a direct `send`
             // still resolves to this faulted Host, whose `respond` returns
             // `None` and reads back as a *successful* empty reply
-            // (Registry::call), silently violating messaging.md's "no
+            // (Registry::call), silently violating Docs: Messaging design's "no
             // request ends in silence".
             self.registry.remove(&extension.name);
             extension.quarantined = true;

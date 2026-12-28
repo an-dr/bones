@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/area.md
+//! Snippets of Docs: Areas
 
 use bones_engine_messages::guest::bus;
 

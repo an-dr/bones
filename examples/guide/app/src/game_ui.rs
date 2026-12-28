@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/game-ui.md
+//! Snippets of Docs: Game UI
 
 use bones_engine::game_engine::GameEngine;
 

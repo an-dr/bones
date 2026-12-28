@@ -3,14 +3,18 @@
 //! the guide without the repository.
 //!
 //! - The guide is split into topic files, one per part of the guide, so an
-//!   agent reads the topic its task needs rather than the whole guide.
+//!   agent reads the topic its task needs rather than the whole guide. The
+//!   guide's own `plugin-topics.json` lists them.
 //! - The workspace tests regenerate every file in memory and fail when a
 //!   committed one differs, when a guide page belongs to no topic, or when a
 //!   file the generator no longer writes is left behind.
 
 use std::path::Path;
 
+use serde_json::Value;
+
 use crate::files::write_file;
+use crate::metadata::GUIDE;
 use crate::process::repo_root;
 use crate::Result;
 
@@ -20,81 +24,67 @@ pub const DIR: &str = "apps/bones-engine-develop/bones-user/skills/bones/referen
 /// The reference files in `DIR` that this generator does not write.
 pub const HAND_WRITTEN: [&str; 1] = ["rules.md"];
 
+/// The list of topics, relative to the guide. It lies there, so moving a page changes no
+/// code.
+const TOPICS: &str = "index/plugin-topics.json";
+
 /// One generated reference file and the documents it is made of.
 pub struct Topic {
-    pub file: &'static str,
-    pub title: &'static str,
+    pub file: String,
+    pub title: String,
     /// Files, or folders ending in `/` whose Markdown pages are taken with
-    /// `index.md` first and the rest by name.
-    pub sources: &'static [&'static str],
+    /// `index.md` first and the rest by name. Relative to the repository
+    /// root.
+    pub sources: Vec<String>,
 }
 
-/// The topics, each with its documents in reading order.
-pub const TOPICS: [Topic; 7] = [
-    Topic {
-        file: "start.md",
-        title: "concepts, words, and the bones-develop tool",
-        sources: &[
-            "docs/user-guide/index.md",
-            "docs/user-guide/concepts.md",
-            "docs/user-guide/glossary.md",
-            "docs/user-guide/tools/bones-develop.md",
-            "docs/user-guide/tools/migrate-to-7.md",
-            "docs/user-guide/tools/migrate-to-app-executables.md",
-        ],
-    },
-    Topic {
-        file: "app.md",
-        title: "composing an application and its desktop modules",
-        sources: &["docs/user-guide/app/"],
-    },
-    Topic {
-        file: "game-engine.md",
-        title: "the game engine and its parts",
-        sources: &["docs/user-guide/game-engine/"],
-    },
-    Topic {
-        file: "extensions.md",
-        title: "WASM extensions, Lua guests, and the message library",
-        sources: &[
-            "docs/user-guide/extensions/",
-            "crates/bones-engine-messages/README.md",
-            "crates/bones-engine-messages/wit/README.md",
-        ],
-    },
-    Topic {
-        file: "testing.md",
-        title: "testing extensions and driving a running application",
-        sources: &[
-            "docs/user-guide/tools/testing.md",
-            "crates/bones-engine/src/test/README.md",
-            "docs/user-guide/tools/devtools.md",
-        ],
-    },
-    Topic {
-        file: "ai.md",
-        title: "giving a product AI support",
-        sources: &["docs/user-guide/ai/"],
-    },
-    Topic {
-        file: "wire-format.md",
-        title: "every core topic's fields and encoding",
-        sources: &["crates/bones-engine-messages/wit/docs/wire-format.md"],
-    },
-];
+/// The topics in [`TOPICS`], each with its documents in reading order.
+pub fn topics(root: &Path) -> Result<Vec<Topic>> {
+    let text = std::fs::read_to_string(root.join(GUIDE).join(TOPICS))
+        .map_err(|error| format!("reading {TOPICS} of the guide: {error}"))?;
+    parse(&text).map_err(|error| format!("{TOPICS}: {error}"))
+}
+
+fn parse(text: &str) -> Result<Vec<Topic>> {
+    let list: Value = serde_json::from_str(text).map_err(|error| error.to_string())?;
+    let topics = list["topics"].as_array().ok_or("`topics` is not a list")?;
+    topics
+        .iter()
+        .map(|topic| {
+            let text = |key: &str| {
+                let value = topic[key].as_str().map(str::to_string);
+                value.ok_or_else(|| format!("a topic has no `{key}`"))
+            };
+            let sources = topic["sources"].as_array().into_iter().flatten();
+            let sources: Vec<String> = sources
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect();
+            if sources.is_empty() {
+                return Err(format!("{} has no `sources`", text("file")?));
+            }
+            Ok(Topic {
+                file: text("file")?,
+                title: text("title")?,
+                sources,
+            })
+        })
+        .collect()
+}
 
 pub fn run(args: &[String]) -> Result {
     if !args.is_empty() {
         return Err("usage: cargo xtask plugin-docs".to_string());
     }
     let root = repo_root();
-    for topic in &TOPICS {
-        let path = root.join(DIR).join(topic.file);
+    let topics = topics(&root)?;
+    for topic in &topics {
+        let path = root.join(DIR).join(&topic.file);
         write_file(&path, &generate(&root, topic)?)?;
         println!("Written {DIR}/{}.", topic.file);
     }
     for name in markdown_in(&root.join(DIR))? {
-        if !is_known(&name) {
+        if !is_known(&topics, &name) {
             std::fs::remove_file(root.join(DIR).join(&name))
                 .map_err(|error| format!("removing {DIR}/{name}: {error}"))?;
             println!("Removed {DIR}/{name}, which no topic writes.");
@@ -104,8 +94,8 @@ pub fn run(args: &[String]) -> Result {
 }
 
 /// Whether `name` in `DIR` is hand-written or written by a topic.
-pub fn is_known(name: &str) -> bool {
-    HAND_WRITTEN.contains(&name) || TOPICS.iter().any(|topic| topic.file == name)
+pub fn is_known(topics: &[Topic], name: &str) -> bool {
+    HAND_WRITTEN.contains(&name) || topics.iter().any(|topic| topic.file == name)
 }
 
 /// The topic's documents, each under a `# <path>` heading, with line endings
@@ -117,7 +107,7 @@ pub fn generate(root: &Path, topic: &Topic) -> Result<String> {
          Do not edit by hand. Relative links in them point into the bones repository.\n",
         topic.title
     );
-    for source in expand(root, topic.sources)? {
+    for source in expand(root, &topic.sources)? {
         let content = std::fs::read_to_string(root.join(&source))
             .map_err(|error| format!("reading {source}: {error}"))?;
         text.push_str(&format!("\n\n# {source}\n\n"));
@@ -128,11 +118,11 @@ pub fn generate(root: &Path, topic: &Topic) -> Result<String> {
 }
 
 /// The topic's sources as file paths relative to `root`, folders expanded.
-pub fn expand(root: &Path, sources: &[&str]) -> Result<Vec<String>> {
+pub fn expand(root: &Path, sources: &[String]) -> Result<Vec<String>> {
     let mut files = Vec::new();
     for source in sources {
         if !source.ends_with('/') {
-            files.push(source.to_string());
+            files.push(source.clone());
             continue;
         }
         let mut pages = markdown_in(&root.join(source))?;

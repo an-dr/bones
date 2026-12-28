@@ -1,6 +1,6 @@
 //! The guest code blocks of the user guide.
 //!
-//! - lib.rs is the smallest extension, from docs/user-guide/extensions/wasm.md.
+//! - lib.rs is the smallest extension, from Docs: WASM extensions.
 //! - Every other module holds one page's fragments, each in a function of
 //!   its own; a page shows a region with
 //!   `<!-- generated: snippet examples/guide/guest/src/<file>#<region> -->`.

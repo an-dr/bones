@@ -1,4 +1,4 @@
-//! The native module contract (design/modules.md, ADR-017): a bus endpoint
+//! The native module contract (Docs: Native modules design, ADR-017): a bus endpoint
 //! that additionally hooks the frame phases it needs and reaches sibling
 //! capabilities through a typed service registry, instead of naming the
 //! provider. Lives in `bus` (not `runner`, which drives it) so a module

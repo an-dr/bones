@@ -1,7 +1,7 @@
 use crate::infra::bus::{BudgetLimits, DropCounters};
 
 /// The log line for a quarantine: which extension, why, and how to change
-/// it (design/extensions.md, "Faults and quarantine").
+/// it (Docs: Extensions design, "Faults and quarantine").
 ///
 /// - A budget overrun names the budget, its per-frame limit, what was
 ///   dropped, and the `bones.toml` key and builder call that raise it.

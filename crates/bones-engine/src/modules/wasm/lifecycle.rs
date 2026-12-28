@@ -1,5 +1,5 @@
 //! The topic every extension state transition is published on
-//! (messaging.md, design/extensions.md), so tooling and other extensions
+//! (Docs: Messaging design, Extensions design), so tooling and other extensions
 //! can observe loads, faults, and reloads.
 
 use crate::infra::bus::{Bus, Envelope};

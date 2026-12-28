@@ -2,12 +2,12 @@ use crate::infra::bus::Handler;
 
 use super::ModuleContext;
 
-/// A native module: a bus endpoint (`Handler`, structure.md: modules and
-/// extensions are indistinguishable on the bus) that also hooks the
-/// `render`/`present` frame phases it needs (design/modules.md's phase
-/// table — `dispatch` and `tick` need no separate hook, they already ride
-/// the bus). WASM extensions never implement this; see design/
-/// extensions.md for their own contract.
+/// A native module (Docs: Native modules design): a bus endpoint
+/// (`Handler`) that also hooks the `render`/`present` frame phases it
+/// needs. On the bus, modules and extensions are indistinguishable.
+/// `dispatch` and `tick` need no separate hook, they already ride the bus.
+/// WASM extensions never implement this; Docs: Extensions design describes
+/// their own contract.
 pub trait Module: Handler {
     /// The bus endpoint name this module registers under.
     fn name(&self) -> &str;
@@ -78,7 +78,7 @@ pub trait Module: Handler {
     ///
     /// - Same capability WASM extensions already have via the WIT `send`
     ///   import — modules and extensions stay indistinguishable on the bus
-    ///   for direct calls too, not just pub/sub (design/modules.md).
+    ///   for direct calls too, not just pub/sub (Docs: Native modules design).
     /// - Default: no reply, same as an extension whose `on-message`
     ///   returns `None`. Most modules (renderer, ui, audio) never override
     ///   this; `persistence` is the first that needs to.

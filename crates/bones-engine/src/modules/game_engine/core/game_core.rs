@@ -1,4 +1,4 @@
-//! The `GameCore` native module (design/modules.md, ADR-011, ADR-019): a
+//! The `GameCore` native module (Docs: Native modules design, ADR-011, ADR-019): a
 //! 2D entity/component simulation — ECS, collision, tilemap loading,
 //! sprite-animation timing — composed from bought, engine-agnostic crates
 //! (`hecs`, `glam`, `tiled`; physics comes from this crate's own
@@ -1144,7 +1144,7 @@ impl GameCore {
     /// only ever emits `gfx/*` the same as any extension would.
     ///
     /// Named `publish_gfx`, not `render`: `Module::render(&mut self)` is a
-    /// distinct frame-phase hook (design/modules.md) this module doesn't
+    /// distinct frame-phase hook (Docs: Native modules design) this module doesn't
     /// use — game-core draws synchronously from `tick`'s `core/tick`
     /// dispatch (ADR-004), the same as `gfx::Command` handling elsewhere,
     /// not from the `render` phase. A same-named inherent method here

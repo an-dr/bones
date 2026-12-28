@@ -14,9 +14,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::files::markdown_under;
-
-/// The guide the names must appear in, relative to the repository root.
-pub const GUIDE: &str = "docs/user-guide";
+use crate::metadata::GUIDE;
 
 /// Names the guide may leave out, each with the reason.
 pub const NOT_IN_GUIDE: [(&str, &str); 0] = [];

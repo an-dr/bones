@@ -1,0 +1,62 @@
+{
+  "topics": [
+    {
+      "file": "start.md",
+      "title": "concepts, words, and the bones-develop tool",
+      "sources": [
+        "docs/user-guide/index.md",
+        "docs/user-guide/concepts.md",
+        "docs/user-guide/glossary.md",
+        "docs/user-guide/tools/bones-develop.md",
+        "docs/user-guide/tools/migrate-to-7.md",
+        "docs/user-guide/tools/migrate-to-app-executables.md"
+      ]
+    },
+    {
+      "file": "app.md",
+      "title": "composing an application and its desktop modules",
+      "sources": [
+        "docs/user-guide/app/"
+      ]
+    },
+    {
+      "file": "game-engine.md",
+      "title": "the game engine and its parts",
+      "sources": [
+        "docs/user-guide/game-engine/"
+      ]
+    },
+    {
+      "file": "extensions.md",
+      "title": "WASM extensions, Lua guests, and the message library",
+      "sources": [
+        "docs/user-guide/extensions/",
+        "crates/bones-engine-messages/README.md",
+        "crates/bones-engine-messages/wit/README.md"
+      ]
+    },
+    {
+      "file": "testing.md",
+      "title": "testing extensions and driving a running application",
+      "sources": [
+        "docs/user-guide/tools/testing.md",
+        "crates/bones-engine/src/test/README.md",
+        "docs/user-guide/tools/devtools.md"
+      ]
+    },
+    {
+      "file": "ai.md",
+      "title": "giving a product AI support",
+      "sources": [
+        "docs/user-guide/ai/"
+      ]
+    },
+    {
+      "file": "wire-format.md",
+      "title": "every core topic's fields and encoding",
+      "sources": [
+        "crates/bones-engine-messages/wit/docs/wire-format.md"
+      ]
+    }
+  ]
+}

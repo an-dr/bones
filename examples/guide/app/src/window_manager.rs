@@ -1,4 +1,4 @@
-//! docs/user-guide/app/window-manager.md
+//! Snippets of Docs: Window manager
 
 use bones_engine::logging::Logger;
 

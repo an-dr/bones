@@ -2,7 +2,7 @@
 //! user of bones sees but leave the user guide alone.
 //!
 //! - What: lists the files the commits touch; when one is user-facing code
-//!   or contract and none is under `docs/user-guide/`, prints a warning that
+//!   or contract and none is in the user guide, prints a warning that
 //!   CI shows as an annotation.
 //! - Why a warning and not a failure: a refactor, a fix, or a test changes
 //!   those paths without changing what a user does. The hard checks are the
@@ -11,6 +11,7 @@
 
 use std::process::Command;
 
+use crate::metadata::GUIDE;
 use crate::process::{read_output, repo_root};
 use crate::Result;
 
@@ -27,9 +28,6 @@ const USER_FACING: [&str; 6] = [
     "apps/bones-engine-develop/src/",
     "crates/bones-engine-messages/wit/wire-format.json",
 ];
-
-/// The user guide.
-const GUIDE: &str = "docs/user-guide/";
 
 pub fn run(args: &[String]) -> Result {
     if args.is_empty() {
@@ -59,7 +57,7 @@ pub fn run(args: &[String]) -> Result {
     }
     println!(
         "::warning title=User guide not updated::These commits change what users of bones see, \
-         but nothing under {GUIDE}. Update the page of each module they touch, or say in the \
+         but nothing under {GUIDE}/. Update the page of each module they touch, or say in the \
          pull request why no page changes: {}",
         unexplained.join(", ")
     );

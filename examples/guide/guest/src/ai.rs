@@ -1,4 +1,4 @@
-//! docs/user-guide/ai/setup.md
+//! Snippets of Docs: AI support
 
 use bones_engine_messages::guest::bus;
 use bones_engine_messages::DecodeMessage;

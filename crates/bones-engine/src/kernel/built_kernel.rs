@@ -84,7 +84,7 @@ impl BuiltKernel {
     }
 
     /// Runs the `render` then `present` phases over every module, in
-    /// registration order (design/modules.md).
+    /// registration order (Docs: Native modules design).
     ///
     /// `run` calls this once per iteration; it is public so a caller
     /// driving `Runner::step` itself can complete a frame without

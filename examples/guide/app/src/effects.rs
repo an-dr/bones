@@ -1,4 +1,4 @@
-//! docs/user-guide/game-engine/effects.md
+//! Snippets of Docs: Effects
 
 use bones_engine::game_engine::GameEngine;
 

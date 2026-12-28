@@ -1,4 +1,4 @@
-//! Renderer module (design/modules.md, ADR-002, ADR-017): executes `gfx/*`
+//! Renderer module (Docs: Native modules design, ADR-002, ADR-017): executes `gfx/*`
 //! draw commands against one SDL window. A `crate::infra::bus::Module`: construction is
 //! two-stage — `new` takes only a `Logger`, real SDL setup waits for
 //! `init` to consume the `window-surface` service (the window itself,

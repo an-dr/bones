@@ -1,9 +1,9 @@
-//! Extension host (architecture.md): loads one WASM component against the
+//! Extension host (Docs: Structure): loads one WASM component against the
 //! contract (`wit/extension.wit`) and calls its exports. Registers as an ordinary
-//! bus endpoint — structure.md: modules and extensions are indistinguishable
+//! bus endpoint: modules and extensions are indistinguishable
 //! on the bus. Topic subscriptions (including `core/tick`) are opt-in,
 //! requested by the extension itself via the `subscribe` import during
-//! `init` (messaging.md).
+//! `init` (Docs: Messaging design).
 
 mod diagnostics;
 mod extension_timeouts;
@@ -359,7 +359,7 @@ impl Host {
 
     /// Answers a direct `send` targeting this extension (ADR-010,
     /// `crate::infra::bus::Respond`): calls `on-message` with an empty topic — direct
-    /// messages have none (messaging.md) — and returns its reply. Same
+    /// messages have none (Docs: Messaging design) — and returns its reply. Same
     /// timeout/fault handling as `Handler::handle`: a no-op once faulted,
     /// and a hang here faults the extension the same way a hang in
     /// `on-tick`/`on-message` would.

@@ -4,7 +4,7 @@ use ab_glyph::{point, Font as _, FontRef, PxScale, ScaleFont};
 // Unclamped, a hostile or buggy extension could request a rasterization
 // buffer proportional to chars * size^2 — large enough to hang or OOM the
 // render phase, which (unlike an extension) has no time budget
-// (design/modules.md's trust model). Both caps are far larger than any
+// (the trust model, Docs: Native modules design). Both caps are far larger than any
 // real one-line label, so neither clips an intentional draw.
 const MAX_TEXT_SIZE_PX: f32 = 256.0;
 const MAX_TEXT_CHARS: usize = 512;

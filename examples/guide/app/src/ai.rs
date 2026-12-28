@@ -1,4 +1,4 @@
-//! docs/user-guide/ai/setup.md
+//! Snippets of Docs: AI support
 
 use std::path::{Path, PathBuf};
 

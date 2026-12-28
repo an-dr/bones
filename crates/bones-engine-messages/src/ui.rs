@@ -1,4 +1,4 @@
-//! Typed `ui/*` messages (ADR-005, ADR-048, design/presentation.md): the
+//! Typed `ui/*` messages (ADR-005, ADR-048, Docs: Presentation design): the
 //! widget tree an owner describes each frame, and the events the ui module
 //! reports back.
 //!
