@@ -1,6 +1,6 @@
 ---
 name: bones
-description: Build, run, test, and debug an application or a game on bones, with optional WASM or Lua guests. Use when the repository has bones.toml or an app/ package depending on bones-engine, or the user mentions bones, bones-develop, or the bones game engine.
+description: Build, run, test, and debug an application or a game on bones, with optional WASM or Lua guests. Use when a Cargo package in the repository depends on bones-engine or bones-engine-messages, or the user mentions bones, bones-develop, or the bones game engine.
 ---
 
 # bones
@@ -13,29 +13,31 @@ A bones product owns its executable and launcher. It composes native modules, su
 
 The references hold the bones user guide, split by topic. Read the one your task needs before writing code, and take names, fields, and defaults from it rather than from memory.
 
-| Task                                                                                                                                          | Reference                                              |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| The model: application, kernel, modules, bus, frame; the words; `bones-develop`                                                               | [references/start.md](references/start.md)             |
-| Composing the application; widget UI, web panels, audio, desktop capabilities, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md)                 |
-| A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector        | [references/game-engine.md](references/game-engine.md) |
-| A WASM extension or a Lua guest, permissions, the `bones-engine-messages` library                                                             | [references/extensions.md](references/extensions.md)   |
-| Headless checks with `bones_engine::test`, and the devtools routes                                                                            | [references/testing.md](references/testing.md)         |
-| Teaching the users' AI agents to work with the product                                                                                        | [references/ai.md](references/ai.md)                   |
-| Every core topic's fields and encoding                                                                                                        | [references/wire-format.md](references/wire-format.md) |
+| Task                                                                                                                                                                                                                                              | Reference                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| The model: application, kernel, modules, bus, frame; the words; every `bones-develop` command; moving from bones 6; troubleshooting                                                                                                               | [references/start.md](references/start.md)             |
+| Composing the application; every builder call and feature; saved state and granted files; widget UI, web panels, audio, desktop capabilities, starting programs, watching folders, tray, window manager, single instance, installing and updating | [references/app.md](references/app.md)                 |
+| A game: entities, physics, camera, areas and prefabs, behaviours, input actions, effects, game screens, the state stack, the inspector                                                                                                            | [references/game-engine.md](references/game-engine.md) |
+| A WASM extension or a Lua guest, the Lua API, permissions and the user's consent, the `bones-engine-messages` library                                                                                                                             | [references/extensions.md](references/extensions.md)   |
+| Headless checks with `bones_engine::test`, and the devtools routes                                                                                                                                                                                | [references/testing.md](references/testing.md)         |
+| Teaching the users' AI agents to work with the product                                                                                                                                                                                            | [references/ai.md](references/ai.md)                   |
+| Every core topic's fields and encoding                                                                                                                                                                                                            | [references/wire-format.md](references/wire-format.md) |
 
-Each page in them has the same shape: the idea, a runnable example, task recipes, then the reference tables. Relative links in them point into the bones repository.
+A guide page in them has the same shape: the idea, a runnable example, task recipes, and limits. A reference page lists every call or field. A relative link in a page is relative to the file that the heading above the page names, in the [bones repository](https://github.com/an-dr/bones); most of the linked pages are in these references too.
 
 ## Start or find the project
 
+- No `bones-develop` yet: it needs Rust, a C compiler, and CMake. Run `cargo install bones-engine-develop`. When Cargo finds only pre-releases, take the newest version from <https://crates.io/crates/bones-engine-develop/versions> and add `--version <version>`. Then run `bones-develop doctor`.
 - No project yet: `bones-develop new <name>` for a native app, or add `--kind game|egui|web` for a WASM starter, then work inside it.
-- Existing project: `app/` holds the product executable and `launcher/` its launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
+- An existing Rust program: `cargo add bones-engine`, then compose a kernel in its `main` ([references/app.md](references/app.md)). It needs no `bones-develop`.
+- A bones project: `app/` holds the product executable and `launcher/` its launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
 - Toolchain trouble: `bones-develop doctor` names what is missing and the command that fixes it.
 
 ## Change something
 
 For native behavior, edit `app/src/app.rs` and add a focused check in the app package. Run `cargo test` and `bones-develop watch`. For a WASM guest, follow the message and headless-check steps below:
 
-1. Look up the messages you need with the MCP `topics` tool, or in `wit/wire-format.json`. Use the exact topic and field names.
+1. Look up the messages you need with the MCP `topics` tool, or in [references/wire-format.md](references/wire-format.md). Use the exact topic and field names.
 2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
 3. Add or extend a check in `checks/tests/` with `bones_engine::test::App`:
    - `app.send(&message).step(frames)` drives it;
@@ -59,7 +61,7 @@ Compose `.game_engine(GameEngine::new()...)` in `app/src/app.rs`, adding only th
 Every frame the interface should show, publish one `ui/spec`: a `Root` (`Window` for a floating panel, `Screen` for the whole window with `Panel` containers) over a tree of `Node`s. Never draw widgets yourself.
 
 - Widgets are `bones_engine_messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
-- Events come back as `ui/clicked`, `ui/changed`, `ui/selected`, `ui/toggled`, `ui/value`, `ui/submitted`, `ui/dropped`, `ui/appeared`, `ui/reached-end`, and `ui/key`, each naming the widget id you gave.
+- Events come back as `ui/clicked`, `ui/changed`, `ui/selected`, `ui/toggled`, `ui/value`, `ui/submitted`, `ui/dropped`, `ui/appeared`, `ui/reached-end`, and `ui/key`, each naming the widget id you gave. They reach every subscriber, so extensions that run side by side need ids that do not clash.
 - Long lists: a `Scroll` with an id reports `ui/reached-end` to load more; a `Gallery` of `Tile`s draws only what is on screen, and each tile reports `ui/appeared` once, the moment to load its image.
 - Pages: a `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`; bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 - Icons are Lucide, by lucide.dev name: the `Icon` and `IconButton` kinds take the name, and `ui::icons::TRASH_2` and its siblings go straight into any text.
@@ -97,10 +99,10 @@ Without MCP, `bones-develop watch` runs the same engine with the devtools channe
 
 ## When something is wrong
 
-| Symptom                         | Look at                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                                |
-| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                              |
-| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                            |
-| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of `wit/docs/wire-format.md` |
-| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine             |
+| Symptom                         | Look at                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                      |
+| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                    |
+| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                  |
+| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of the wire format |
+| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine   |

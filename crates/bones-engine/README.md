@@ -1,6 +1,14 @@
 # bones-engine
 
-The bones engine: the kernel, its infrastructure, and every optional module, in the one crate an embedder depends on. Everything reachable from `bones_engine` is public API; the infrastructure and the modules are private, and an embedder reaches what the crate root exports from them.
+The bones engine: the kernel, its infrastructure, and every optional module, in the one crate an application depends on.
+
+```sh
+cargo add bones-engine
+```
+
+[Composing an application](../../docs/user-guide/app/composing.md) in the user guide shows how to use it, and [bones-develop](../../docs/user-guide/tools/bones-develop.md) writes a project that does. The rest of this page is for working on the crate.
+
+Everything reachable from `bones_engine` is public API; the infrastructure and the modules are private, and an embedder reaches what the crate root exports from them.
 
 | Folder                            | Holds                                                                                                       |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -11,7 +19,7 @@ The bones engine: the kernel, its infrastructure, and every optional module, in 
 | [src/build/](src/build/README.md) | the `build` feature: building extensions and app/launcher pairs                                             |
 | [src/test/](src/test/README.md)   | the `test` feature: running one extension in a product's tests                                              |
 
-Which folder may name which is checked by `cargo xtask lint`; the rules are in [structure.md](../../docs/developer-guide/architecture/structure.md#dependency-rules).
+Which folder may name which is checked by `cargo xtask lint`; the rules are in [concepts.md](../../docs/developer-guide/architecture/concepts.md#dependency-direction).
 
 ## Public shape
 
@@ -27,7 +35,8 @@ Which folder may name which is checked by `cargo xtask lint`; the rules are in [
 - `draw_target` (with `presentation`) — `DrawTarget`, `DrawTargetService`, `UiMesh`, `UiVertex`.
 - `logging` — `Logger`, `LogSink`, `Level`, and the two shipped sinks.
 - `messages` — the typed core messages, re-exported from `bones-engine-messages`.
-- `audio`, `game_core` — the optional native modules, behind features of the same name.
+- `audio` (with `audio`) — `Audio`, the sound module.
+- `game_engine` (with `game-core` and the other game features) — `GameEngine`, which registers the parts of the game engine, and one module for each part: `core`, `gameplay`, `area`, `ui`, `input`, `effects`, `states`, and `inspector` (ADR-072).
 - `window_control` — `WindowControl`, the `window-control` service a module reads to bring the window to the front without owning it.
 - `instance`, `deployment`, `devtools` — application-shell builder methods behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.deployment(config)` (bridge module `modules/bridge_deployment`, ADR-071) for placement, registration, and updates, and `.devtools_from_env(variable)`. `deployment-download` adds built-in HTTPS release downloads.
 - `os` (with `os`) — `OsModule` and the `OsBackend` seam a test or an application replaces; `.os()` registers the system one.
@@ -49,4 +58,4 @@ When adding a public signature that mentions a type from the infrastructure, a m
 
 `messages` re-exports a crate on the **ABI version line**, not this crate's engine version. `bones-engine-messages` moves only when the guest contract changes, which is why a native module and a WASM guest can share one vocabulary.
 
-Only `presentation` is on by default; [kernel features](../../docs/user-guide/app/composing.md#kernel-features) lists them all. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.
+Only `presentation` is on by default; [kernel features](../../docs/user-guide/reference/kernel-builder.md#kernel-features) lists them all. Building with `--no-default-features` yields a headless engine with no presentation stack, which is the shape ADR-014 and ADR-028 exist for.
