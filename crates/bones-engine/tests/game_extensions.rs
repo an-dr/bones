@@ -6,8 +6,8 @@
 use std::sync::{Arc, Mutex};
 
 use bones_engine::bus::{Endpoint, Envelope};
+use bones_engine::game_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 use bones_engine::game_engine::GameEngine;
-use bones_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
 use bones_engine::logging::Logger;
 use bones_engine::lua::LuaHost;
 use bones_engine::messages::effects::Play;
@@ -319,12 +319,12 @@ fn a_pickup_bobs_and_fades_in_through_data() {
 struct Radar;
 
 #[cfg(feature = "game-ui")]
-impl bones_engine::game_ui::Widget for Radar {
+impl bones_engine::game_engine::ui::Widget for Radar {
     fn measure(&self, _: &Value) -> (f32, f32) {
         (64.0, 64.0)
     }
 
-    fn draw(&self, _: &Value, canvas: &mut bones_engine::game_ui::Canvas<'_, '_>) {
+    fn draw(&self, _: &Value, canvas: &mut bones_engine::game_engine::ui::Canvas<'_, '_>) {
         canvas.text(0, 0, 12.0, "#ffffff", "radar");
     }
 }
@@ -368,7 +368,7 @@ fn a_game_adds_a_widget_node_type() {
 #[cfg(feature = "game-inspector")]
 #[test]
 fn the_inspector_shows_a_state_machine_at_work() {
-    use bones_engine::inspector::Inspector;
+    use bones_engine::game_engine::inspector::Inspector;
 
     let engine = GameEngine::new().gameplay().inspector(Inspector::new());
     let mut kernel = Kernel::new().game_engine(engine).build().unwrap();

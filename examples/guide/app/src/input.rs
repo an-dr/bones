@@ -1,8 +1,8 @@
 //! Snippets of Docs: Input actions
 
 use bones_engine::bus::{Envelope, Handler};
+use bones_engine::game_engine::input::InputActions;
 use bones_engine::game_engine::GameEngine;
-use bones_engine::input_actions::InputActions;
 use bones_engine::messages::{DecodeMessage, Message};
 
 use crate::BINDINGS;

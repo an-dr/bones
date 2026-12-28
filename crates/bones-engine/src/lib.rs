@@ -413,83 +413,80 @@ pub mod audio {
     pub use crate::modules::audio::Audio;
 }
 
-/// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,
-/// laid out with flexbox, and drawn above the gfx scene. Part of the game
-/// engine; add it with `GameEngine::ui`.
-#[cfg(feature = "game-ui")]
-pub mod game_ui {
-    pub use crate::modules::game_engine::ui::*;
-}
-
-/// Reusable gameplay behaviours — health, rewards, chasing, and melee —
-/// attached to game-core entities by configuration (ADR-057). Part of the
-/// game engine; add it with `GameEngine::gameplay`.
-#[cfg(feature = "gameplay")]
-pub mod gameplay {
-    pub use crate::modules::game_engine::gameplay::*;
-}
-
-/// Areas written as data — a Tiled map, placed entities with gameplay
-/// behaviours, and an optional Lua script behind the versioned area API
-/// (ADR-058). Part of the game engine; add it with `GameEngine::areas`,
-/// and with `area-scripts` give it the Lua host's control.
-#[cfg(feature = "area")]
-pub mod area {
-    pub use crate::modules::game_engine::area::*;
-}
-
-/// Input actions: keys, gamepad buttons, and stick directions bound to
-/// named actions, with rebinding. Part of the game engine; add it with
-/// `GameEngine::actions`.
-#[cfg(feature = "game-input")]
-pub mod input_actions {
-    pub use crate::modules::game_engine::input::*;
-}
-
-/// Screen fades and world-space particle bursts. Part of the game engine;
-/// add it with `GameEngine::effects`.
-#[cfg(feature = "game-effects")]
-pub mod effects {
-    pub use crate::modules::game_engine::effects::*;
-}
-
-/// Looking into a running game: its entities, recent events, and an overlay.
-/// Part of the game engine; add it with `GameEngine::inspector`.
-#[cfg(feature = "game-inspector")]
-pub mod inspector {
-    pub use crate::modules::game_engine::inspector::*;
-}
-
-/// The game's state stack: menu, play, pause, and what each pauses. Part of
-/// the game engine; add it with `GameEngine::states`.
-#[cfg(feature = "game-states")]
-pub mod states {
-    pub use crate::modules::game_engine::states::*;
-}
-
 /// The game engine as one composition (ADR-059): the simulation and the
 /// game parts an application picks, registered together with
-/// `Kernel::game_engine`.
+/// `Kernel::game_engine`. Each part has a module here with its public types.
 #[cfg(feature = "game-core")]
 pub mod game_engine {
     pub use crate::modules::game_engine::GameEngine;
+
+    /// The 2D simulation module: ECS, collision, tilemaps, sprite animation
+    /// (ADR-019, ADR-022), and the component store and world queries it shares
+    /// with native modules (ADR-061).
+    pub mod core {
+        pub use crate::modules::game_engine::components::{
+            ColliderSnapshot, ComponentService, ComponentStore, QueryHit, QueryService, QueryShape,
+            WorldQuery,
+        };
+        pub use crate::modules::game_engine::core::{
+            load_collision_rects, BodyHandle, BodyKind, Collider, ColliderHandle, CollisionFilter,
+            CollisionRect, GameCore, ParentLink, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
+            RetroBackend, SpriteAnimation, SpriteTint, SquareColor, Transform, WorldBody,
+        };
+    }
+
+    /// Reusable gameplay behaviours — health, rewards, chasing, and melee —
+    /// attached to game-core entities by configuration (ADR-057).
+    /// Add it with `GameEngine::gameplay`.
+    #[cfg(feature = "gameplay")]
+    pub mod gameplay {
+        pub use crate::modules::game_engine::gameplay::*;
+    }
+
+    /// Areas written as data — a Tiled map, placed entities with gameplay
+    /// behaviours, and an optional Lua script behind the versioned area API
+    /// (ADR-058). Add it with `GameEngine::areas`, and with `area-scripts` give it the Lua host's control.
+    #[cfg(feature = "area")]
+    pub mod area {
+        pub use crate::modules::game_engine::area::*;
+    }
+
+    /// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,
+    /// laid out with flexbox, and drawn above the gfx scene. Add it with
+    /// `GameEngine::ui`.
+    #[cfg(feature = "game-ui")]
+    pub mod ui {
+        pub use crate::modules::game_engine::ui::*;
+    }
+
+    /// Input actions: keys, gamepad buttons, and stick directions bound to
+    /// named actions, with rebinding. Add it with `GameEngine::actions`.
+    #[cfg(feature = "game-input")]
+    pub mod input {
+        pub use crate::modules::game_engine::input::*;
+    }
+
+    /// The game's state stack: menu, play, pause, and what each pauses. Add it
+    /// with `GameEngine::states`.
+    #[cfg(feature = "game-states")]
+    pub mod states {
+        pub use crate::modules::game_engine::states::*;
+    }
+
+    /// Screen fades and world-space particle bursts. Add it with
+    /// `GameEngine::effects`.
+    #[cfg(feature = "game-effects")]
+    pub mod effects {
+        pub use crate::modules::game_engine::effects::*;
+    }
+
+    /// Looking into a running game: its entities, recent events, and an overlay.
+    /// Add it with `GameEngine::inspector`.
+    #[cfg(feature = "game-inspector")]
+    pub mod inspector {
+        pub use crate::modules::game_engine::inspector::*;
+    }
 }
 
 /// The engine's crate version, matching `Cargo.toml`.
 pub const ENGINE_VERSION: &str = env!("CARGO_PKG_VERSION");
-
-/// The 2D simulation module: ECS, collision, tilemaps, sprite animation
-/// (ADR-019, ADR-022), and the component store and world queries it shares
-/// with native modules (ADR-061).
-#[cfg(feature = "game-core")]
-pub mod game_core {
-    pub use crate::modules::game_engine::components::{
-        ColliderSnapshot, ComponentService, ComponentStore, QueryHit, QueryService, QueryShape,
-        WorldQuery,
-    };
-    pub use crate::modules::game_engine::core::{
-        load_collision_rects, BodyHandle, BodyKind, Collider, ColliderHandle, CollisionFilter,
-        CollisionRect, GameCore, ParentLink, PhysicsBackend, PhysicsWorldKind, Rapier2dBackend,
-        RetroBackend, SpriteAnimation, SpriteTint, SquareColor, Transform, WorldBody,
-    };
-}

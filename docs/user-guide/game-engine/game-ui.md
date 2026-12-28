@@ -150,7 +150,7 @@ A minimap or a radial gauge is a `Widget`: it measures itself and draws with fil
 <!-- generated: snippet examples/guide/app/src/game_ui.rs#gauge -->
 
 ```rust
-use bones_engine::game_ui::{Canvas, Rect, Widget};
+use bones_engine::game_engine::ui::{Canvas, Rect, Widget};
 
 struct Gauge;
 
@@ -190,7 +190,7 @@ Every shown screen's layout is published as text on `game-ui/frame`, one line pe
 <!-- generated: snippet examples/guide/app/src/game_ui.rs#test -->
 
 ```rust
-use bones_engine::game_ui::Ui;
+use bones_engine::game_engine::ui::Ui;
 
 #[test]
 fn the_pause_menu_focuses_resume() {
@@ -223,7 +223,7 @@ fn the_pause_menu_focuses_resume() {
 
 <!-- /generated -->
 
-[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_ui::schema_json()` returns the same.
+[`schemas/game-ui.schema.json`](../../../schemas/game-ui.schema.json) is the whole format, nodes and styles included, as a JSON Schema for an editor or validator; `bones_engine::game_engine::ui::schema_json()` returns the same.
 
 #### Transition
 

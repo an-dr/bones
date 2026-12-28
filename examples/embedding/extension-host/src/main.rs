@@ -69,7 +69,7 @@ fn run() -> Result<(), String> {
         engine = engine.module(bones_engine::audio::Audio::new());
     }
     if config.game_core {
-        engine = engine.module(bones_engine::game_core::GameCore::new());
+        engine = engine.module(bones_engine::game_engine::core::GameCore::new());
     }
     // For screenshots where there is no display, or none should be used.
     engine = engine.offscreen_from_env(OFFSCREEN_ENV_VAR);

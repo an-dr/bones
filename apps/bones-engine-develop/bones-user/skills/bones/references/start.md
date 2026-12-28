@@ -372,6 +372,19 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 
+The game engine's modules nest under `bones_engine::game_engine`. The 7.0.0 pre-releases had them at the root of `bones_engine`, under the names of bones 6. Features and endpoints keep their names:
+
+| In bones 6                    | In bones 7                             |
+| ----------------------------- | -------------------------------------- |
+| `bones_kernel::game_core`     | `bones_engine::game_engine::core`      |
+| `bones_kernel::game_ui`       | `bones_engine::game_engine::ui`        |
+| `bones_kernel::input_actions` | `bones_engine::game_engine::input`     |
+| `bones_kernel::gameplay`      | `bones_engine::game_engine::gameplay`  |
+| `bones_kernel::area`          | `bones_engine::game_engine::area`      |
+| `bones_kernel::effects`       | `bones_engine::game_engine::effects`   |
+| `bones_kernel::inspector`     | `bones_engine::game_engine::inspector` |
+| `bones_kernel::states`        | `bones_engine::game_engine::states`    |
+
 A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
 ## 5. Check

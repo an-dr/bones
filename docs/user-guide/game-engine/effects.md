@@ -65,7 +65,7 @@ An effect implements `Effect`: `start` reads its parameters, `tick` advances it 
 <!-- generated: snippet examples/guide/app/src/effects.rs#flash -->
 
 ```rust
-use bones_engine::effects::{DrawList, Effect};
+use bones_engine::game_engine::effects::{DrawList, Effect};
 use bones_engine::messages::gfx::DrawRect;
 
 #[derive(Default)]
