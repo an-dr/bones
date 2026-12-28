@@ -1,5 +1,7 @@
 # ADR-005: egui UI layer in the core, widgets as bus messages
 
+Superseded by [ADR-082](../ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md).
+
 ## Problem
 
 SDL provides no widgets. GUI-module extensions need an established UI toolkit, but extensions live behind the WASM boundary and can only speak messages — they cannot call a toolkit directly.

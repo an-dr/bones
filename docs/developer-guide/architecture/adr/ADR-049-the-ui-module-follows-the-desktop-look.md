@@ -2,7 +2,7 @@
 
 ## Problem
 
-egui's default look resembles no desktop. An application built on bones widgets ([ADR-048](ADR-048-one-widget-tree-for-native-modules-and-extensions.md)) cannot style them itself, extensions least of all, so the engine decides how every interface looks.
+egui's default look resembles no desktop. An application built on bones widgets ([ADR-048](archived/ADR-048-one-widget-tree-for-native-modules-and-extensions.md)) cannot style them itself, extensions least of all, so the engine decides how every interface looks.
 
 ## Decision
 
@@ -15,7 +15,7 @@ egui's default look resembles no desktop. An application built on bones widgets 
 
 - A product looks at home on its desktop with no code of its own.
 - Reading system settings is native I/O, which belongs in a native module, not in extensions.
-- Recognisable icon names suit [ADR-044](ADR-044-bones-is-built-for-ai-assisted-product-development.md): an agent writes the right icon without seeing it.
+- Recognisable icon names suit [ADR-044](archived/ADR-044-bones-is-built-for-ai-assisted-product-development.md): an agent writes the right icon without seeing it.
 
 ## Rejected alternatives
 

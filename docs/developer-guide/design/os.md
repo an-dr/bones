@@ -8,7 +8,7 @@ Decision: [ADR-034](../architecture/adr/ADR-034-os-capabilities-are-an-optional-
 
 The sandbox that makes an extension safe to load also cuts it off from the machine ([ADR-001](../architecture/adr/ADR-001-wasm-component-model.md)). An extension cannot read the clipboard, open a browser, show a file picker, or reach the network — and for most of what an extension does, that is exactly right.
 
-But a desktop application needs those things, and the extension is where the application's behaviour lives. This module is the trusted side of that split: it holds the capability, the extension asks for it, and the sandbox stays intact. The same pattern persistence uses ([ADR-018](../architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md)) — a trusted native module wrapping an OS-facing concern, reached over the bus.
+But a desktop application needs those things, and the extension is where the application's behaviour lives. This module is the trusted side of that split: it holds the capability, the extension asks for it, and the sandbox stays intact. The same pattern persistence uses ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)) — a trusted native module wrapping an OS-facing concern, reached over the bus.
 
 Four capabilities: clipboard access, opening a URL in the user's browser, native file and folder dialogs, and HTTPS fetch.
 

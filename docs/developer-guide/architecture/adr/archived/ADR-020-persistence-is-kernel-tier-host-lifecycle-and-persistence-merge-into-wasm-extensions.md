@@ -1,5 +1,7 @@
 # ADR-020: Persistence is kernel-tier; host, lifecycle, and persistence merge into wasm-extensions
 
+Superseded by [ADR-078](../ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) and [ADR-081](../ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+
 ## Problem
 
 [ADR-018](ADR-018-core-2d-presentation-input-and-persistence-gaps.md) framed `persistence` as "a new native module... same trust tier as `renderer`/`ui`" — optional, toggled via `bones.toml`, its own crate. In review, that framing didn't hold up: unlike `audio`/`renderer` (a real environment might lack the hardware) or a hypothetical size-gated module (real dependency weight to shed), disabling `persistence` saves nothing — it has no dependency beyond `std::fs`, and its resource (a writable directory) exists on every environment bones targets. `Config::persistence: bool` was a toggle with no actual resource or size justification behind it.

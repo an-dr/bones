@@ -28,7 +28,7 @@ The portable library [`bones-engine-lib-ai`](crates/bones-engine-lib-ai/README.m
 
 ### Building with an AI agent
 
-bones is designed for AI-assisted product development ([ADR-044](docs/developer-guide/architecture/adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
+bones is designed for AI-assisted product development ([ADR-084](docs/developer-guide/architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md)). [agent-plugins/](agent-plugins/README.md) supplies product guidance and the `bones-develop` MCP server. Every new project gets `AGENTS.md` and `.mcp.json` from that plugin. The MCP tools can launch the product app, send input, pause and step frames, inspect bus traffic and logs, and capture screenshots. The engine's [`test` feature](crates/bones-engine/src/test/README.md) runs a WASM extension headless and records draw commands as text.
 
 ## What bones is
 

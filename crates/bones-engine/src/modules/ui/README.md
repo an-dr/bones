@@ -1,6 +1,6 @@
 # UI
 
-egui integration ([ADR-005](../../../../../docs/developer-guide/architecture/adr/ADR-005-egui-ui-layer.md), [ADR-048](../../../../../docs/developer-guide/architecture/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md)): draws each owner's widget tree in an embedded egui context, reports interaction events back, and submits the tessellated output to `renderer` through the `draw-target` service.
+egui integration ([ADR-082](../../../../../docs/developer-guide/architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)): draws each owner's widget tree in an embedded egui context, reports interaction events back, and submits the tessellated output to `renderer` through the `draw-target` service.
 
 **Using it:** [Widget UI](../../../../../docs/user-guide/app/ui.md) in the user guide.
 

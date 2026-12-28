@@ -106,7 +106,6 @@ There is no general Rust-to-TypeScript bridge in v7. Commits keeps its own, whic
 
 ### 3. Documentation
 
-- [ ] Check the other partial supersessions: [011](architecture/adr/ADR-011-native-core-modules.md) and [030](architecture/adr/ADR-030-package-structure-follows-consumer-use-cases.md).
 - [ ] Decide where known limits are listed. Today several are only in ADR consequences.
 - [ ] Rewrite the README and the start of the user guide around the main use case above.
 - [ ] Review the user guide page by page: is it correct, findable, and free of repetition? Longest pages first: `area.md`, `gameplay.md`, `game-ui.md`.
@@ -164,7 +163,7 @@ Rust authors get the contract from the `bones-engine-messages` crate. Authors in
 
 ## Android
 
-bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-040](architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Other ABIs and Play Store signing are out of scope for the first version.
+bones runs on Android as a library inside an application's own APK: arm64-v8a, API level 26 and up. As on the desktop, the application owns its executable ([ADR-055](architecture/adr/ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md)) and extensions are optional ([ADR-081](architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Other ABIs and Play Store signing are out of scope for the first version.
 
 - **Packaging.** SDL3 ships Android support — a Java `SDLActivity` plus a native `SDL_main` — and the engine already sits on SDL3, so an application's APK is SDL's activity loading the application as `libmain.so`. A `bones-android` crate provides the `SDL_main` glue around the same `Kernel` builder an embedder uses on the desktop.
 - **Modules.** Only what works on Android out of the box: renderer, input, egui UI, kira audio, game-core, and persistence. wry web panels stay desktop-only — wry needs its own Android activity and cannot share SDL's. Tray, self-update, single-instance, desktop registration, and the OS module are desktop concepts. The `wasm` module is the application's choice, as on the desktop.

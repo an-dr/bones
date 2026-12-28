@@ -1,5 +1,7 @@
 # ADR-038: The assembled system is the kernel, built on the kernel infrastructure
 
+Superseded by [ADR-078](../ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md).
+
 ## Problem
 
 "Engine" named two different things. bones as a whole is described as an engine for apps and games, and the one library an embedder depends on was also `bones-engine`, with an `Engine` type that builds and runs the composed system. A reader could not tell from the word whether a sentence was about the product or about one crate inside it. Explaining single instance made the cost visible: "the claim runs before the engine exists" read as a statement about the product, when it meant the composed object.

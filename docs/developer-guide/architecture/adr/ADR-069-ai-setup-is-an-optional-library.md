@@ -26,7 +26,7 @@ An installed skill instructs an agent and a registered MCP server is a command i
 
 Agent tools change their folders and configuration on their own schedule. With its own version line, the library can follow them without an engine release.
 
-Plugins are already how bones packages agent material ([ADR-044](ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
+Plugins are already how bones packages agent material ([ADR-044](archived/ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
 
 A receipt beside the copy stays true when the user moves, copies, or deletes a folder; a central register would not.
 

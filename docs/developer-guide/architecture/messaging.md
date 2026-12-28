@@ -28,7 +28,7 @@ Four guarantees, and each one exists because its absence would force every exten
 
 The last one is the load-bearing promise: an extension is untrusted code in the frame path, and the engine must survive it being slow, stuck, or malicious. Budgets are per frame and cumulative counters record what was dropped, so a quarantine is diagnosable rather than mysterious.
 
-**A handler never publishes directly onto the bus.** Publications made inside a handler are queued and delivered by the loop afterwards. This is not a workaround for a defect in the underlying primitive — it is permanent and mandatory, because reentrant delivery from inside a handler deadlocks unconditionally ([ADR-015](adr/ADR-015-deferred-dispatch-remains-mandatory.md)).
+**A handler never publishes directly onto the bus.** Publications made inside a handler are queued and delivered by the loop afterwards. This is not a workaround for a defect in the underlying primitive — it is permanent and mandatory, because reentrant delivery from inside a handler deadlocks unconditionally ([ADR-080](adr/ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md)).
 
 ## Cost shapes the boundary
 

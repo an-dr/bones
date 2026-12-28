@@ -75,7 +75,7 @@ Note what happens when the contract is not met. Drop `host_probe.wasm` into the 
 
 ## Writing a native module
 
-A native module is a plain Rust type implementing two traits from `bones_engine::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-011](../../../docs/developer-guide/architecture/adr/ADR-011-native-core-modules.md)) — same topics, same delivery rules — it simply runs natively and in-process.
+A native module is a plain Rust type implementing two traits from `bones_engine::bus`. On the bus it is indistinguishable from a WASM extension ([ADR-078](../../../docs/developer-guide/architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)) — same topics, same delivery rules — it simply runs natively and in-process.
 
 - `Handler::handle` receives bus deliveries for whatever `init` subscribed to.
 - `Module::init` requests subscriptions and resolves services.

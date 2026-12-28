@@ -2,7 +2,7 @@
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-081](../../../docs/developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:

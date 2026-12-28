@@ -14,11 +14,11 @@ Everything in a running engine is one of three things, and the difference is abo
 | Hot-reloadable | no                    | no                | yes                             |
 | Reaches the OS | yes                   | yes               | never                           |
 
-The **kernel infrastructure** is what cannot be removed: the bus, the platform layer, logging, persistence, and the frame loop. It names no module and runs with none registered — that is what makes a headless build possible ([ADR-011](adr/ADR-011-native-core-modules.md), [ADR-014](adr/ADR-014-headless-runner-skeleton.md)).
+The **kernel infrastructure** is what cannot be removed: the bus, the platform layer, logging, persistence, and the frame loop. It names no module and runs with none registered — that is what makes a headless build possible ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md), [ADR-014](adr/ADR-014-headless-runner-skeleton.md)).
 
 **Native modules** are optional and composed by whoever builds the binary. A module owns a native resource — a GPU surface, an egui context, a webview, an audio device — or runs a simulation the engine steps each frame. Modules reach each other only through typed services, never by naming each other's crates ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md)).
 
-**Extensions** are WASM components the engine loads at runtime, through the opt-in `wasm` module that owns the WIT contract's host side ([ADR-040](adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Without that module there are no extensions, and everything else works unchanged. An extension cannot touch the OS, cannot render, and cannot link a native library; it publishes messages and the engine acts. Everything it is allowed to do is in the contract ([ADR-001](adr/ADR-001-wasm-component-model.md)).
+**Extensions** are WASM components the engine loads at runtime, through the opt-in `wasm` module that owns the WIT contract's host side ([ADR-081](adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Without that module there are no extensions, and everything else works unchanged. An extension cannot touch the OS, cannot render, and cannot link a native library; it publishes messages and the engine acts. Everything it is allowed to do is in the contract ([ADR-001](adr/ADR-001-wasm-component-model.md)).
 
 On the bus these three are indistinguishable. A module and an extension both register a name, both receive messages, both may answer a direct request. Whether `game-core` is native or WASM is a build decision no other part can observe — which is why a capability can move between tiers without a protocol change.
 
@@ -67,7 +67,7 @@ graph TD
 Sixteen modules ship first-party. Eight of them form the **game engine**, one module that registers its parts together in dependency order with `.game_engine(...)`; each part keeps its own bus endpoint ([ADR-072](adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md)). An embedder may replace any module or add their own.
 
 - **renderer** — owns all drawing. Extensions never draw; they publish batches of draw commands and the renderer executes them against the window ([ADR-002](adr/ADR-002-engine-owned-rendering.md)).
-- **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-005](adr/ADR-005-egui-ui-layer.md), [ADR-048](adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md), [ADR-049](adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).
+- **ui** — egui embedded in the core. Extensions and native modules describe the same widget tree; the layer draws it in the desktop's look and reports interaction events back ([ADR-082](adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md), [ADR-049](adr/ADR-049-the-ui-module-follows-the-desktop-look.md)).
 - **web** — wry OS webviews for rich or web-technology UI, exchanging JSON with their pages. A presentation may also attach to a live headless engine and release its window when closed ([ADR-006](adr/ADR-006-wry-web-panels.md), [ADR-028](adr/ADR-028-detachable-native-modules-and-wry-presentation.md)).
 - **audio** — sound effects and music on `audio/*`, with volume buses, sounds placed in the world, ducking, and pause.
 - **game-core** — a 2D simulation: entities with named components, collision with layers and world queries, tilemaps, sprite animation, and the cameras. It publishes authoritative transform snapshots the presentation draws ([ADR-019](adr/ADR-019-2d-game-core-module-native-bought-dependencies.md), [ADR-026](adr/ADR-026-game-core-publishes-authoritative-entity-transform-snapshots.md), [ADR-073](adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md)).
@@ -116,7 +116,7 @@ The ABI is enforced structurally, not by semver range — a guest built against 
 
 ## Built for AI-assisted development
 
-Products on bones are written more and more by AI agents working without the engine's source, so the system guarantees what such an agent needs ([ADR-044](adr/ADR-044-bones-is-built-for-ai-assisted-product-development.md)):
+Products on bones are written more and more by AI agents working without the engine's source, so the system guarantees what such an agent needs ([ADR-084](adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md)):
 
 - the message contract is data;
 - the running engine is observable from outside the process without pixels;

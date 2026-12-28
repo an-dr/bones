@@ -1,5 +1,7 @@
 # ADR-042: Extension permissions are deny-lists the composition root declares
 
+Superseded by [ADR-081](../ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+
 ## Problem
 
 The sandbox limits what an extension can reach in the operating system, not what it may say on the bus. Any extension may publish or subscribe to any topic and `send` to any endpoint, including `os/*`, which opens URLs and file dialogs, and `files`, which reads a granted directory. That suits an application's own extensions. It is too generous for extensions the application did not write, such as third-party plugins, or code an AI agent generated and nobody has reviewed yet.

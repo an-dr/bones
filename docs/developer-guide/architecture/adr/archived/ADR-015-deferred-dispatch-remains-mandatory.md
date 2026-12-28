@@ -1,5 +1,7 @@
 # ADR-015: Deferred dispatch remains mandatory regardless of the pubsub-bus fix
 
+Superseded by [ADR-080](../ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md).
+
 ## Problem
 
 ADR-013 states that its two bones-side workarounds (persistent adapter, deferred dispatch) "remain correct once the [pubsub-bus] fixes land (they simply become unnecessary, not wrong)." Implementing the pubsub-bus fix (snapshot subscribers, drop the `RwLock` guard before invoking callbacks) showed this is only true for the adapter/removal workaround. It is false for deferred dispatch, and left uncorrected the claim would mislead a future reader into removing bones' dispatch queue once pubsub-bus is patched, reintroducing a live deadlock.

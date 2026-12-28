@@ -1,5 +1,7 @@
 # ADR-040: The WASM extension host is an opt-in module
 
+Superseded by [ADR-081](../ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+
 ## Problem
 
 [ADR-011](ADR-011-native-core-modules.md) put extension hosting in the kernel infrastructure, the part that cannot be removed. So every engine carries wasmtime and its runtime compiler, even when it runs no extensions at all. The kernel also calls the extension supervisor by name from its frame loop and its shutdown sequence, so the one part that is supposed to name no module names this one.

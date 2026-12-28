@@ -1,6 +1,6 @@
 # Use cases: widget interfaces
 
-bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-048](../architecture/adr/ADR-048-one-widget-tree-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
+bones draws application interfaces from widgets it ships, so a product never writes its own widget code to get an ordinary desktop screen ([ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md)). Both kinds of product in [bones-develop.md](bones-develop.md) use the same widgets: an extension product describes them in messages, and a native application hands them to the engine in Rust.
 
 ## Building an interface
 

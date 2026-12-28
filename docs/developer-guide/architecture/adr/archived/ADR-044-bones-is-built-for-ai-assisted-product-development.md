@@ -1,5 +1,7 @@
 # ADR-044: bones is built for AI-assisted product development
 
+Superseded by [ADR-084](../ADR-084-bones-is-built-for-ai-assisted-product-development.md).
+
 ## Problem
 
 More and more of the code in products built on bones is written by AI agents. An agent in a product repository has no engine source, no maintainer to ask, and often no way to look at the window. It needs to find the contract, start a project, build, see what the running engine does, look at what it draws, and prove a change works, all on its own. Each of these was possible before, but only for someone who could read the engine's code.

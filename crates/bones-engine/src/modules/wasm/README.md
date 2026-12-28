@@ -1,6 +1,6 @@
 # WASM extension host
 
-The extension host, as an opt-in native module ([ADR-040](../../../../../docs/developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)). Enabled by `bones-engine`'s `wasm` feature, which is off by default and on in the shipped `bones` executable. Without it an engine has no extensions and links no WASM runtime; everything else works unchanged.
+The extension host, as an opt-in native module ([ADR-081](../../../../../docs/developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)). Enabled by `bones-engine`'s `wasm` feature, which is off by default. Without it an engine has no extensions and links no WASM runtime; everything else works unchanged.
 
 **Using it:** [WASM extensions](../../../../../docs/user-guide/extensions/wasm.md) in the user guide: writing, hosting, and permitting extensions.
 

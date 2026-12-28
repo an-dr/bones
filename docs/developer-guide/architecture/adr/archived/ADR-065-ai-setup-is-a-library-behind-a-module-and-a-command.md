@@ -21,7 +21,7 @@ Some of the programs that need it do not run the kernel. A VS Code extension run
 ## Rationale
 
 - An installed skill instructs an agent and a registered MCP server is a command it runs, so choosing their source is as powerful as running a program. Fixing it at composition draws the line where [ADR-054](ADR-054-installation-is-one-optional-module.md) draws it for updates.
-- Plugins are already how bones packages agent material ([ADR-044](../ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
+- Plugins are already how bones packages agent material ([ADR-044](ADR-044-bones-is-built-for-ai-assisted-product-development.md)), so its own plugins install without a second format.
 - A receipt beside the copy stays true when the user moves, copies, or deletes a folder; a central register would not.
 - Placing a skill is the same for every product; what the skill says, and what a product does with the outcome, is not. A format read here would tie its every change to an engine release.
 

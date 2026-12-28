@@ -1,8 +1,8 @@
 # Extensions design
 
-Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-040](../architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
+Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
 
-Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-040](../architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) (the host is an opt-in module).
+Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md) (the host is an opt-in module).
 
 ## Extension or native module
 
