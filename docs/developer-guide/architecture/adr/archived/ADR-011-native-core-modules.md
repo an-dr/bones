@@ -1,6 +1,6 @@
 # ADR-011: Native core modules — kernel plus consumer-composed modules
 
-Superseded by [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) for the stock app distribution.
+Superseded by [ADR-078](../ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md).
 
 ## Problem
 
@@ -11,7 +11,7 @@ The core is a fixed set of components wired by an internal composition root. `we
 The core splits into two tiers:
 
 - **Kernel** — bus, host, contract, platform, logging, and the **runner** (frame-phase loop skeleton, module and service registries, builder API). Always present.
-- **Native modules** — renderer, ui, web today; audio, networking, or an embedder's game core later. A module is a Rust crate implementing the module contract ([design/modules.md](../../design/modules.md)), registered at build time through the builder. Every module is optional.
+- **Native modules** — renderer, ui, web today; audio, networking, or an embedder's game core later. A module is a Rust crate implementing the module contract ([design/modules.md](../../../design/modules.md)), registered at build time through the builder. Every module is optional.
 
 Two first-class distributions share one code path. **The app** — the engine executable composing the default modules — is the main product: most projects use it as-is and implement only WASM extensions. **The library** serves embedders that need native modules: they add bones as a subrepo (or git dependency) and own the composition root — the `main` that wires kernel + modules — in their own binary. The app is built solely on the public builder API with no privileged access, so the two distributions cannot drift.
 

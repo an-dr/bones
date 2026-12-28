@@ -2,7 +2,7 @@
 
 Detailed design of the `audio` module: sound effects and music, requested over the bus. Its place among the modules is in [architecture/overview.md](../architecture/overview.md).
 
-Decision: [ADR-018](../architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md) — audio is a native module wrapping a bought, engine-agnostic backend rather than a mixer bones owns.
+Decision: [ADR-079](../architecture/adr/ADR-079-drawing-input-and-sound-belong-to-the-engine-not-to-the-game-parts.md) — audio is a native module wrapping a bought, engine-agnostic backend rather than a mixer bones owns.
 
 ## The shape of it
 

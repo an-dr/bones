@@ -1,6 +1,6 @@
 # Audio
 
-Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-018](../../../../../docs/developer-guide/architecture/adr/ADR-018-core-2d-presentation-input-and-persistence-gaps.md)).
+Plays sound effects and music via `audio/*` commands, backed by `kira` ([ADR-079](../../../../../docs/developer-guide/architecture/adr/ADR-079-drawing-input-and-sound-belong-to-the-engine-not-to-the-game-parts.md)).
 
 **Using it:** [Audio](../../../../../docs/user-guide/app/audio.md) in the user guide.
 

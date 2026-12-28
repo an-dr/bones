@@ -397,7 +397,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
-- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-040](../../developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md), [ADR-042](../../developer-guide/architecture/adr/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md).
+- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-081](../../developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
 - [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.
 
 
@@ -533,7 +533,7 @@ Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageM
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-040](../../../docs/developer-guide/architecture/adr/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-081](../../../docs/developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:

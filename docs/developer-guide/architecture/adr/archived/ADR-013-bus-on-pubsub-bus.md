@@ -1,5 +1,7 @@
 # ADR-013: Bus built on pubsub-bus, with a persistent adapter and deferred dispatch
 
+Superseded by [ADR-080](../ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md).
+
 ## Problem
 
 The bus (ADR-003, ADR-009) needs pub/sub delivery with prefix-wildcard topics, per-sender FIFO ordering, and subscriptions that release cleanly on extension/module unload — without introducing deadlock risk from reactive publish chains (a handler publishing in response to a message it received, which the architecture treats as normal).

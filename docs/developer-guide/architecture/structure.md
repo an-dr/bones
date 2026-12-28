@@ -2,9 +2,9 @@
 
 Component inventory, dependency rules, and source layout. Code-agnostic: components are logical units — how they map to crates/modules may change without touching this document.
 
-Since [ADR-011](adr/ADR-011-native-core-modules.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
+Since [ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
 
-Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-030](adr/ADR-030-package-structure-follows-consumer-use-cases.md)).
+Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)).
 
 ## Kernel infrastructure components
 
