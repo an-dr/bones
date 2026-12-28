@@ -1,6 +1,6 @@
 # Window manager
 
-The desktop's own windows and monitors on the bus: which windows are open, where they are, and requests to move, focus, minimise, or restore them, plus global hotkeys, on-screen overlays, and popup menus. Mechanism only — what to do with it, such as how to tile, is your code's decision.
+This page shows how to work with the desktop's own windows and monitors over the bus: which windows are open, where they are, and requests to move, focus, minimise, or restore them, plus global hotkeys, on-screen overlays, and popup menus. Mechanism only — what to do with it, such as how to tile, is your code's decision.
 
 **Kernel feature:** `window-manager` · **Builder:** `.module(WindowManager::new(logger, native_backend()))` · **Used by:** [Cozy Tools](https://github.com/an-dr/cozy-tools), a tiling window manager in Lua
 
@@ -93,6 +93,12 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 `native_backend()` picks the desktop's backend; on another Wayland desktop every capability reports off. The environment variable `BONES_WINDOW_MANAGER` forces `x11`, `kde`, or `cosmic`.
 
+## Limits
+
+- What works depends on the desktop, as the table shows. Read the capabilities in the snapshot before you offer something.
+- A window may refuse the size you ask for. `window-manager/window-settled` says what it took.
+- Windows does not let an ordinary program move the windows of one that runs as administrator.
+- macOS has no backend: every capability reports off.
 
 ## Go deeper
 

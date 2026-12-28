@@ -1,6 +1,6 @@
 # Desktop capabilities
 
-The clipboard, the browser, native file and folder dialogs, the file manager, and HTTPS fetch, for code that cannot reach the machine itself: a sandboxed extension asks over the bus, and the `os` module does the work.
+This page shows how an extension uses the clipboard, the browser, file and folder dialogs, the file manager, and the network. It cannot reach them itself, so it asks over the bus, and the `os` module does the work.
 
 **Kernel feature:** `os` · **Builder:** `.os()`
 
@@ -10,9 +10,9 @@ The sandbox that makes an extension safe also cuts it off from the desktop. The 
 
 ```mermaid
 flowchart LR
-    guest["extension"] -- "os/request id 7: pick a file" --> os["os module"]
-    os -- "dialog, off the frame thread" --> desktop["desktop"]
-    os -- "os/reply to guest, id 7" --> guest
+    guest["extension"] -- "os/request" --> os["os module"]
+    os -- "dialog" --> desktop["desktop"]
+    os -- "os/reply" --> guest
 ```
 
 Two things follow from how it works:
@@ -20,7 +20,7 @@ Two things follow from how it works:
 - **Answers arrive out of order.** A dialog waits for the user and a fetch for the network, so each request runs off the frame thread and is answered when it finishes. Match replies by your own request id.
 - **Replies are broadcast.** Each names the requester the host stamped on the request; check that it is you before matching the id.
 
-Granting these capabilities is the application's decision: the module is off unless compiled in and composed, and a deny-list can keep any extension away from `os/*`.
+Granting these capabilities is the application's decision: the module is off unless compiled in and composed, and a [deny-list](../extensions/permissions.md) can keep any extension away from `os/*`.
 
 ## Try it
 
@@ -62,7 +62,7 @@ A cancelled dialog answers with `accepted: false` and no error.
 
 ### Fetch over HTTPS
 
-`Action::FetchUrl` fetches `value` and answers its body, encoded, in the reply's `value`.
+`Action::FetchUrl` fetches `value` and answers its body in the reply's `value` as `<content type>;base64,<data>`: put `data:` in front, and it is an address a web page can show. A body above 5 MiB, or an answer that takes longer than 10 seconds, is a failure.
 
 ### Show a folder
 

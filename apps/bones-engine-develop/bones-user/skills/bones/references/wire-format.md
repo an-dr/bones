@@ -25,7 +25,7 @@ So there are three kinds of traffic, and only the first is in scope:
 
 ## Versioning
 
-This specification carries the **ABI version line**, not the engine's (ADR-029). It moves when the encoding of an existing message changes or a core topic is removed — both of which break every extension built against the previous version — and not when the engine's Rust API changes.
+This specification carries the **ABI version line**, not the engine's (ADR-085). It moves when the encoding of an existing message changes or a core topic is removed — both of which break every extension built against the previous version — and not when the engine's Rust API changes.
 
 Adding a new core topic does not break a decoder that does not subscribe to it, and adding a new variant to a tagged union does not break a decoder that never receives one. Both are additive and do not force a major bump on their own. Removing or renumbering a tag does.
 
@@ -449,7 +449,7 @@ The reply to `renderer/capture`: for the canvas, published once that frame is dr
 
 ### `ui/spec`
 
-One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-048). Not publishing it this frame draws nothing of the owner's.
+One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-082). Not publishing it this frame draws nothing of the owner's.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -707,7 +707,7 @@ Empty payload, zero bytes.
 
 ### `ui/clicked`
 
-Published back to the owner when one of its `Button` widgets is clicked.
+Published when a `Button` widget is clicked.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -715,7 +715,7 @@ Published back to the owner when one of its `Button` widgets is clicked.
 
 ### `ui/changed`
 
-Published back to the owner when one of its `TextEdit` widgets changes, with the full new text.
+Published when a `TextEdit` widget changes, with the full new text.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1994,7 +1994,7 @@ Published by the os module: the answer to an `os/request`, naming who asked and 
 
 ## `deployment/*`
 
-Request and result for the application's deployment on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-068, ADR-071). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
+Request and result for the application's deployment on this machine: placing it, keeping it updated, and registering it with the desktop (ADR-086, ADR-071). What is installed, where releases come from, and the names it registers under are fixed by whoever composed the engine; a request only chooses the action. Replies arrive in the order the work finishes, so `request_id` pairs each result with its request.
 
 ### `deployment/request`
 
@@ -2036,7 +2036,7 @@ Published by the deployment bridge module: how one request ended, with its id.
 
 ## `ai/*`
 
-Letting the user's AI agents work with the application: installing the instructions it ships (ADR-069). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
+Letting the user's AI agents work with the application: installing the instructions it ships (ADR-087). Each payload ends in a JSON document, whose members the user guide's AI support page describes. A request chooses only among the plugins and the workspace the application fixed.
 
 ### `ai/request`
 

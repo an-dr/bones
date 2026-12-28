@@ -1,36 +1,53 @@
-# Worked example: "notes" — an egui widget extension
+# Example: notes with widgets
 
-A minimal note-taking tool: a window section with a text field, an *Add* button, and the list of saved notes. Shows the `ui/*` backend end to end. Code-agnostic — any language with Component Model support works the same way.
+This page follows a small extension from start to end: a text field, an *Add* button, and the notes so far. It shows how an extension with [widgets](../app/ui.md) works with the engine. The code is [notes-demo](../../../examples/extensions/notes-demo/README.md).
 
-## Setup
+## Run it
 
-1. Manifest: name `notes`, version `0.1.0`.
-2. `init`: subscribe to `core/tick` (immediate-mode UI needs a frame pulse) and to `ui/*` events; load persisted notes if any.
+From the root of the bones repository:
 
-## Steady state
+```sh
+cargo xtask example notes-demo
+examples/extensions/notes-demo/dist/extension-host
+```
 
-Each `on-tick`, the extension publishes its widget spec: a panel containing a text input (with its current text), an *Add* button, and one label per note. Publishing every frame is the contract (ADR-005); the spec reflects whatever the extension's state is *now*.
+Type a note and press *Add*.
 
-## One interaction
+## The parts
+
+| Part                | Does                                                                        |
+| ------------------- | --------------------------------------------------------------------------- |
+| the notes extension | keeps the notes and the typed text, and describes the window in every frame |
+| the `ui` module     | draws that description, and reports what the user did                       |
+| the application     | loads the extension; it knows nothing about notes                           |
+
+## Start
+
+In `init` the extension subscribes to `core/tick`, because it describes its window in every frame, and to the two events it needs: `ui/changed` and `ui/clicked`.
+
+## One click
 
 ```mermaid
 sequenceDiagram
-    participant Core as Core (tick + egui)
-    participant N as notes extension
-
-    Core->>N: on-tick(dt)
-    N->>Core: publish ui/spec [input "buy milk", button Add, labels…]
-    Note over Core: user clicks Add
-    Core->>N: on-message ui/clicked (button Add)
-    N->>N: append note, clear input text
-    Core->>N: on-tick(dt)
-    N->>Core: publish ui/spec [input "", button Add, labels… + "buy milk"]
+    participant UI as ui module
+    participant N as notes
+    N->>UI: ui/spec
+    UI->>N: ui/changed
+    N->>UI: ui/spec
+    UI->>N: ui/clicked
+    N->>UI: ui/spec
 ```
 
-The extension never handles raw input: typing goes to egui (layered focus, ADR-008), and the extension sees only semantic events (`ui/changed` with the new field text, `ui/clicked`).
+1. In each frame the extension publishes its whole window: the text field with its current text, the button, and one label for each note.
+2. The user types "buy milk". The module sends the new text with the id of the field, and the extension remembers it.
+3. The user clicks *Add*. The module sends the id of the button. The extension moves the text into its list and empties the field.
+4. The next description contains one more label. Nothing else had to be updated.
 
-## Behavior under engine rules
+The extension never sees single keys. The module handles typing, focus, and the cursor.
 
-- **Idle cost:** if the extension hides its UI (publishes no spec), it may also unsubscribe from `core/tick` and become fully event-driven — zero per-frame cost.
-- **Hot reload:** in-memory notes are lost unless persisted (extensions.md); the frame after reload simply publishes the spec rebuilt from `init`.
-- **Faults:** a hung `on-tick` faults only this extension; the engine and other extensions keep running (ADR-007).
+## What to know when you build your own
+
+- **Choose your ids with care.** `ui/clicked` and `ui/changed` go to everyone who subscribed, and carry the widget's id only. When several extensions show widgets, give each its own range of ids.
+- **A window that is not described is not shown.** To hide it, stop publishing. Returning early from `on_tick` is enough.
+- **The notes live in memory.** They are gone after a reload or a restart, until you keep them as [saved state](../app/saved-state.md).
+- **A mistake stays inside.** An extension that hangs is stopped, its window disappears, and the application runs on.

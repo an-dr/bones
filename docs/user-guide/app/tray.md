@@ -1,6 +1,6 @@
 # Tray icon
 
-An icon in the notification area or menu bar with a menu, and the option to keep running there when the window closes. For applications that live in the background: sync tools, launchers, monitors.
+This page shows how to put an icon with a menu into the notification area or menu bar, and how to keep running there when the window closes. It suits applications that live in the background: sync tools, launchers, monitors.
 
 **Kernel feature:** `tray` · **Builder:** `.module(Tray::new(logger, icon_png, tooltip))`, after `.window(...)`
 
@@ -55,7 +55,7 @@ bus::publish(&Menu {
 
 ### Show the window again, or quit, from the menu
 
-Wire your "Show" entry to the `window-control` service, which raises the window, and "Quit" to the `exit-request` service. SDL's tray reports no click on the icon itself, so the menu is the only way in: always offer "Show".
+A native module does both with [two services](../extensions/modules.md#use-what-other-modules-offer): `WindowControl` raises the window, and `ExitRequest` closes the application. SDL's tray reports no click on the icon itself, so the menu is the only way in: always offer "Show".
 
 ### Show a checkbox entry
 

@@ -1,46 +1,60 @@
-# Worked example: "dashboard" — a web panel extension
+# Example: dashboard with a web page
 
-A status dashboard rendered as a web page: an HTML/JS frontend in a wry panel, fed with data the extension gathers over the bus. Shows the `web/*` backend end to end, including a direct request to another extension. The implementation lives in `examples/extensions/dashboard-demo` with its `examples/extensions/metrics-demo` peer.
+This page follows two extensions that work together: one measures, the other shows the numbers on a [web page](../app/web.md) inside the application's window. The code is [dashboard-demo](../../../examples/extensions/dashboard-demo/README.md) and [metrics-demo](../../../examples/extensions/metrics-demo/README.md).
 
 ## Run it
 
+From the root of the bones repository:
+
 ```sh
 cargo xtask example dashboard-demo
+examples/extensions/dashboard-demo/dist/extension-host
 ```
 
-Launch `examples/extensions/dashboard-demo/dist/extension-host(.exe)`. The package contains the app built with its `web` feature, `web = true` configuration, and both components.
+The numbers change by themselves. A click asks for their history.
 
-## Setup
+## The parts
 
-1. Manifest: name `dashboard`, version `0.1.0`. The extension package bundles its frontend assets (HTML/JS/CSS).
-2. `init`: subscribe to `web/*` events for its panel and to the app-defined topic `metrics/updated`; directly send `web::Command::Open` to the `web` endpoint with the bundled page.
+| Part                    | Does                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| the metrics extension   | publishes new numbers on `metrics/updated`, and answers a question about the past |
+| the dashboard extension | owns the page, and decides what the page may see and ask                          |
+| the page                | HTML and JavaScript, built into the dashboard extension                           |
+| the `web` module        | shows the page, and carries JSON between it and its owner                         |
 
-## Steady state
+`metrics/updated` is a topic these two agreed on. bones does not know it.
 
-No tick subscription — the extension is fully event-driven and idle between messages. Data flows in two patterns:
+## Start
 
-- **Push:** another extension publishes on `metrics/updated`; the dashboard forwards a JSON summary to its page.
-- **Pull:** the page asks for details; the extension resolves it with a direct request to the owning extension.
+1. In `init` the dashboard subscribes to `web/*` and `metrics/updated`, and asks the `web` endpoint to open its page.
+2. The page loads and posts `{"ready": true}`. Only now can it receive data, so until then the dashboard keeps just the latest numbers.
+
+It does not subscribe to the frame. Between two messages it costs nothing.
+
+## One question from the page
+
+New numbers are pushed: whenever `metrics/updated` arrives, the dashboard passes it to the page. The history is asked for:
 
 ```mermaid
 sequenceDiagram
-    participant Page as Panel page (JS)
-    participant D as dashboard extension
-    participant M as metrics extension
-
-    Page->>D: postMessage {get: "history", id: 7}
-    D->>M: send request (deadline)
-    M-->>D: reply (history data)
-    D->>Page: JSON {history…}
-    Page->>D: postMessage {close: true}
-    D->>Page: close panel
-    D->>D: request orderly app exit
+    participant P as page
+    participant D as dashboard
+    participant M as metrics
+    P->>D: question
+    D->>M: direct send
+    M-->>D: reply
+    D->>P: history
 ```
 
-The page never touches the bus directly: everything crosses through the owning extension, which decides what its frontend may see and do (presentation.md).
+1. The page posts `{"get": "history"}`. The `web` module publishes it as `web/page-message`, with the owner and the panel.
+2. The dashboard checks that the message is from its own panel, and sends the question to `metrics_demo`.
+3. It checks that the reply is valid JSON, and sends it to the page.
 
-## Behavior under engine rules
+When the metrics extension is missing or answers nonsense, the dashboard sends the page an error in JSON. The page always gets an answer it can read.
 
-- **Request outcome is total:** an unavailable peer or invalid peer reply is converted into explicit error JSON, so the page never receives a malformed pseudo-response.
-- **Panel ownership:** if the dashboard extension unloads or faults, the core closes its panel automatically (presentation.md).
-- **Optional feature:** on an engine built without the web feature, the direct open command returns `UnknownEndpoint` — this dashboard logs the failure instead of silently losing the request.
+## What to know when you build your own
+
+- **The page reaches nothing by itself.** Everything passes through the extension that owns it, so that is the place to check what a page may do.
+- **Check owner and panel.** Every subscriber of `web/page-message` receives the messages of every page.
+- **Opening can fail.** Without the web module the send fails at once with `UnknownEndpoint`; a later problem arrives as `web/panel-failed`. Log both.
+- **The page closes with its owner.** When the extension stops or faults, bones closes its panels.

@@ -92,57 +92,74 @@ These are the limits of the two sandboxed kinds. Those of a module are on [its p
 
 # docs/user-guide/extensions/egui-app.md
 
-# Worked example: "notes" — an egui widget extension
+# Example: notes with widgets
 
-A minimal note-taking tool: a window section with a text field, an *Add* button, and the list of saved notes. Shows the `ui/*` backend end to end. Code-agnostic — any language with Component Model support works the same way.
+This page follows a small extension from start to end: a text field, an *Add* button, and the notes so far. It shows how an extension with [widgets](../app/ui.md) works with the engine. The code is [notes-demo](../../../examples/extensions/notes-demo/README.md).
 
-## Setup
+## Run it
 
-1. Manifest: name `notes`, version `0.1.0`.
-2. `init`: subscribe to `core/tick` (immediate-mode UI needs a frame pulse) and to `ui/*` events; load persisted notes if any.
+From the root of the bones repository:
 
-## Steady state
+```sh
+cargo xtask example notes-demo
+examples/extensions/notes-demo/dist/extension-host
+```
 
-Each `on-tick`, the extension publishes its widget spec: a panel containing a text input (with its current text), an *Add* button, and one label per note. Publishing every frame is the contract (ADR-005); the spec reflects whatever the extension's state is *now*.
+Type a note and press *Add*.
 
-## One interaction
+## The parts
+
+| Part                | Does                                                                        |
+| ------------------- | --------------------------------------------------------------------------- |
+| the notes extension | keeps the notes and the typed text, and describes the window in every frame |
+| the `ui` module     | draws that description, and reports what the user did                       |
+| the application     | loads the extension; it knows nothing about notes                           |
+
+## Start
+
+In `init` the extension subscribes to `core/tick`, because it describes its window in every frame, and to the two events it needs: `ui/changed` and `ui/clicked`.
+
+## One click
 
 ```mermaid
 sequenceDiagram
-    participant Core as Core (tick + egui)
-    participant N as notes extension
-
-    Core->>N: on-tick(dt)
-    N->>Core: publish ui/spec [input "buy milk", button Add, labels…]
-    Note over Core: user clicks Add
-    Core->>N: on-message ui/clicked (button Add)
-    N->>N: append note, clear input text
-    Core->>N: on-tick(dt)
-    N->>Core: publish ui/spec [input "", button Add, labels… + "buy milk"]
+    participant UI as ui module
+    participant N as notes
+    N->>UI: ui/spec
+    UI->>N: ui/changed
+    N->>UI: ui/spec
+    UI->>N: ui/clicked
+    N->>UI: ui/spec
 ```
 
-The extension never handles raw input: typing goes to egui (layered focus, ADR-008), and the extension sees only semantic events (`ui/changed` with the new field text, `ui/clicked`).
+1. In each frame the extension publishes its whole window: the text field with its current text, the button, and one label for each note.
+2. The user types "buy milk". The module sends the new text with the id of the field, and the extension remembers it.
+3. The user clicks *Add*. The module sends the id of the button. The extension moves the text into its list and empties the field.
+4. The next description contains one more label. Nothing else had to be updated.
 
-## Behavior under engine rules
+The extension never sees single keys. The module handles typing, focus, and the cursor.
 
-- **Idle cost:** if the extension hides its UI (publishes no spec), it may also unsubscribe from `core/tick` and become fully event-driven — zero per-frame cost.
-- **Hot reload:** in-memory notes are lost unless persisted (extensions.md); the frame after reload simply publishes the spec rebuilt from `init`.
-- **Faults:** a hung `on-tick` faults only this extension; the engine and other extensions keep running (ADR-007).
+## What to know when you build your own
+
+- **Choose your ids with care.** `ui/clicked` and `ui/changed` go to everyone who subscribed, and carry the widget's id only. When several extensions show widgets, give each its own range of ids.
+- **A window that is not described is not shown.** To hide it, stop publishing. Returning early from `on_tick` is enough.
+- **The notes live in memory.** They are gone after a reload or a restart, until you keep them as [saved state](../app/saved-state.md).
+- **A mistake stays inside.** An extension that hangs is stopped, its window disappears, and the application runs on.
 
 
 # docs/user-guide/extensions/lua.md
 
 # Lua guests
 
-Scripts on the bus: a folder of Luau source that subscribes, publishes, and sends like any extension, and that the application reloads in place while it runs. Edited in any text editor, with nothing to compile: suited to game logic, level scripts, and desktop automation that users change themselves.
+This page shows how to write an extension as a script: a folder of Luau source that uses the bus like any extension, and that the application reloads while it runs. There is nothing to compile, which suits game logic, level scripts, and automation that users change themselves.
 
-**Kernel feature:** `lua` · **Builder:** `.module(LuaHost::new(logger).guests_dir(dir))` · **Used by:** [Cozy Tools](https://github.com/an-dr/cozy-tools), a tiling window manager in Lua
+**Kernel feature:** `lua` · **Builder:** `.module(LuaHost::new(logger).guests_dir(dir))` · **Every call:** [Lua API](../reference/lua-api.md) · **Used by:** [Cozy Tools](https://github.com/an-dr/cozy-tools), a tiling window manager in Lua
 
 ## The idea
 
 A guest is a folder: its name is the guest's name and bus endpoint, `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and per-name deny-lists.
 
-Luau has no file, process, or network library, so a guest reaches the outside only through the bus, which is what makes it safe to run code a user wrote.
+Luau has no library for files, processes, or the network, so a guest does its work through the bus. One gap is known: `require` can load Lua source from any folder ([TD-010](../../developer-guide/techdebt.md)). Do not rely on it, and do not run Lua code from strangers yet.
 
 ## Try it
 
@@ -184,7 +201,7 @@ Kernel::new().module(lua).run()?;
 
 ### Reload after an edit
 
-The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or your own file watcher:
+The host does not watch the files itself; the application decides when to reload. Keep a `LuaControl` before composing the host and call `reload_all` from a key, a menu entry, or a [folder watcher](../app/programs-and-folders.md#react-to-changes-in-a-folder):
 
 <!-- generated: snippet examples/guide/app/src/lua.rs#reload -->
 
@@ -214,6 +231,28 @@ end
 
 Your own topics carry whatever you publish: `bones.publish("score/changed", { score = 10 })` sends a table as JSON.
 
+### Keep state between runs
+
+Publish the whole state on `persistence/save`, and read it back in `init` with an empty send to `persistence`:
+
+```lua
+local count = 0
+
+function init()
+  bones.subscribe("input/key-down")
+  count = tonumber(bones.send("persistence", "")) or 0 -- "" when nothing was saved
+end
+
+function on_message(topic, sender, payload)
+  if topic == "input/key-down" and bones.messages.decode(topic, payload).key == "Space" then
+    count = count + 1
+    bones.publish("persistence/save", tostring(count))
+  end
+end
+```
+
+A key that is held down reports `input/key-down` again and again, as in a text field.
+
 ### React to game events
 
 `bones.on_event(pattern, callback)` subscribes to `game/event` and calls back for an exact name or a prefix ending in `.*`:
@@ -230,7 +269,7 @@ end)
 
 ```lua
 bones.behaviour("circle", {
-  phase = "pre_physics",
+  moves = true, -- it stands still when nothing proposes a velocity
   configure = function(params)
     if type(params.speed) ~= "number" then return "speed must be a number" end
   end,
@@ -241,7 +280,7 @@ bones.behaviour("circle", {
 })
 ```
 
-Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` is a table kept per entity; [gameplay](../game-engine/gameplay.md#write-a-behaviour-in-lua) lists everything `ctx` holds and does. `bones.effect(name, spec)` does the same for a visual [effect](../game-engine/effects.md). A name the engine or the game already implements natively is refused.
+Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` is a table kept per entity; the [Lua API](../reference/lua-api.md#behaviours) lists everything `ctx` holds and does. `bones.effect(name, spec)` does the same for a visual [effect](../game-engine/effects.md). A name the engine or the game already implements natively is refused.
 
 ### Ask the game world
 
@@ -261,35 +300,13 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-To let the user decide what a guest may do, pair it with `bones_engine::consent`, which turns the user's answers into that deny-list.
-
-## Reference
-
-| Callback                             | Called                                                                                    |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `init()`                             | once, at load                                                                             |
-| `on_tick(dt)`                        | every frame, when subscribed to `core/tick`                                               |
-| `on_message(topic, sender, payload)` | every delivery, and every direct send with an empty `topic`; what it returns is the reply |
-| `shutdown()`                         | once, before an orderly unload or reload                                                  |
-
-| `bones.`                                                            | Does                                                                               |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `subscribe(pattern)`                                                | a topic, or a prefix ending in `*`                                                 |
-| `publish(topic, payload)`                                           | a string, or a table encoded as JSON                                               |
-| `send(endpoint, payload)`                                           | calls an endpoint; returns the reply, or `nil` and an error                        |
-| `on_event(pattern, callback)`                                       | `game/event` by name or `prefix.*`; the callback gets `{name, entity, data}`       |
-| `behaviour(name, spec)`                                             | implements a game engine behaviour; needs `gameplay/script-behaviour`              |
-| `effect(name, spec)`                                                | implements a game engine effect; needs `effects/script-effect`                     |
-| `query(request)`                                                    | a `game-core` query, decoded                                                       |
-| `messages.encode(topic, fields)`, `messages.decode(topic, payload)` | a core topic's payload from a table and back; `decode` returns `nil` on a mismatch |
-| `json.encode(value)`, `json.decode(text)`                           | JSON                                                                               |
-| `log(level, text)`, `info`, `warn`, `error`, `debug`                | writes to the guest's log                                                          |
-| `name`                                                              | the guest's name                                                                   |
+[Permissions](permissions.md) shows how to choose the list, and how to let the user decide.
 
 ## Limits
 
 - No automatic reload on save: the application calls `reload_all`.
-- In-memory state, `ctx.memory` included, does not survive a reload.
+- State in memory, `ctx.memory` included, does not survive a reload. Keep what must as [saved state](#keep-state-between-runs).
+- A guest gets 50 ms for a call, 500 ms to load, 1,024 messages in each direction for a frame, and 64 MiB of memory. The application can change all but the last.
 
 ## Go deeper
 
@@ -888,7 +905,7 @@ max = 64
 
 # WASM extensions
 
-Product code compiled to a WebAssembly component and loaded by the application: sandboxed, hot-reloaded when the file changes, and written in Rust, TypeScript, or any language that targets the component model.
+This page shows how to write an extension as a WebAssembly component: compiled code in a sandbox, reloaded when its file changes. You can write it in Rust, TypeScript, or any language that targets the component model.
 
 **Kernel feature:** `wasm` · **Builder:** `.extensions_dir(dir)` · **Guest crate:** [`bones-engine-messages`](../../../crates/bones-engine-messages/README.md) with `guest` · **Example:** [hello-demo](../../../examples/extensions/hello-demo/README.md)
 
@@ -908,7 +925,7 @@ cd pong
 bones-develop watch
 ```
 
-Edit `extension/src/lib.rs` and save: `dev` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
+Edit `extension/src/lib.rs` and save: `watch` rebuilds the extension and the running application reloads it. The smallest extension looks like this:
 
 <!-- generated: snippet examples/guide/guest/src/lib.rs#minimal -->
 
@@ -954,7 +971,7 @@ Always pass the target: plain `cargo build` quietly builds a native library inst
 
 ### Read and send typed messages
 
-`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON.
+`bus::subscribe::<M>()` and `bus::publish(&message)` take the typed messages of `bones-engine-messages`; `Inbound` decodes what arrives in `on_message`. Topics your product invents carry whatever bytes you choose, usually JSON. To keep data between runs, use [saved state](../app/saved-state.md).
 
 ### Answer a direct send
 
@@ -990,6 +1007,8 @@ let kernel = Kernel::new()
 
 <!-- /generated -->
 
+[Permissions](permissions.md) shows what to deny, and how to let the user decide.
+
 ### Raise a budget
 
 `extension_call_timeout`, `extension_load_timeout`, and `extension_budget` set how long a call may run and how many messages an extension may send per frame. The log line that reports a quarantine names the limit that was hit and the setting that raises it.
@@ -1011,18 +1030,23 @@ The [ts-demo](../../../examples/extensions/ts-demo/README.md) builds a component
 | `on-message(topic, sender, payload)` | every delivery and every direct send             |
 | `shutdown`                           | once, before an orderly unload or reload         |
 
-| Host import               | Does                                                 |
-| ------------------------- | ---------------------------------------------------- |
-| `subscribe(topic)`        | a topic, or a prefix ending in `*`                   |
-| `publish(topic, payload)` | broadcasts to every subscriber                       |
-| `send(endpoint, payload)` | calls one endpoint and returns its reply or an error |
-| `log(level, text)`        | writes to the application's log under your name      |
+| Host import                                     | Does                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| `subscribe(topic)`                              | a topic, or a prefix ending in `*`                                            |
+| `publish(topic, payload)`                       | broadcasts to every subscriber                                                |
+| `send(endpoint, payload)`                       | calls one endpoint and returns its reply or an error                          |
+| `log(level, text)`                              | writes to the application's log under your name                               |
+| `request_exit()`                                | asks the application to close, in the usual order                             |
+| `list_display_modes()`, `native_display_mode()` | the display's resolutions when the application started, and the desktop's own |
 
 The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-messages/wit/extension.wit), and every core topic's fields in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
 ## Limits
 
-- An extension's name comes from its file name; there is no manifest or version yet.
+- An extension's name comes from its file name, where Cargo writes `_` for `-`. bones reads no version from it.
+- By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
+- An extension must be built for the contract version the application uses. One that does not fit fails to load.
+- An extension can subscribe only in `init`.
 - Messages to an extension being replaced may be dropped; nothing is replayed into the replacement.
 
 ## Go deeper
@@ -1035,52 +1059,66 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 # docs/user-guide/extensions/web-app.md
 
-# Worked example: "dashboard" — a web panel extension
+# Example: dashboard with a web page
 
-A status dashboard rendered as a web page: an HTML/JS frontend in a wry panel, fed with data the extension gathers over the bus. Shows the `web/*` backend end to end, including a direct request to another extension. The implementation lives in `examples/extensions/dashboard-demo` with its `examples/extensions/metrics-demo` peer.
+This page follows two extensions that work together: one measures, the other shows the numbers on a [web page](../app/web.md) inside the application's window. The code is [dashboard-demo](../../../examples/extensions/dashboard-demo/README.md) and [metrics-demo](../../../examples/extensions/metrics-demo/README.md).
 
 ## Run it
 
+From the root of the bones repository:
+
 ```sh
 cargo xtask example dashboard-demo
+examples/extensions/dashboard-demo/dist/extension-host
 ```
 
-Launch `examples/extensions/dashboard-demo/dist/extension-host(.exe)`. The package contains the app built with its `web` feature, `web = true` configuration, and both components.
+The numbers change by themselves. A click asks for their history.
 
-## Setup
+## The parts
 
-1. Manifest: name `dashboard`, version `0.1.0`. The extension package bundles its frontend assets (HTML/JS/CSS).
-2. `init`: subscribe to `web/*` events for its panel and to the app-defined topic `metrics/updated`; directly send `web::Command::Open` to the `web` endpoint with the bundled page.
+| Part                    | Does                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| the metrics extension   | publishes new numbers on `metrics/updated`, and answers a question about the past |
+| the dashboard extension | owns the page, and decides what the page may see and ask                          |
+| the page                | HTML and JavaScript, built into the dashboard extension                           |
+| the `web` module        | shows the page, and carries JSON between it and its owner                         |
 
-## Steady state
+`metrics/updated` is a topic these two agreed on. bones does not know it.
 
-No tick subscription — the extension is fully event-driven and idle between messages. Data flows in two patterns:
+## Start
 
-- **Push:** another extension publishes on `metrics/updated`; the dashboard forwards a JSON summary to its page.
-- **Pull:** the page asks for details; the extension resolves it with a direct request to the owning extension.
+1. In `init` the dashboard subscribes to `web/*` and `metrics/updated`, and asks the `web` endpoint to open its page.
+2. The page loads and posts `{"ready": true}`. Only now can it receive data, so until then the dashboard keeps just the latest numbers.
+
+It does not subscribe to the frame. Between two messages it costs nothing.
+
+## One question from the page
+
+New numbers are pushed: whenever `metrics/updated` arrives, the dashboard passes it to the page. The history is asked for:
 
 ```mermaid
 sequenceDiagram
-    participant Page as Panel page (JS)
-    participant D as dashboard extension
-    participant M as metrics extension
-
-    Page->>D: postMessage {get: "history", id: 7}
-    D->>M: send request (deadline)
-    M-->>D: reply (history data)
-    D->>Page: JSON {history…}
-    Page->>D: postMessage {close: true}
-    D->>Page: close panel
-    D->>D: request orderly app exit
+    participant P as page
+    participant D as dashboard
+    participant M as metrics
+    P->>D: question
+    D->>M: direct send
+    M-->>D: reply
+    D->>P: history
 ```
 
-The page never touches the bus directly: everything crosses through the owning extension, which decides what its frontend may see and do (presentation.md).
+1. The page posts `{"get": "history"}`. The `web` module publishes it as `web/page-message`, with the owner and the panel.
+2. The dashboard checks that the message is from its own panel, and sends the question to `metrics_demo`.
+3. It checks that the reply is valid JSON, and sends it to the page.
 
-## Behavior under engine rules
+When the metrics extension is missing or answers nonsense, the dashboard sends the page an error in JSON. The page always gets an answer it can read.
 
-- **Request outcome is total:** an unavailable peer or invalid peer reply is converted into explicit error JSON, so the page never receives a malformed pseudo-response.
-- **Panel ownership:** if the dashboard extension unloads or faults, the core closes its panel automatically (presentation.md).
-- **Optional feature:** on an engine built without the web feature, the direct open command returns `UnknownEndpoint` — this dashboard logs the failure instead of silently losing the request.
+## What to know when you build your own
+
+- **The page reaches nothing by itself.** Everything passes through the extension that owns it, so that is the place to check what a page may do.
+- **Check owner and panel.** Every subscriber of `web/page-message` receives the messages of every page.
+- **Opening can fail.** Without the web module the send fails at once with `UnknownEndpoint`; a later problem arrives as `web/panel-failed`. Log both.
+- **The page closes with its owner.** When the extension stops or faults, bones closes its panels.
 
 
 # docs/user-guide/reference/lua-api.md

@@ -34,13 +34,13 @@ An extension that subscribes to nothing and skips `core/tick` costs nothing per 
 The whole extension is [`src/lib.rs`](src/lib.rs). It depends on `bones-engine-messages` with its `guest` feature, implements `Guest`, and hands the type to `export!`:
 
 ```rust
-use bones_wasm_sdk::{bus, Guest};
+use bones_engine_messages::guest::{bus, Guest};
 
 struct Component;
 
 impl Guest for Component { /* init, shutdown, on_tick, on_message */ }
 
-bones_wasm_sdk::export!(Component);
+bones_engine_messages::guest::export!(Component);
 ```
 
 **Subscribe in `init`.** Nothing is delivered to you until you ask for it. `bus::subscribe` takes the topic from the message type, so it cannot be misspelt:

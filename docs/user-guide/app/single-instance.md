@@ -1,6 +1,6 @@
 # Single instance
 
-One running copy per user. A second launch — double-clicking the icon again, opening a file with the application — hands its arguments and working directory to the copy already running and exits, and the running one comes to the front.
+This page shows how to keep one running copy for each user. A second launch — double-clicking the icon again, opening a file with the application — hands its arguments and working directory to the copy already running and exits, and the running one comes to the front.
 
 **Kernel feature:** `instance` · **Builder:** `instance::claim(...)` in `main`, then `.single_instance(primary)` · **Example:** [single-instance-app](../../../examples/embedding/single-instance-app/README.md)
 
@@ -77,7 +77,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 ## Limits
 
-- macOS compiles but is untested.
+- macOS is neither built nor tested.
 - A working directory that is not valid UTF-8 is passed lossily.
 
 ## Go deeper
