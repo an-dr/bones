@@ -196,7 +196,7 @@ impl LogSink for LogFile {
 
 ```rust
 // To the terminal, as without a logger of your own, and to the file.
-// The debug level is left out: it has a line for every frame.
+// The debug level is left out: an extension may log every frame in it.
 let file = LogFile(Mutex::new(File::create(path)?));
 let file = LevelFilter::new(Arc::new(file), Level::Info);
 let logger = Logger::default().tee(Arc::new(file));

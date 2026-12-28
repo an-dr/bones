@@ -75,11 +75,11 @@ fn an_endpoint_not_subscribed_to_tick_receives_nothing() {
 }
 
 #[test]
-fn each_step_logs_a_debug_line() {
+fn a_step_without_a_problem_logs_nothing() {
     let sink = RecordingSink::new();
     let runner = Runner::new(Bus::new(), Logger::new(Arc::new(sink.clone())));
 
     runner.run_for(2, 0.016);
 
-    assert_eq!(sink.records().len(), 2);
+    assert!(sink.records().is_empty(), "{:?}", sink.records());
 }

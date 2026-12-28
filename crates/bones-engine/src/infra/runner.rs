@@ -35,7 +35,6 @@ impl Runner {
     /// queued.
     pub fn step(&self, dt: f32) {
         self.begin_frame();
-        self.logger.debug("runner", &format!("tick dt={dt}"));
         for phase in [PhaseKind::Input, PhaseKind::PrePhysics, PhaseKind::Physics] {
             self.phase(phase, dt);
         }
