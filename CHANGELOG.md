@@ -24,6 +24,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: the data format schemas are renamed.** `schemas/area.schema.json` is `schemas/game-engine-area.schema.json`, and `schemas/game-ui.schema.json` is `schemas/game-engine-ui.schema.json`. An editor takes them by URL from the tag of the engine version ([schemas](schemas/README.md)).
 - **engine: widgets stay on screen while the simulation is paused,** those of native code and of extensions. Before, they disappeared until the next step, and a click on one was lost.
 - **engine: offscreen pictures show text and shadows as in a window.** SDL's software renderer drew them as solid black blocks.
+- **engine, develop: a long `step` or `press --frames` runs to its end.** `/step` gave up five seconds after it began; now it does so only when no frame finishes for five seconds.
 - **engine: two modules with one name make `build` fail.** Before, both received messages and only the last one answered direct sends. The names of kernel endpoints, such as `persistence`, are taken as well.
 - **engine: saved state and granted files answer in `init`.** `persistence` and `files` register before every module, so a native module and a Lua guest load while they start, as a WASM extension always could. In `BuiltKernel::modules` they now come first.
 

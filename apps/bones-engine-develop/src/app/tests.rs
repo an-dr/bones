@@ -143,6 +143,23 @@ fn press_holds_the_key_for_its_frames_and_releases_it() {
 }
 
 #[test]
+fn a_long_step_goes_out_in_portions() {
+    let (port, seen) = channel(&["200 OK", "200 OK", "200 OK"]);
+    on(port, "step", &["130"]).unwrap();
+    let seen = seen.join().unwrap();
+    for (request, frames) in seen.iter().zip([60, 60, 10]) {
+        assert!(request.starts_with(&format!("POST /step?frames={frames} ")));
+    }
+}
+
+#[test]
+fn a_step_that_stops_halfway_says_how_far_it_came() {
+    let (port, _seen) = channel(&["200 OK", "504 Gateway Timeout"]);
+    let error = on(port, "step", &["100"]).unwrap_err();
+    assert!(error.starts_with("after 60 of 100 frames"), "{error}");
+}
+
+#[test]
 fn press_waits_when_the_application_is_not_paused() {
     let (port, seen) = channel(&["200 OK", "409 Conflict", "200 OK"]);
     on(port, "press", &["Left"]).unwrap();

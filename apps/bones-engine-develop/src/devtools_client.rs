@@ -4,8 +4,8 @@ use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;
 
-/// Longer than the channel's own five-second waits for `/step` and
-/// `/screenshot`, so their answer arrives rather than a timeout here.
+/// Longer than the channel's own five-second wait for a frame, so its answer
+/// arrives rather than a timeout here.
 const TIMEOUT: Duration = Duration::from_secs(15);
 
 /// An answer from the channel.

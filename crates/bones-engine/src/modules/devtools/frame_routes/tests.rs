@@ -52,6 +52,40 @@ fn step_answers_once_the_loop_has_taken_every_frame() {
 }
 
 #[test]
+fn a_step_waits_as_long_as_frames_keep_finishing() {
+    let control = FrameControl::new();
+    control.pause();
+    let mut state = state();
+    state.frame_control = Some(control.clone());
+    let loop_control = control.clone();
+    // Slow frames that together take longer than a loop may stand still.
+    let frame_loop = std::thread::spawn(move || {
+        for _ in 0..4 {
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            loop_control.next_dt(0.0, 0.016);
+        }
+    });
+
+    let response = route(&request("POST /step?frames=4 HTTP/1.1", ""), &state);
+
+    frame_loop.join().unwrap();
+    assert_eq!(response.status, "200 OK", "{}", response.text_body());
+}
+
+#[test]
+fn a_step_gives_up_on_a_loop_that_stands_still() {
+    let control = FrameControl::new();
+    control.pause();
+    let mut state = state();
+    state.frame_control = Some(control);
+
+    let response = route(&request("POST /step?frames=2 HTTP/1.1", ""), &state);
+
+    assert_eq!(response.status, "504 Gateway Timeout");
+    assert!(response.text_body().starts_with("2 of 2 frames"));
+}
+
+#[test]
 fn frame_routes_say_so_without_a_frame_control() {
     let response = route(&request("POST /pause HTTP/1.1", ""), &state());
     assert_eq!(response.status, "404 Not Found");

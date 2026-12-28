@@ -100,7 +100,8 @@ in extensions stand still. The window keeps drawing."
             "\
 usage: bones-develop app [<port>] step [<frames>]
 
-Runs this many frames of a paused application, 1 by default, and returns when they are done."
+Runs this many frames of a paused application, 1 by default, and returns when they are done,
+however long that takes."
         }
         "resume" => {
             "\

@@ -46,7 +46,7 @@ pub fn run(args: &[String]) -> Result {
         // The tool of this name stops only an engine that the server launched.
         "stop" => client.request("POST", "/exit", b"")?.ok()?.text(),
         "step" => Tools::on(client).answer(command, &line).map_err(|error| {
-            match error.contains("answered 409") {
+            match error.starts_with("devtools answered 409") {
                 true => "the application is not paused; run bones-develop app pause first".into(),
                 false => error,
             }

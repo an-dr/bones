@@ -11,7 +11,8 @@ use crate::modules::devtools::frames;
 use crate::modules::devtools::response::Response;
 use crate::modules::devtools::server::{parameter, State};
 
-/// How long `/step` and `/screenshot` wait for the frame loop.
+/// How long the frame loop may stand still before `/step` and `/screenshot`
+/// give up.
 const WAIT: Duration = Duration::from_secs(5);
 /// How often they look.
 const POLL: Duration = Duration::from_millis(5);
@@ -61,16 +62,22 @@ pub(crate) fn step(query: &str, state: &State) -> Response {
         );
     }
     control.step(frames);
-    let finished = wait_for(|| control.pending_steps() == 0);
-    match finished {
-        true => Response::text("200 OK", format!("stepped {frames} frames\n")),
-        false => Response::text(
-            "504 Gateway Timeout",
-            format!(
-                "{} of {frames} frames still pending; the frame loop is not running\n",
-                control.pending_steps()
-            ),
-        ),
+    // A long step may take minutes, so only a loop that stands still ends it.
+    loop {
+        let before = control.pending_steps();
+        if before == 0 {
+            return Response::text("200 OK", format!("stepped {frames} frames\n"));
+        }
+        if !wait_for(|| control.pending_steps() != before) {
+            return Response::text(
+                "504 Gateway Timeout",
+                format!(
+                    "{before} of {frames} frames still pending; \
+                     the frame loop finished none for {} s\n",
+                    WAIT.as_secs()
+                ),
+            );
+        }
     }
 }
 

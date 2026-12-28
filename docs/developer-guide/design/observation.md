@@ -31,7 +31,7 @@ The answer waits until the frames that show the effect have run, so what is read
 
 ### Frame control
 
-Pausing holds the simulation while input, delivery, and drawing go on, so a paused application still answers and can be captured. A step runs a chosen number of whole frames with the exact tick period, so the same steps give the same result.
+Pausing holds the simulation while input, delivery, and drawing go on, so a paused application still answers and can be captured. A step runs a chosen number of whole frames with the exact tick period, so the same steps give the same result. Its answer waits as long as frames keep finishing and gives up after five seconds without one.
 
 ### Captures
 
@@ -54,6 +54,7 @@ A capture is the next frame the renderer draws, as a PNG. With window scope it i
 | The variable is not set or not a port                    | No server; nothing is recorded                 |
 | Input is sent to an application without a window         | The answer is 404 and says so                  |
 | The window cannot be captured                            | The canvas is returned, and the answer says so |
+| The frame loop stands still during a step                | The answer is 504 and says how many are left   |
 | A guest is commanded, but devtools is not the controller | The guest host refuses and logs it             |
 | A test names an extension that is not built              | The harness fails with the build error         |
 
