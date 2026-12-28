@@ -37,12 +37,7 @@ impl InputActions {
 
     fn publish<M: EncodeMessage + Message>(&self, message: &M) {
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: M::TOPIC.to_string(),
-                sender: NAME.to_string(),
-                correlation: None,
-                payload: message.encode(),
-            });
+            bus.publish_message(NAME, message);
         }
     }
 

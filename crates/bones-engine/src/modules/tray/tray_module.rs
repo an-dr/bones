@@ -3,7 +3,7 @@ use std::sync::mpsc::{channel, Receiver};
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::infra::logging::Logger;
 use bones_engine_messages::tray::{Menu, Selected, ENDPOINT};
-use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::{DecodeMessage, Message};
 use send_wrapper::SendWrapper;
 
 use crate::modules::tray::icon::Icon;
@@ -153,12 +153,7 @@ impl Module for Tray {
             return;
         };
         while let Ok(id) = picks.try_recv() {
-            bus.publish(Envelope {
-                topic: Selected::TOPIC.into(),
-                sender: ENDPOINT.into(),
-                correlation: None,
-                payload: Selected { id: &id }.encode(),
-            });
+            bus.publish_message(ENDPOINT, &Selected { id: &id });
         }
     }
 

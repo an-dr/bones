@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, Weak};
 
 use crate::infra::bus::adapter::{topic_matches, Adapter, Patterns};
 use crate::infra::bus::{Endpoint, EndpointBudget, Envelope, Handler};
+use bones_engine_messages::EncodeMessage;
 
 type BudgetRegistrations = Arc<Mutex<Vec<(Weak<Mutex<Adapter>>, EndpointBudget)>>>;
 type PatternRegistrations = Arc<Mutex<Vec<Weak<Mutex<Vec<String>>>>>>;
@@ -110,6 +111,17 @@ impl Bus {
     pub fn publish(&self, envelope: Envelope) {
         self.inner.enqueue(envelope, None, 0);
         self.pending.fetch_add(1, Ordering::Release);
+    }
+
+    /// As [`Bus::publish`], for a typed message: its topic and encoding come
+    /// from the type. `sender` is the publishing module's own name.
+    pub fn publish_message<M: EncodeMessage>(&self, sender: &str, message: &M) {
+        self.publish(Envelope {
+            topic: M::TOPIC.to_string(),
+            sender: sender.to_string(),
+            correlation: None,
+            payload: message.encode(),
+        });
     }
 
     /// Delivers everything enqueued since the last call, in order (ADR-009).

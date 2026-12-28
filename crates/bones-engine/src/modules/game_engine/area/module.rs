@@ -11,7 +11,7 @@ use bones_engine_messages::area::{
 use bones_engine_messages::game_core::EntityTransform;
 use bones_engine_messages::gameplay::{Defeated, Projectile, ProjectileEnd, State};
 use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
-use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::{DecodeMessage, Message};
 
 use crate::modules::game_engine::area::loader::{Loader, Out, Paths};
 
@@ -169,15 +169,12 @@ impl Areas {
     fn publish(&mut self, outs: Vec<Out>) {
         if self.loader.take_flags_changed() {
             if let Some(bus) = &self.bus {
-                bus.publish(Envelope {
-                    topic: Save::TOPIC.to_string(),
-                    sender: NAME.to_string(),
-                    correlation: None,
-                    payload: Save {
+                bus.publish_message(
+                    NAME,
+                    &Save {
                         bytes: &self.loader.saved_json(),
-                    }
-                    .encode(),
-                });
+                    },
+                );
             }
         }
         if let Some(bus) = &self.bus {

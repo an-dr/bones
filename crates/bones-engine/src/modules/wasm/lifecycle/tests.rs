@@ -1,5 +1,7 @@
 use super::*;
+use crate::infra::bus::Envelope;
 use bones_engine_messages::DecodeMessage;
+use bones_engine_messages::Message;
 use std::sync::{Arc, Mutex};
 
 #[test]

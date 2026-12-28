@@ -511,3 +511,20 @@ fn has_subscriber_can_be_asked_from_inside_a_delivery() {
     bus.dispatch();
     assert_eq!(*answers.lock().unwrap(), [true]);
 }
+
+#[test]
+fn a_typed_message_arrives_on_its_own_topic_under_the_given_sender() {
+    use bones_engine_messages::tick::Tick;
+    use bones_engine_messages::{DecodeMessage, Message};
+
+    let bus = Bus::new();
+    let (handler, received) = recording_handler();
+    let endpoint = bus.register("listener", handler);
+    endpoint.subscribe(Tick::TOPIC);
+    bus.publish_message("clock", &Tick { dt: 0.5 });
+    bus.dispatch();
+
+    let received = received.lock().unwrap();
+    assert_eq!(received[0].sender, "clock");
+    assert_eq!(Tick::decode(&received[0].payload).unwrap().dt, 0.5);
+}

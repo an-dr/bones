@@ -18,9 +18,8 @@
 //! - A size limit keeps one read from pulling an arbitrarily large file across
 //!   the bus in a single reply.
 //!
-//! No logger, for the same reason `persistence` has none: the module must work
-//! whether it is constructed by `Kernel::build` or by an embedder's own
-//! `.module(...)` call. A refused or failed read is a silent empty reply.
+//! A refused or failed read is an empty reply and no log line: asking whether
+//! a file exists is an ordinary question.
 
 use std::path::{Path, PathBuf};
 

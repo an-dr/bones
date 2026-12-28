@@ -8,7 +8,7 @@ The message bus (ADR-003, ADR-009, ADR-013): pub/sub over hierarchical topics wi
 
 - `Envelope` — topic, sender, payload.
 - `Handler` — implemented by anything that receives envelopes.
-- `Bus` — register/unregister endpoints, publish (enqueue), dispatch (deliver). Cheap to clone; every clone shares the same underlying bus.
+- `Bus` — register/unregister endpoints, publish (enqueue) an envelope or a typed message, dispatch (deliver). Cheap to clone; every clone shares the same underlying bus.
 
 Publish only enqueues; delivery happens on `dispatch()`, deferred so a handler can safely publish in response to what it just received (ADR-015).
 
@@ -50,6 +50,12 @@ Bus endpoints any part may call, native or WASM, so they stay here rather than i
 
 ## services the kernel provides
 
+The builder registers these, and a module finds them by type in `init`. The complete list, with those that modules provide, is in the [native modules design](../../../../docs/developer-guide/design/modules.md#interfaces).
+
+- **`bus`** and **`registry`** — publishing, and direct sends.
+- **`logger`** — the application's `Logger`.
+- **`window-surface`** and **`window-control`** — the window itself, and showing it without owning it; only with a window.
+- **`frame-control`** — pausing and stepping the simulation.
 - **`exit`** — `ExitRequest`, a shared flag any module sets to ask for orderly shutdown; the kernel checks it once per frame.
 - **`display`** — `DisplayInfo`, the display's fullscreen modes and desktop resolution, queried once before any window hand-off.
 

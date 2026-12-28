@@ -5,7 +5,6 @@
 use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_engine::messages::ui::kinds::{Button, Label, TextEdit};
 use bones_engine::messages::ui::{Layout, Node, Root, Spec, WidgetProps};
-use bones_engine::messages::{EncodeMessage, Message};
 use bones_engine::Kernel;
 
 /// Publishes the same `ui/spec` every frame, as the notes example does.
@@ -32,12 +31,7 @@ impl Handler for Notes {
             ),
         };
         if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: Spec::TOPIC.to_string(),
-                sender: self.name().to_string(),
-                correlation: None,
-                payload: spec.encode(),
-            });
+            bus.publish_message(self.name(), &spec);
         }
     }
 }

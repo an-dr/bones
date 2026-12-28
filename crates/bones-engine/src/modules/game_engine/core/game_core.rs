@@ -204,12 +204,7 @@ impl GameCore {
         let Some(bus) = &self.bus else {
             return;
         };
-        bus.publish(Envelope {
-            topic: M::TOPIC.to_string(),
-            sender: "game-core".to_string(),
-            correlation: None,
-            payload: message.encode(),
-        });
+        bus.publish_message("game-core", &message);
     }
 
     fn apply_entity_op(&mut self, op: EntityOp) {

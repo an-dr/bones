@@ -553,10 +553,8 @@ fn audio_demo_loads_plays_music_and_reacts_to_a_key_press_through_a_real_audio_m
     );
 
     // The demo's on_message plays the SFX on any KeyDown — proves the
-    // audio/play-sound path runs end to end without crashing the engine.
-    // core/audio has no logger (see its own doc comment), so this can only
-    // assert the engine keeps running, not that kira actually played
-    // anything — that's covered by core/audio's own unit tests instead.
+    // audio/play-sound path runs end to end. The audio module logs a sound
+    // it cannot play, so a quiet log means it had the demo's sound.
     runner.bus().publish(Envelope {
         topic: "input/key-down".to_string(),
         sender: "platform".to_string(),
@@ -564,6 +562,13 @@ fn audio_demo_loads_plays_music_and_reacts_to_a_key_press_through_a_real_audio_m
         payload: bones_engine_messages::input::KeyDown { key: "Space" }.encode(),
     });
     runner.step(1.0 / 60.0);
+    runner.step(1.0 / 60.0); // the demo's reply has arrived by now
+
+    let records = sink.records();
+    assert!(
+        records.iter().all(|(_, _, msg)| !msg.contains("sound ")),
+        "audio must know the sound the demo plays, got {records:?}"
+    );
 }
 
 #[test]
@@ -1625,4 +1630,36 @@ fn a_module_loads_saved_state_and_granted_files_in_init() {
         *loaded.lock().unwrap(),
         [b"kept".to_vec(), b"level".to_vec()]
     );
+}
+
+/// Finds its logger instead of being given one.
+struct LogsInInit;
+
+impl Handler for LogsInInit {
+    fn handle(&mut self, _envelope: &Envelope) {}
+}
+
+impl Module for LogsInInit {
+    fn name(&self) -> &str {
+        "logs-in-init"
+    }
+
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        let logger = ctx.get_service::<Logger>().ok_or("no logger")?;
+        logger.info("logs-in-init", "ready");
+        Ok(())
+    }
+}
+
+#[test]
+fn a_module_finds_the_logger_of_the_composition() {
+    let log = RecordingSink::new();
+    kernel()
+        .logger(Logger::new(Arc::new(log.clone())))
+        .module(LogsInInit)
+        .saves_dir(std::env::temp_dir().join("bones-runner-test-logger-service"))
+        .build()
+        .unwrap();
+
+    assert!(format!("{:?}", log.records()).contains("logs-in-init"));
 }
