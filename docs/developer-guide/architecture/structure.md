@@ -1,142 +1,174 @@
 # Structure
 
-Component inventory, dependency rules, and source layout. Code-agnostic: components are logical units — how they map to crates/modules may change without touching this document.
+This page shows what bones consists of, from the outside in: the system and its users, the pieces that are built and shipped, and the parts inside the engine. It ends with the source tree and a map from a kind of change to the folder it belongs in. Rules that hold across parts are in [concepts.md](concepts.md); how the parts act together is in [runtime.md](runtime.md).
 
-Since [ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) the core has two tiers: a fixed **kernel infrastructure** and optional, consumer-injectable **native modules** (detailed in [design/modules.md](../design/modules.md)).
+## Context
 
-Component names below are logical. They are private modules of `bones-engine`, the single public library surface ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)).
-
-## Kernel infrastructure components
-
-| Component   | Responsibility                                                                                                                                                                                           | Depends on                                                                                                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| bus         | Topics, direct request/reply, delivery semantics, the `Module` contract and typed service registry (ADR-017), queue budgets and drop counters                                                            | logging                                                                                                                                                                             |
-| persistence | Save/load of any endpoint's own state, and reads inside an optionally granted directory (`files`); unconditional, so native modules and extensions alike can rely on it (ADR-020, ADR-040)               | bus, logging                                                                                                                                                                        |
-| platform    | SDL window, input sources, timing, event pump; headless mode; provides `window-surface` and `window-control`                                                                                             | logging                                                                                                                                                                             |
-| runner      | Frame-phase loop skeleton — module-agnostic, so it sits in the kernel infrastructure (ADR-031); calls the module frame and shutdown hooks without naming any module (ADR-040)                            | bus, logging                                                                                                                                                                        |
-| kernel      | The public surface plus the composition root: the builder API (`.module(...)` injection, and the renderer `.window(...)` brings and the `.ui()` sugar over it), and the one crate an embedder depends on | runner, bus, logging, messages; optional wasm/lua/renderer/ui/audio/game-core/game-ui/gameplay/area/web/os/instance/ai/tray/window-manager/deployment/devtools/launch/watch/consent |
-| logging     | Structured sink and per-extension tagging                                                                                                                                                                | —                                                                                                                                                                                   |
-
-## Native modules (first-party)
-
-All feature-flagged and individually optional; embedders may add their own.
-
-| Module              | Responsibility                                                                                                                                                                                                                                                                                                          | Uses (kernel infrastructure + services)                                                                                             |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| wasm                | The extension host (ADR-040): loads `.wasm` components against the WIT contract, gives each its own bus endpoint, and owns the watchdog, quarantine, hot reload, runtime activation, and `core/lifecycle` events (ADR-007, ADR-020)                                                                                     | bus; `registry` service; contract (`bones-engine-messages`)                                                                         |
-| lua                 | The Lua guest host (ADR-051): guests as folders of Luau source, each on its own bus endpoint, with the wasm host's lifecycle, watchdog, quarantine, hot reload, and deny-lists                                                                                                                                          | bus                                                                                                                                 |
-| renderer            | Executes gfx batches, presents; provides `draw-target`                                                                                                                                                                                                                                                                  | bus; `window-surface` service                                                                                                       |
-| ui                  | egui integration: widget specs → draw data, events back                                                                                                                                                                                                                                                                 | bus; `draw-target` service                                                                                                          |
-| audio               | Plays sound effects and music via `audio/*` on volume buses it persists, places sounds around a listener, ducks and pauses, backed by `kira`                                                                                                                                                                            | bus                                                                                                                                 |
-| game-engine         | Composes the game parts below as one unit: `GameEngine` registers the simulation, input actions, effects, gameplay, areas, screens, the state stack, and the inspector in dependency order, each on its own endpoint (ADR-059)                                                                                          | the parts below                                                                                                                     |
-| game-core           | ECS/collision/tilemap/sprite-animation simulation via `game-core/*`, publishing `gfx/*`, backed by `hecs`/`glam`/`tiled` (ADR-019) and an internal backend-agnostic `PhysicsBackend` trait with `rapier2d` and retro/arcade implementations (ADR-021, ADR-022)                                                          | bus; `bus` service (to publish `gfx/*`, since it's injected via the generic `.module(...)` path, not renderer/ui's hardcoded sugar) |
-| actions             | Input actions over `actions/*`: a binding table from keys, gamepad buttons, and stick directions to buttons and two-way vectors, with hold and tap rules, a map per local player, and run-time capture (ADR-060, ADR-064)                                                                                               | bus; `bus` service                                                                                                                  |
-| effects             | Fades, particle bursts, and effects registered by name over `effects/*`, drawn as `gfx/*` rectangles above the scene (ADR-060, ADR-061)                                                                                                                                                                                 | bus; `bus` service                                                                                                                  |
-| game-ui             | Game screens over `game-ui/*`: JSON documents laid out with taffy, text with fontdue, a screen stack with input routing, registered widgets, text inputs, scrolling, string tables, and transitions, drawn through a shared `draw-target` (ADR-056, ADR-064)                                                            | bus; `bus` and `draw-target` services                                                                                               |
-| gameplay            | Behaviours registered by name over `gameplay/*` — health, combat, movement, state machines, tweens, timers, and a character controller — attached to game-core entities by their components, run in ordered frame phases, with scripted behaviours and generic game events (ADR-057, ADR-061 to ADR-063)                | bus; `bus` and `registry` services                                                                                                  |
-| area                | Areas as data over `area/*`: reads an area folder, composes its prefabs, spawns its map and entities through game-core and gameplay, plays its sounds, reports triggers and pickups, saves flags and save slots through persistence, runs its optional Lua script, and serves the area list (ADR-058, ADR-062, ADR-064) | bus; `bus` and `registry` services; optional Lua host control                                                                       |
-| states              | The game's state stack over `states/*`: pushes, pops, replaces, and resets states and pauses the world, effects, and sound as they ask (ADR-064)                                                                                                                                                                        | bus; `bus` service                                                                                                                  |
-| inspector           | What an entity of a running game carries and what drives it, answered over direct sends and drawn as an overlay (ADR-064)                                                                                                                                                                                               | bus; `bus` and `registry` services                                                                                                  |
-| web                 | wry panels, bus ↔ page JSON bridge                                                                                                                                                                                                                                                                                      | bus; `window-surface` service                                                                                                       |
-| os                  | Desktop capabilities the sandbox denies a guest — clipboard, browser, native file dialogs, HTTPS fetch — over `os/request`/`os/result`, each request off the frame thread behind an `OsBackend` seam                                                                                                                    | bus                                                                                                                                 |
-| instance            | Claims the application's `app_uid` before the kernel starts, or hands the launch to the instance that holds it; publishes each later launch as `instance/launched` and raises the window (ADR-035)                                                                                                                      | bus; `window-control` service                                                                                                       |
-| window-manager      | The desktop's windows, monitors, global hotkeys, overlays, and popup menus on `window-manager/*`, one backend per desktop, each reporting which capabilities it allows (ADR-053)                                                                                                                                        | bus; `registry` service                                                                                                             |
-| ai (bridge)         | Bridge module (`modules/bridge_ai`) putting `bones-engine-lib-ai` on `ai/request` and `ai/result`, run in order on one worker thread; native code fixes the plugins and the workspace (ADR-069, ADR-071)                                                                                                                | bus; `bones-engine-lib-ai`                                                                                                          |
-| tray                | The application's tray icon on SDL's tray API: shows the menu set over `tray/menu` and publishes the picked entry on `tray/selected`; nothing where the desktop has no tray (ADR-052)                                                                                                                                   | bus                                                                                                                                 |
-| deployment (bridge) | Bridge module (`modules/bridge_deployment`) putting `bones-engine-lib-deployment` on `deployment/request` and `deployment/result` for one composition-fixed identity (ADR-068, ADR-071). Download support is optional (`deployment-download`).                                                                          | bus; `registry` service; `bones-engine-lib-deployment`                                                                              |
-| devtools            | An opt-in, loopback-only HTTP channel for end-to-end tests and agents driving the real application: injects page messages and any other message, records bus traffic, reports extension states and the log, and issues runtime extension commands                                                                       | bus                                                                                                                                 |
-
-## Capabilities a module also offers directly
-
-Two modules carry a capability that an application also calls outside the kernel, so `bones-engine` exports it beside the module:
-
-- **instance** — `claim` runs in `main` before the kernel exists, because a second instance that has opened a window has already failed.
-- **deployment** — `Installation` runs an application's `--install` step, which starts no kernel. It belongs to `bones-engine-lib-deployment`, and `bones_engine::deployment` re-exports it.
-
-`claim` stays in its module, because every caller is a bones application that links the kernel anyway. Installation is a library of its own, because the launcher shares its version folders and must not link the engine (ADR-068).
-
-## Kernel libraries
-
-Plain libraries in `bones-engine`'s `src/support/`, reached through its `launch`, `watch`, and `consent` features, with no bus module:
-
-| Library | Responsibility                                                                                                                                                                                  |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| launch  | Resolve a program on `PATH`, start it detached, open a terminal at a folder                                                                                                                     |
-| watch   | Watch folders and report debounced changes on its own thread                                                                                                                                    |
-| consent | Turn the capabilities a guest manifest requests into the deny-list the user's answer allows, build the approval prompt, and merge stored values over the settings a manifest declares (ADR-050) |
-
-They have no module on purpose: their consumers are an application's native code, and a guest-facing "start any program" action would widen the trust boundary ADR-034 draws with no caller asking for it.
-
-## Optional and portable libraries
-
-Optional libraries (`bones-engine-lib-*`) live in their own crates outside `bones-engine` and never depend on it ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Each is wired into `bones-engine` only through a **bridge module** (`modules/bridge_<name>`, exposed publicly as feature and module `<name>`) that translates bus messages, offloads work off the frame thread, and enforces the guest trust boundary without adding domain logic ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
-
-A **portable library** goes one step further: it reaches the system only through a `Host` interface, compiles natively and to `wasm32-wasip2`, and ships a WIT-backed TypeScript/WASM npm package (`@bones-engine/lib-<name>`) with types generated via `jco`. `bones-engine-lib-ai` (`@bones-engine/lib-ai`) is the first portable library; `bones-engine-lib-deployment` is native-only.
-
-## Distributions
-
-The engine distributes libraries, developer tools, and a guest contract. Each product builds its own executable and launcher ([ADR-086](adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
-
-| Artifact        | Content                                                                                               | Audience                                 |
-| --------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Application     | Product-owned executable composing `bones-engine` modules.                                            | Product users.                           |
-| Launcher        | Product-owned stable entry point, built from generated source.                                        | Installed product users.                 |
-| Kernel          | `bones-engine`, the public Rust composition and module API.                                           | Application authors.                     |
-| Deployment      | `bones-engine-lib-deployment`, the launcher runtime, and installing and updating an application.      | Application authors, and other programs. |
-| Build mechanics | `bones-engine`'s `build` feature, Cargo artifact discovery for native pairs and WASM guests.          | Developer tools.                         |
-| Guest API       | `bones-engine-messages`: typed messages, the WIT and wire format, and optional Rust `guest` bindings. | WASM guest authors.                      |
-| Developer tools | `bones-develop`, product creation, build, dev loop, checks, and MCP tools.                            | Product developers and agents.           |
-| Test harness    | `bones-engine`'s `test` feature, a built WASM guest on a headless kernel.                             | Guest authors.                           |
-
-### How each one is obtained
-
-Every crate has immutable Git tags of its version line; the engine's and the ABI's are the two an application meets ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). The engine tag pins the Rust API and application tooling. The ABI tag pins the guest contract. The published crates are also made for crates.io: each reads nothing outside its folder, and the root `Cargo.toml` gives every dependency between them a version. `xtask` and the examples are `publish = false`.
-
-```toml
-[dependencies]
-bones-engine = { git = "https://github.com/an-dr/bones", tag = "v7.0.0-pre.1" }
-```
-
-```toml
-# In a Rust WASM guest, on the separate ABI line.
-bones-engine-messages = { git = "https://github.com/an-dr/bones", tag = "abi-v3.1.0-pre.2", features = ["guest"] }
-```
-
-`bones-develop new` writes the matching app and launcher dependencies, adding guest and check dependencies for a WASM starter. Its `build` command puts the product artifacts in `dist/`. `cargo xtask dist` bundles developer tools, WIT, and product agent guidance; it does not produce a stock application binary.
-
-## Dependency rules
+bones is a set of Rust libraries and developer tools for building desktop applications and 2D games. A product team, human or AI, uses it to build an application; the people who use that application never meet bones itself.
 
 ```mermaid
-graph TD
-  Product["product app"] --> Kernel["bones-engine"]
-  Launcher["product launcher"] --> Deployment["bones-engine-lib-deployment"]
-  Kernel --> Deployment
-  Develop["bones-develop"] -->|build feature| Kernel
-  Guest["WASM guest"] --> Messages["bones-engine-messages"]
-  Kernel --> Messages
+flowchart LR
+    Team["Product team"] -->|builds with| Bones["bones"]
+    Bones -->|runs inside| App["Application"]
+    User["Product user"] -->|uses| App
 ```
 
-- Native modules depend on kernel infrastructure and services, not on another module ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md)). The kernel composes them; an application selects which ones to enable.
-- The bus and guest contract know nothing about presentation. The WASM and Lua hosts are optional kernel features, and a headless build needs neither.
-- Inside `bones-engine`, a module names itself and the infrastructure, a support library and `build` name only themselves, and `kernel` alone joins them. `cargo xtask lint` reads the source and refuses anything else.
-- `bones-develop` uses only `bones-engine`'s `build` feature: it starts no kernel.
-- The `bones-engine-lib-*` crates never depend on `bones-engine`, and inside `bones-engine` only a matching `modules/bridge_<name>` module may import `bones-engine-lib-<name>`; `cargo xtask lint` checks both ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)). The launcher depends on `bones-engine-lib-deployment` and never on the kernel.
-- `bones-engine-lib-ai` links no kernel crate and reaches the OS only through its `Host` interface, so both native programs and WASM/TypeScript hosts (`@bones-engine/lib-ai`) can use it ([ADR-087](adr/ADR-087-ai-setup-is-an-optional-library.md), [ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
-- A WASM guest depends on the ABI only, through WIT and `bones-engine-messages::guest` in Rust. It never links a native host crate.
-- The extension host (`examples/embedding/extension-host`) is the example composition the extension examples run on. No product or release depends on it.
+| Neighbour       | What passes between it and bones                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Product team    | Writes the application's `main`, its native modules, and its guests; drives and tests the running application with `bones-develop` |
+| Product user    | Input, a window, sound; approval when a guest asks for a capability                                                                |
+| Guest authors   | Extensions built against the message contract, possibly by people outside the product team                                         |
+| Desktop system  | Windows, Linux, or macOS: window, input, audio, clipboard, dialogs, tray, webview                                                  |
+| Release feed    | A manifest and an archive per platform, by default from the product's GitHub releases                                              |
+| Package indexes | crates.io, npm, and GitHub releases carry what bones publishes ([releasing](../contributing/releasing.md))                         |
 
-## Source layout
+## Containers
+
+Each piece below is built, versioned, and published by itself. A product links libraries into its own executables; bones ships no application of its own ([ADR-086](adr/ADR-086-applications-own-their-executables-and-their-deployment.md)).
+
+```mermaid
+flowchart TD
+    Develop["bones-engine-develop"] --> Engine["bones-engine"]
+    Engine --> Messages["bones-engine-messages"]
+    Engine -.->|optional| AI["bones-engine-lib-ai"]
+    Engine -.->|optional| Deployment["bones-engine-lib-deployment"]
+```
+
+| Piece                         | Responsibility                                                                                                        | Used by                                      | Behaviour                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------ |
+| `bones-engine`                | The kernel, its modules, and the libraries for native code; the only crate an application needs                       | Applications                                 | [Components](#components)                              |
+| `bones-engine-messages`       | Every message the engine defines, the WIT contract, the wire format, and bindings for Rust guests                     | The engine, guests in any language           | [Wire format](../contributing/wire-format.md)          |
+| `bones-engine-lib-deployment` | The launcher's work, and installing, updating, and registering an application                                         | Launchers, applications, any other program   | [Deployment design](../design/deployment.md)           |
+| `bones-engine-lib-ai`         | Installing instructions, skills, and tool servers for a user's AI agents; also the npm package `@bones-engine/lib-ai` | Applications, any Rust or TypeScript program | [AI setup design](../design/ai-setup.md)               |
+| `bones-engine-develop`        | The `bones-develop` command: create, build, watch, inspect, and drive a product                                       | Product developers and their agents          | [Developer tools design](../design/developer-tools.md) |
+| `agent-plugins/`              | Skills that teach AI agents to use bones (`bones-user`) and to change it (`bones-dev`)                                | AI agents                                    | [Developer tools design](../design/developer-tools.md) |
+
+The two `bones-engine-lib-*` crates never depend on the engine, so a program that is not a bones application can use them ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
+
+A product built with bones has pieces of its own:
+
+| Product piece | Contains                                                                                                                |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Application   | The program the user runs: its `main` function, which composes a kernel from `bones-engine`, and its native modules     |
+| Launcher      | The small permanent executable a user starts; links only `bones-engine-lib-deployment`                                  |
+| Guests        | Optional sandboxed parts: WASM extensions, linking `bones-engine-messages` when they are Rust, or folders of Lua source |
+
+## Components
+
+Inside `bones-engine`, parts belong to one of four groups. The kernel is always there; modules are composed by the application; the game engine is one module made of eight parts; the support libraries are plain functions for native code.
+
+```mermaid
+flowchart TD
+    App["Application"] -->|composes| Kernel["kernel"]
+    Kernel --> Modules["modules"]
+    Kernel --> Infra["infra"]
+    Modules --> Infra
+    App -->|calls| Support["support"]
+```
+
+### Kernel
+
+Every composition has these, with or without a window ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)).
+
+| Part                    | Responsibility                                                                                        | Behaviour                                                |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| builder                 | Turns the application's composition into a running kernel, in a fixed order                           | [Startup](runtime.md#startup)                            |
+| runner                  | Owns the only loop and calls every module's frame hooks, naming none of them                          | [A frame](runtime.md#a-frame)                            |
+| bus                     | Topics, direct sends, delivery, per-endpoint message allowances, and the module and service contracts | [Messaging design](../design/messaging.md)               |
+| platform                | The window, input sources, pacing, and the offscreen mode                                             | [Platform design](../design/platform.md)                 |
+| persistence and `files` | Saves each endpoint's own bytes; reads files under one granted folder                                 | [Persistence design](../design/persistence.md)           |
+| permissions             | Checks a guest's calls against its deny-list                                                          | [Extensions design](../design/extensions.md#permissions) |
+| logging                 | One replaceable sink with levels; every line names its source                                         | [Errors and logging](concepts.md#errors-and-logging)     |
+| frame control           | Pauses, resumes, and steps the simulation from development tools                                      | [Observation design](../design/observation.md)           |
+
+### Modules
+
+Each is a folder of `bones-engine` behind a Cargo feature. An application uses one by enabling the feature and registering the module, and may register modules of its own. The endpoint is the name other parts address it by.
+
+| Module            | Endpoint            | Responsibility                                                                                        | Behaviour                                                      |
+| ----------------- | ------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| renderer          | `renderer`          | Draws the `gfx/*` commands of every sender and presents the frame                                     | [Presentation design](../design/presentation.md)               |
+| ui                | `ui`                | Draws widget trees with egui and reports what the user did to them                                    | [Presentation design](../design/presentation.md)               |
+| web               | `web`               | Opens web pages as panels in the window and carries JSON to and from them                             | [Presentation design](../design/presentation.md)               |
+| audio             | `audio`             | Plays effects, music, and voices on volume buses it saves                                             | [Audio design](../design/audio.md)                             |
+| os                | `os`                | Clipboard, browser, file dialogs, folders, and HTTPS requests for parts that cannot reach the desktop | [Desktop capabilities design](../design/os.md)                 |
+| window manager    | `window-manager`    | Reports and moves the desktop's windows; hotkeys, overlays, and popup menus                           | [Window manager design](../design/window-manager.md)           |
+| tray              | `tray`              | The tray icon and its menu                                                                            | [Desktop integration design](../design/desktop-integration.md) |
+| single instance   | `instance`          | Hands a second launch to the application already running                                              | [Desktop integration design](../design/desktop-integration.md) |
+| wasm              | `extension-manager` | Loads, limits, reloads, and stops WASM extensions                                                     | [Extensions design](../design/extensions.md)                   |
+| lua               | `lua-host`          | The same for guests written in Lua                                                                    | [Extensions design](../design/extensions.md)                   |
+| devtools          | `devtools`          | Lets a tool on the same machine observe and drive the application                                     | [Observation design](../design/observation.md)                 |
+| deployment bridge | `deployment`        | Puts the deployment library on the bus for one fixed application                                      | [Deployment design](../design/deployment.md)                   |
+| AI setup bridge   | `ai`                | Puts the AI setup library on the bus with plugins fixed by native code                                | [AI setup design](../design/ai-setup.md)                       |
+
+A **bridge module**, in a folder named `bridge_<name>`, joins an optional library to the bus and adds no rules of its own: it translates messages, runs the work off the frame thread, and decides what a guest may ask for ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+
+### Game engine
+
+`GameEngine` registers eight parts in dependency order, each optional except the core. A part has one name everywhere: its endpoint, its topics, its Cargo feature, and its message module start with `game-` ([ADR-072](adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md)). Their behaviour is in the [game engine design](../design/game-engine.md).
+
+| Part       | Endpoint          | Owns                                                                                  |
+| ---------- | ----------------- | ------------------------------------------------------------------------------------- |
+| core       | `game-core`       | Entities and their components, physics, tile maps, sprite animation, cameras          |
+| states     | `game-states`     | The stack of game states and what each one pauses                                     |
+| input      | `game-input`      | Which keys, buttons, and sticks mean which named action                               |
+| effects    | `game-effects`    | Fades, particles, and effects a game registers                                        |
+| behaviours | `game-behaviours` | Behaviours that run on entities: health, combat, movement, state machines, characters |
+| area       | `game-area`       | The loaded area, its placed entities, flags, and save slots                           |
+| inspector  | `game-inspector`  | Nothing; reads the others and shows what an entity carries                            |
+| ui         | `game-ui`         | The stack of game screens, focus, and string tables                                   |
+
+### Support libraries
+
+Functions an application's native code calls directly. They have no endpoint on purpose: a guest that could start any program would leave its sandbox. `launch`, `watch`, and `consent` name nothing else of the engine, so each could become a library crate of its own. That happens when a program without the kernel needs it, not before ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+
+| Library | Responsibility                                                              | Behaviour                                              |
+| ------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| launch  | Find a program, start it detached, open a terminal at a folder              | [Platform design](../design/platform.md)               |
+| watch   | Report changes under watched folders                                        | [Platform design](../design/platform.md)               |
+| consent | Turn what a guest requests and the user's answer into the guest's deny-list | [Extensions design](../design/extensions.md#consent)   |
+| build   | Build an application, its launcher, and its extensions with Cargo           | [Developer tools design](../design/developer-tools.md) |
+| test    | Run a built extension on a kernel without a window                          | [Observation design](../design/observation.md)         |
+
+## Source tree
 
 ```text
-bones/
-├── apps/
-│   └── bones-engine-develop/  the one shipped binary: product creation, build, dev loop, and MCP tools
-├── crates/
-│   ├── bones-engine/          public composition API, infrastructure, and optional modules
-│   ├── bones-engine-messages/        the contract: typed messages, WIT package and wire format in wit/, Rust guest bindings
-│   ├── bones-engine-lib-ai/          AI support: skills, servers, and instructions in each tool or folder
-│   └── bones-engine-lib-deployment/  the launcher and version folders, and installing and updating an application
-└── examples/                  runnable products and guests; embedding/extension-host runs the extension examples
+crates/
+├── bones-engine/                 the engine
+│   ├── src/infra/                the kernel's parts: bus, platform, runner, persistence, …
+│   ├── src/kernel/               the builder and the running kernel; the only code that joins modules
+│   ├── src/modules/              one folder per module; game_engine/ holds one per game part
+│   ├── src/support/              launch, watch, consent
+│   ├── src/build/, src/test/     the build and test libraries
+│   ├── examples/, tests/         small compositions, and tests through the public API
+├── bones-engine-messages/        messages, generators, and wit/ with the contract
+├── bones-engine-lib-deployment/  launcher, install, update, registration
+└── bones-engine-lib-ai/          AI setup, and npm/ with its TypeScript package
+apps/bones-engine-develop/        the bones-develop command, its templates, the bones-user plugin
+agent-plugins/                    the marketplace and the bones-dev plugin
+examples/                         products, guests, and the code shown in the user guide
+schemas/                          generated JSON schemas for areas and game screens
+docs/                             the user guide and this guide
+xtask/                            the repository's own checks and generators
 ```
 
-The module boundaries are described above. Exact crate features and paths are implementation details unless they define a public dependency or build contract.
+`cargo xtask lint` reads the engine's source and refuses a name that crosses a border: a module may name `infra` and itself, never another module, and only `kernel/` joins modules ([concepts](concepts.md#dependency-direction)).
+
+## Change map
+
+Find the kind of change, then the folder, the contract it touches, and what must change with it. A change to any contract also needs its use case and user page checked.
+
+| Change                          | Where                                                                                     | Contract it touches                                      | Update and check                                                                                                                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A new topic or field            | `crates/bones-engine-messages/src/<area>/`, then the module that handles it               | The guest contract, on its own version line              | [Adding a topic](../contributing/wire-format.md#add-a-topic) lists the steps                                                                                                                                                                                |
+| A new module                    | `crates/bones-engine/src/modules/<name>/`, a feature, and its public name in `src/lib.rs` | [Module contract](../design/modules.md)                  | [Adding a module](../design/modules.md#add-a-module) lists the steps                                                                                                                                                                                        |
+| A new widget kind for everyone  | `crates/bones-engine/src/modules/ui/standard/` and the message in `bones-engine-messages` | The widget tree                                          | The list of kinds on the [widget page](../../user-guide/app/ui.md); `cargo wit update`; the ui module's tests                                                                                                                                               |
+| A new behaviour for every game  | `crates/bones-engine/src/modules/game_engine/behaviours/`                                 | Component names and their JSON                           | [Game engine design](../design/game-engine.md), the [behaviours](../../user-guide/reference/behaviours.md) reference; the gameplay tests                                                                                                                    |
+| A field in area or screen data  | `modules/game_engine/area/format*` or `modules/game_engine/ui/`                           | The JSON a game ships                                    | The field's doc comment is its description; `cargo xtask schemas`, `cargo xtask guide`. An optional field leaves an area's `api` alone, a breaking change raises it ([ADR-075](adr/ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)) |
+| A new builder call              | `crates/bones-engine/src/kernel/`                                                         | The public Rust API                                      | The [kernel builder](../../user-guide/reference/kernel-builder.md) reference; an integration test in `crates/bones-engine/tests/`                                                                                                                           |
+| Support for another desktop     | The module's backend: `modules/window_manager/`, `modules/os/`, `infra/platform`          | None: the backend sits behind the module's own interface | The module's README says how a backend is chosen and tested; the tables of desktops on the module's design page and user page                                                                                                                               |
+| A desktop registration detail   | `crates/bones-engine-lib-deployment/src/install/registration/`                            | None                                                     | [Deployment design](../design/deployment.md); the library's tests                                                                                                                                                                                           |
+| A `bones-develop` command       | `apps/bones-engine-develop/src/`, `templates/` for generated projects                     | The command line and its MCP tools                       | The [commands](../../user-guide/reference/bones-develop.md), the use cases; an MCP tool only when an agent needs it while the application runs; the tool's tests, which build a generated project                                                           |
+| A repository check or generator | `xtask/src/`                                                                              | None outside the repository                              | [Building](../contributing/building.md); a test beside the check                                                                                                                                                                                            |
+| A generated file                | Never by hand: change its source and run its generator                                    | As its source                                            | [Documentation](../contributing/documentation.md) lists the generators; `cargo xtask test` fails while one is stale                                                                                                                                         |
+| An agent skill                  | `apps/bones-engine-develop/bones-user/` or `agent-plugins/bones-dev/`                     | None                                                     | `cargo xtask plugin-docs`, `cargo xtask plugins`                                                                                                                                                                                                            |
