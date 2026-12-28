@@ -342,14 +342,14 @@ A window opens with a square that the arrow keys move. Change `SPEED` in `app/sr
 
 ### Choose what to start from
 
-Every kind comes with a test for what it shows, except the empty window. All but `web` are native applications in Rust:
+Every kind is a native application in Rust. All but the empty window come with a test for what they show:
 
 | `--kind` | You get                                                                                              |
 | -------- | ---------------------------------------------------------------------------------------------------- |
 | `app`    | an empty window; the default                                                                         |
 | `game`   | the [game engine](../game-engine/index.md) with a key table and a square to move, in `game.rs`       |
 | `egui`   | a screen of [widgets](../app/ui.md) that counts clicks, in `screen.rs`                               |
-| `web`    | a [web page](../app/web.md) that counts clicks, in a WASM extension                                  |
+| `web`    | a [web page](../app/web.md) that counts clicks, its logic in `page.rs` and its HTML in `page.html`   |
 
 ### Let others extend it
 
@@ -472,8 +472,9 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `app/`                         | your application: `main.rs` with its identity and command line, `app.rs` with its composition | always        |
 | `app/src/game.rs`              | the game, with its tests                                                                      | `--kind game` |
 | `app/src/screen.rs`            | the widget screen, with its tests                                                             | `--kind egui` |
+| `app/src/page.rs`, `page.html` | the web page and the module that answers it, with its tests                                   | `--kind web`  |
 | `launcher/`                    | the program users start, which runs the newest installed version; rarely edited               | always        |
-| `extension/`                   | a starter WASM extension; with `--kind web` it holds the page and is always there             | `--extension` |
+| `extension/`                   | a starter WASM extension                                                                      | `--extension` |
 | `checks/`                      | tests that run the built extension without a window                                           | `--extension` |
 | `Cargo.toml`                   | the workspace                                                                                 | always        |
 | `AGENTS.md`                    | what an AI agent should know about the product                                                | always        |

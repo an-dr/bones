@@ -38,8 +38,9 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `app/`                         | your application: `main.rs` with its identity and command line, `app.rs` with its composition | always        |
 | `app/src/game.rs`              | the game, with its tests                                                                      | `--kind game` |
 | `app/src/screen.rs`            | the widget screen, with its tests                                                             | `--kind egui` |
+| `app/src/page.rs`, `page.html` | the web page and the module that answers it, with its tests                                   | `--kind web`  |
 | `launcher/`                    | the program users start, which runs the newest installed version; rarely edited               | always        |
-| `extension/`                   | a starter WASM extension; with `--kind web` it holds the page and is always there             | `--extension` |
+| `extension/`                   | a starter WASM extension                                                                      | `--extension` |
 | `checks/`                      | tests that run the built extension without a window                                           | `--extension` |
 | `Cargo.toml`                   | the workspace                                                                                 | always        |
 | `AGENTS.md`                    | what an AI agent should know about the product                                                | always        |

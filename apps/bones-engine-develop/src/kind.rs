@@ -1,5 +1,4 @@
-/// What a new project starts as. The kind `web` puts its page into a WASM
-/// extension; the others are native applications.
+/// What a new project starts as. Every kind is a native application.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     App,
@@ -53,6 +52,25 @@ use crate::screen::Screen;
 ",
 };
 
+const WEB: Starter = Starter {
+    module: "page",
+    files: &[
+        ("app/src/page.rs", include_str!("../templates/web/page.rs")),
+        (
+            "app/src/page.html",
+            include_str!("../templates/web/page.html"),
+        ),
+    ],
+    feature: Some("web"),
+    imports: "use bones_engine::Kernel;
+
+use crate::page::Page;
+",
+    calls: "        .web()
+        .module(Page::default())
+",
+};
+
 impl Kind {
     pub fn parse(name: &str) -> Option<Self> {
         match name {
@@ -64,18 +82,19 @@ impl Kind {
         }
     }
 
-    /// What the application itself shows, or `None` for an empty window.
+    /// What the application shows, or `None` for an empty window.
     pub fn starter(self) -> Option<&'static Starter> {
         match self {
-            Self::App | Self::Web => None,
+            Self::App => None,
             Self::Game => Some(&GAME),
             Self::Egui => Some(&EGUI),
+            Self::Web => Some(&WEB),
         }
     }
 
     /// The source of a starter extension for this kind, and its headless
-    /// checks. It is a floating panel beside what the application shows, or the
-    /// page of the kind `web`.
+    /// checks. It stands beside what the application shows: a floating panel,
+    /// or a listener where a web page covers the whole window.
     pub fn extension(self) -> (&'static str, &'static str) {
         match self {
             Self::App | Self::Game | Self::Egui => (
@@ -83,8 +102,8 @@ impl Kind {
                 include_str!("../templates/extension/panel_check.rs"),
             ),
             Self::Web => (
-                include_str!("../templates/web/lib.rs"),
-                include_str!("../templates/web/check.rs"),
+                include_str!("../templates/extension/listener.rs"),
+                include_str!("../templates/extension/listener_check.rs"),
             ),
         }
     }

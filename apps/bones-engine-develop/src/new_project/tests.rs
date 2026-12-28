@@ -4,7 +4,7 @@ fn request(kind: Kind) -> Request {
     Request {
         name: "pong".to_string(),
         kind,
-        extension: kind == Kind::Web,
+        extension: false,
         dependencies: Dependencies::crates_io("7.0.0-pre.1", "3.1.0-pre.2", "1.0.0-pre.1"),
         pin: "bones-engine 7.0.0-pre.1".to_string(),
         cli: "C:/tools/bones-develop.exe".to_string(),
@@ -111,8 +111,8 @@ fn every_kind_has_an_app_and_launcher_in_the_workspace() {
 }
 
 #[test]
-fn a_native_kind_has_no_guest_or_wasm_runtime_by_itself() {
-    for kind in [Kind::App, Kind::Game, Kind::Egui] {
+fn no_kind_has_a_guest_or_a_wasm_runtime_by_itself() {
+    for kind in KINDS {
         let files = files(&request(kind));
         assert!(!files
             .iter()
@@ -139,6 +139,7 @@ fn a_kind_composes_what_it_shows_with_and_without_an_extension() {
     for (kind, source, declared, feature) in [
         (Kind::Game, "app/src/game.rs", "mod game;", "\"game\""),
         (Kind::Egui, "app/src/screen.rs", "mod screen;", ""),
+        (Kind::Web, "app/src/page.rs", "mod page;", "\"web\""),
     ] {
         for request in [request(kind), with_extension(kind)] {
             let files = files(&request);
@@ -148,13 +149,6 @@ fn a_kind_composes_what_it_shows_with_and_without_an_extension() {
             assert!(file(&files, "app/Cargo.toml").contains(feature));
         }
     }
-}
-
-#[test]
-fn the_web_kind_composes_web_panels() {
-    let files = files(&request(Kind::Web));
-    assert!(file(&files, "app/Cargo.toml").contains("\"web\""));
-    assert!(file(&files, "app/src/app.rs").contains(".web()"));
 }
 
 #[test]

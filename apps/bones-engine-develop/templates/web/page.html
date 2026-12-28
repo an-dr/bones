@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+  <body style="font-family: sans-serif; background: #14141e; color: #eee">
+    <h1 id="count">Clicked 0 times</h1>
+    <button onclick="window.ipc.postMessage(JSON.stringify({ click: true }))">Click</button>
+    <script>
+      // What page.rs sends arrives as a "bones-message" event.
+      window.addEventListener("bones-message", (event) => {
+        const message = JSON.parse(event.detail);
+        document.getElementById("count").textContent = "Clicked " + message.count + " times";
+      });
+    </script>
+  </body>
+</html>
