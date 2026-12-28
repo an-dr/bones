@@ -6,6 +6,7 @@ use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::infra::draw_target::{DrawTargetService, UiMesh, UiVertex};
 use crate::infra::logging::Logger;
 use crate::infra::ui_port::UiService;
+use bones_engine_messages::tick::Tick;
 use bones_engine_messages::ui::{Event, FreeImage, Root, SetImage, Spec};
 use bones_engine_messages::{DecodeMessage, Message};
 
@@ -31,9 +32,13 @@ pub struct Ui {
     ctx: egui::Context,
     bus: Bus,
     // Keyed by the publishing extension's bus sender name; ADR-005 is
-    // immediate-mode, so a spec not republished this frame draws nothing —
-    // `update` drains this on every call.
+    // immediate-mode, so a spec not republished in a tick draws nothing.
+    // Frames without a tick, while the simulation is paused, draw the last
+    // ones again.
     pending: Vec<(String, Spec)>,
+    // The owners whose `pending` tree was drawn already: the next tick drops
+    // it, unless they publish a new one first.
+    drawn: HashSet<String>,
     registry: Registry,
     // The desktop's look, when the composition asked for it (ADR-049).
     look: Option<NativeLook>,
@@ -78,6 +83,7 @@ impl Ui {
             ctx,
             bus,
             pending: Vec::new(),
+            drawn: HashSet::new(),
             registry: Registry::standard(),
             look: None,
             images: HashMap::new(),
@@ -260,9 +266,15 @@ impl Ui {
         // Extension trees and native trees draw alike; only where their
         // events go differs.
         let native = std::mem::take(&mut self.door.lock().unwrap().shown);
-        let pending: Vec<(String, Spec, bool)> = std::mem::take(&mut self.pending)
-            .into_iter()
-            .map(|(owner, spec)| (owner, spec, false))
+        self.drawn = self
+            .pending
+            .iter()
+            .map(|(owner, _)| owner.clone())
+            .collect();
+        let pending: Vec<(String, Spec, bool)> = self
+            .pending
+            .iter()
+            .map(|(owner, spec)| (owner.clone(), spec.clone(), false))
             .chain(native.into_iter().map(|(owner, spec)| (owner, spec, true)))
             .collect();
         let pending = self.one_screen(pending);
@@ -529,6 +541,7 @@ impl Module for Ui {
             "ui needs a draw-target service (.window(...) brings one unless .without_renderer() is set)".to_string()
         })?;
         self.target = Some(target.share());
+        ctx.subscribe(Tick::TOPIC);
         ctx.subscribe(Spec::TOPIC);
         ctx.subscribe(SetImage::TOPIC);
         ctx.subscribe(FreeImage::TOPIC);
@@ -554,6 +567,11 @@ impl Module for Ui {
 
 impl Handler for Ui {
     fn handle(&mut self, envelope: &Envelope) {
+        if envelope.topic == Tick::TOPIC {
+            let drawn = std::mem::take(&mut self.drawn);
+            self.pending.retain(|(owner, _)| !drawn.contains(owner));
+            return;
+        }
         let owner = envelope.sender.clone();
         let decoded = match envelope.topic.as_str() {
             SetImage::TOPIC => SetImage::decode(&envelope.payload).map(|image| {
@@ -572,6 +590,7 @@ impl Handler for Ui {
                 self.image_ops.push((owner, op));
             }),
             _ => Spec::decode(&envelope.payload).map(|spec| {
+                self.drawn.remove(&owner);
                 upsert(&mut self.pending, &owner, spec);
             }),
         };

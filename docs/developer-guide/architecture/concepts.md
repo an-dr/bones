@@ -91,7 +91,7 @@ Between input and drawing the frame has one step, in which every part that asked
 Each piece of state has one owner, and other parts learn about it by message:
 
 - A module or guest keeps its own state in memory and saves what must survive through `persistence`, which stores one block of bytes per endpoint and never reads it.
-- Presentation is retained by the part that shows it: the renderer keeps each sender's last batch until it is replaced, while a widget tree lasts one frame.
+- Presentation is retained by the part that shows it: the renderer keeps each sender's last batch until it is replaced, while a widget tree lasts until the next tick.
 - A reload starts a guest with empty memory. State it needs must have been saved before.
 
 ## Concurrency

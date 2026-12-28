@@ -4,6 +4,7 @@ use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRe
 use crate::infra::draw_target::{DrawTarget, DrawTargetService, UiMesh};
 use crate::infra::logging::{Level, Logger, RecordingSink};
 use crate::infra::ui_port::{Theme, UiService};
+use bones_engine_messages::tick::Tick;
 use bones_engine_messages::ui::kinds::{Button, Label};
 use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
 use bones_engine_messages::{EncodeMessage, Message};
@@ -158,6 +159,50 @@ fn update_before_init_draws_nothing_instead_of_panicking() {
 
     ui.handle(&spec_envelope());
     ui.update();
+}
+
+fn tick_envelope() -> Envelope {
+    let tick = Tick { dt: 0.016 };
+    Envelope {
+        topic: Tick::TOPIC.to_string(),
+        sender: "runner".to_string(),
+        correlation: None,
+        payload: tick.encode(),
+    }
+}
+
+/// How many meshes one more frame draws.
+fn meshes_of_a_frame(ui: &mut Ui, target: &SharedTarget) -> usize {
+    target.0.lock().unwrap().meshes.clear();
+    ui.update();
+    target.0.lock().unwrap().meshes.len()
+}
+
+#[test]
+fn a_tree_stays_until_the_next_tick_and_no_longer() {
+    let target = SharedTarget::default();
+    let mut ui = ui_with_target(target.clone());
+    ui.handle(&spec_envelope());
+    ui.update(); // egui measures a new window before it paints it
+    assert!(meshes_of_a_frame(&mut ui, &target) > 0);
+    assert!(
+        meshes_of_a_frame(&mut ui, &target) > 0,
+        "paused: drawn again without a new tree"
+    );
+
+    ui.handle(&tick_envelope());
+    assert_eq!(meshes_of_a_frame(&mut ui, &target), 0);
+}
+
+#[test]
+fn a_tree_published_before_the_tick_of_its_frame_is_drawn() {
+    let target = SharedTarget::default();
+    let mut ui = ui_with_target(target.clone());
+    ui.handle(&spec_envelope());
+    ui.update();
+    ui.handle(&spec_envelope());
+    ui.handle(&tick_envelope());
+    assert!(meshes_of_a_frame(&mut ui, &target) > 0);
 }
 
 #[test]
