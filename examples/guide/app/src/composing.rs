@@ -27,62 +27,39 @@ mod hello {
     // guide: end
 }
 
-mod module {
-    const MENU: &str = r#"{"root": {"type": "button", "text": "Close", "action": "close"}}"#;
+mod log_file {
+    use std::path::Path;
 
-    // guide: module
-    use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-    use bones_engine::messages::actions::Pressed;
-    use bones_engine::messages::game_ui::Show;
-    use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
+    use bones_engine::Kernel;
 
-    const NAME: &str = "menu";
+    // guide: log-file
+    use std::fs::File;
+    use std::io::Write;
+    use std::sync::{Arc, Mutex};
 
-    #[derive(Default)]
-    struct Menu {
-        bus: Option<Bus>,
-    }
+    use bones_engine::logging::{Level, LevelFilter, LogSink, Logger};
 
-    impl Menu {
-        fn publish<M: EncodeMessage + Message>(&self, message: &M) {
-            if let Some(bus) = &self.bus {
-                bus.publish(Envelope {
-                    topic: M::TOPIC.into(),
-                    sender: NAME.into(),
-                    correlation: None,
-                    payload: message.encode(),
-                });
-            }
-        }
-    }
+    struct LogFile(Mutex<File>);
 
-    impl Module for Menu {
-        fn name(&self) -> &str {
-            NAME
-        }
-
-        fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-            self.bus = ctx.get_service::<Bus>().cloned(); // to publish later
-            ctx.subscribe(Pressed::TOPIC);
-            Ok(())
-        }
-    }
-
-    impl Handler for Menu {
-        fn handle(&mut self, envelope: &Envelope) {
-            if envelope.topic == Pressed::TOPIC
-                && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
-            {
-                self.publish(&Show {
-                    screen: NAME,
-                    document: MENU,
-                });
+    impl LogSink for LogFile {
+        fn log(&self, level: Level, category: &str, message: &str) {
+            if let Ok(mut file) = self.0.lock() {
+                let _ = writeln!(file, "{level:?} {category}: {message}");
             }
         }
     }
     // guide: end
 
-    fn register() -> bones_engine::Kernel {
-        bones_engine::Kernel::new().module(Menu::default())
+    fn compose(path: &Path) -> std::io::Result<Kernel> {
+        // guide: logger
+        // To the terminal, as without a logger of your own, and to the file.
+        // The debug level is left out: it has a line for every frame.
+        let file = LogFile(Mutex::new(File::create(path)?));
+        let file = LevelFilter::new(Arc::new(file), Level::Info);
+        let logger = Logger::default().tee(Arc::new(file));
+        let kernel = Kernel::new().logger(logger); // modules find it as a service
+
+        // guide: end
+        Ok(kernel)
     }
 }
