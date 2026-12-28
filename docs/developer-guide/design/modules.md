@@ -91,11 +91,12 @@ Before you start, check that it [belongs in the engine](../architecture/structur
 
 To ship a new module with the engine:
 
-1. Create `crates/bones-engine/src/modules/<name>/` with the type that implements `Module`, its tests, and a README about working on it. It may name `infra` and itself, nothing else.
-2. Give it a Cargo feature, and export its public type in `src/lib.rs` under that feature. Add a builder call only when registering it needs more than `.module(...)`.
-3. When others talk to it by message, [add its topics](../contributing/wire-format.md#add-a-topic). When native modules need a direct handle, provide a service in `init` with `provide_service`, and list it above.
-4. Document it: a row in [structure](../architecture/structure.md#modules), a design page, a user page, its feature in the [kernel builder](../../user-guide/reference/kernel-builder.md#kernel-features) reference, and a use case. List each page in its index, and the user page also in [plugin-topics.json](../../user-guide/index/plugin-topics.json).
-5. Run `cargo xtask lint`, which refuses a forbidden dependency, then `cargo xtask guide`, `cargo xtask plugin-docs`, and `cargo xtask test`.
+1. Document it, before any code: a use case, a design page with its messages, failure cases, and limits, a user page, a row in [structure](../architecture/structure.md#modules), and its feature in the [kernel builder](../../user-guide/reference/kernel-builder.md#kernel-features) reference. List each page in its index, and the user page also in [plugin-topics.json](../../user-guide/index/plugin-topics.json).
+2. When others talk to it by message, [add its topics](../contributing/wire-format.md#add-a-topic). When native modules need a direct handle, list its service above.
+3. Create `crates/bones-engine/src/modules/<name>/` with the type that implements `Module`, its tests, and a README about working on it. It may name `infra` and itself, nothing else. A service is provided in `init` with `provide_service`.
+4. Give it a Cargo feature, and export its public type in `src/lib.rs` under that feature. Add a builder call only when registering it needs more than `.module(...)`.
+5. Write the user page's examples in [examples/guide/](../../../examples/guide/README.md), then run `cargo xtask guide` and `cargo xtask plugin-docs`.
+6. Compare the pages with what was built, then run `cargo xtask test`, whose lint also refuses a forbidden dependency.
 
 ## Failure cases
 

@@ -4,8 +4,9 @@ This page says how bones documents itself: the rules a page follows, where each 
 
 ## Rules
 
-- **The documentation is the authority.** It records intent, and code only shows behaviour. When behaviour changes, the page changes first and the code after it. Where the two disagree, the code is wrong or the page was forgotten; find out which.
-- **A page describes the present.** Only the [roadmap](../roadmap.md) looks ahead, and only the changelog and archived decisions look back.
+- **The documentation is the specification.** Every change starts with it, and the code is built from it; [CONTRIBUTING.md](../../../CONTRIBUTING.md#documents-first-then-code) has the steps. Where the two disagree, find out which is wrong, and settle it in the document before touching the code.
+- **It is always right:** no gaps, nothing outdated, no mistakes. A change that leaves a page wrong is not finished.
+- **A page describes the present.** It is written before the code and lands with it. Only the [roadmap](../roadmap.md) looks ahead, and only the changelog and archived decisions look back.
 - **A refactoring needs no change to a page.** Pages change with behaviour, a contract, or the border of a part, not when code moves or is renamed. A page that keeps needing edits says too much: raise it. [Code style](code-style.md) is the exception, because file layout is its subject.
 - **Every page opens with what it covers**, has a title no other page has, and is listed in the `index.md` of its folder with when to read it. Decisions are the exception: there are many, their file names say what was decided, and the pages in force link them.
 - **Code never names a file under `docs/`.** A comment names a decision by its number (`ADR-010`) or a page by its title (`Docs: Messaging design`), so a page can move without touching code. `cargo xtask lint` checks this.
@@ -118,7 +119,7 @@ Capture images from the running engine (`bones-develop screenshot`, or the `test
 
 - Every relative link resolves, and every image sits beside the page that shows it.
 - Markdown follows one paragraph per line, sentence-case headings, and fenced code with a language.
-- A change users can see updates its user guide page in the same change.
+- A change begins with its pages, and lands together with every page it makes wrong. No check proves that a sentence is true, so its author does.
 - The workspace tests fail when a core topic or endpoint of the wire format, or a `bones-engine` feature, is named on no user guide page (`xtask/src/docs_coverage.rs`). A name that truly needs no page is excused there, with the reason.
 - CI warns when commits change user-facing code — the kernel and its modules, the message types, the test harness, `bones-develop`, the wire format — but no user guide page (`cargo xtask check-docs <range>`). It is a warning because a refactor changes code without changing what users do.
 - `cargo xtask guide` refills the generated blocks; the workspace tests fail while one is stale. `cargo xtask test` builds the snippet crates, so a code block that stops compiling fails it.
