@@ -23,7 +23,8 @@
       "file": "game-engine.md",
       "title": "the game engine and its parts",
       "sources": [
-        "docs/user-guide/game-engine/"
+        "docs/user-guide/game-engine/",
+        "docs/user-guide/reference/area-format.md"
       ]
     },
     {
