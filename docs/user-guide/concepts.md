@@ -4,7 +4,7 @@ This page explains the ideas that every other page of this guide relies on: who 
 
 ## Your application owns the program
 
-bones is not a program you configure. It is a library, `bones-engine`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
+**bones** is not a program you configure. It is a library, `bones-engine`, that **your** executable links. Your `main` builds a kernel, picks the parts it needs, and runs it:
 
 <!-- generated: snippet examples/guide/app/src/concepts.rs#main -->
 
@@ -30,7 +30,7 @@ The kernel is two layers:
 - **Infrastructure** that is always there: the message bus, the platform for a window and its input, logging, saved state, and the frame loop.
 - **Modules** you choose: the renderer, the widget UI, web panels, audio, the game engine, the tray, and the rest. Each is a Cargo feature of `bones-engine` and a builder call, such as `.web()` or `.module(Tray::new(...))`. A module you do not add costs nothing.
 
-Modules are the building block of bones: nearly every ability it has is one. Your application's own code joins the same way: a type that implements `Module`, added with `.module(...)`, has the same access as a built-in one ([native modules](extensions/modules.md)).
+Modules are the building block of **bones**: nearly every ability it has is one. Your application's own code joins the same way: a type that implements `Module`, added with `.module(...)`, has the same access as a built-in one ([native modules](extensions/modules.md)).
 
 ## Everything talks over one bus
 
@@ -88,7 +88,7 @@ An engine upgrade therefore leaves your extensions working unless it changed a m
 
 - An application has one window. Panels and widgets live inside it.
 - Everything on the bus runs on one thread, so a slow handler delays the whole frame. Do long work on a thread of your own and publish the result.
-- bones runs on Windows and Linux. macOS is neither built nor tested.
+- **bones** runs on Windows and Linux. macOS is neither built nor tested.
 
 ## Where next
 

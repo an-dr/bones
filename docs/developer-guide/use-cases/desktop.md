@@ -1,6 +1,6 @@
 # Use cases: desktop features
 
-An application on bones uses the desktop it runs on without code for each system: its sound, tray, windows, clipboard, files, and programs. What the application shows in its own window is in [interfaces](ui.md). Windows and Linux are supported; a feature that a system lacks is reported instead of ignored.
+An application on **bones** uses the desktop it runs on without code for each system: its sound, tray, windows, clipboard, files, and programs. What the application shows in its own window is in [interfaces](ui.md). Windows and Linux are supported; a feature that a system lacks is reported instead of ignored.
 
 ## Playing sound
 

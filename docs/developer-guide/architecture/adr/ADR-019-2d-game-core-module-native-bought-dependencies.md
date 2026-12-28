@@ -2,7 +2,7 @@
 
 ## Problem
 
-bones' README already names "a game engine with quick prototyping" as a primary use case, and ADR-011's module/extension rule of thumb ("hot infrastructure native, hot content WASM") already anticipates "an embedder's game core" as a native module. But building an actual 2D game — the working example is an RPG — still needs simulation-level capability bones has none of: an entity/component store, collision, tilemap data, and sprite-animation timing. The open question is not *whether* bones can host a game (ADR-011 already says yes), but where this specific capability comes from and how it is composed.
+**bones**' README already names "a game engine with quick prototyping" as a primary use case, and ADR-011's module/extension rule of thumb ("hot infrastructure native, hot content WASM") already anticipates "an embedder's game core" as a native module. But building an actual 2D game — the working example is an RPG — still needs simulation-level capability **bones** has none of: an entity/component store, collision, tilemap data, and sprite-animation timing. The open question is not *whether* **bones** can host a game (ADR-011 already says yes), but where this specific capability comes from and how it is composed.
 
 ## Decision
 
@@ -26,6 +26,6 @@ Build a native `game-core` module, consuming ADR-018's camera, persistence, and 
 
 ## Rejected alternatives
 
-- **Embed bones inside an external engine (Bevy, Macroquad)** — inverts ADR-002 (engine-owned rendering) and ADR-011 (kernel + native modules + hot-reloadable WASM extensions): bones would become a plugin inside another engine's scheduler and window ownership instead of the host, discarding the hot-reload/extension model that is the reason bones exists.
+- **Embed bones inside an external engine (Bevy, Macroquad)** — inverts ADR-002 (engine-owned rendering) and ADR-011 (kernel + native modules + hot-reloadable WASM extensions): **bones** would become a plugin inside another engine's scheduler and window ownership instead of the host, discarding the hot-reload/extension model that is the reason **bones** exists.
 - **Write ECS/physics/tilemap parsing from scratch** — no architectural reason to; these are commodity, engine-agnostic, well-tested libraries with no coupling cost here, and hand-writing them is pure effort with no offsetting benefit.
 - **Take `bevy_sprite`/`bevy_render`/`bevy_asset` piecemeal from Bevy for rendering or assets** — these assume they own presentation/App-plugin wiring; using them would fight `gfx/*`'s engine-owned rendering (ADR-002) rather than feed it.

@@ -1,6 +1,6 @@
 # custom-engine
 
-An application with a module and messages of its own, and a WASM extension that uses them. It shows the whole path from an ability that bones does not have to an extension that calls it.
+An application with a module and messages of its own, and a WASM extension that uses them. It shows the whole path from an ability that **bones** does not have to an extension that calls it.
 
 Writing a module is explained step by step in [native modules](../../../docs/user-guide/extensions/modules.md); whether you need a module, an extension, or both is in [extend the engine](../../../docs/user-guide/extensions/index.md).
 

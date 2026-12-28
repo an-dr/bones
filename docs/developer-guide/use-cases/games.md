@@ -1,6 +1,6 @@
 # Use cases: games
 
-A 2D game on bones is mostly data: areas, components, screens, and key tables in files. Code is written only for what the game does differently ([ADR-072](../architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md)).
+A 2D game on **bones** is mostly data: areas, components, screens, and key tables in files. Code is written only for what the game does differently ([ADR-072](../architecture/adr/ADR-072-the-game-engine-is-one-composition-of-parts-that-own-their-data.md)).
 
 ## Building a world
 

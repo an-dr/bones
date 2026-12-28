@@ -1,6 +1,6 @@
 # Examples
 
-Working code you can build and run. Each proves one engine capability end to end; none is part of a bones distribution.
+Working code you can build and run. Each proves one engine capability end to end; none is part of a **bones** distribution.
 
 Two groups show guest behavior and native application composition:
 

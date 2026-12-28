@@ -63,7 +63,7 @@ So a velocity proposed in `pre-physics` moves the entity in the same frame, and 
 
 The platformer example is a whole game with no game code: an area with gravity and a key table.
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
@@ -406,7 +406,7 @@ Your code talks to a loaded area through a small, versioned API of messages: it 
 
 The platformer example's `hills` area is complete and short. Run it, then open [`hills/area.json`](../../../crates/bones-engine/examples/platformer/areas/hills/area.json) beside it:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
@@ -684,7 +684,7 @@ Make a coin that fades in once and then bobs forever, with no code. In the platf
 
 and place it in `entities`: `{"prefab": "coin", "at": [140, 110]}`. Run the example:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
@@ -1098,7 +1098,7 @@ Most games never send entity operations themselves: the [area](area.md) module s
 
 The game-core demo spawns a controllable sprite, pushable boxes, and walls from a tilemap, and moves the sprite from the keyboard:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo xtask example game-core-demo
@@ -1299,7 +1299,7 @@ game-ui is separate from the desktop [widget UI](../app/ui.md), which draws tool
 
 The settings example is a sound settings screen with three sliders:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example settings --features audio,game-ui,devtools
@@ -1579,7 +1579,7 @@ let engine = GameEngine::new().actions(InputActions::new(BINDINGS)?);
 
 Run the platformer with a gamepad connected: the stick and the D-pad move the hero exactly like A and D, because the hero's `run` behaviour hears `move` and nothing else.
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools
@@ -2227,7 +2227,7 @@ A value can be set before its screen is shown. One never set shows as empty text
 
 # Built-in behaviours
 
-This page lists the behaviours that bones ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [behaviours](../game-engine/behaviours.md).
+This page lists the behaviours that **bones** ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [behaviours](../game-engine/behaviours.md).
 
 A behaviour runs for each entity that carries a component of its name, with the component's value as its parameters.
 

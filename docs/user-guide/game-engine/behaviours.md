@@ -57,7 +57,7 @@ Make a coin that fades in once and then bobs forever, with no code. In the platf
 
 and place it in `entities`: `{"prefab": "coin", "at": [140, 110]}`. Run the example:
 
-In a clone of the [bones repository](https://github.com/an-dr/bones):
+In a clone of the [**bones** repository](https://github.com/an-dr/bones):
 
 ```sh
 cargo run -p bones-engine --example platformer --features game-area,game-input,devtools

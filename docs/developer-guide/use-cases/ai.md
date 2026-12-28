@@ -1,6 +1,6 @@
 # Use cases: AI setup
 
-An application built on bones can teach its users' AI agents to work with it ([ADR-087](../architecture/adr/ADR-087-ai-setup-is-an-optional-library.md)). The AI tools are Claude Code, Codex, GitHub Copilot CLI, DeepSeek Harness, and Antigravity, on Windows and Linux.
+An application built on **bones** can teach its users' AI agents to work with it ([ADR-087](../architecture/adr/ADR-087-ai-setup-is-an-optional-library.md)). The AI tools are Claude Code, Codex, GitHub Copilot CLI, DeepSeek Harness, and Antigravity, on Windows and Linux.
 
 ## Setting up
 
@@ -57,4 +57,4 @@ An application built on bones can teach its users' AI agents to work with it ([A
 
 ## Exclusions
 
-- **macOS**, which bones neither builds nor tests.
+- **macOS**, which **bones** neither builds nor tests.

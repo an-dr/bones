@@ -1,6 +1,6 @@
 # Maintaining the wire format
 
-How maintainers of bones itself edit `wire-format.json`, add conformance vectors, and regenerate the derived contract files (ADR-032, ADR-085). They are in `crates/bones-engine-messages/wit/`, called `wit/` here. For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
+How maintainers of **bones** itself edit `wire-format.json`, add conformance vectors, and regenerate the derived contract files (ADR-032, ADR-085). They are in `crates/bones-engine-messages/wit/`, called `wit/` here. For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
 
 ## Source and generated files
 

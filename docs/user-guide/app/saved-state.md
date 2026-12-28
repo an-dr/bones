@@ -11,7 +11,7 @@ Extensions have no file access, and a module should not have to invent its own f
 - **`persistence`** keeps one block of bytes for each part, stored under its name. The kernel knows who sent a message, so nobody can read or replace the state of another.
 - **`files`** reads files from the one folder that the application grants. It exists only when the application names that folder.
 
-What the bytes mean is your choice: text, JSON, or a format of your own. The modules of bones use the same store: audio keeps its volumes there, and areas keep their save slots.
+What the bytes mean is your choice: text, JSON, or a format of your own. The modules of **bones** use the same store: audio keeps its volumes there, and areas keep their save slots.
 
 ## Try it
 

@@ -20,15 +20,15 @@
 
 ### UC-DEV-15: Build a product against a local copy of bones
 
-- **Actor**: bones maintainer, early adopter.
-- **Goal**: try a change to bones, or a version that is not released yet, in a real product.
+- **Actor**: **bones** maintainer, early adopter.
+- **Goal**: try a change to **bones**, or a version that is not released yet, in a real product.
 - **Flow**: create a project with `bones-develop new <name> --bones-path <checkout>` (or override dependencies with Cargo path / `[patch.crates-io]`).
 - **Success**: the app, launcher, guest, and checks depend on that local checkout, and agents read `apps/bones-engine-develop/bones-user/` from it.
 
 ### UC-DEV-16: Install or remove the bundled AI plugin
 
 - **Actor**: product developer, AI agent.
-- **Goal**: give local AI tools or a workspace the `bones-user` skill and MCP server without cloning the bones repository.
+- **Goal**: give local AI tools or a workspace the `bones-user` skill and MCP server without cloning the **bones** repository.
 - **Flow**: run `bones-develop ai-plugin install` (workspace by default, or `--global` / `--tool <id>`) and `bones-develop ai-plugin remove` or `status`.
 - **Success**: the bundled `bones-user` skill is installed, inspectable, and cleanly removable without touching user-edited copies.
 
@@ -46,7 +46,7 @@
 - **Actor**: application developer.
 - **Goal**: extend the engine with native behavior of the application's own, or enable the WASM- and Lua-based extension subsystem.
 - **Flow**: write a type that implements the module contract, register it in the generated `app/src/app.rs`, and choose the kernel features.
-- **Success**: the product builds and runs with the selected modules; the application's module can do what one of the engine's can, without a change to bones; no unused part of the extension subsystem is required.
+- **Success**: the product builds and runs with the selected modules; the application's module can do what one of the engine's can, without a change to **bones**; no unused part of the extension subsystem is required.
 
 ### UC-DEV-05: Add bones to an existing Rust program
 
@@ -96,7 +96,7 @@
 
 ### UC-DEV-19: Check supported platforms
 
-- **Actor**: bones maintainer, CI.
+- **Actor**: **bones** maintainer, CI.
 - **Goal**: know that the application pair and developer tools build on every supported platform.
 - **Flow**: CI builds and tests the generated app and launcher plus developer-tool distribution on Windows and Linux x64 and ARM64.
 - **Success**: a platform-specific failure is found before a release tag.

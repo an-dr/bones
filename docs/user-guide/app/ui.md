@@ -1,6 +1,6 @@
 # Widget UI
 
-This page shows how to build a desktop interface from the widgets bones ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; bones draws it and tells you what the user did.
+This page shows how to build a desktop interface from the widgets **bones** ships: labels, buttons, text fields, lists, image galleries, tabs, dialogs, and a title bar, drawn in the desktop's own look. You describe the screen from your state every frame; **bones** draws it and tells you what the user did.
 
 **Kernel feature:** `presentation` (default) · **Builder:** `.window(...).ui()` · **Example:** [notes-demo](../../../examples/extensions/notes-demo/README.md), [walkthrough](../extensions/egui-app.md)
 
@@ -118,7 +118,7 @@ A `Scroll` container with an id reports `ui/reached-end` when the user nears its
 
 ### Show pages behind tabs
 
-A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
+A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. **bones** keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 
 ### Use an icon
 
@@ -185,7 +185,7 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 ## Limits
 
 - An event published on `ui/*` does not say whose widget it comes from, only its id, and every subscribed extension receives it. Use ids that no other extension uses. A native `UiView` gets only its own.
-- bones draws its own widgets that resemble the platform's; they are not the platform's real controls.
+- **bones** draws its own widgets that resemble the platform's; they are not the platform's real controls.
 - Game menus and HUDs in the game's art belong in [game-ui](../game-engine/game-ui.md).
 
 ## Go deeper

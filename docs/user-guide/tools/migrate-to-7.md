@@ -1,10 +1,10 @@
 # Move to bones 7
 
-This page shows how to bring a project from bones 6, or one from before that without an `app/` folder, to bones 7.
+This page shows how to bring a project from **bones** 6, or one from before that without an `app/` folder, to **bones** 7.
 
-Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working, except that a game has to [rename one file](#5-keep-the-save-slots-of-a-game). Extension files built for bones 6 work too, except for those that exchange update messages or messages of the game engine: these topics [have new names](#4-rename-in-the-source), so the extensions need a new build.
+Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working, except that a game has to [rename one file](#5-keep-the-save-slots-of-a-game). Extension files built for **bones** 6 work too, except for those that exchange update messages or messages of the game engine: these topics [have new names](#4-rename-in-the-source), so the extensions need a new build.
 
-`bones-develop` 1 works with bones 7 only and does not change your project for you. Do these steps once, by hand.
+`bones-develop` 1 works with **bones** 7 only and does not change your project for you. Do these steps once, by hand.
 
 ## 1. Make a project to copy from
 
@@ -13,9 +13,9 @@ cargo install bones-engine-develop
 bones-develop new reference --extension   # leave it out if your product has no WASM extension
 ```
 
-While bones 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
+While **bones** 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
 
-**Your project has no `app/` folder?** Then it ran on a ready-made engine, and in bones 7 the application is your own. Do this first:
+**Your project has no `app/` folder?** Then it ran on a ready-made engine, and in **bones** 7 the application is your own. Do this first:
 
 1. Copy `app/` and `launcher/` from the reference project, and add both to `members` in the root `Cargo.toml`. Keep your `extension/`, `checks/`, and assets.
 2. Give the two packages your project's name: `<name>-app` and `<name>-launcher`.
@@ -26,7 +26,7 @@ Then continue with step 2 for your extension and its checks, and skip step 3.
 
 ## 2. Change the dependencies
 
-| In bones 6                          | In bones 7                                                                                 |
+| In **bones** 6                      | In **bones** 7                                                                             |
 | ----------------------------------- | ------------------------------------------------------------------------------------------ |
 | `bones-kernel`                      | `bones-engine`                                                                             |
 | `bones-messages`, `bones-wasm-sdk`  | `bones-engine-messages`, with its `guest` feature in an extension                          |
@@ -39,7 +39,7 @@ Then continue with step 2 for your extension and its checks, and skip step 3.
 
 - **They come from crates.io.** Replace each `git` and `tag` with the version from the reference project. The packages have versions of their own, so the numbers differ.
 - **Default features are fewer.** `bones-engine` enables only `presentation`. Add `audio` and `game-core` if the application uses them, or `game` for the whole game engine with audio.
-- **A submodule** keeps working: check out the engine's tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. bones has no submodules of its own any more.
+- **A submodule** keeps working: check out the engine's tag in it and change the paths, such as `bones/crates/bones-kernel` to `bones/crates/bones-engine`. **bones** has no submodules of its own any more.
 
 ## 3. Give the launcher its own package
 
@@ -54,7 +54,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 ## 4. Rename in the source
 
-| In bones 6                                                    | In bones 7                                                              |
+| In **bones** 6                                                | In **bones** 7                                                          |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `bones_kernel::`                                              | `bones_engine::`                                                        |
 | `bones_messages::`                                            | `bones_engine_messages::`                                               |
@@ -73,7 +73,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 The modules of the game engine are now under `bones_engine::game_engine`. The first pre-releases of 7.0.0 had the modules at the root of `bones_engine`, under their old names:
 
-| In bones 6                    | In bones 7                              |
+| In **bones** 6                | In **bones** 7                          |
 | ----------------------------- | --------------------------------------- |
 | `bones_kernel::game_core`     | `bones_engine::game_engine::core`       |
 | `bones_kernel::game_ui`       | `bones_engine::game_engine::ui`         |
@@ -86,18 +86,18 @@ The modules of the game engine are now under `bones_engine::game_engine`. The fi
 
 Every part of the game engine now has one name that starts with `game-`. It is the endpoint, the prefix of the topics, the Cargo feature, and, with `_` for `-`, the module in `bones_engine_messages`. `game-core` and `game-ui` had such names already. The others changed:
 
-| Endpoint and topics in bones 6 | Feature in bones 6     | Endpoint, topics, and feature in bones 7        | Message module in bones 7 |
-| ------------------------------ | ---------------------- | ----------------------------------------------- | ------------------------- |
-| `actions`, `actions/*`         | `game-input`           | `game-input`, `game-input/*`                    | `game_input`              |
-| `area`, `area/*`               | `area`, `area-scripts` | `game-area`, `game-area/*`; `game-area-scripts` | `game_area`               |
-| `effects`, `effects/*`         | `game-effects`         | `game-effects`, `game-effects/*`                | `game_effects`            |
-| `gameplay`, `gameplay/*`       | `gameplay`             | `game-behaviours`, `game-behaviours/*`          | `game_behaviours`         |
-| `inspector`, `inspector/*`     | `game-inspector`       | `game-inspector`, `game-inspector/*`            | `game_inspector`          |
-| `states`, `states/*`           | `game-states`          | `game-states`, `game-states/*`                  | `game_states`             |
+| Endpoint and topics in **bones** 6 | Feature in **bones** 6 | Endpoint, topics, and feature in **bones** 7    | Message module in **bones** 7 |
+| ---------------------------------- | ---------------------- | ----------------------------------------------- | ----------------------------- |
+| `actions`, `actions/*`             | `game-input`           | `game-input`, `game-input/*`                    | `game_input`                  |
+| `area`, `area/*`                   | `area`, `area-scripts` | `game-area`, `game-area/*`; `game-area-scripts` | `game_area`                   |
+| `effects`, `effects/*`             | `game-effects`         | `game-effects`, `game-effects/*`                | `game_effects`                |
+| `gameplay`, `gameplay/*`           | `gameplay`             | `game-behaviours`, `game-behaviours/*`          | `game_behaviours`             |
+| `inspector`, `inspector/*`         | `game-inspector`       | `game-inspector`, `game-inspector/*`            | `game_inspector`              |
+| `states`, `states/*`               | `game-states`          | `game-states`, `game-states/*`                  | `game_states`                 |
 
 Look for these names in Rust, in Lua and area scripts, in deny-lists, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
 
-A type of an internal crate that `bones_engine` does not export is private in bones 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
+A type of an internal crate that `bones_engine` does not export is private in **bones** 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
 ## 5. Keep the save slots of a game
 

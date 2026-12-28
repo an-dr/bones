@@ -1,6 +1,6 @@
 # Extend the engine
 
-This page helps you choose how to add an ability or behaviour that bones does not have. There are three ways, and all three meet on the same bus, so parts written in different ways work together and one can be moved to another way later.
+This page helps you choose how to add an ability or behaviour that **bones** does not have. There are three ways, and all three meet on the same bus, so parts written in different ways work together and one can be moved to another way later.
 
 | Way                         | Written in                                  | Runs                                            | Changed by                                                 |
 | --------------------------- | ------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
@@ -12,7 +12,7 @@ This page helps you choose how to add an ability or behaviour that bones does no
 
 ## Which one to choose
 
-**Start with a native module** for your application's own code. It is how bones itself is built: the renderer, sound, the game engine, and the hosts that run extensions are all modules, and yours has the same access as they do.
+**Start with a native module** for your application's own code. It is how **bones** itself is built: the renderer, sound, the game engine, and the hosts that run extensions are all modules, and yours has the same access as they do.
 
 **Choose an extension** when you need what a module cannot give: code that others write, that you do not trust, or that changes without rebuilding the application.
 

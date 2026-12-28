@@ -2,7 +2,7 @@
 
 ## Problem
 
-Some applications want rich, web-based UI beyond what a widget toolkit offers. Tauri is the established Rust answer, but Tauri-the-framework owns the window and event loop — which bones' SDL platform layer already owns.
+Some applications want rich, web-based UI beyond what a widget toolkit offers. Tauri is the established Rust answer, but Tauri-the-framework owns the window and event loop — which **bones**' SDL platform layer already owns.
 
 ## Decision
 

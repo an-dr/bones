@@ -1,6 +1,6 @@
 # Concepts
 
-These are the rules that hold for every part of bones. Each section gives the rule, where it applies, and the decision behind it. Parts and their folders are in [structure.md](structure.md).
+These are the rules that hold for every part of **bones**. Each section gives the rule, where it applies, and the decision behind it. Parts and their folders are in [structure.md](structure.md).
 
 ## Kinds of part
 
@@ -147,7 +147,7 @@ A built guest outlives the engine that loaded it, so the engine checks the contr
 
 ## Support for AI-assisted development
 
-bones supports products written by AI agents that never see the engine's source. These properties hold across parts, and a change to any part keeps them true ([ADR-084](adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md)):
+**bones** supports products written by AI agents that never see the engine's source. These properties hold across parts, and a change to any part keeps them true ([ADR-084](adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md)):
 
 - The message contract is data a tool can read.
 - A running application can be observed and driven from outside its process.

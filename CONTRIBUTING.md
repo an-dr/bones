@@ -20,7 +20,7 @@ Thanks for looking. Open an issue before starting anything large — [docs/devel
 
 **bones is built from its documents. Every change MUST start with them, and the code MUST be written from what they say.** The documents are the specification, so they are always right: no gaps, nothing outdated, no mistakes.
 
-1. **Change the documents.** Write what bones will do, as if it already did, with its failures and limits. [Where a fact goes](docs/developer-guide/contributing/documentation.md#where-a-fact-goes) names the document for each kind of change: a use case, a user guide page, a design page, the wire format, or a decision. Correct every other place that the change makes wrong.
+1. **Change the documents.** Write what **bones** will do, as if it already did, with its failures and limits. [Where a fact goes](docs/developer-guide/contributing/documentation.md#where-a-fact-goes) names the document for each kind of change: a use case, a user guide page, a design page, the wire format, or a decision. Correct every other place that the change makes wrong.
 2. **Settle them.** Somebody who reads only the documents could now write the code. An open question is answered there, not in the code. For a large change, get agreement on the documents before you go on.
 3. **Build the code from them.** Write the tests from what the documents promise, and add nothing that they do not describe.
 4. **When the code shows that a document is wrong, stop.** Change the document first, then go on with the code.

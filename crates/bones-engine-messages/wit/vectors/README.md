@@ -1,6 +1,6 @@
 # vectors
 
-Conformance vectors for the [core message wire format](../docs/wire-format.md). If you are implementing bones extensions in a language other than Rust, this is what tells you your encoder is right.
+Conformance vectors for the [core message wire format](../docs/wire-format.md). If you are implementing **bones** extensions in a language other than Rust, this is what tells you your encoder is right.
 
 ## The file
 

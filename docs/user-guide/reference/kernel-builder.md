@@ -24,15 +24,15 @@ Feature `presentation`, which is on by default, unless the row names another.
 
 ## Modules
 
-| Call                             | Feature      | Does                                                                          |
-| -------------------------------- | ------------ | ----------------------------------------------------------------------------- |
-| `.module(module)`                | —            | registers any module: one bones ships or [your own](../extensions/modules.md) |
-| `.os()`                          | `os`         | [clipboard, dialogs, browser, fetch](../app/os.md) for code on the bus        |
-| `.game_engine(engine)`           | `game-core`  | the parts of the [game engine](../game-engine/index.md), after `.window(...)` |
-| `.single_instance(primary)`      | `instance`   | receives later launches; [the claim](../app/single-instance.md) comes first   |
-| `.deployment(config)`            | `deployment` | [installation and updates](../app/deployment.md) over the bus                 |
-| `.devtools_from_env(variable)`   | `devtools`   | opens [devtools](../tools/devtools.md) when the variable holds a port number  |
-| `.devtools_redacting(predicate)` | `devtools`   | records matching messages without their content                               |
+| Call                             | Feature      | Does                                                                              |
+| -------------------------------- | ------------ | --------------------------------------------------------------------------------- |
+| `.module(module)`                | —            | registers any module: one **bones** ships or [your own](../extensions/modules.md) |
+| `.os()`                          | `os`         | [clipboard, dialogs, browser, fetch](../app/os.md) for code on the bus            |
+| `.game_engine(engine)`           | `game-core`  | the parts of the [game engine](../game-engine/index.md), after `.window(...)`     |
+| `.single_instance(primary)`      | `instance`   | receives later launches; [the claim](../app/single-instance.md) comes first       |
+| `.deployment(config)`            | `deployment` | [installation and updates](../app/deployment.md) over the bus                     |
+| `.devtools_from_env(variable)`   | `devtools`   | opens [devtools](../tools/devtools.md) when the variable holds a port number      |
+| `.devtools_redacting(predicate)` | `devtools`   | records matching messages without their content                                   |
 
 ## Storage
 

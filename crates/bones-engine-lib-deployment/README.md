@@ -1,6 +1,6 @@
 # bones-engine-lib-deployment
 
-Ships a desktop application that upgrades itself: a small permanent launcher, one folder per installed version, and the installation, update, rollback, and desktop registration around them ([ADR-086](../../docs/developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)). It works without the engine, so any Rust program can use it. In a bones application, `bones-engine`'s `deployment` feature puts it on the bus; [installing and updating](../../docs/user-guide/app/deployment.md) in the user guide shows that.
+Ships a desktop application that upgrades itself: a small permanent launcher, one folder per installed version, and the installation, update, rollback, and desktop registration around them ([ADR-086](../../docs/developer-guide/architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)). It works without the engine, so any Rust program can use it. In a **bones** application, `bones-engine`'s `deployment` feature puts it on the bus; [installing and updating](../../docs/user-guide/app/deployment.md) in the user guide shows that.
 
 | Feature    | Provides                                                                       | Used by                                |
 | ---------- | ------------------------------------------------------------------------------ | -------------------------------------- |

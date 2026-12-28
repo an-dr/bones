@@ -20,7 +20,7 @@ bones-develop new <name> [--kind <kind>] [--extension] [--bones-path <checkout>]
 | ------------------------------- | ------------------------------------------------------------------------- |
 | `--kind <app\|game\|egui\|web>` | what to start from; `app`, the default, is an empty window                |
 | `--extension`                   | adds a WASM extension, its tests, and the calls that load it, to any kind |
-| `--bones-path <checkout>`       | depends on a local copy of the bones repository instead of crates.io      |
+| `--bones-path <checkout>`       | depends on a local copy of the **bones** repository instead of crates.io  |
 
 ### run
 
@@ -161,7 +161,7 @@ Offers the commands above to an AI agent over standard input and output, as [MCP
 
 ### ai-plugin
 
-Installs, removes, or inspects the instructions that teach an AI agent to build on bones.
+Installs, removes, or inspects the instructions that teach an AI agent to build on **bones**.
 
 ```text
 bones-develop ai-plugin <install|remove|status> [<where>] [--overwrite]

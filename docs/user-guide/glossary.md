@@ -1,6 +1,6 @@
 # Glossary
 
-This page defines the words that have a particular meaning in bones. Words with the same meaning as everywhere else are left out.
+This page defines the words that have a particular meaning in **bones**. Words with the same meaning as everywhere else are left out.
 
 ## The application
 
@@ -16,7 +16,7 @@ This page defines the words that have a particular meaning in bones. Words with 
 
 ## Parts and messages
 
-**Module**, or **native module**: a part written in Rust and compiled into the application, such as audio or the widgets. Nearly everything bones does is in its modules, and an application adds its own in the same way.
+**Module**, or **native module**: a part written in Rust and compiled into the application, such as audio or the widgets. Nearly everything **bones** does is in its modules, and an application adds its own in the same way.
 
 **Bus**: the one channel over which all parts exchange messages.
 

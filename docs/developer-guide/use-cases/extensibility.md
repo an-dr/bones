@@ -1,15 +1,15 @@
 # Use cases: extensibility
 
-bones can be extended in two ways. A **module** is native Rust code compiled into the application; it extends the engine itself, with the same rights as the modules that bones ships ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)). An **extension** adds a feature to an application that is already built. It runs in a sandbox, so the application can accept one it did not write ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
+**bones** can be extended in two ways. A **module** is native Rust code compiled into the application; it extends the engine itself, with the same rights as the modules that **bones** ships ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)). An **extension** adds a feature to an application that is already built. It runs in a sandbox, so the application can accept one it did not write ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
 
 ## Extending the engine with modules
 
 ### UC-EXT-09: Add an ability the engine does not have
 
 - **Actor**: application developer, AI agent.
-- **Goal**: something bones does not ship, such as a device, a protocol, or a library, as a part of the engine like any other.
+- **Goal**: something **bones** does not ship, such as a device, a protocol, or a library, as a part of the engine like any other.
 - **Flow**: write a module with a name, messages of its own, and what it does in a frame; register it when composing the application.
-- **Success**: other modules and extensions reach it by its messages as they reach a module of bones, it takes part in every frame, and no source of bones was changed.
+- **Success**: other modules and extensions reach it by its messages as they reach a module of **bones**, it takes part in every frame, and no source of **bones** was changed.
 
 ### UC-EXT-10: Replace a module that bones ships
 

@@ -1,6 +1,6 @@
 # Use cases: installing and updating
 
-A product on bones can install itself, start through a small launcher, and replace itself with a newer version ([ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)). The same library serves programs that do not use the engine.
+A product on **bones** can install itself, start through a small launcher, and replace itself with a newer version ([ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md)). The same library serves programs that do not use the engine.
 
 ## Installing
 
@@ -60,9 +60,9 @@ A product on bones can install itself, start through a small launcher, and repla
 ### UC-DEPLOY-07: Use installing and updating in another program
 
 - **Actor**: application developer.
-- **Goal**: the same behaviour in a program that does not use bones.
+- **Goal**: the same behaviour in a program that does not use **bones**.
 - **Flow**: add `bones-engine-lib-deployment` and call it.
-- **Success**: the program installs, updates, and starts through a launcher as an application on bones does.
+- **Success**: the program installs, updates, and starts through a launcher as an application on **bones** does.
 
 ## Exclusions
 

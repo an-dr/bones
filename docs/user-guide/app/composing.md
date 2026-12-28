@@ -50,7 +50,7 @@ Then add [a module of your own](../extensions/modules.md) and publish a widget t
 
 ### Add a module of your own
 
-Your application's own code joins the bus as a module too: a type that you register with `.module(...)`, beside the ones bones ships. [Native modules](../extensions/modules.md) shows how to write one, from the first message to a crate of its own.
+Your application's own code joins the bus as a module too: a type that you register with `.module(...)`, beside the ones **bones** ships. [Native modules](../extensions/modules.md) shows how to write one, from the first message to a crate of its own.
 
 A module's name is its address on the bus. Other parts can send to it, and an area or a state stack can name it as their **controller**, the one sender whose commands they obey.
 

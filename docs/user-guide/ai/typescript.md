@@ -1,12 +1,12 @@
 # AI support from TypeScript
 
-This page shows how a Node.js program, such as a VS Code extension or a build script, installs instructions for AI agents without a bones application. What a plugin is and what the user gets is explained in [AI support](setup.md).
+This page shows how a Node.js program, such as a VS Code extension or a build script, installs instructions for AI agents without a **bones** application. What a plugin is and what the user gets is explained in [AI support](setup.md).
 
 **Package:** [`@bones-engine/lib-ai`](https://www.npmjs.com/package/@bones-engine/lib-ai) · **Needs:** Node.js 22 or newer
 
 ## The idea
 
-The package is the same library that a bones application uses, compiled to WebAssembly. So both understand the same plugins, and either can update or remove what the other installed. It has no other dependencies and brings its own types.
+The package is the same library that a **bones** application uses, compiled to WebAssembly. So both understand the same plugins, and either can update or remove what the other installed. It has no other dependencies and brings its own types.
 
 You give each call two things: the setup, which says which plugins you ship and which folder the user works in, and the request, which says what to do.
 

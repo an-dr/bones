@@ -10,7 +10,7 @@ A map viewer or a media tool needs a scrollable view, layers, shapes, text, a mo
 
 - **The camera is the renderer's.** Senders submit world coordinates and the renderer applies the active view. Layers, rotation, scale, flip, tint, shapes, and text are parts of `gfx/*`.
 - **Mouse and gamepad are on `input/*`** beside the keyboard, raw. Meaning is added above them, by input actions in a game.
-- **Sound is a module of its own,** `audio`, over a bought backend that knows nothing of bones.
+- **Sound is a module of its own,** `audio`, over a bought backend that knows nothing of **bones**.
 - **What an extension saves crosses the bus.** A guest gets no file access of its own.
 
 ## Rationale
@@ -22,5 +22,5 @@ A map viewer or a media tool needs a scrollable view, layers, shapes, text, a mo
 ## Rejected alternatives
 
 - **These abilities inside game-core.** Drawing text would need a simulation.
-- **A mixer of our own.** Nothing in bones needs more than what existing backends do.
+- **A mixer of our own.** Nothing in **bones** needs more than what existing backends do.
 - **A file system grant for each extension.** It opens the sandbox one extension at a time.

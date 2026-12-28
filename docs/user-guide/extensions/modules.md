@@ -1,12 +1,12 @@
 # Native modules
 
-This page shows how to add an ability of your own to the engine, as a **module**: a Rust type that is compiled into your application and joins the kernel beside the modules bones ships.
+This page shows how to add an ability of your own to the engine, as a **module**: a Rust type that is compiled into your application and joins the kernel beside the modules **bones** ships.
 
 **Always available** · **Builder:** `.module(...)` · **Example:** [custom-engine](../../../examples/embedding/custom-engine/README.md)
 
 ## The idea
 
-Everything in bones that is not the kernel itself is a module: the renderer, the widgets, sound, each part of the game engine, and the hosts that run WebAssembly and Lua. They are written against one small contract, and your module uses the same one with the same rights. It has a name on the bus, receives messages, draws, takes input, and shares typed values with other modules.
+Everything in **bones** that is not the kernel itself is a module: the renderer, the widgets, sound, each part of the game engine, and the hosts that run WebAssembly and Lua. They are written against one small contract, and your module uses the same one with the same rights. It has a name on the bus, receives messages, draws, takes input, and shares typed values with other modules.
 
 That makes a module the way to:
 
@@ -135,7 +135,7 @@ impl Handler for Menu {
 
 ### Define messages of your own
 
-A message is a type with a topic, an encoder, and a decoder. Start the topic with the module's name, so it never meets one of bones or of another module:
+A message is a type with a topic, an encoder, and a decoder. Start the topic with the module's name, so it never meets one of **bones** or of another module:
 
 <!-- generated: snippet examples/guide/app/src/native_modules.rs#message -->
 
@@ -411,5 +411,5 @@ Other parts know a module by its name, its messages, and its services, never by 
 ## Go deeper
 
 - [bones-engine on docs.rs](https://docs.rs/bones-engine): every method of `Module` and every service.
-- [Design: native modules](../../developer-guide/design/modules.md): the contract, bridge modules, and how bones adds one.
+- [Design: native modules](../../developer-guide/design/modules.md): the contract, bridge modules, and how **bones** adds one.
 - [Composing an application](../app/composing.md): the order of modules, and running a kernel yourself.
