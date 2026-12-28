@@ -7,7 +7,9 @@ fn main() {
         .ok()
         .and_then(|path| path.parent().map(std::path::Path::to_path_buf))
     else {
-        bones_engine_lib_deployment::launcher::report_error("could not resolve the launcher's directory\n");
+        bones_engine_lib_deployment::launcher::report_error(
+            "could not resolve the launcher's directory\n",
+        );
         std::process::exit(1);
     };
     let app_stem = "{{name}}-app";

@@ -30,9 +30,10 @@ const USAGE: &str = "\
 usage: bones-develop <command>
 
 commands:
-  new <name> [--kind app|game|egui|web|embed] [--bones-path <checkout>]
-                 write a project that builds and passes its checks, pinning crates.io
-                 versions (or a local checkout with --bones-path)
+  new <name> [--kind app|game|egui|web] [--extension] [--bones-path <checkout>]
+                 write an application that builds and passes its checks, pinning
+                 crates.io versions (or a local checkout with --bones-path);
+                 --extension: also host WASM extensions, and start with one
   watch [--devtools <port>]
                  run the app, restart on app edits, and hot-reload the extension on save
   build          build and package the app, launcher, and extension in dist/

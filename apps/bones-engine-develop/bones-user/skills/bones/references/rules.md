@@ -4,7 +4,7 @@ This product owns an application executable and launcher built on bones. Its opt
 
 ## The loop
 
-- `bones-develop new <name>` starts a native app and launcher. `--kind game|egui|web` adds a WASM starter and headless checks; `embed` is an alias for the game starter.
+- `bones-develop new <name>` starts a native app and launcher. `--kind game|egui|web` starts from a native game or widget screen with tests, or from a web page in a WASM extension. `--extension` adds a WASM extension and headless checks to any kind; add it only when the product needs a sandbox or plugins.
 - `bones-develop watch` runs the application, restarts it when app source changes, and hot-reloads a guest when its source changes.
 - `bones-develop build` packages the app, launcher, and optional extension in `dist/`.
 - `cargo test` runs the project's tests. With a guest, `checks/` uses `bones_engine::test`; `App::request(payload)` makes a direct send to the guest and returns its reply.

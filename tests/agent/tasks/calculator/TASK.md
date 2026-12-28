@@ -5,7 +5,7 @@ Build a calculator service as a bones product in this folder: an extension other
 A bones release is unpacked at `{{engine}}`: the engine, `bones-develop`, the `bones-user` agent plugin in `agent-plugins/`, and the extension ABI in `wit/`. Create the project with:
 
 ```sh
-{{engine}}/bones-develop new calculator --kind game{{bones_path}}
+{{engine}}/bones-develop new calculator --extension{{bones_path}}
 ```
 
 It needs no drawing; remove what the template draws. You are done when `cargo test` passes in the project and the service below works. Do not ask a person for help; the release's documentation and tools are all you have.

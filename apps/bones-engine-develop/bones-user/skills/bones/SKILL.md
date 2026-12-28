@@ -28,7 +28,7 @@ A guide page in them has the same shape: the idea, a runnable example, task reci
 ## Start or find the project
 
 - No `bones-develop` yet: it needs Rust, a C compiler, and CMake. Run `cargo install bones-engine-develop`. When Cargo finds only pre-releases, take the newest version from <https://crates.io/crates/bones-engine-develop/versions> and add `--version <version>`. Then run `bones-develop doctor`.
-- No project yet: `bones-develop new <name>` for a native app, or add `--kind game|egui|web` for a WASM starter, then work inside it.
+- No project yet: `bones-develop new <name>` for a native app, or add `--kind game|egui|web` for a native game or widget screen, or a web page in a WASM extension; `--extension` adds a WASM extension to the native ones. Then work inside it.
 - An existing Rust program: `cargo add bones-engine`, then compose a kernel in its `main` ([references/app.md](references/app.md)). It needs no `bones-develop`.
 - A bones project: `app/` holds the product executable and `launcher/` its launcher, beside `extension/` and `checks/` when it hosts a WASM guest.
 - Toolchain trouble: `bones-develop doctor` names what is missing and the command that fixes it.

@@ -27,20 +27,31 @@ cd pong
 bones-develop watch
 ```
 
-A window opens. Change something in `extension/src/lib.rs` and save: the running game shows it.
+A window opens with a square that the arrow keys move. Change `SPEED` in `app/src/game.rs` and save: `watch` builds the game and starts it again.
 
 ## How to
 
 ### Choose what to start from
 
-| `--kind` | You get                                                                |
-| -------- | ---------------------------------------------------------------------- |
-| `app`    | a native application with a window and widgets; the default            |
-| `game`   | the same with a WASM extension that draws, and tests for it            |
-| `egui`   | the same with a WASM extension that shows widgets, and tests for it    |
-| `web`    | the same with a WASM extension that shows a web page, and tests for it |
+Every kind comes with a test for what it shows, except the empty window. All but `web` are native applications in Rust:
 
-The last three need `rustup target add wasm32-wasip2`. To write the game itself as native code, start from `app` and follow [the game engine](../game-engine/index.md).
+| `--kind` | You get                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| `app`    | an empty window; the default                                                                         |
+| `game`   | the [game engine](../game-engine/index.md) with a key table and a square to move, in `game.rs`       |
+| `egui`   | a screen of [widgets](../app/ui.md) that counts clicks, in `screen.rs`                               |
+| `web`    | a [web page](../app/web.md) that counts clicks, in a WASM extension                                  |
+
+### Let others extend it
+
+An application or a game needs no extension. Add one when code should run in a sandbox or be replaced while the application runs, such as plugins by your users:
+
+```sh
+rustup target add wasm32-wasip2
+bones-develop new pong --kind game --extension
+```
+
+`--extension` works with every kind. It adds `extension/`, a starter [WASM extension](../extensions/wasm.md), `checks/` with its tests, and the calls in `app.rs` that load it.
 
 ### Find your way in the project
 
@@ -52,7 +63,7 @@ The last three need `rustup target add wasm32-wasip2`. To write the game itself 
 cargo test
 ```
 
-In the kinds with an extension this also runs the built extension [without a window](testing.md).
+With `--extension` this also runs the built extension [without a window](testing.md).
 
 ### Take a picture
 

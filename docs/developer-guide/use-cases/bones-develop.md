@@ -37,9 +37,9 @@
 ### UC-DEV-02: Create an application from a template
 
 - **Actor**: product developer.
-- **Goal**: start a product with an editable native app and launcher, adding a WASM starter only when requested.
-- **Flow**: create the default app project or select a game, egui, or web kind with `bones-develop new`.
-- **Success**: the project is generated offline with crates.io version pins; the app builds and runs without a guest runtime by default; guest starters pin the matching ABI and pass their headless checks.
+- **Goal**: start a product with an editable native app and launcher, adding a WASM extension only when requested.
+- **Flow**: create the default app project or select a game, egui, or web kind with `bones-develop new`; add `--extension` for a product that others extend.
+- **Success**: the project is generated offline with crates.io version pins; the app of a native kind carries no guest runtime; what a kind shows has tests, and they pass; with `--extension` the starter pins the matching ABI and passes its headless checks.
 
 ### UC-DEV-04: Compose native modules in the application
 

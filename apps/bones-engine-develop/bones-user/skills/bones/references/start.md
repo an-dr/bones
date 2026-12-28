@@ -336,20 +336,31 @@ cd pong
 bones-develop watch
 ```
 
-A window opens. Change something in `extension/src/lib.rs` and save: the running game shows it.
+A window opens with a square that the arrow keys move. Change `SPEED` in `app/src/game.rs` and save: `watch` builds the game and starts it again.
 
 ## How to
 
 ### Choose what to start from
 
-| `--kind` | You get                                                                |
-| -------- | ---------------------------------------------------------------------- |
-| `app`    | a native application with a window and widgets; the default            |
-| `game`   | the same with a WASM extension that draws, and tests for it            |
-| `egui`   | the same with a WASM extension that shows widgets, and tests for it    |
-| `web`    | the same with a WASM extension that shows a web page, and tests for it |
+Every kind comes with a test for what it shows, except the empty window. All but `web` are native applications in Rust:
 
-The last three need `rustup target add wasm32-wasip2`. To write the game itself as native code, start from `app` and follow [the game engine](../game-engine/index.md).
+| `--kind` | You get                                                                                              |
+| -------- | ---------------------------------------------------------------------------------------------------- |
+| `app`    | an empty window; the default                                                                         |
+| `game`   | the [game engine](../game-engine/index.md) with a key table and a square to move, in `game.rs`       |
+| `egui`   | a screen of [widgets](../app/ui.md) that counts clicks, in `screen.rs`                               |
+| `web`    | a [web page](../app/web.md) that counts clicks, in a WASM extension                                  |
+
+### Let others extend it
+
+An application or a game needs no extension. Add one when code should run in a sandbox or be replaced while the application runs, such as plugins by your users:
+
+```sh
+rustup target add wasm32-wasip2
+bones-develop new pong --kind game --extension
+```
+
+`--extension` works with every kind. It adds `extension/`, a starter [WASM extension](../extensions/wasm.md), `checks/` with its tests, and the calls in `app.rs` that load it.
 
 ### Find your way in the project
 
@@ -361,7 +372,7 @@ The last three need `rustup target add wasm32-wasip2`. To write the game itself 
 cargo test
 ```
 
-In the kinds with an extension this also runs the built extension [without a window](testing.md).
+With `--extension` this also runs the built extension [without a window](testing.md).
 
 ### Take a picture
 
@@ -439,31 +450,34 @@ The commands `watch`, `build`, and `screenshot` run inside a project. The others
 | `plugin <install\|remove\|status>` | installs, removes, or inspects the instructions for AI agents                                                      |
 | `doctor`                           | checks the machine and the project, and says how to fix what is missing                                            |
 
-| Option                                                   | Of           | Means                                                                                  |
-| -------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
-| `--kind <app\|game\|egui\|web>`                          | `new`        | what to start from; `app`, the default, is native, and the others add a WASM extension |
-| `--bones-path <checkout>`                                | `new`        | depends on a local copy of the bones repository instead of crates.io                   |
-| `--devtools <port>`                                      | `watch`      | the devtools port, 8642 by default                                                     |
-| `--out <file.png>`                                       | `screenshot` | where to save the picture; `screenshot.png` by default                                 |
-| `--press <key>`                                          | `screenshot` | presses a key first; may be repeated                                                   |
-| `--frames <n>`                                           | `screenshot` | how many frames to run after the keys; 1 by default                                    |
-| `--window`                                               | `screenshot` | takes the whole visible window, web panels included                                    |
-| `--global`                                               | `plugin`     | every AI tool found on this machine, instead of the current folder                     |
-| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | `plugin`     | one tool; may be repeated                                                              |
-| `--workspace <dir>`                                      | `plugin`     | another folder                                                                         |
-| `--overwrite`                                            | `plugin`     | also replaces or removes copies the user edited                                        |
+| Option                                                   | Of           | Means                                                                     |
+| -------------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| `--kind <app\|game\|egui\|web>`                          | `new`        | what to start from; `app`, the default, is an empty window                |
+| `--extension`                                            | `new`        | adds a WASM extension, its tests, and the calls that load it, to any kind |
+| `--bones-path <checkout>`                                | `new`        | depends on a local copy of the bones repository instead of crates.io      |
+| `--devtools <port>`                                      | `watch`      | the devtools port, 8642 by default                                        |
+| `--out <file.png>`                                       | `screenshot` | where to save the picture; `screenshot.png` by default                    |
+| `--press <key>`                                          | `screenshot` | presses a key first; may be repeated                                      |
+| `--frames <n>`                                           | `screenshot` | how many frames to run after the keys; 1 by default                       |
+| `--window`                                               | `screenshot` | takes the whole visible window, web panels included                       |
+| `--global`                                               | `plugin`     | every AI tool found on this machine, instead of the current folder        |
+| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | `plugin`     | one tool; may be repeated                                                 |
+| `--workspace <dir>`                                      | `plugin`     | another folder                                                            |
+| `--overwrite`                                            | `plugin`     | also replaces or removes copies the user edited                           |
 
 ## Project files
 
-| Path         | Holds                                                                                         | In kinds              |
-| ------------ | --------------------------------------------------------------------------------------------- | --------------------- |
-| `app/`       | your application: `main.rs` with its identity and command line, `app.rs` with its composition | all                   |
-| `launcher/`  | the program users start, which runs the newest installed version; rarely edited               | all                   |
-| `extension/` | a starter WASM extension                                                                      | `game`, `egui`, `web` |
-| `checks/`    | tests that run the built extension without a window                                           | `game`, `egui`, `web` |
-| `Cargo.toml` | the workspace                                                                                 | all                   |
-| `AGENTS.md`  | what an AI agent should know about the product                                                | all                   |
-| `.mcp.json`  | registers `bones-develop mcp` for AI tools                                                    | all                   |
+| Path                           | Holds                                                                                         | Written       |
+| ------------------------------ | --------------------------------------------------------------------------------------------- | ------------- |
+| `app/`                         | your application: `main.rs` with its identity and command line, `app.rs` with its composition | always        |
+| `app/src/game.rs`              | the game, with its tests                                                                      | `--kind game` |
+| `app/src/screen.rs`            | the widget screen, with its tests                                                             | `--kind egui` |
+| `launcher/`                    | the program users start, which runs the newest installed version; rarely edited               | always        |
+| `extension/`                   | a starter WASM extension; with `--kind web` it holds the page and is always there             | `--extension` |
+| `checks/`                      | tests that run the built extension without a window                                           | `--extension` |
+| `Cargo.toml`                   | the workspace                                                                                 | always        |
+| `AGENTS.md`                    | what an AI agent should know about the product                                                | always        |
+| `.mcp.json`                    | registers `bones-develop mcp` for AI tools                                                    | always        |
 
 The packages are named `<name>-app` and `<name>-launcher`; `bones-develop` finds them by these names. The generated application understands `--install`, `--rollback`, and `--version`.
 
@@ -507,7 +521,7 @@ Most of the work is renaming: dependencies in the manifests and paths in the sou
 
 ```sh
 cargo install bones-engine-develop
-bones-develop new reference --kind game   # or app, egui, web: what your project is
+bones-develop new reference --extension   # leave it out if your product has no WASM extension
 ```
 
 While bones 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
@@ -516,7 +530,7 @@ While bones 7 is a pre-release, add `--version <version>` to the first command. 
 
 1. Copy `app/` and `launcher/` from the reference project, and add both to `members` in the root `Cargo.toml`. Keep your `extension/`, `checks/`, and assets.
 2. Give the two packages your project's name: `<name>-app` and `<name>-launcher`.
-3. In `app/src/app.rs`, add the modules your product needs. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
+3. In `app/src/app.rs`, add the modules your product needs. An extension that opens a web page needs the kernel's `web` feature and `.web()`. Carry over what matters from the old `bones.toml` as [builder calls](../reference/kernel-builder.md), then delete that file.
 4. In `app/src/main.rs`, set the name to install under, and [where releases come from](../app/deployment.md) if you offer updates.
 
 Then continue with step 2 for your extension and its checks, and skip step 3.

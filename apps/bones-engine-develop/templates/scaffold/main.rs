@@ -1,7 +1,7 @@
 //! Application entry point. Edit `app.rs` to choose modules and behavior.
 
 mod app;
-
+{{starter}}
 use bones_engine::deployment::{AppIdentity, InstallConfig, Installation, ReleaseSource};
 
 fn identity() -> AppIdentity {
@@ -25,12 +25,8 @@ fn install_config() -> InstallConfig {
 
 fn main() {
     let result = match std::env::args().nth(1).as_deref() {
-        Some("--install") => Installation::new(install_config())
-            .install()
-            .map(|_| ()),
-        Some("--rollback") => Installation::new(install_config())
-            .rollback()
-            .map(|_| ()),
+        Some("--install") => Installation::new(install_config()).install().map(|_| ()),
+        Some("--rollback") => Installation::new(install_config()).rollback().map(|_| ()),
         Some("--version") => {
             println!("{{name}} {}", env!("CARGO_PKG_VERSION"));
             Ok(())

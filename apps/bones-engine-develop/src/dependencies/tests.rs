@@ -13,7 +13,7 @@ fn crates_io_dependencies_pin_stable_versions_compatibly() {
     );
     assert_eq!(
         dependencies.kernel,
-        "bones-engine = { version = \"7.0.0\", features = [\"wasm\", \"devtools\", \"deployment\"] }"
+        "bones-engine = { version = \"7.0.0\", features = [\"devtools\", \"deployment\"] }"
     );
     assert_eq!(
         dependencies.launcher,

@@ -7,7 +7,8 @@ pub struct Dependencies {
     pub guest: String,
     /// For the checks: `bones-engine` with its `test` feature, headless.
     pub test: String,
-    /// For the application's native executable: `bones-engine`.
+    /// For the application's native executable: `bones-engine`. A kind or an
+    /// extension adds its features at the front of the list.
     pub kernel: String,
     /// For the launcher: `bones-engine-lib-deployment`, without features.
     pub launcher: String,
@@ -29,7 +30,7 @@ impl Dependencies {
                 "bones-engine = {{ version = \"{engine}\", default-features = false, features = [\"test\"] }}"
             ),
             kernel: format!(
-                "bones-engine = {{ version = \"{engine}\", features = [\"wasm\", \"devtools\", \"deployment\"] }}"
+                "bones-engine = {{ version = \"{engine}\", features = [\"devtools\", \"deployment\"] }}"
             ),
             launcher: format!("bones-engine-lib-deployment = \"{deployment}\""),
         }
@@ -53,7 +54,7 @@ impl Dependencies {
                 path("crates/bones-engine")
             ),
             kernel: format!(
-                "bones-engine = {{ path = \"{}\", features = [\"wasm\", \"devtools\", \"deployment\"] }}",
+                "bones-engine = {{ path = \"{}\", features = [\"devtools\", \"deployment\"] }}",
                 path("crates/bones-engine")
             ),
             launcher: format!(
