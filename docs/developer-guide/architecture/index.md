@@ -1,22 +1,18 @@
 # Architecture
 
-What bones is, how its parts divide the work, and why the boundaries fall where they do. Read this chapter to understand the system; read [design/](../design/) when you need the behaviour of one subsystem in detail.
+These pages explain how bones is built as a whole. Read them in this order when you are new; afterwards, each answers one kind of question. Behaviour inside one part belongs to the [design pages](../design/index.md).
 
-## The chapter
+| Page                      | Read it when you ask                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Structure](structure.md) | What parts exist, what is each responsible for, and in which folder does a change belong?        |
+| [Concepts](concepts.md)   | Which rules hold for every part: messages, trust, errors, state, threads, permissions, versions? |
+| [Runtime](runtime.md)     | What happens, step by step, at startup, in a frame, and at shutdown, and when a step fails?      |
+| [Decisions](adr/)         | Why is it this way, and what was rejected?                                                       |
 
-| Page                         | Answers                                                             |
-| ---------------------------- | ------------------------------------------------------------------- |
-| [overview.md](overview.md)   | What are the parts, and which tier does each belong to?             |
-| [structure.md](structure.md) | Where does the code live, and what may depend on what?              |
-| [messaging.md](messaging.md) | How do the parts talk, and what does the engine guarantee about it? |
-| [upgrading.md](upgrading.md) | How does a shipped application replace itself with a newer one?     |
+## Decision records
 
-Decisions are recorded once, in [adr/](adr/); one that was replaced lies in `adr/archived/` and names its successor. This chapter states what is true now and cites the decision that made it so — it never replays how the decision was reached.
+Every lasting decision is an ADR in [adr/](adr/), and the file name says what was decided. A decision that no longer holds moves to [adr/archived/](adr/archived/), and its status line names what replaced it. The pages above state the rules in force and link the ADR behind each; read an ADR for the reasons.
 
-## Two rules this documentation follows
+Older records keep the crate names of their time, such as `bones-module-window-manager`; [ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md) says what each is called now.
 
-**The documentation is the authority.** It records intent; code only exhibits behaviour, and reading intent is cheaper than reconstructing it. Where code and documentation disagree, the code is wrong. A change in behaviour updates the document first and the code after — revising a decision is expected, a document lagging behind the code is not.
-
-**Architecture holds concepts; design holds implementation.** This chapter names components, boundaries, and guarantees. Signatures, file layout, and vocabularies live in `design/`, in crate READMEs, and in the code. The test is that an ordinary refactoring — moving, splitting, renaming — must not require a documentation change. If a page needs editing every time code moves, the page is written too low.
-
-Between them the rules give one property worth stating plainly: a developer can read this chapter, understand the current state of the system, and propose an architectural change from it without reading the source first.
+Write one when a change settles something later work will depend on and would be expensive to reverse. A choice inside one part, or of a tool, needs none.
