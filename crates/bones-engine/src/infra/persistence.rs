@@ -11,7 +11,7 @@
 //! ambiguity for now.
 //!
 //! Unconditional, unlike `audio`/`renderer`/`ui`: `Kernel::build` always
-//! registers this, no `bones.toml` toggle to skip it — disabling it saves
+//! registers this, with no call to skip it — disabling it saves
 //! no dependency weight (`std::fs` only) and its resource, a writable
 //! directory, exists on every environment bones targets. What *is*
 //! configurable is read-only mode (`Kernel::read_only_persistence`):

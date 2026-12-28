@@ -67,7 +67,7 @@ fn a_flooding_extension_is_quarantined_and_the_log_says_why() {
 
     assert!(!app.is_running());
     let logs = app.logs().join("\n");
-    assert!(logs.contains("extension_max_publishes"), "{logs}");
+    assert!(logs.contains("max_publishes with"), "{logs}");
 }
 
 #[test]

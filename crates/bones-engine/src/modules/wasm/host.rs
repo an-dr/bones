@@ -94,7 +94,7 @@ fn name_load_timeout(error: wasmtime::Error, load: Duration) -> wasmtime::Error 
     match error.downcast_ref::<wasmtime::Trap>() {
         Some(wasmtime::Trap::Interrupt) => error.context(format!(
             "instantiate and init took longer than the extension load timeout of {} ms; \
-             raise extension_load_timeout_ms in bones.toml, or Kernel::extension_load_timeout",
+             raise it with Kernel::extension_load_timeout",
             load.as_millis()
         )),
         _ => error,
