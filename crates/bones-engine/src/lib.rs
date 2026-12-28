@@ -78,7 +78,7 @@
 //! These examples are compiled by the test suite, which is deliberate: every
 //! type above is named through `bones_engine`, so if one stops being reachable
 //! here the documentation stops building rather than going quietly wrong.
-
+#![cfg_attr(docsrs, feature(doc_cfg))]
 // A public item with no documentation is an unfinished promise: this crate is
 // what the engine commits to keeping working, so `cargo xtask test`'s clippy gate
 // (`-D warnings`) turns any gap here into a build failure.

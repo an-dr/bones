@@ -1,7 +1,7 @@
 //! Typed core-defined messages shared by native components and WASM guests.
 //! The raw bus remains open and byte-oriented; this crate defines the topic
 //! and wire contract only for messages owned by bones (ADR-016).
-
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
 
 #[macro_use]

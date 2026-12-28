@@ -10,7 +10,7 @@
 //! The launcher needs the default features only, so it links no archive or
 //! network code. Build it in a package and a Cargo command of its own: in one
 //! command, Cargo compiles this crate once, with the application's features.
-
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
 
 /// The deployment library's crate version, matching `Cargo.toml`.

@@ -6,6 +6,10 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# docs.rs shows every feature, and names the one each item needs.
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 default = ["presentation"]
 presentation = [

@@ -9,6 +9,10 @@ readme = "README.md"
 description = "Set up AI coding tools: place a product's skills in each tool or in one repository, keep the copies current, and remove them without touching the user's own."
 exclude = ["npm/"]
 
+# docs.rs shows every feature, and names the one each item needs.
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 default = ["native"]
 # Native filesystem, home directory, and folder-link implementation (`NativeHost`).
