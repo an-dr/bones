@@ -4,6 +4,7 @@
 //! Each subcommand lives in its own module; this file only dispatches and
 //! reports a failure as one message with what to do about it.
 
+mod ai_plugin;
 mod base64;
 mod catalogue;
 mod dependencies;
@@ -13,7 +14,6 @@ mod hex;
 mod kind;
 mod mcp;
 mod new_project;
-mod plugin;
 mod project;
 mod scaffold;
 mod screenshot;
@@ -41,7 +41,7 @@ commands:
                  build, run offscreen, press keys, step frames, save the frame as a PNG;
                  --window: a visible window, captured whole with its web panels
   mcp            serve the devtools channel to an AI agent over MCP on stdio
-  plugin <install|remove|status> [--global | --tool <id>... | --workspace <dir>] [--overwrite]
+  ai-plugin <install|remove|status> [--global | --tool <id>... | --workspace <dir>] [--overwrite]
                  install, remove, or check the bundled bones-user AI plugin
   doctor         check this machine and project, and say how to fix what is missing
 
@@ -66,7 +66,7 @@ fn main() -> ExitCode {
         }),
         Some("screenshot") => screenshot::run(rest),
         Some("mcp") => mcp::run(),
-        Some("plugin") => plugin::run(rest),
+        Some("ai-plugin") => ai_plugin::run(rest),
         Some("doctor") => doctor::run(),
         Some("--version") => {
             println!(

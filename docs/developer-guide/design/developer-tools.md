@@ -32,7 +32,7 @@ One name gives the executables, the install folder, and the variable that moves 
 
 ### Agent plugins
 
-The tool carries the `bones-user` plugin: a skill with rules and the user guide split by topic. `plugin` installs it into a project or into the user's AI tools with the [AI setup library](ai-setup.md). The guide in the plugin is generated from these docs, so it matches the version of the tool.
+The tool carries the `bones-user` plugin: a skill with rules and the user guide split by topic. `ai-plugin` installs it into a project or into the user's AI tools with the [AI setup library](ai-setup.md). The guide in the plugin is generated from these docs, so it matches the version of the tool.
 
 ## Interfaces
 

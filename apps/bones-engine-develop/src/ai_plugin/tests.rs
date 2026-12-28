@@ -13,7 +13,7 @@ fn bundled_files_list_matches_every_file_in_bones_user() {
         .collect();
     assert_eq!(
         embedded, on_disk,
-        "BUNDLED_FILES in src/plugin.rs must match apps/bones-engine-develop/bones-user/"
+        "BUNDLED_FILES in src/ai_plugin.rs must match apps/bones-engine-develop/bones-user/"
     );
 }
 
