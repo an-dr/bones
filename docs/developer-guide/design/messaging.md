@@ -1,68 +1,94 @@
 # Messaging design
 
-Detailed design of the message bus: the envelope, the topic namespace, and how each guarantee is actually enforced. The topology and what it promises are in [architecture/messaging.md](../architecture/messaging.md); this page is the level below it.
+This page describes the bus: how a message is addressed, queued, delivered, and limited. The guarantees every part may rely on are in [concepts](../architecture/concepts.md#bus-guarantees).
 
-Decisions: [ADR-003](../architecture/adr/ADR-003-hybrid-messaging.md) (hybrid topology), [ADR-009](../architecture/adr/ADR-009-delivery-semantics.md) (delivery semantics), [ADR-010](../architecture/adr/ADR-010-synchronous-send.md) (synchronous send).
+Decisions: [ADR-003](../architecture/adr/ADR-003-hybrid-messaging.md), [ADR-009](../architecture/adr/ADR-009-delivery-semantics.md), [ADR-010](../architecture/adr/ADR-010-synchronous-send.md), [ADR-016](../architecture/adr/ADR-016-typed-core-messages.md), [ADR-080](../architecture/adr/ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md).
 
-## Message envelope
+## Purpose
 
-Every message carries:
+The bus is the only way modules and guests reach each other. It carries messages without knowing what they mean, so a part can be added, replaced, or left out without the others changing. It holds two directories: who subscribed to which topics, and which name answers direct sends.
 
-| Field   | Meaning                                                             |
-| ------- | ------------------------------------------------------------------- |
-| topic   | Hierarchical name (`input/key-down`); absent on direct messages     |
-| sender  | Endpoint id of the publisher (extension name or core component)     |
-| payload | Typed value for core-defined messages; opaque bytes for app-defined |
+## Behaviour
 
-Core-defined payloads (input, tick, lifecycle, draw commands, widgets, web panel messages) are strongly typed in the extension contract. Extension-to- extension payloads are opaque bytes whose schema the participants agree on — the core never inspects them.
+### Published messages
 
-## Topic namespace
+1. A part publishes a topic and a payload. The bus stamps the sender's name and puts the message at the end of one queue.
+2. At the next dispatch the runner takes the queue in order and hands each message to every endpoint with a matching pattern.
+3. Each endpoint has one adapter for its whole life. Its lock keeps two deliveries from overlapping, and it holds the patterns, so subscribing and releasing are changes to a list.
+4. Messages published during the dispatch join the queue. Between frame phases the runner repeats until the queue is empty.
 
-| Prefix           | Direction  | Content                                                                                                            |
-| ---------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| `input/*`        | core → ext | Keyboard, mouse, controller events (post-focus, see [ADR-008](../architecture/adr/ADR-008-layered-input-focus.md)) |
-| `window/*`       | core → ext | Window events: resize, close request, DPI                                                                          |
-| `tray/*`         | both       | The tray icon's menu in, the picked entry out (ADR-052)                                                            |
-| `core/tick`      | core → ext | Frame tick with delta time (subscription = opt-in to a frame loop)                                                 |
-| `core/lifecycle` | core → ext | Extension state changes: loaded, faulted, reloaded                                                                 |
-| `renderer/*`     | core → ext | Physical display changes and the fixed logical canvas                                                              |
-| `gfx/*`          | ext → core | Draw commands for the renderer                                                                                     |
-| `ui/*`           | both       | Widget specs in, interaction events out                                                                            |
-| `web/*`          | both       | Panel lifecycle in, JSON frontend messages both ways                                                               |
-| everything else  | ext ↔ ext  | Application-defined topics                                                                                         |
+A pattern is an exact topic or a prefix ending in `*`, such as `input/*`.
 
-## Pub/sub
+### Direct sends
 
-- Subscription is by exact topic or prefix wildcard (`input/*`).
-- Subscriptions are registered during extension init and released automatically on unload/fault — no dangling subscribers.
-- Publishing is fire-and-forget for the sender.
+A send skips the queue. The registry finds the endpoint by name and calls it on the same thread, and the reply is the return value. It keeps the chain of endpoints now waiting, which is how it recognises a cycle before entering it.
 
-## Direct request/reply
+### A direct send, step by step
 
-- Addressed to an **endpoint** (an extension's registered name, or a core service).
-- The outcome is always one of: a reply, or an error reply (target faulted, unknown, or a call cycle). No request ends in silence.
-- **Synchronous** (ADR-010): the caller blocks and the reply is the return value of `send`. The target's handler runs as soon as its per-extension serialization allows and under its own time budget. Call cycles (A→B→A) fail immediately with an error reply.
+**Starts when** a part needs an answer and names the endpoint that has it.
 
 ```mermaid
 sequenceDiagram
-    participant A as Extension A
-    participant Registry as Registry
-    participant B as Extension B
-
-    A->>Registry: send(B, request)
-    Registry->>B: on-message (request)
-    alt B replies
-        B-->>Registry: reply
-        Registry-->>A: reply (send's return value)
-    else B faulted / unknown / cycle
-        Registry-->>A: error reply
-    end
+    participant Caller
+    participant Registry
+    participant Target
+    Caller->>Registry: send
+    Registry->>Target: the payload
+    Target-->>Registry: reply
+    Registry-->>Caller: reply
 ```
 
-## Enforcement
+1. The caller passes the endpoint's name and a payload. For a guest, the host checks its permissions and stamps its name first.
+2. The registry checks that the name exists and is not already part of the running chain of calls.
+3. The registry calls the target's `respond` with the payload. The target answers on the same thread, and the reply is the return value of `send`. A target with nothing to say returns an empty reply.
 
-[architecture/messaging.md](../architecture/messaging.md) states the guarantees; this is how each is kept. The copy cost behind its chunky-not-chatty advice is concrete: every message crossing the bus copies its payload twice, because components do not share memory.
+What happens when a step fails is under [failure cases](#failure-cases).
 
-- **Ordering:** per-sender FIFO per topic; nothing promised across senders or topics (ADR-009).
-- **Delivery:** at-most-once; drops happen only toward non-Running extensions (ADR-009).
-- **Flow control:** every extension has per-frame inbound and publish allowances in addition to the per-call time budget (ADR-007). Matching deliveries and guest publishes over those limits are dropped and counted; any violation faults and quarantines the extension while peers continue. Allowances reset at the runner frame boundary; counters remain cumulative.
+### Allowances
+
+A guest's endpoint has two counters for each frame: messages delivered to it and messages it published, 1,024 each unless the application sets others. The runner resets them when a frame starts. A message over the allowance is dropped and counted, and the guest host then quarantines the guest. Native modules have no counters.
+
+## Interfaces
+
+A message carries a topic, the sender's name, an optional correlation number the engine's own answers use, and a payload. A direct send has a sender and a payload but no topic.
+
+A topic's prefix says who owns its meaning:
+
+| Prefix                                                                              | Owner                                       | Direction                                            |
+| ----------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| `core/*`                                                                            | runner and guest hosts                      | out: tick, phases, lifecycle; in: extension commands |
+| `window/*`, `input/*`                                                               | platform                                    | out                                                  |
+| `gfx/*`                                                                             | renderer                                    | in                                                   |
+| `renderer/*`                                                                        | renderer                                    | out: canvas, display, captures; in: capture requests |
+| `ui/*`                                                                              | ui                                          | in: trees and images; out: what the user did         |
+| `web/*`                                                                             | web                                         | out; commands are direct sends to `web`              |
+| `audio/*`                                                                           | audio                                       | in: sounds and volumes; out: volumes                 |
+| `os/*`, `deployment/*`, `ai/*`                                                      | the module of that name                     | in: requests; out: results                           |
+| `tray/*`, `instance/*`, `window-manager/*`                                          | the module of that name                     | both, except `instance/*`, which is out only         |
+| `persistence/save`                                                                  | persistence                                 | in; loading is a direct send to `persistence`        |
+| `game-core/*`, `game-behaviours/*`, `game-area/*`, `game-input/*`, `game-effects/*` | that game engine part                       | both                                                 |
+| `game-states/*`, `game-inspector/*`, `game-ui/*`                                    | that game engine part                       | both                                                 |
+| `game/event`                                                                        | nobody: named events between a game's parts | both                                                 |
+| anything else                                                                       | the application and its guests              | theirs                                               |
+
+The fields and bytes of each topic are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md), generated from the message library. The payload of every other topic is private to the parts that use it.
+
+## Failure cases
+
+| What fails                                                                                     | What happens                                                                                           |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Nobody subscribes to a published topic                                                         | The message disappears. For a guest's message the host says so in the log                              |
+| A payload does not decode                                                                      | The receiver ignores it; the guest host reports it with the section of the wire format                 |
+| A message is queued for an endpoint that has left                                              | It is dropped                                                                                          |
+| Parts keep answering each other within one dispatch                                            | After 256 rounds the runner logs a warning and goes on; what is left is delivered at the next dispatch |
+| A send names an unknown, denied, or quarantined endpoint, or a module the application left out | The caller gets `UnknownEndpoint` at once                                                              |
+| A chain of sends returns to a part already waiting in it, or a part sends to itself            | The caller gets `Cycle` at once, because waiting would never end                                       |
+| A target fails while answering                                                                 | The reply is empty, and a guest is quarantined afterwards                                              |
+
+## Limits
+
+- Delivery is on the frame thread only, so a slow receiver delays every other one.
+- A payload is copied when it enters and leaves a sandbox. Large data belongs in a one-time load, not in a message per frame.
+- There is no replay: a part that subscribes late has missed what was published before.
+- A chain of sends has no deadline as a whole; each guest in it has its own.
+- Any subscriber sees a published answer. Do not put a secret in one.

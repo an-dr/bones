@@ -1,75 +1,133 @@
 # Presentation design
 
-Detailed design of the three presentation backends and input routing. Decisions: [ADR-002](../architecture/adr/ADR-002-engine-owned-rendering.md) (engine-owned rendering), [ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md) (one widget tree in egui), [ADR-006](../architecture/adr/ADR-006-wry-web-panels.md) (web panels), [ADR-008](../architecture/adr/ADR-008-layered-input-focus.md) (layered focus), [ADR-049](../architecture/adr/ADR-049-the-ui-module-follows-the-desktop-look.md) (desktop look).
+This page describes how pictures, widgets, and web pages reach the window, and how input finds the layer it belongs to. Game screens are a part of the [game engine](game-engine.md).
 
-## The three backends
+Decisions: [ADR-002](../architecture/adr/ADR-002-engine-owned-rendering.md), [ADR-006](../architecture/adr/ADR-006-wry-web-panels.md), [ADR-008](../architecture/adr/ADR-008-layered-input-focus.md), [ADR-028](../architecture/adr/ADR-028-detachable-native-modules-and-wry-presentation.md), [ADR-049](../architecture/adr/ADR-049-the-ui-module-follows-the-desktop-look.md), [ADR-079](../architecture/adr/ADR-079-drawing-input-and-sound-belong-to-the-engine-not-to-the-game-parts.md), [ADR-082](../architecture/adr/ADR-082-one-widget-tree-drawn-by-the-engine-for-native-modules-and-extensions.md).
 
-| Topic prefix | Backend           | Extension sends          | Extension receives     |
-| ------------ | ----------------- | ------------------------ | ---------------------- |
-| `gfx/*`      | SDL renderer      | draw-command batches     | (input via `input/*`)  |
-| `ui/*`       | egui widget layer | widget specs (per frame) | interaction events     |
-| `web/*`      | wry web panels    | panel lifecycle + JSON   | JSON from its frontend |
+## Purpose
 
-One extension may use several backends at once (e.g. a game on `gfx/*` with a settings dialog on `ui/*`).
+Owners describe what to show and the engine shows it. No owner touches a graphics or widget library, so a guest can draw without leaving its sandbox and a backend can be replaced without changing an owner. There are three ways to present, and one window may use all of them:
 
-## gfx — draw commands
+| Way              | Module   | Suits                                |
+| ---------------- | -------- | ------------------------------------ |
+| Drawing commands | renderer | Games and custom drawing             |
+| Widgets          | ui       | Application screens, settings, tools |
+| Web pages        | web      | Interfaces built with web technology |
 
-RGBA primitive colors use alpha blending over the scene below them, including screen-space rectangles used by fades and effects.
+## Behaviour
 
-- An extension publishes an ordered **batch** of draw commands per frame, tagged with a **layer** number. The renderer draws layers bottom-up, and within a layer, batches in arrival order (per-sender FIFO makes each extension's own stream deterministic).
-- A batch fully replaces that extension's previous batch on the same layer — retained until replaced, so a paused extension keeps its last frame visible.
-- `gfx/clear-draw-batch` publishes an explicit empty batch for its sender, removing only that sender's retained draws on the next render pass.
-- `renderer/logical-canvas` announces the renderer's fixed coordinate space whenever an extension loads or reloads.
-- A single world-to-screen camera transform (position + zoom) applies to every draw — one viewport for the whole scene, not per-extension or per-layer.
-- The command vocabulary (clear, sprite, shapes, text, …) is a versioned core API; its exact set is an implementation-increment concern.
-- `renderer/capture` asks for the next presented frame, and the renderer answers on `renderer/captured` with a PNG. The canvas scope is what it composited, egui included, read back before the frame is shown. The window scope is the whole window once shown, web panels included, read from the system: `PrintWindow` on Windows, `GetImage` on X11 and Xwayland. A native Wayland window has no web panels, so its canvas is its window. Where the window cannot be read, the reply carries the canvas and says so. A window opened with `Kernel::offscreen` draws into memory through SDL's offscreen video driver, so capture works with no display at all: in tests (the `test-render` feature) and on a CI machine. It cannot have web panels, which need a visible parent window, so `build` refuses `.offscreen()` with `.web()`.
-- A product may implement game menus and HUD behavior in its app or guest, using the `gfx/*` and `input/*` contracts. Bones does not prescribe a shared game UI generator (ADR-055).
+### Drawing
 
-## ui — widgets
+- The commands an owner publishes in one frame are its **batch**, whatever layers they name. Layers are drawn from the lowest number up; inside one layer, owners keep the order in which they first drew.
+- A batch replaces the owner's earlier batch and stays until replaced or cleared. A paused owner therefore keeps its picture.
+- One camera, with a position and a zoom, applies to world drawing. Extra views split the window. Screen-space commands ignore the camera.
+- The renderer has a fixed logical canvas and scales it to the window. It announces the canvas and display changes on `renderer/*`.
+- A capture request is answered with the next frame as a PNG: either the canvas with its widgets, or the window as the system shows it, web panels included.
 
-- Immediate-mode: the owner rebuilds its widget tree each frame it wants UI visible; no tree this frame = no UI drawn (ADR-048).
-- A tree is rooted in a **Window**, a floating panel each owner may have, or a **Screen**, the whole window with top, side, bottom, and central panels. One owner holds the Screen at a time; a second claim is refused with an error naming the holder, and Windows float above it.
-- Two doors: an extension publishes the tree encoded on `ui/spec`; a native module hands it over in Rust through the `ui` service. The same tree draws the same way through either.
-- Interactive widgets carry an owner-assigned id. Events name that id: published as `ui/*` to an owning extension only, returned directly to an owning native module. Scroll position, focus, and animation progress are kept by the module per id, so the owner models only its own state.
-- Every widget is drawn through a registry of widget kinds. The standard set is registered first; a native application registers more when composing the engine, and an unknown kind in a tree is reported once with its name and drawn as nothing.
-- Images are uploaded once and referred to by handle, so a tree never carries pixels.
-- The standard set is versioned like the draw-command set; adding a widget is a minor ABI change, changing an encoding a major one.
-- The look follows the desktop by default: system font, light or dark mode, accent colour, and the desktop's spacing and corners, refreshed when the system changes them (ADR-049). Icons are Lucide, picked by name.
-- Trees are drawn in the order their owners first showed them; that order also decides the first Screen claim.
-- egui output is drawn by the renderer above all gfx layers, at the display's scale times an interface zoom a native owner may set through the `ui` service.
+### Widgets
 
-## web — panels
+- An owner shows a tree of containers and widgets each frame. A frame without a tree shows none.
+- A tree is a **window**, floating, one or more per owner, or the **screen**, which fills the application's window. One owner holds the screen until it stops showing one.
+- A guest publishes the tree and a native module passes it to the `ui` service. Both are drawn alike.
+- The module keeps what the owner does not model, such as scroll position, focus, and animation, under the widget's id.
+- Every widget is drawn by a registered **kind**. The shipped widgets are registered first, and an application may add its own or replace one.
+- Images are uploaded once and named by a handle.
+- The look follows the desktop: its font, light or dark mode, accent colour, and spacing, re-read when they change. Size follows the display's scale and a zoom a native owner may set.
 
-- Panel lifecycle: an extension directly sends typed open (with inline HTML or a URL), close, or navigate commands to the `web` endpoint; the core confirms via `web/*` events. A missing optional module is therefore an immediate `UnknownEndpoint`, not a silently ignored publish.
-- Each panel belongs to exactly one extension and is closed automatically when its owner unloads. Panel ids are local to that owner. Events include both the host-derived owner and panel id because bus topics are broadcast.
-- Messages between the extension and its page are opaque JSON, bridged between the bus and the page's script environment. The page cannot reach the bus directly — everything passes through (and is attributable to) the owning extension.
-- Panels are OS webviews composited above the SDL content as native children of the resizable SDL window on supported desktop window systems. Their bounds track the live client area.
-- A service embedder may attach a temporary wry presentation to its existing headless engine's bus. Closing removes the `web` endpoint and destroys the native window; reopening creates a fresh presentation without rebuilding or restarting that engine.
-- An `Html` panel is served over a custom protocol rather than set as a document string, so the page loads at a real origin and can use storage and anything else subject to a same-origin check. A `Url` panel navigates as given.
-- No panel loads while the frame thread is busy. Measured on Windows, a page waits for that thread whatever serves it — a custom protocol, a `data:` URL, or a loopback HTTP server alike — so a long step on the frame thread, such as loading a large extension, leaves a newly opened panel blank until it ends ([roadmap](../roadmap.md#panels-that-paint-while-the-frame-thread-is-busy)).
+### A widget event, step by step
 
-The webview itself sits behind a backend interface, and the protocol half — panel ownership, command decoding, lifecycle events, closing a faulted owner's panels — does not depend on it. That is what lets its tests run without a webview, and what makes the wry implementation replaceable rather than assumed. An application without web panels leaves the `web` feature off and needs no webview system libraries.
+**Starts when** an owner shows a widget tree: a guest publishes it on `ui/spec`, a native module passes it to the `ui` service.
 
-## GTK platforms
+```mermaid
+sequenceDiagram
+    participant Owner
+    participant Ui as ui
+    participant Renderer
+    Owner->>Ui: widget tree
+    Ui->>Renderer: meshes
+    Ui-->>Owner: event
+    Owner->>Ui: next tree
+```
 
-Child web panels require an X11 SDL window and an X11 GTK display. On Linux the engine selects both when web panels are composed — SDL's video driver through an SDL hint and GTK's backend through GDK — so a Wayland session needs only Xwayland, with no variable set by the user or the application. Neither selection writes the process environment, so every program the application starts inherits the user's own `GDK_BACKEND` and `SDL_VIDEO_DRIVER`. A native Wayland GTK display cannot embed these child views. GTK initialization stays on the runner thread; an embedder that already initialized GTK must reuse that thread and an X11 display. The backend pumps GLib without blocking once per frame.
+1. The **ui** module keeps the tree until this frame's render step.
+2. Input arrives through the frame's input step. The module claims an event when the pointer or keyboard is over its widgets, so the game below does not see it.
+3. In render, the module lays the tree out, draws it above the scene, and collects what the user did.
+4. A native owner takes its events from the service, which hands each owner only its own. A guest's events are published on `ui/*` with the widget's id and without the owner's name, so every subscribed guest sees them ([TD-003](../techdebt.md)).
+5. The owner updates its own state and shows a new tree. A tree lasts one frame, so an owner that stops showing one has no UI.
 
-## Input routing
+What happens when a step fails is under [failure cases](#failure-cases).
 
-Per ADR-008, events traverse layers top-down; each layer consumes or passes:
+### Web panels
+
+- Each panel is a system webview inside the window, above everything the engine draws. Its area follows the window's size.
+- A panel belongs to the owner that opened it. Its id only has meaning together with that owner, and the module closes it when the owner stops, reloads, or is quarantined.
+- Page and owner exchange JSON through the module. The page has no other way to the bus.
+- A page given as text is served from an address of its own, so storage works in it. A page given as a URL is opened as it is.
+- On Linux the module selects X11 for both the window and the webview, because Wayland cannot embed one application's view in another. It does so without changing the environment that started programs inherit.
+- An application without a window can attach a web presentation to its running kernel and remove it again. Removal closes the window and leaves the kernel running.
+
+### A web panel message, step by step
+
+**Starts when** an owner sends an open command to the `web` endpoint, and then whenever the page or the owner has something to say.
+
+```mermaid
+sequenceDiagram
+    participant Owner
+    participant Web as web
+    participant Page
+    Owner->>Web: open panel
+    Web-->>Owner: opened
+    Page->>Web: JSON
+    Web-->>Owner: page message
+    Owner->>Web: send JSON
+    Web->>Page: JSON
+```
+
+1. The **web** module creates the panel as a child of the window and publishes `web/panel-opened`.
+2. The page posts JSON to the script object the module gave it. The module collects those messages in the render step.
+3. It publishes each with the owner and the panel's id. The page never reaches the bus itself.
+4. The owner answers with a send that names its panel, and the module delivers the JSON to the page.
+
+What happens when a step fails is under [failure cases](#failure-cases).
+
+### Input
+
+Each event goes from the top layer down until one claims it:
 
 ```mermaid
 flowchart TD
-    E["OS input event"] --> W{"Web panel hit?"}
-    W -- consumed --> X1["handled by page"]
-    W -- pass --> U{"egui claims it?"}
-    U -- consumed --> X2["ui/* interaction events"]
-    U -- pass --> G["published on input/* topics"]
+    Event["Desktop event"] --> Web["Web panel"]
+    Web -->|passed on| Ui["Widgets, game screens"]
+    Ui -->|unclaimed| Game["input/* messages"]
 ```
 
-The layers in that diagram are not named anywhere in the frame loop. Each is a module overriding `filter_event`, and the top-down traversal comes from offering the event in reverse registration order (ADR-031): web is composed after ui, which is composed after the renderer, so the offer reaches them in exactly the opposite order. An embedder's own interactive overlay joins the top of the stack by being composed last, with no layer registry to enrol in.
+The system itself delivers events over a web panel to the page. The other layers are modules, asked in reverse registration order. An application's own overlay joins the top by being registered last. No message says who has the focus; an owner knows its interface is used from the events it receives.
 
-Consequences:
+## Interfaces
 
-- `input/*` subscribers see only what the upper layers let through — a game never receives the keystrokes typed into a settings dialog above it.
-- No focus protocol exists on the bus; extensions that need "is my UI focused" information derive it from their own `ui/*` / `web/*` events.
+- Topics `gfx/*`, `renderer/*`, `ui/*`, and `web/*` in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Panels are controlled by direct sends to `web`, so an application without the module gives the caller an error instead of silence.
+- The services `draw-target` and `ui` in the [modules design](modules.md#interfaces).
+- Two seams for replacement: any module that provides `draw-target` can stand in for the renderer, and the web module works against an interface that the shipped webview library implements, which tests replace.
+
+## Failure cases
+
+| What fails                                             | What happens                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------------- |
+| A widget of an unknown kind or with bad properties     | It is drawn as nothing and logged once per owner and kind      |
+| A second owner shows a screen                          | It is not drawn, and the log names the holder                  |
+| An image whose bytes do not match its size             | It is ignored with a warning                                   |
+| A panel cannot be opened, or does not exist            | `web/panel-failed` carries the reason, and it is logged        |
+| The window cannot be captured                          | The canvas is returned instead, and the answer says so         |
+| Web panels and an offscreen window in one composition  | `build` refuses, because a panel needs a visible window        |
+| The guest that owns a tree is quarantined              | The tree is not shown again                                    |
+| A command is sent to `web` without the module          | The send returns `UnknownEndpoint` at once                     |
+| An owner names a panel that is not its own             | It does not reach it: an owner can address only its own panels |
+| The owner of a panel stops, reloads, or is quarantined | Its panels are closed; a reloaded guest opens them again       |
+
+## Limits
+
+- One window per application.
+- Web panels are always on top: neither widgets nor drawing can cover one.
+- A web page loads only while the frame thread is free. Every way of serving a page behaves the same, so a long step leaves a new panel blank until it ends ([roadmap](../roadmap.md)).
+- On Linux, web panels need X11 or Xwayland, and an application that starts GTK itself must do it on the frame thread with an X11 display.
+- Custom GPU code inside a widget is not drawn.

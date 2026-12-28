@@ -1,99 +1,121 @@
 # Extensions design
 
-Detailed design of the extension model: the contract, state machine, and what a fault or reload does. The extension host is the opt-in `wasm` module ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)): everything below applies only to an application that composes it. The default native starter does not include it. What an extension *is* and why it is sandboxed is in [architecture/overview.md](../architecture/overview.md).
+This page describes how guests run: WASM extensions in the `wasm` module and Lua guests in the `lua` module, with their limits, reload, permissions, and the user's consent. Both hosts are optional, and what is said of a guest holds for both unless a section says otherwise.
 
-Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md) (Component Model ABI), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md) (event-driven execution), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md) (watchdog and quarantine), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md) (the host is an opt-in module).
+Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-024](../architecture/adr/ADR-024-runtime-managed-extension-activation.md), [ADR-032](../architecture/adr/ADR-032-the-extension-abi-is-bones-extension-with-qualified-exports.md), [ADR-050](../architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md), [ADR-051](../architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
 
-## Extension or native module
+## Purpose
 
-Both join the same bus and reach every other part through it, so the choice is about cost and trust, not reach:
+A guest is code the application loads at run time and does not trust: rules, content, or a plugin by someone else. A host gives each guest one endpoint on the bus and nothing more, stops it when it misbehaves, and swaps it while the application runs.
 
-| Choose          | When                                                                                                                                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An extension    | Product logic you want sandboxed, hot-reloadable, and replaceable; third-party plugins; code in a language other than Rust                                                                              |
-| A native module | Infrastructure called often or on hot paths; OS or device access; a native library such as a C logging or codec library; anything that needs direct function calls or files outside a granted directory |
+## Behaviour
 
-An extension is reached only by messages: a call is encoded, queued, and delivered at the next dispatch, and flow-control budgets fault an extension that floods the bus. That is the price of the sandbox, and it is the wrong price for a library an application calls in a loop.
+### The contract
 
-## What an extension is
+A guest has four entry points: start, stop, one message, one tick. It can call the host to subscribe, publish, send, and log. A WASM extension can also ask the application to exit, and ask for the display's resolutions. It has no files, network, clock thread, or loop. The host calls it, one call at a time.
 
-A WASM **component** implementing the engine's WIT world. Its **name** (bus endpoint id) is derived from its filename today — no manifest or version yet; one may arrive via a future ADR if the need appears. The name must be unique per engine instance; the host rejects a duplicate at load.
+A guest is named after its file (WASM) or its folder (Lua), and the name is its endpoint. Two guests cannot share one.
 
-The contract, at concept level:
+### Activation
 
-- **Extension exports:** `init()`, `shutdown()`, `on-message(msg)`, `on-tick(dt)`.
-- **Host imports:** `subscribe(topic)`, `publish(topic, payload)`, `send(endpoint, payload) → reply`, `log(level, text)`.
-
-Exact signatures live in the WIT package (`wit/`) once implementation starts; this document intentionally stays above them.
-
-## Execution model
-
-Extensions never own a thread or loop. The host calls their exports:
-
-- `on-message` for every delivered bus message and direct request.
-- `on-tick(dt)` each frame — only for extensions subscribed to `core/tick`.
-- `shutdown()` once before an orderly runtime unload or reload.
-- Handler calls for one extension never overlap: `on-message` and `on-tick` are serialized per extension, so extension authors need no internal locking.
-
-Every call runs under the ADR-007 time budget.
-
-## Lifecycle
-
-The full state machine, including the Faulted state:
+Extensions come from a folder that is searched with its subfolders, from explicit paths, or both. Together they form the catalog. The application starts all of them or only those it names; the others can be loaded later. One guest or module may be named as the **controller**, the only sender whose `core/extensions/*` commands are obeyed. Commands take effect at the start of the next frame's tick.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Loaded: component loaded, manifest checked
-    Loaded --> Running: init() ok, subscriptions registered
-    Loaded --> Faulted: init() error
-    Running --> Running: on-message / on-tick
-    Running --> Faulted: budget violation or trap (ADR-007)
-    Running --> Reloading: file changed / reload request
-    Faulted --> Reloading: explicit reload (user or host policy)
-    Reloading --> Running: new instance init() ok
-    Reloading --> Running: replacement init() error; old instance retained
-    Reloading --> Faulted: new instance init() error
-    Running --> Stopped: shutdown()
-    Stopped --> [*]
+    [*] --> Running: loaded
+    Running --> Faulted: quarantined
+    Faulted --> Running: reloaded
+    Running --> Stopped: unloaded
 ```
 
-Every transition is published on `core/lifecycle`, so tooling and other extensions can observe loads, faults, and reloads.
+Each change is published on `core/lifecycle`.
 
-## Runtime activation
+### Reload
 
-`extensions_dir` is scanned recursively into a catalog. Directory names organize distributions but extension identity remains the globally unique file stem. An embedder with an already validated, multi-root catalog may add explicit `(name, path)` entries instead of copying components beneath one directory. Embedders either retain load-all startup behavior or provide a startup allow-list; other catalog entries remain uninstantiated. A startup extension that is missing or fails to load is logged and skipped, and the engine runs on; one named with `required_extension` is loaded at startup too, and its absence or failure fails `build` instead, for an application that is nothing without it.
+The new instance starts before the old one stops, so a broken build never replaces a working one, as the [steps](#loading-and-reloading-step-by-step) below show. What a guest's author has to know:
 
-The embedder may authorize one host-stamped extension sender as the runtime controller. Its typed `core/extensions/load`, `unload`, or `reload` commands are applied after bus dispatch; commands from every other sender are rejected and logged. State changes appear on `core/lifecycle`. A reload attaches its replacement before shutting down the current instance; a failed replacement is logged and leaves the current instance running. Unload calls `shutdown`, preserves messages the hook published for later dispatch, then releases the bus endpoint, direct-send registration, and component instance.
+- Memory does not survive. State the new instance needs must be saved while the old one runs; what the old one saves in its stop call comes too late for the new one's start.
+- The WASM host looks at the files of running and quarantined extensions four times a second, so saving a repaired file brings the extension back. The Lua host reloads only when the application asks.
 
-## Permissions
+### Loading and reloading, step by step
 
-The embedder may deny an extension, by name, a list of topics and endpoints (ADR-042). Each entry is an exact name (`files`) or a prefix ending in `*` (`os/*`), the same syntax as a subscription.
+**Starts when** the application starts, a loaded file changes, or the one authorised controller sends a `core/extensions/*` command.
 
-| The extension calls | On a denied target                                                                                          |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `publish`           | the message is dropped                                                                                      |
-| `subscribe`         | the subscription is ignored, including a pattern that could match a denied topic (`*`, `os/*`, `os/result`) |
-| `send`              | the call fails with `unknown-endpoint`                                                                      |
+```mermaid
+sequenceDiagram
+    participant Host as WASM host
+    participant New as New instance
+    participant Old as Old instance
+    Host->>New: instantiate
+    Host->>New: init
+    Host->>New: subscribe
+    Host->>Old: shutdown
+```
 
-The extension is not told why. The host logs a warning once per extension and target, naming both. A deny-list survives hot reload and runtime loading, because it belongs to the name, not to the loaded instance. An extension with no deny-list may use every topic and endpoint.
+1. The **WASM host** publishes `reloading` on `core/lifecycle`.
+2. It instantiates the new file and calls `init`, both under the load deadline, while the old instance keeps running.
+3. It gives the new instance the endpoint's name and its subscriptions.
+4. It calls `shutdown` on the old instance and releases it. Messages `shutdown` published are still delivered.
+5. It publishes `reloaded`. A first load skips the old instance and publishes `loaded`.
 
-## Faults and quarantine
+What happens when a step fails is under [failure cases](#failure-cases).
 
-Per ADR-007: exceeding the per-call time budget, exhausting queue/publish budgets, or trapping moves the extension to Faulted — instance dropped, subscriptions released, lifecycle event published. Reload is explicit, never an automatic retry loop.
+The Lua host follows the same steps, except that it does not watch files: the application asks for the reload.
 
-The log line that reports a quarantine names its cause and how to change it: the budget that was exceeded, its per-frame limit, how many messages were dropped, and the setting that raises the limit. A trap or timeout is logged where it happens, with the call that faulted.
+### Limits and quarantine
 
-## Diagnostics
+| Limit                     | Default                                  | Covers                                    |
+| ------------------------- | ---------------------------------------- | ----------------------------------------- |
+| Loading                   | 1 second for WASM, half a second for Lua | Compiling, creating, and starting a guest |
+| One call                  | 50 ms                                    | One message, one tick, or one answer      |
+| Messages in, messages out | 1,024 a frame                            | See [allowances](messaging.md#allowances) |
 
-The extension host reports the mistakes an extension can make without faulting, each once per extension and topic so a mistake repeated every frame produces one line:
+A guest over a limit, or one that traps, is quarantined: its endpoint disappears from the bus and the registry, `faulted` is published, and the log names the limit, the count, and the builder call that raises it. It is not retried, because the same input would usually break it again.
 
-- **A malformed core payload.** A payload published on a core topic that does not decode is reported with the failure and the topic's section of `wit/docs/wire-format.md`; it is still delivered.
-- **A publish nobody hears.** When no endpoint subscribes to a published topic, the host says so. For a core topic, the module that handles it is probably not enabled. For any other topic close to a core one, the warning names the core topic it probably meant (`gfx/draw-rec` → `gfx/draw-rect`). Other application topics are reported at debug level only, because a topic whose receiver loads later is normal.
+### Permissions
 
-## Hot reload
+An application may deny a guest topics and endpoints, by exact name or by prefix:
 
-File changes and runtime reload commands use the same replacement sequence: instantiate and initialise the replacement, attach its subscriptions, call the old running instance's `shutdown` once, then release the old instance. If replacement loading fails, the old instance stays running and its shutdown hook is not called. Three consequences extension authors must know:
+| The guest calls | On a denied name                                                                  |
+| --------------- | --------------------------------------------------------------------------------- |
+| publish         | The message is dropped                                                            |
+| subscribe       | The subscription is ignored, also when a wider pattern could match a denied topic |
+| send            | It fails as if the endpoint did not exist                                         |
 
-- **In-memory state does not survive reload.** Persist state during normal operation if replacement `init` must read it. The old instance's shutdown runs after replacement init, so shutdown-only persistence is available to a later load, not that replacement's init.
-- **Shutdown is cleanup, not a state hand-off.** Its published messages remain queued for dispatch after replacement. A dedicated state hand-off mechanism, if needed, requires a separate contract.
-- The old instance remains attached while the replacement initialises. Queued deliveries addressed to the old endpoint can be dropped when it is released (at-most-once, ADR-009); no replay into the replacement is promised.
+The guest is not told, and the host logs each refusal once per guest and name. The list belongs to the name, so it holds after a reload.
+
+### Consent
+
+`consent` lets the user decide instead of the developer. The application declares capabilities, each with a sentence for the user and the names it covers. A guest's manifest requests capabilities and may declare settings. The library compares the request with the stored answer and gives the deny-list: everything not granted is denied, and so is everything until the user has answered. A changed request asks again.
+
+### Diagnostics
+
+The WASM host reports mistakes that break nothing, each once per guest and topic: a payload that does not decode, a published topic nobody subscribes to, and a topic one typing mistake away from a core one.
+
+## Interfaces
+
+- The WASM contract is the `bones:extension` package in the [`wit` folder](../../../crates/bones-engine-messages/wit/README.md). Its version is checked when a guest is loaded.
+- A Lua guest gets the same calls as the `bones` table, except asking the application to exit and listing resolutions, and `bones.messages` encodes and decodes with the engine's own message library.
+- Topics `core/lifecycle` and `core/extensions/*`; the endpoints `extension-manager` and `lua-host` for the hosts themselves.
+- `LuaControl`, for the application's native code: load, stop, and reload guests, and read their states and log.
+- Game engine parts call a guest that announced a behaviour or an effect, by direct send, once per instance ([game engine design](game-engine.md)).
+
+## Failure cases
+
+| What fails                                             | What happens                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| A startup extension is missing or does not load        | It is logged and skipped, or ends `build` when the application marked it as required |
+| The file was built for another contract                | Loading is refused, and the log carries the runtime's reason                         |
+| Two extensions have the same name                      | The second is skipped with a log line that names both files' shared name             |
+| The new file of a reload does not load                 | The running instance stays                                                           |
+| A guest traps, overruns, or floods                     | Quarantine; everything else continues                                                |
+| A command comes from someone other than the controller | It is refused and logged                                                             |
+| `consent` cannot read a manifest                       | The application gets the error and decides                                           |
+| The file of a first load does not load                 | `faulted` is published, and there is no older instance to keep                       |
+
+## Limits
+
+- Every message to or from a guest is copied, so a library called in a loop does not belong in one.
+- A guest cannot start a thread, and a call that waits holds up the frame until its deadline.
+- Permissions name topics, not their content: a guest allowed to use `os/request` may use every action behind it.
+- A message queued for an instance that is being replaced can be lost.
