@@ -36,7 +36,7 @@ Which folder may name which is checked by `cargo xtask lint`; the rules are in [
 - `logging` — `Logger`, `LogSink`, `Level`, and the two shipped sinks.
 - `messages` — the typed core messages, re-exported from `bones-engine-messages`.
 - `audio` (with `audio`) — `Audio`, the sound module.
-- `game_engine` (with `game-core` and the other game features) — `GameEngine`, which registers the parts of the game engine, and one module for each part: `core`, `gameplay`, `area`, `ui`, `input`, `effects`, `states`, and `inspector` (ADR-072).
+- `game_engine` (with `game-core` and the other game features) — `GameEngine`, which registers the parts of the game engine, and one module for each part: `core`, `behaviours`, `area`, `ui`, `input`, `effects`, `states`, and `inspector` (ADR-072).
 - `window_control` — `WindowControl`, the `window-control` service a module reads to bring the window to the front without owning it.
 - `instance`, `deployment`, `devtools` — application-shell builder methods behind features of the same name: `.single_instance(primary)` with a `Primary` from `instance::claim`, `.deployment(config)` (bridge module `modules/bridge_deployment`, ADR-071) for placement, registration, and updates, and `.devtools_from_env(variable)`. `deployment-download` adds built-in HTTPS release downloads.
 - `os` (with `os`) — `OsModule` and the `OsBackend` seam a test or an application replaces; `.os()` registers the system one.

@@ -43,23 +43,23 @@ input/text 416461 text=Ada
 
 audio/pause 01 paused=true
 
-effects/pause 01 paused=true
+game-effects/pause 01 paused=true
 
-states/push 017061757365 pauses=1;name=pause
+game-states/push 017061757365 pauses=1;name=pause
 
-states/replace 00706c6179 pauses=0;name=play
+game-states/replace 00706c6179 pauses=0;name=play
 
-states/reset 017374617274 pauses=1;name=start
+game-states/reset 017374617274 pauses=1;name=start
 
-states/pop 7061757365 name=pause
+game-states/pop 7061757365 name=pause
 
-inspector/overlay 01 on=true
+game-inspector/overlay 01 on=true
 
-states/entered 7061757365 name=pause
+game-states/entered 7061757365 name=pause
 
-states/exited 7061757365 name=pause
+game-states/exited 7061757365 name=pause
 
-states/changed 07706c6179 paused=7;stack=play
+game-states/changed 07706c6179 paused=7;stack=play
 
 game-ui/strings 0200656e7b227374617274223a225374617274227d language=en;table={"start":"Start"}
 
@@ -153,45 +153,45 @@ game-ui/action 04006d656e7505007061757365726573756d65 owner=menu;screen=pause;ac
 
 game-ui/frame 6c6162656c text=label
 
-gameplay/actor 070000007b7d entity_id=7;config={}
+game-behaviours/actor 070000007b7d entity_id=7;config={}
 
-gameplay/remove 07000000 entity_id=7
+game-behaviours/remove 07000000 entity_id=7
 
-gameplay/target 01000000 entity_id=1
+game-behaviours/target 01000000 entity_id=1
 
-gameplay/pause 01 paused=1
+game-behaviours/pause 01 paused=1
 
-gameplay/attack 030000000000803f0000004002000060420000c04101 sequence=3;x=1;y=2;direction=2;reach=56;half_width=24;damage=1
+game-behaviours/attack 030000000000803f0000004002000060420000c04101 sequence=3;x=1;y=2;direction=2;reach=56;half_width=24;damage=1
 
-gameplay/hit 03000000070000000000803f00000040 sequence=3;entity_id=7;x=1;y=2
+game-behaviours/hit 03000000070000000000803f00000040 sequence=3;entity_id=7;x=1;y=2
 
-gameplay/damage 0100000001000080400000a040 target=1;amount=1;source_x=4;source_y=5
+game-behaviours/damage 0100000001000080400000a040 target=1;amount=1;source_x=4;source_y=5
 
-gameplay/state 0700000077616c6b entity_id=7;state=walk
+game-behaviours/state 0700000077616c6b entity_id=7;state=walk
 
-gameplay/defeated 070000000000803f000000407b7d entity_id=7;x=1;y=2;rewards={}
+game-behaviours/defeated 070000000000803f000000407b7d entity_id=7;x=1;y=2;rewards={}
 
-area/load 7275696e73 area=ruins
+game-area/load 7275696e73 area=ruins
 
-area/unload - (no fields)
+game-area/unload - (no fields)
 
-area/loaded 010000000000803f000000407275696e73 api=1;spawn_x=1;spawn_y=2;area=ruins
+game-area/loaded 010000000000803f000000407275696e73 api=1;spawn_x=1;spawn_y=2;area=ruins
 
-area/unloaded 7275696e73 area=ruins
+game-area/unloaded 7275696e73 area=ruins
 
-area/spawn 0000803f00000040010061736c696d65 x=1;y=2;name=a;prefab=slime
+game-area/spawn 0000803f00000040010061736c696d65 x=1;y=2;name=a;prefab=slime
 
-area/despawn 61 name=a
+game-area/despawn 61 name=a
 
-area/reward 05000000636f696e73 amount=5;kind=coins
+game-area/reward 05000000636f696e73 amount=5;kind=coins
 
-area/transition 686172626f7572 area=harbour
+game-area/transition 686172626f7572 area=harbour
 
-area/interact 0000803f0000004000002042 x=1;y=2;reach=40
+game-area/interact 0000803f0000004000002042 x=1;y=2;reach=40
 
-area/interacted 6d65726368616e74 name=merchant
+game-area/interacted 6d65726368616e74 name=merchant
 
-area/defeated 010061736c696d65 name=a;prefab=slime
+game-area/defeated 010061736c696d65 name=a;prefab=slime
 
 audio/load-sound 0400000052494646 id=4;bytes=52494646
 
@@ -265,67 +265,67 @@ audio/bus 0000803f006d6173746572 volume=1;muted=false;bus=master
 
 audio/duck 0000803e00000040 level=0.25;seconds=2
 
-actions/bind 7b2261747461636b223a5b225370616365225d7d bindings={"attack":["Space"]}
+game-input/bind 7b2261747461636b223a5b225370616365225d7d bindings={"attack":["Space"]}
 
-actions/capture 61747461636b action=attack
+game-input/capture 61747461636b action=attack
 
-actions/bound 060061747461636b7061643a61 action=attack;binding=pad:a
+game-input/bound 060061747461636b7061643a61 action=attack;binding=pad:a
 
-actions/pressed 6d6f76655f6c656674 action=move_left
+game-input/pressed 6d6f76655f6c656674 action=move_left
 
-actions/released 6d6f76655f6c656674 action=move_left
+game-input/released 6d6f76655f6c656674 action=move_left
 
-actions/axis 000080bf0000003f6d6f7665 x=-1;y=0.5;action=move
+game-input/axis 000080bf0000003f6d6f7665 x=-1;y=0.5;action=move
 
-actions/player 020000007b22646576696365223a227061643a32227d player=2;config={"device":"pad:2"}
+game-input/player 020000007b22646576696365223a227061643a32227d player=2;config={"device":"pad:2"}
 
-effects/fade 000000ff0000803e r=0;g=0;b=0;a=255;duration=0.25
+game-effects/fade 000000ff0000803e r=0;g=0;b=0;a=255;duration=0.25
 
-effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255
+game-effects/particles 0000c03f0000004008000070420000003f00004040ffc800ff x=1.5;y=2;count=8;speed=60;life=0.5;size=3;r=255;g=200;b=0;a=255
 
-effects/play 0500666c617368050000007b7d name=flash;id=5;params={}
+game-effects/play 0500666c617368050000007b7d name=flash;id=5;params={}
 
-effects/stop 05000000 id=5
+game-effects/stop 05000000 id=5
 
-gameplay/tween 070000007b7d entity_id=7;spec={}
+game-behaviours/tween 070000007b7d entity_id=7;spec={}
 
-gameplay/timer 070000007b7d entity_id=7;spec={}
+game-behaviours/timer 070000007b7d entity_id=7;spec={}
 
-gameplay/gravity 00006144 y=900
+game-behaviours/gravity 00006144 y=900
 
-effects/script-effect 666c617368 name=flash
+game-effects/script-effect 666c617368 name=flash
 
-gameplay/script-behaviour 01fbffffff01636972636c65 phase=1;priority=-5;moves=1;name=circle
+game-behaviours/script-behaviour 01fbffffff01636972636c65 phase=1;priority=-5;moves=1;name=circle
 
-gameplay/untarget 01000000 entity_id=1
+game-behaviours/untarget 01000000 entity_id=1
 
-gameplay/obstacles 5b5b31302c31302c342c345d5d rects=[[10,10,4,4]]
+game-behaviours/obstacles 5b5b31302c31302c342c345d5d rects=[[10,10,4,4]]
 
-gameplay/projectile 03000000a18601000000803f000000400000f0c20000000073706974 id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit
+game-behaviours/projectile 03000000a18601000000803f000000400000f0c20000000073706974 id=3;owner=100001;x=1;y=2;vx=-120;vy=0;kind=spit
 
-gameplay/projectile-end 030000000000804000000040 id=3;x=4;y=2
+game-behaviours/projectile-end 030000000000804000000040 id=3;x=4;y=2
 
-area/entered 646f636b name=dock
+game-area/entered 646f636b name=dock
 
-area/exited 646f636b name=dock
+game-area/exited 646f636b name=dock
 
-area/picked 0600636f696e2d31636f696e name=coin-1;prefab=coin
+game-area/picked 0600636f696e2d31636f696e name=coin-1;prefab=coin
 
-area/set-flag 040070616964796573 key=paid;value=yes
+game-area/set-flag 040070616964796573 key=paid;value=yes
 
-area/clear-flags - 
+game-area/clear-flags - 
 
-area/save-slot 010000007b22636f696e73223a327d slot=1;data={"coins":2}
+game-area/save-slot 010000007b22636f696e73223a327d slot=1;data={"coins":2}
 
-area/load-slot 01000000 slot=1
+game-area/load-slot 01000000 slot=1
 
-area/clear-slot 02000000 slot=2
+game-area/clear-slot 02000000 slot=2
 
-area/slot-loaded 0100000000008040000000c1050068696c6c7364 slot=1;x=4;y=-8;area=hills;data=d
+game-area/slot-loaded 0100000000008040000000c1050068696c6c7364 slot=1;x=4;y=-8;area=hills;data=d
 
-area/slots 5b5d list=[]
+game-area/slots 5b5d list=[]
 
-area/flags 0d0077686974652d686172626f75727b2270616964223a22796573227d area=white-harbour;flags={"paid":"yes"}
+game-area/flags 0d0077686974652d686172626f75727b2270616964223a22796573227d area=white-harbour;flags={"paid":"yes"}
 
 game-core/entity-transform 030000000000a03f0000a0bf entity_id=3;x=1.25;y=-1.25
 

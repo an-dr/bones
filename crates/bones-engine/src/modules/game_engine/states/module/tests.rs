@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry};
-use bones_engine_messages::states::{Changed, Pop, Push, PAUSE_SOUND, PAUSE_WORLD};
+use bones_engine_messages::game_states::{Changed, Pop, Push, PAUSE_SOUND, PAUSE_WORLD};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
 use super::States;
@@ -27,7 +27,12 @@ fn the_controller_pauses_the_parts_a_state_asks_for() {
     let listener = bus.register("listener", move |e: &Envelope| {
         sink.lock().unwrap().push(e.clone())
     });
-    for topic in ["states/*", "gameplay/*", "audio/*", "effects/*"] {
+    for topic in [
+        "game-states/*",
+        "game-behaviours/*",
+        "audio/*",
+        "game-effects/*",
+    ] {
         listener.subscribe(topic);
     }
     let take = || {
@@ -46,10 +51,10 @@ fn the_controller_pauses_the_parts_a_state_asks_for() {
     assert_eq!(
         topics,
         [
-            "states/entered",
-            "gameplay/pause",
+            "game-states/entered",
+            "game-behaviours/pause",
             "audio/pause",
-            "states/changed"
+            "game-states/changed"
         ]
     );
     let changed = Changed::decode(&said[3].payload).unwrap();
@@ -59,10 +64,10 @@ fn the_controller_pauses_the_parts_a_state_asks_for() {
     assert_eq!(
         topics,
         [
-            "states/exited",
-            "gameplay/pause",
+            "game-states/exited",
+            "game-behaviours/pause",
             "audio/pause",
-            "states/changed"
+            "game-states/changed"
         ]
     );
 }

@@ -6,7 +6,7 @@ This page shows how to look inside a running game. Point at an entity and see it
 
 ## The idea
 
-The inspector asks the parts that own the data: game-core for components and colliders, gameplay for modes and behaviours. Each behaviour describes itself through `Behaviour::inspect`, so a state machine reports its state and how long it has been in it, and a behaviour you wrote reports whatever you return.
+The inspector asks the parts that own the data: game-core for components and colliders, the behaviours part for modes. Each behaviour describes itself through `Behaviour::inspect`, so a state machine reports its state and how long it has been in it, and a behaviour you wrote reports whatever you return.
 
 You reach it two ways: an **overlay** you toggle in the game, and **direct sends** that tools, tests, and agents use.
 
@@ -33,7 +33,7 @@ Run the game, press F4, and move the cursor over an entity: a box marks it and a
 
 Return it from `inspect`:
 
-<!-- generated: snippet examples/guide/app/src/gameplay.rs#inspect -->
+<!-- generated: snippet examples/guide/app/src/behaviours.rs#inspect -->
 
 ```rust
 // What the inspector shows for this entity.
@@ -46,7 +46,7 @@ fn inspect(&self) -> serde_json::Value {
 
 ### Ask from a test or a tool
 
-Send JSON to the endpoint `inspector`:
+Send JSON to the endpoint `game-inspector`:
 
 | Request          | Answer                                                                                   |
 | ---------------- | ---------------------------------------------------------------------------------------- |
@@ -62,8 +62,8 @@ With [devtools](../tools/devtools.md) on, pause the game, step it a frame at a t
 ```sh
 curl -X POST localhost:8642/pause
 curl -X POST 'localhost:8642/step?frames=1'
-printf '{"entity":100005}' | xxd -p | curl -s --data-binary @- 'localhost:8642/send?endpoint=inspector' | xxd -r -p
-curl -s 'localhost:8642/messages?topic=gameplay/&limit=20'
+printf '{"entity":100005}' | xxd -p | curl -s --data-binary @- 'localhost:8642/send?endpoint=game-inspector' | xxd -r -p
+curl -s 'localhost:8642/messages?topic=game-behaviours/&limit=20'
 ```
 
 The last line is the raw event trace: every message on the bus, whoever sent it.
@@ -73,15 +73,15 @@ The last line is the raw event trace: every message on the bus, whoever sent it.
 | Control                   | Does                                  |
 | ------------------------- | ------------------------------------- |
 | `F4`, or `Inspector::key` | toggles the overlay                   |
-| `inspector/overlay`       | shows or hides the overlay by message |
+| `game-inspector/overlay`  | shows or hides the overlay by message |
 
 In a split screen the cursor reads through the main view.
 
-<!-- generated: topics inspector/ -->
+<!-- generated: topics game-inspector/ -->
 
-| Topic               | Fields | What it does                                                                   |
-| ------------------- | ------ | ------------------------------------------------------------------------------ |
-| `inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
+| Topic                    | Fields | What it does                                                                   |
+| ------------------------ | ------ | ------------------------------------------------------------------------------ |
+| `game-inspector/overlay` | `on`   | Shows or hides the inspector's overlay describing the entity under the cursor. |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

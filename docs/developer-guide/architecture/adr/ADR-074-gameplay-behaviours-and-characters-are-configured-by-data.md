@@ -8,7 +8,7 @@ game-core simulates bodies and knows nothing of health, enemies, or a jump. Ever
 
 ## Decision
 
-- **Actors are configured, not coded.** The `gameplay` part runs behaviours attached to entities by their components: health and combat, chasing, melee and ranged attacks, patrol, flight, state machines, tweens, and timers. A game's own behaviours use the same contract ([ADR-073](ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md)).
+- **Actors are configured, not coded.** The `game-behaviours` part runs behaviours attached to entities by their components: health and combat, chasing, melee and ranged attacks, patrol, flight, state machines, tweens, and timers. A game's own behaviours use the same contract ([ADR-073](ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md)).
 - **Targets are a set.** Actors go for the nearest of the entities named as targets.
 - **Swings, projectiles, and defeat are resolved by the part, and reported as events.** What a state looks like and what a reward means stay with the game.
 - **The actor lifecycle stays in the host.** `hurt`, `attack`, and `death` hold an entity. A game's own machine runs beside them and waits while the entity is held.

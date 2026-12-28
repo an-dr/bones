@@ -1,24 +1,24 @@
-//! The `area` native module: runs the [`Loader`] on the bus and starts and
+//! The `game-area` native module: runs the [`Loader`] on the bus and starts and
 //! stops each area's script.
 
 use std::path::PathBuf;
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
 use crate::infra::runner::read_tick_dt;
-use bones_engine_messages::area::{
+use bones_engine_messages::game_area::{
     ClearFlags, ClearSlot, Despawn, Interact, Load, LoadSlot, SaveSlot, SetFlag, Spawn, Unload,
 };
+use bones_engine_messages::game_behaviours::{Defeated, Projectile, ProjectileEnd, State};
 use bones_engine_messages::game_core::EntityTransform;
-use bones_engine_messages::gameplay::{Defeated, Projectile, ProjectileEnd, State};
 use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
 use bones_engine_messages::{DecodeMessage, Message};
 
 use crate::modules::game_engine::area::loader::{Loader, Out, Paths};
 
 /// The bus endpoint and the sender of everything the module publishes.
-const NAME: &str = "area";
+const NAME: &str = "game-area";
 
-/// Starts and stops area scripts. With `area-scripts`, the Lua host's
+/// Starts and stops area scripts. With `game-area-scripts`, the Lua host's
 /// `LuaControl` is one: register the host with the areas folder as its
 /// guests folder, so an area's folder is also its script's.
 pub trait Scripts: Send {
@@ -28,12 +28,12 @@ pub trait Scripts: Send {
     fn stop(&self, area: &str);
 }
 
-/// The native module. Register it after game-core and gameplay:
+/// The native module. Register it after game-core and the behaviours:
 ///
 /// ```ignore
 /// Kernel::new()
 ///     .module(GameCore::new())
-///     .module(Gameplay::new())
+///     .module(Behaviours::new())
 ///     .module(Areas::new("areas").assets("assets").controller("session").follow(1))
 /// ```
 pub struct Areas {
@@ -127,7 +127,7 @@ impl Areas {
     }
 
     /// Loads this area on the first frame, for a game with no code that
-    /// sends `area/load`.
+    /// sends `game-area/load`.
     pub fn start(mut self, area: impl Into<String>) -> Self {
         self.start = Some(area.into());
         self
@@ -374,13 +374,13 @@ impl Handler for Areas {
                     self.publish(outs);
                 }
             }
-            State::TOPIC if sender == "gameplay" => {
+            State::TOPIC if sender == "game-behaviours" => {
                 if let Ok(state) = State::decode(payload) {
                     let outs = self.loader.state(state.entity_id, state.state);
                     self.publish(outs);
                 }
             }
-            Defeated::TOPIC if sender == "gameplay" => {
+            Defeated::TOPIC if sender == "game-behaviours" => {
                 if let Ok(defeated) = Defeated::decode(payload) {
                     let outs = self.loader.defeated(defeated.entity_id);
                     self.publish(outs);
@@ -438,7 +438,7 @@ impl Handler for Areas {
                     self.publish(outs);
                 }
             }
-            Projectile::TOPIC if sender == "gameplay" => {
+            Projectile::TOPIC if sender == "game-behaviours" => {
                 if let Ok(shot) = Projectile::decode(payload) {
                     let outs = self.loader.projectile(
                         shot.id,
@@ -460,7 +460,7 @@ impl Handler for Areas {
                     }
                 }
             }
-            ProjectileEnd::TOPIC if sender == "gameplay" => {
+            ProjectileEnd::TOPIC if sender == "game-behaviours" => {
                 if let Ok(end) = ProjectileEnd::decode(payload) {
                     let outs = self.loader.projectile_end(end.id);
                     self.publish(outs);

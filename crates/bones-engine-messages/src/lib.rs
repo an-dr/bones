@@ -7,27 +7,28 @@
 #[macro_use]
 mod wire_macro;
 
-pub mod actions;
 pub mod ai;
-pub mod area;
 pub mod audio;
 pub mod catalogue;
 pub mod codec;
 pub mod deployment;
-pub mod effects;
 pub mod extension_control;
 pub mod files;
 pub mod game;
+pub mod game_area;
+pub mod game_behaviours;
 pub mod game_core;
+pub mod game_effects;
+pub mod game_input;
+pub mod game_inspector;
+pub mod game_states;
 pub mod game_ui;
-pub mod gameplay;
 #[cfg(feature = "generate")]
 pub mod generate;
 pub mod gfx;
 #[cfg(feature = "guest")]
 pub mod guest;
 pub mod input;
-pub mod inspector;
 pub mod instance;
 #[cfg(feature = "json")]
 pub mod json;
@@ -35,7 +36,6 @@ pub mod lifecycle;
 pub mod os;
 pub mod persistence;
 pub mod renderer;
-pub mod states;
 pub mod tick;
 pub mod tray;
 pub mod ui;

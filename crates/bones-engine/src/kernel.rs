@@ -1,4 +1,4 @@
-#[cfg(feature = "area-scripts")]
+#[cfg(feature = "game-area-scripts")]
 mod area_scripts;
 mod builder;
 mod built_kernel;

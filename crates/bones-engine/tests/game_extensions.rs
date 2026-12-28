@@ -1,20 +1,20 @@
 //! The game engine extended from outside its crates, natively and from Lua
 //! (ADR-061). Headless: the parts here need no window.
 
-#![cfg(all(feature = "lua", feature = "gameplay", feature = "game-effects"))]
+#![cfg(all(feature = "lua", feature = "game-behaviours", feature = "game-effects"))]
 
 use std::sync::{Arc, Mutex};
 
 use bones_engine::bus::{Endpoint, Envelope};
-use bones_engine::game_engine::gameplay::{Behaviour, BehaviourCtx, VelocityProposal};
+use bones_engine::game_engine::behaviours::{Behaviour, BehaviourCtx, VelocityProposal};
 use bones_engine::game_engine::GameEngine;
 use bones_engine::logging::Logger;
 use bones_engine::lua::LuaHost;
-use bones_engine::messages::effects::Play;
 use bones_engine::messages::game::Event;
 use bones_engine::messages::game_core::{
     BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape, Sprite,
 };
+use bones_engine::messages::game_effects::Play;
 use bones_engine::messages::gfx::{DrawRect, DrawSprite};
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 use bones_engine::{BuiltKernel, Kernel};
@@ -95,7 +95,7 @@ fn game() -> Game {
     let engine = GameEngine::new()
         .register_component::<Score>("score")
         .unwrap()
-        .gameplay()
+        .behaviours()
         .effects()
         .behaviour("boost", || Box::new(Boost))
         .unwrap();
@@ -171,7 +171,7 @@ impl Game {
     fn velocities(&self) -> Vec<(u32, f32, f32)> {
         self.heard()
             .iter()
-            .filter(|envelope| envelope.sender == "gameplay")
+            .filter(|envelope| envelope.sender == "game-behaviours")
             .filter_map(
                 |envelope| match EntityOpMessage::decode(&envelope.payload) {
                     Ok(EntityOpMessage(EntityOp::SetVelocity { entity_id, vx, vy })) => {
@@ -252,7 +252,7 @@ fn a_script_effect_draws_until_stopped() {
         .map(|envelope| DrawRect::decode(&envelope.payload).unwrap())
         .expect("the script effect drew");
     assert_eq!((drawn.x, drawn.color, drawn.layer), (1, (9, 8, 7, 6), 9));
-    game.send(&bones_engine::messages::effects::Stop { id: 4 });
+    game.send(&bones_engine::messages::game_effects::Stop { id: 4 });
     game.frames(3);
     game.heard();
     game.frames(2);
@@ -370,7 +370,7 @@ fn a_game_adds_a_widget_node_type() {
 fn the_inspector_shows_a_state_machine_at_work() {
     use bones_engine::game_engine::inspector::Inspector;
 
-    let engine = GameEngine::new().gameplay().inspector(Inspector::new());
+    let engine = GameEngine::new().behaviours().inspector(Inspector::new());
     let mut kernel = Kernel::new().game_engine(engine).build().unwrap();
     let mut send = |topic: &str, payload: Vec<u8>| {
         kernel.runner.bus().publish(Envelope {
@@ -385,7 +385,7 @@ fn the_inspector_shows_a_state_machine_at_work() {
         let ask = |query: &str| -> Value {
             let reply = kernel
                 .registry
-                .call("test", "inspector", query.as_bytes())
+                .call("test", "game-inspector", query.as_bytes())
                 .unwrap();
             serde_json::from_slice(&reply).unwrap()
         };

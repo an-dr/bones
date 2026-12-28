@@ -1,8 +1,8 @@
-//! The `actions` native module: runs [`Bindings`] on the bus.
+//! The `game-input` native module: runs [`Bindings`] on the bus.
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::infra::runner::read_tick_dt;
-use bones_engine_messages::actions::{Axis, Bind, Bound, Capture, Player, Pressed, Released};
+use bones_engine_messages::game_input::{Axis, Bind, Bound, Capture, Player, Pressed, Released};
 use bones_engine_messages::input::{
     GamepadAxis, GamepadButtonDown, GamepadButtonUp, GamepadConnected, GamepadDisconnected,
     KeyDown, KeyUp,
@@ -12,10 +12,10 @@ use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 use crate::modules::game_engine::input::{Bindings, Event, Input, Mapper};
 
 /// The bus endpoint and the sender of everything the module publishes.
-const NAME: &str = "actions";
+const NAME: &str = "game-input";
 
 /// The native module. Give it the starting bindings as JSON, from action
-/// name to what drives it; `actions/bind` replaces them later.
+/// name to what drives it; `game-input/bind` replaces them later.
 pub struct InputActions {
     mapper: Mapper,
     bus: Option<Bus>,
@@ -29,7 +29,7 @@ impl InputActions {
         Ok(Self { mapper, bus: None })
     }
 
-    /// Adds a local player, as `actions/player` would.
+    /// Adds a local player, as `game-input/player` would.
     pub fn player(mut self, number: u32, config: &str) -> Result<Self, String> {
         self.mapper.player(number, config)?;
         Ok(self)

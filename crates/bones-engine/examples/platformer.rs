@@ -2,7 +2,7 @@
 //! behaviour components, plus a table of keys. No game code moves anything.
 //!
 //! Run with:
-//! `cargo run -p bones-engine --example platformer --features area,game-input,devtools`
+//! `cargo run -p bones-engine --example platformer --features game-area,game-input,devtools`
 //! and add `-- duo` for two players on two gamepads.
 
 use bones_engine::game_engine::area::Areas;

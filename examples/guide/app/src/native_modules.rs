@@ -54,7 +54,7 @@ mod react {
 
     // guide: react
     use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-    use bones_engine::messages::actions::Pressed;
+    use bones_engine::messages::game_input::Pressed;
     use bones_engine::messages::game_ui::Show;
     use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 

@@ -1,20 +1,20 @@
 //! The loader with no engine attached: it reads area folders and turns
-//! loads, gameplay states, and area API requests into the messages to
+//! loads, actor states, and area API requests into the messages to
 //! publish.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
 use crate::modules::game_engine::components::ComponentService;
-use bones_engine_messages::area::{
+use bones_engine_messages::audio::{LoadSound, PlayAt, PlayMusic, PlaySound, StopMusic};
+use bones_engine_messages::game_area::{
     Defeated as AreaDefeated, Entered, Exited, Flags, Interacted, Loaded, Picked, Reward, Unloaded,
     API_VERSION,
 };
-use bones_engine_messages::audio::{LoadSound, PlayAt, PlayMusic, PlaySound, StopMusic};
+use bones_engine_messages::game_behaviours::{Actor, Gravity, Obstacles, Remove};
 use bones_engine_messages::game_core::{
     EntityOp, EntityOpMessage, LoadTilemap, PhysicsWorlds, SpritePresentation, TilesetImage,
 };
-use bones_engine_messages::gameplay::{Actor, Gravity, Obstacles, Remove};
 use bones_engine_messages::gfx::LoadSprite;
 use bones_engine_messages::{EncodeMessage, Message};
 use serde::Serialize;
@@ -196,7 +196,7 @@ impl Loader {
         self.flags_out()
     }
 
-    /// `area/flags` for the current area.
+    /// `game-area/flags` for the current area.
     pub fn flags_out(&self) -> Vec<Out> {
         let Some(area) = self.current() else {
             return Vec::new();
@@ -1080,7 +1080,7 @@ impl Loader {
             .collect()
     }
 
-    /// Shows the sprite the prefab gives a gameplay state. At `death` the
+    /// Shows the sprite the prefab gives an actor state. At `death` the
     /// entity loses its collider; at `gone` it is removed.
     pub fn state(&mut self, entity_id: u32, state: &str) -> Vec<Out> {
         let Some(current) = &self.current else {
@@ -1230,7 +1230,7 @@ fn trigger_flag(name: &str) -> String {
     format!("trigger:{name}")
 }
 
-/// `gameplay/obstacles` from the placed fixed bodies with a collider.
+/// `game-behaviours/obstacles` from the placed fixed bodies with a collider.
 fn obstacles_out(current: &Current) -> Out {
     let rects: Vec<[f32; 4]> = current
         .area

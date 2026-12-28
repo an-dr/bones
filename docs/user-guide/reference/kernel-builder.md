@@ -98,17 +98,17 @@ Only `presentation` is on by default. `default-features = false` gives a headles
 
 The game engine:
 
-| Feature          | Brings                                                                       |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `game`           | every part below but `area-scripts`, and `audio`                             |
-| `game-core`      | [entities, physics, cameras, tile maps](../game-engine/game-core.md)         |
-| `gameplay`       | [behaviours](../game-engine/gameplay.md)                                     |
-| `area`           | [levels as data](../game-engine/area.md), and `gameplay`                     |
-| `area-scripts`   | a Lua script for each area, with `area` and `lua`                            |
-| `game-ui`        | [menus and heads-up displays](../game-engine/game-ui.md), and `presentation` |
-| `game-input`     | [named actions](../game-engine/input.md)                                     |
-| `game-effects`   | [effects](../game-engine/effects.md)                                         |
-| `game-states`    | [title, play, and pause](../game-engine/states.md)                           |
-| `game-inspector` | [the inspector](../game-engine/inspector.md), and `presentation`             |
+| Feature             | Brings                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `game`              | every part below but `game-area-scripts`, and `audio`                        |
+| `game-core`         | [entities, physics, cameras, tile maps](../game-engine/game-core.md)         |
+| `game-behaviours`   | [behaviours](../game-engine/behaviours.md)                                   |
+| `game-area`         | [levels as data](../game-engine/area.md), and `game-behaviours`              |
+| `game-area-scripts` | a Lua script for each area, with `game-area` and `lua`                       |
+| `game-ui`           | [menus and heads-up displays](../game-engine/game-ui.md), and `presentation` |
+| `game-input`        | [named actions](../game-engine/input.md)                                     |
+| `game-effects`      | [effects](../game-engine/effects.md)                                         |
+| `game-states`       | [title, play, and pause](../game-engine/states.md)                           |
+| `game-inspector`    | [the inspector](../game-engine/inspector.md), and `presentation`             |
 
 Every part of the game engine brings `game-core`. On [docs.rs](https://docs.rs/bones-engine), each item names the feature it needs.

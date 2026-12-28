@@ -9,10 +9,10 @@ A level written as a program embeds its map, spawns its entities, and repeats be
 ## Decision
 
 - **An area is a folder.** `area.json` names a Tiled map, tilesets, sprites, sounds, music, triggers, prefabs, placed entities, the player's spawn, the camera, and gravity. Paths are relative to the folder, or `assets:` for shared assets. Absolute paths and `..` are refused.
-- **The module owns the area's entities.** `area/load` reads the whole area before it replaces the current one, so a broken file leaves the running area in place. Unloading removes what the area placed. An application may name the one sender allowed to load and unload.
+- **The module owns the area's entities.** `game-area/load` reads the whole area before it replaces the current one, so a broken file leaves the running area in place. Unloading removes what the area placed. An application may name the one sender allowed to load and unload.
 - **Prefabs compose.** A prefab may extend another, merging fields and component values over it, and may list child prefabs that spawn attached and leave with their parent.
-- **Scripts are optional and sandboxed.** With the `area-scripts` feature, the Lua host runs an area's `init.lua` while the area is loaded ([ADR-051](ADR-051-lua-guests-share-the-extension-contract.md)).
-- **The area API is versioned.** What a script or another owner may do to an area is the `area/*` topics. `area.json` declares the major version it was written for, and an area written for another is refused. A breaking change of the format or the topics raises the version; an optional addition does not.
+- **Scripts are optional and sandboxed.** With the `game-area-scripts` feature, the Lua host runs an area's `init.lua` while the area is loaded ([ADR-051](ADR-051-lua-guests-share-the-extension-contract.md)).
+- **The area API is versioned.** What a script or another owner may do to an area is the `game-area/*` topics. `area.json` declares the major version it was written for, and an area written for another is refused. A breaking change of the format or the topics raises the version; an optional addition does not.
 - **An area keeps flags.** Scripts set them, and taken pickups and spent triggers set them too. They are saved through persistence and sent after a load, so a one-time reward survives a reload, a script restart, and a new session.
 - **Save slots belong to the area part.** A slot holds the area, the followed entity's position, the flags, the components a prefab lists in `save`, and data the game supplies.
 - **Areas are checked and reloaded in place.** Every area can be loaded without publishing anything, and the loaded area can be watched and reloaded when its files change.

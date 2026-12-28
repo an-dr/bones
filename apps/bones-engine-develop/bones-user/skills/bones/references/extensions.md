@@ -39,7 +39,7 @@ An extension is reached only by messages: every call is encoded, queued, and del
 
 **Use both** when an extension needs what its sandbox refuses: a small module does the trusted part and answers messages, and the extension keeps the behaviour. [custom-engine](../../../examples/embedding/custom-engine/README.md) is a complete example.
 
-To add a rule, an effect, or a component type to the game engine, you may not need any of the three: it has [contracts of its own](../game-engine/gameplay.md).
+To add a rule, an effect, or a component type to the game engine, you may not need any of the three: it has [contracts of its own](../game-engine/behaviours.md).
 
 ## What WASM and Lua extensions share
 
@@ -403,7 +403,7 @@ Get the bus in `init` and keep it. This module opens a [game screen](../game-eng
 
 ```rust
 use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-use bones_engine::messages::actions::Pressed;
+use bones_engine::messages::game_input::Pressed;
 use bones_engine::messages::game_ui::Show;
 use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
 

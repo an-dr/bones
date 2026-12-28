@@ -1,6 +1,6 @@
 //! The fade and the particles in flight.
 
-use bones_engine_messages::effects::{Fade, Particles};
+use bones_engine_messages::game_effects::{Fade, Particles};
 
 /// One rectangle to draw this frame.
 #[derive(Debug, Clone, Copy, PartialEq)]

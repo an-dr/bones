@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use bones_engine_messages::area::{Defeated as AreaDefeated, Interacted, Loaded, Unloaded};
+use bones_engine_messages::game_area::{Defeated as AreaDefeated, Interacted, Loaded, Unloaded};
+use bones_engine_messages::game_behaviours::{Actor, Remove};
 use bones_engine_messages::game_core::{EntityOp, EntityOpMessage, LoadTilemap};
-use bones_engine_messages::gameplay::{Actor, Remove};
 use bones_engine_messages::gfx::LoadSprite;
 use bones_engine_messages::{DecodeMessage, Message};
 
@@ -413,12 +413,13 @@ fn sounds_load_music_loops_and_states_play_their_sound() {
     let t = topics(&outs);
     assert_eq!(t.iter().filter(|t| **t == "audio/load-sound").count(), 2);
     assert!(t.contains(&"audio/play-music"));
-    assert!(t.contains(&"gameplay/obstacles"));
+    assert!(t.contains(&"game-behaviours/obstacles"));
     let obstacles = outs
         .iter()
-        .find(|o| o.topic == "gameplay/obstacles")
+        .find(|o| o.topic == "game-behaviours/obstacles")
         .unwrap();
-    let obstacles = bones_engine_messages::gameplay::Obstacles::decode(&obstacles.payload).unwrap();
+    let obstacles =
+        bones_engine_messages::game_behaviours::Obstacles::decode(&obstacles.payload).unwrap();
     assert_eq!(
         obstacles.rects, "[[50.0,50.0,8.0,40.0]]",
         "only the fixed wall"
@@ -434,7 +435,7 @@ fn triggers_report_entering_and_leaving_and_a_door_loads_once() {
     let mut w = keep();
     w.loader.load("keep").unwrap();
     let entered = w.loader.moved(1, 100.0, 0.0).outs;
-    assert_eq!(topics(&entered), vec!["area/entered", "game/event"]);
+    assert_eq!(topics(&entered), vec!["game-area/entered", "game/event"]);
     let event = bones_engine_messages::game::Event::decode(&entered[1].payload).unwrap();
     assert_eq!((event.name, event.entity), ("area.entered", 1));
     assert!(
@@ -443,7 +444,7 @@ fn triggers_report_entering_and_leaving_and_a_door_loads_once() {
     );
     assert_eq!(
         topics(&w.loader.moved(1, 150.0, 0.0).outs),
-        vec!["area/exited", "game/event"]
+        vec!["game-area/exited", "game/event"]
     );
     let door = w.loader.moved(1, 300.0, 0.0);
     assert_eq!(door.load.as_deref(), Some("field"));
@@ -461,9 +462,13 @@ fn a_pickup_rewards_and_stays_taken_across_loads_and_sessions() {
     w.loader.load("keep").unwrap();
     let outs = w.loader.moved(1, 195.0, 0.0).outs;
     let t = topics(&outs);
-    assert!(t.contains(&"area/picked") && t.contains(&"area/reward") && t.contains(&"area/flags"));
-    let reward = outs.iter().find(|o| o.topic == "area/reward").unwrap();
-    let reward = bones_engine_messages::area::Reward::decode(&reward.payload).unwrap();
+    assert!(
+        t.contains(&"game-area/picked")
+            && t.contains(&"game-area/reward")
+            && t.contains(&"game-area/flags")
+    );
+    let reward = outs.iter().find(|o| o.topic == "game-area/reward").unwrap();
+    let reward = bones_engine_messages::game_area::Reward::decode(&reward.payload).unwrap();
     assert_eq!((reward.amount, reward.kind), (2, "coins"));
     w.loader.load("keep").unwrap();
     assert!(!w
@@ -518,11 +523,11 @@ fn flags_are_set_cleared_and_reported() {
     let mut w = keep();
     w.loader.load("keep").unwrap();
     let outs = w.loader.set_flag("paid", "true");
-    let flags = bones_engine_messages::area::Flags::decode(&outs[0].payload).unwrap();
+    let flags = bones_engine_messages::game_area::Flags::decode(&outs[0].payload).unwrap();
     assert_eq!((flags.area, flags.flags), ("keep", r#"{"paid":true}"#));
     let outs = w.loader.set_flag("paid", "");
     assert_eq!(
-        bones_engine_messages::area::Flags::decode(&outs[0].payload)
+        bones_engine_messages::game_area::Flags::decode(&outs[0].payload)
             .unwrap()
             .flags,
         "{}"
@@ -685,8 +690,11 @@ fn a_slot_keeps_the_area_the_flags_and_marked_components_across_sessions() {
     assert!(w.loader.load_slot(1).is_err(), "gone");
     w.loader.restore_saved(&saved);
     let outs = w.loader.load_slot(1).unwrap();
-    let loaded = outs.iter().find(|o| o.topic == "area/slot-loaded").unwrap();
-    let loaded = bones_engine_messages::area::SlotLoaded::decode(&loaded.payload).unwrap();
+    let loaded = outs
+        .iter()
+        .find(|o| o.topic == "game-area/slot-loaded")
+        .unwrap();
+    let loaded = bones_engine_messages::game_area::SlotLoaded::decode(&loaded.payload).unwrap();
     assert_eq!((loaded.x, loaded.y, loaded.data), (40.0, 7.0, "coins"));
     let wall = id_of(&w, "wall-0");
     let restored = outs

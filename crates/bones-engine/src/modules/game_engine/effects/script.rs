@@ -59,7 +59,7 @@ impl ScriptEffect {
         request[key] = value;
         let bytes = self
             .registry
-            .call("effects", &self.owner, request.to_string().as_bytes())
+            .call("game-effects", &self.owner, request.to_string().as_bytes())
             .map_err(|error| format!("{error:?}"))?;
         if bytes.is_empty() || bytes == b"[]" {
             return Ok(Reply::default());

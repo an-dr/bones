@@ -1,4 +1,4 @@
--- Behaviours and effects a script implements. The gameplay and effects
+-- Behaviours and effects a script implements. The behaviours and effects
 -- modules call `bones._extension` directly; each reply lists what to do.
 local behaviours, effects = {}, {}
 local memories, instances = {}, {}
@@ -7,7 +7,7 @@ local phases = { input = 0, pre_physics = 1, physics = 2, post_physics = 3, pres
 
 function bones.behaviour(name, spec)
 	behaviours[name] = spec
-	bones.publish("gameplay/script-behaviour", bones.messages.encode("gameplay/script-behaviour", {
+	bones.publish("game-behaviours/script-behaviour", bones.messages.encode("game-behaviours/script-behaviour", {
 		phase = phases[spec.phase or "pre_physics"],
 		priority = spec.priority or 0,
 		moves = spec.moves == true,
@@ -17,7 +17,7 @@ end
 
 function bones.effect(name, spec)
 	effects[name] = spec
-	bones.publish("effects/script-effect", bones.messages.encode("effects/script-effect", { name = name }))
+	bones.publish("game-effects/script-effect", bones.messages.encode("game-effects/script-effect", { name = name }))
 end
 
 -- What a behaviour sees of its entity, and the requests it collects.

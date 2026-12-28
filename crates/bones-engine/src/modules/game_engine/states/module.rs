@@ -1,14 +1,16 @@
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use bones_engine_messages::game_core::{EntityOp, EntityOpMessage};
-use bones_engine_messages::states::{
+use bones_engine_messages::game_states::{
     Changed, Entered, Exited, Pop, Push, Replace, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD,
 };
-use bones_engine_messages::{audio, effects, gameplay, DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::{
+    audio, game_behaviours, game_effects, DecodeMessage, EncodeMessage, Message,
+};
 
 use crate::modules::game_engine::states::{Change, Stack};
 
 /// The bus endpoint and the sender of everything the module publishes.
-const NAME: &str = "states";
+const NAME: &str = "game-states";
 
 /// The native module. It keeps the [`Stack`], announces its changes, and
 /// pauses the engine's parts as the states in it ask.
@@ -54,10 +56,10 @@ impl States {
         if turned & PAUSE_WORLD != 0 {
             let paused = paused & PAUSE_WORLD != 0;
             self.publish(&EntityOpMessage(EntityOp::SetPaused { paused }));
-            self.publish(&gameplay::Pause { paused });
+            self.publish(&game_behaviours::Pause { paused });
         }
         if turned & PAUSE_EFFECTS != 0 {
-            self.publish(&effects::Pause {
+            self.publish(&game_effects::Pause {
                 paused: paused & PAUSE_EFFECTS != 0,
             });
         }

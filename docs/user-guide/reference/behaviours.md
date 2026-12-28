@@ -1,6 +1,6 @@
-# Behaviours
+# Built-in behaviours
 
-This page lists the behaviours that bones ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [gameplay](../game-engine/gameplay.md).
+This page lists the behaviours that bones ships, with their parameters and defaults, and what a behaviour of your own can read and do. How they work together is explained in [behaviours](../game-engine/behaviours.md).
 
 A behaviour runs for each entity that carries a component of its name, with the component's value as its parameters.
 
@@ -63,4 +63,4 @@ A parameter in bold is required.
 
 ## The actor format
 
-An older way to give an entity behaviours, still accepted by `gameplay/actor` and a prefab's `actor` field: one object whose `health`, `rewards`, `half`, `hurt`, `death`, `chase`, `melee`, `ranged`, `patrol`, and `flee` fields build the behaviours of the same names. A component of the same name replaces the actor format's.
+An older way to give an entity behaviours, still accepted by `game-behaviours/actor` and a prefab's `actor` field: one object whose `health`, `rewards`, `half`, `hurt`, `death`, `chase`, `melee`, `ranged`, `patrol`, and `flee` fields build the behaviours of the same names. A component of the same name replaces the actor format's.

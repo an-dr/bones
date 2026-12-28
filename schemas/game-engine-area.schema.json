@@ -296,14 +296,14 @@
       "type": "object",
       "properties": {
         "amount": {
-          "description": "Sent as `area/reward`'s amount.",
+          "description": "Sent as `game-area/reward`'s amount.",
           "type": "integer",
           "format": "uint32",
           "default": 1,
           "minimum": 0
         },
         "kind": {
-          "description": "Sent as `area/reward`'s kind, such as `coins`.",
+          "description": "Sent as `game-area/reward`'s kind, such as `coins`.",
           "type": "string"
         },
         "once": {
@@ -385,7 +385,7 @@
       "type": "object",
       "properties": {
         "actor": {
-          "description": "Behaviours in the older `gameplay` actor format.",
+          "description": "Behaviours in the older `game-behaviours` actor format.",
           "default": null
         },
         "body": {
@@ -479,7 +479,7 @@
           "$ref": "#/$defs/Shape"
         },
         "sounds": {
-          "description": "The sound to play at each `gameplay/state`, such as `{\"hurt\": \"squish\"}`.",
+          "description": "The sound to play at each `game-behaviours/state`, such as `{\"hurt\": \"squish\"}`.",
           "type": "object",
           "additionalProperties": {
             "type": "string"
@@ -506,7 +506,7 @@
           "default": null
         },
         "states": {
-          "description": "The sprite to show for each `gameplay/state`, such as `{\"walk\": \"slime_walk\"}`.",
+          "description": "The sprite to show for each `game-behaviours/state`, such as `{\"walk\": \"slime_walk\"}`.",
           "type": "object",
           "additionalProperties": {
             "type": "string"
@@ -714,7 +714,7 @@
           "default": null
         },
         "name": {
-          "description": "Reported in `area/entered` and `area/exited`.",
+          "description": "Reported in `game-area/entered` and `game-area/exited`.",
           "type": "string"
         },
         "once": {
