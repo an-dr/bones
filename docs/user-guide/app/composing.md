@@ -1,15 +1,15 @@
-# Composing the kernel
+# Composing an application
 
-Your application's `main` builds a `Kernel`, picks the modules it needs, and runs it. This page covers that builder and how to write a module of your own, which is how most application code joins the bus.
+This page shows how your application's `main` puts together the parts it needs, and how to log, run without a window, or drive the loop yourself.
 
-**Crate:** `bones-engine` · **Builder:** `Kernel::new()` · **Examples:** [examples/embedding/](../../../examples/README.md)
+**Crate:** `bones-engine` · **Builder:** `Kernel::new()`, with [all its calls](../reference/kernel-builder.md) · **Examples:** [examples/embedding/](../../../examples/README.md)
 
 ## The idea
 
 Building a kernel is two decisions, and they are independent:
 
 - **Compile it in** — a Cargo feature of `bones-engine`, such as `web` or `game-ui`. Only what you enable is built and linked.
-- **Register it** — a builder call, such as `.web()`. A module compiled in but never registered costs nothing at run time.
+- **Register it** — a builder call, such as `.web()`. A module compiled in but never registered costs nothing at run time. The [reference](../reference/kernel-builder.md) lists every feature and every call.
 
 The builder calls read like a description of the program:
 
@@ -25,7 +25,7 @@ Kernel::new()
 
 <!-- /generated -->
 
-Order matters in one way: modules draw in the order they are registered and are offered input in reverse, so the last one composed draws on top and sees input first.
+Order matters in two ways. Modules draw in the order they are registered and are offered input in reverse, so the last one composed draws on top and sees input first. And a part can reach only what was registered before it while it starts: put a module before the Lua host when a guest asks it something in `init`. WASM extensions start after everything else.
 
 ## Try it
 
@@ -44,63 +44,35 @@ fn main() -> bones_engine::Result<()> {
 
 <!-- /generated -->
 
-Then add your own module (below) and publish a widget tree from it ([widget UI](ui.md)).
+Then add [a module of your own](../extensions/modules.md) and publish a widget tree from it ([widget UI](ui.md)).
 
 ## How to
 
-### Write your own module
+### Add a module of your own
 
-A module is a type that implements `Module` (its name and setup) and `Handler` (what it does with each message). This one opens a menu when the `menu` action is pressed, trimmed from the [slots example](../../../crates/bones-engine/examples/slots.rs):
+Your application's own code joins the bus as a module too: a type that you register with `.module(...)`, beside the ones bones ships. [Native modules](../extensions/modules.md) shows how to write one, from the first message to a crate of its own.
 
-<!-- generated: snippet examples/guide/app/src/composing.rs#module -->
+A module's name is its address on the bus. Other parts can send to it, and an area or a state stack can name it as their **controller**, the one sender whose commands they obey.
+
+### Create the logger, and write a log file
+
+Without a logger of your own, log lines go to the terminal. An installed application usually has none, so keep them in a file as well. A sink is a type that takes lines:
+
+<!-- generated: snippet examples/guide/app/src/composing.rs#log-file -->
 
 ```rust
-use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext};
-use bones_engine::messages::actions::Pressed;
-use bones_engine::messages::game_ui::Show;
-use bones_engine::messages::{DecodeMessage, EncodeMessage, Message};
+use std::fs::File;
+use std::io::Write;
+use std::sync::{Arc, Mutex};
 
-const NAME: &str = "menu";
+use bones_engine::logging::{Level, LevelFilter, LogSink, Logger};
 
-#[derive(Default)]
-struct Menu {
-    bus: Option<Bus>,
-}
+struct LogFile(Mutex<File>);
 
-impl Menu {
-    fn publish<M: EncodeMessage + Message>(&self, message: &M) {
-        if let Some(bus) = &self.bus {
-            bus.publish(Envelope {
-                topic: M::TOPIC.into(),
-                sender: NAME.into(),
-                correlation: None,
-                payload: message.encode(),
-            });
-        }
-    }
-}
-
-impl Module for Menu {
-    fn name(&self) -> &str {
-        NAME
-    }
-
-    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-        self.bus = ctx.get_service::<Bus>().cloned(); // to publish later
-        ctx.subscribe(Pressed::TOPIC);
-        Ok(())
-    }
-}
-
-impl Handler for Menu {
-    fn handle(&mut self, envelope: &Envelope) {
-        if envelope.topic == Pressed::TOPIC
-            && Pressed::decode(&envelope.payload).is_ok_and(|pressed| pressed.action == "menu")
-        {
-            self.publish(&Show {
-                screen: NAME,
-                document: MENU,
-            });
+impl LogSink for LogFile {
+    fn log(&self, level: Level, category: &str, message: &str) {
+        if let Ok(mut file) = self.0.lock() {
+            let _ = writeln!(file, "{level:?} {category}: {message}");
         }
     }
 }
@@ -108,70 +80,42 @@ impl Handler for Menu {
 
 <!-- /generated -->
 
-Register it with `.module(Menu::default())`. Its name is its bus endpoint: other parts can send to it, and an area or a state stack can name it as their controller.
+<!-- generated: snippet examples/guide/app/src/composing.rs#logger -->
+
+```rust
+// To the terminal, as without a logger of your own, and to the file.
+// The debug level is left out: it has a line for every frame.
+let file = LogFile(Mutex::new(File::create(path)?));
+let file = LevelFilter::new(Arc::new(file), Level::Info);
+let logger = Logger::default().tee(Arc::new(file));
+let kernel = Kernel::new().logger(logger); // modules find it as a service
+```
+
+<!-- /generated -->
+
+`File::create` starts a new log at every start. Put the file beside the version folders, where [`shared_path`](saved-state.md#choose-where-it-is-stored) points, so an update keeps it. `Logger::default()` alone is what the examples of this guide mean by `logger`.
 
 ### Run without a window
 
 Leave out `.window(...)` and the kernel runs headless: the bus, the frame loop, and every module that does not draw. That is the shape of a test, a server, or a tool that only hosts extensions. `.offscreen()` keeps a window and a renderer but draws into memory, so screenshots work on a machine with no display; `.offscreen_from_env("MY_OFFSCREEN")` does that only when the variable is set.
 
-### Keep saved state somewhere specific
+### Keep state, and give extensions a folder
 
-`.saves_dir(path)` chooses where the `persistence` endpoint keeps each endpoint's saved state. `.read_only_persistence()` reads it without writing, for a second instance or a test.
-
-### Give extensions a folder to read
-
-`.files_root(path)` lets extensions read files inside that one folder through the `files` endpoint, and nowhere else.
+`.saves_dir(path)` chooses where parts keep their state between runs, and `.files_root(path)` lets extensions read one folder. [Saved state and files](saved-state.md) shows both.
 
 ### Run your own loop
 
 `.build()` returns a `BuiltKernel` instead of running: `kernel.step(dt)` runs one frame, `kernel.runner.bus()` publishes, and `kernel.registry` answers direct sends. Tests use this to drive a kernel frame by frame.
 
-## Reference
+## Limits
 
-### Builder
-
-| Call                                                  | Does                                                                                      |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `.window(title, w, h)`, `.min_window_size(w, h)`      | opens the window, with the renderer                                                       |
-| `.without_renderer()`                                 | a window with no renderer, for web panels or your own drawing module                      |
-| `.offscreen()`, `.offscreen_from_env(var)`            | draws into memory instead of a display                                                    |
-| `.ui()`, `.ui_kind(kind)`, `.ui_native_look(bool)`    | [desktop widgets](ui.md), a widget kind of your own, the desktop look                     |
-| `.web()`                                              | [web panels](web.md)                                                                      |
-| `.os()`                                               | [clipboard, browser, dialogs, fetch](os.md) for extensions                                |
-| `.game_engine(engine)`                                | [the game engine](../game-engine/index.md)                                                |
-| `.module(module)`                                     | any module: audio, [AI support](../ai/setup.md), tray, window manager, Lua host, your own |
-| `.single_instance(primary)`                           | [one instance per user](single-instance.md)                                               |
-| `.deployment(config)`, `.app_id(id)`                  | [installation and updates](deployment.md)                                                 |
-| `.devtools_from_env(var)`, `.devtools_redacting(f)`   | [devtools](../tools/devtools.md), when the variable holds a port                          |
-| `.extensions_dir(path)` and the other extension calls | [WASM extensions](../extensions/wasm.md)                                                  |
-| `.saves_dir(path)`, `.read_only_persistence()`        | saved state                                                                               |
-| `.files_root(path)`                                   | the folder extensions may read                                                            |
-| `.logger(logger)`, `.tick_hz(hz)`                     | where logs go; the fixed tick rate                                                        |
-| `.build()`, `.run()`                                  | a kernel to drive yourself; or run it until it exits                                      |
-
-### Kernel features
-
-| Feature                                                                                                                   | Brings                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `presentation`                                                                                                            | window, renderer, widgets                                                  |
-| `web`                                                                                                                     | web panels                                                                 |
-| `audio`                                                                                                                   | sound                                                                      |
-| `os`                                                                                                                      | desktop capabilities for extensions                                        |
-| `wasm`, `lua`                                                                                                             | the extension hosts                                                        |
-| `game`                                                                                                                    | all 2D game engine parts plus `audio` (leaves `area-scripts` opt-in)       |
-| `game-core`, `game-ui`, `gameplay`, `area`, `area-scripts`, `game-input`, `game-effects`, `game-states`, `game-inspector` | individual game engine parts                                               |
-| `tray`, `window-manager`                                                                                                  | the tray icon; the desktop's windows                                       |
-| `instance`, `deployment`, `deployment-download`                                                                           | single instance; installation and updates                                  |
-| `ai`                                                                                                                      | [AI support](../ai/setup.md) and agents' progress                          |
-| `devtools`                                                                                                                | the local control channel                                                  |
-| `launch`, `watch`, `consent`                                                                                              | libraries: start programs, watch folders, ask the user what a guest may do |
-| `test`, `test-render`                                                                                                     | for tests only: [the extension test harness](../tools/testing.md)          |
-| `build`                                                                                                                   | for build scripts and tools: builds an application and its extensions      |
-
-Only `presentation` is on by default; the rest are off. `--no-default-features` builds a headless kernel.
+- The parts are fixed once the kernel is built. Only extensions can be added, replaced, or removed while it runs.
+- Modules run one after another on the main thread, so a slow `handle` delays the frame. Do long work on a thread of your own, and publish the result.
+- A module that cannot start stops the whole application from starting, and `run` returns the reason. An extension that cannot start is only logged.
+- An application has one window.
 
 ## Go deeper
 
 - [bones-engine](../../../crates/bones-engine/README.md) — the crate's public API, module by module.
 - [Design: modules](../../developer-guide/design/modules.md) — the module contract, frame phases, and services.
-- [examples/embedding/custom-engine](../../../examples/embedding/custom-engine/README.md) — a composition that names every type an application needs.
+- [custom-engine](../../../examples/embedding/custom-engine/README.md) — an application with a module and messages of its own, and an extension that uses them.

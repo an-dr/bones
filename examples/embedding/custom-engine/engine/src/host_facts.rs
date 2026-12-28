@@ -6,29 +6,15 @@ use bones_engine::logging::Logger;
 use bones_engine::messages::{DecodeMessage, EncodeMessage};
 use host_facts_messages::{Fact, FactsReply, FactsRequest, ENDPOINT};
 
-/// Reads host facts on behalf of extensions.
-///
-/// This is the shape of every reason to embed. An extension is sandboxed by
-/// design — no filesystem, no environment, no OS handles — so a capability it
-/// genuinely cannot have must come from native code the embedder composes in.
-/// The module is the trusted half; the vocabulary is the contract between them.
+/// Reads host facts on behalf of extensions: the trusted half of an ability
+/// that the sandbox refuses them.
+#[derive(Default)]
 pub struct HostFacts {
     logger: Logger,
 }
 
 impl HostFacts {
-    /// Takes the engine's logger so its output interleaves with everything
-    /// else, rather than going somewhere of its own.
-    pub fn new(logger: Logger) -> Self {
-        Self { logger }
-    }
-
     /// Resolves one fact, or `None` when the host cannot answer.
-    ///
-    /// `std` only, deliberately: a clipboard or a native file dialog would make
-    /// a flashier example and would drag in a bought dependency, which ADR-019
-    /// treats as a decision deserving its own ADR rather than something an
-    /// example introduces in passing.
     fn resolve(fact: Fact<'_>) -> Option<String> {
         match fact {
             // No portable std hostname, so ask the environment the way a real
@@ -55,7 +41,8 @@ impl Module for HostFacts {
         ENDPOINT
     }
 
-    fn init(&mut self, _ctx: &mut ModuleContext) -> Result<(), String> {
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        self.logger = ctx.get_service::<Logger>().cloned().unwrap_or_default();
         self.logger
             .info(ENDPOINT, "ready: answering host-fact requests");
         Ok(())
@@ -71,8 +58,10 @@ impl Module for HostFacts {
                 // A malformed request is the sender's bug, not a reason to
                 // stop: log it and reply empty, which is what an extension
                 // already has to handle.
-                self.logger
-                    .warn(ENDPOINT, &format!("{sender} sent an undecodable request: {error}"));
+                self.logger.warn(
+                    ENDPOINT,
+                    &format!("{sender} sent an undecodable request: {error}"),
+                );
                 return Some(FactsReply { value: "" }.encode());
             }
         };
