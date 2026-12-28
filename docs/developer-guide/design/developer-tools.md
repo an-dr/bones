@@ -40,7 +40,7 @@ The tool carries the `bones-user` plugin: a skill with rules and the user guide 
 - `bones_engine::build`, the library behind `build` and the test harness: it runs Cargo and returns the paths of what was built.
 - The templates. A generated project is an example of the public API and is compiled by the tests.
 
-Each command is one module of the tool, and `main` only picks one, prints its error, and holds the usage text. A new command therefore needs its module, an entry in that text, and a row in the [reference](../../user-guide/bones-develop/commands.md).
+Each command is one module of the tool, and `main` only picks one and prints its error. `help` holds the usage texts. A new command therefore needs its module, a text in `help`, and a section in the [commands page](../../user-guide/bones-develop/commands.md).
 
 ## Failure cases
 

@@ -1,6 +1,6 @@
 # A generated project
 
-This page lists the files that `bones-develop new` writes and the versions they name. The [commands page](commands.md) shows the options that decide between them.
+This page lists the files that `bones-develop new` writes and the versions they name. The [commands page](commands.md#new) shows the options that decide between them.
 
 ## Files
 

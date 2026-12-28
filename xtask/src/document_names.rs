@@ -25,12 +25,16 @@ const OTHER_PAGES: [&str; 1] = ["wire-format.md"];
 const COMMON: [&str; 2] = ["README.md", "index.md"];
 
 /// Paths that need a document's path, each with the reason.
-const EXCEPTIONS: [(&str, &str); 9] = [
+const EXCEPTIONS: [(&str, &str); 10] = [
     ("docs/", "a page's own attachments"),
     (".transparent-agent/", "the record of work in progress"),
     (
         "apps/bones-engine-develop/src/ai_plugin.rs",
         "embeds the bundled plugin's own files",
+    ),
+    (
+        "apps/bones-engine-develop/src/help/tests.rs",
+        "compares the page with the help text",
     ),
     (
         "crates/bones-engine-messages/src/catalogue",
