@@ -42,6 +42,16 @@ fn every_listed_topic_is_validated() {
 }
 
 #[test]
+fn the_engines_names_are_known() {
+    for name in ["os", "gfx", "web", "devtools", "persistence", "runner"] {
+        assert!(is_engine_name(name), "{name}");
+    }
+    for name in ["pong", "os-tools", "", "web_app"] {
+        assert!(!is_engine_name(name), "{name}");
+    }
+}
+
+#[test]
 fn every_conformance_vector_validates() {
     for line in VECTORS
         .lines()

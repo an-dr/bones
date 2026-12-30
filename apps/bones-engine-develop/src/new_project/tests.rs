@@ -55,6 +55,12 @@ fn parse_takes_the_options_in_any_order() {
 }
 
 #[test]
+fn a_name_of_the_engine_is_refused_only_with_an_extension() {
+    assert!(Request::parse(&["web".into()]).is_ok());
+    assert!(Request::parse(&["web".into(), "--extension".into()]).is_err());
+}
+
+#[test]
 fn parse_rejects_removed_flags() {
     assert!(Request::parse(&["pong".into(), "--kind".into(), "embed".into()]).is_err());
     assert!(Request::parse(&["pong".into(), "--submodule".into()]).is_err());

@@ -236,6 +236,7 @@ impl Module for Wasm {
                 self.budget,
                 self.timeouts,
                 &self.permissions.of(&name),
+                false,
             ) {
                 Ok((endpoint, shared, budget, topics)) => {
                     self.logger.info(

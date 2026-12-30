@@ -197,6 +197,7 @@ impl Supervisor {
             self.budget_limits,
             self.timeouts,
             &self.permissions.of(name),
+            false,
         ) {
             Ok((endpoint, shared, budget, topics)) => {
                 self.tracked.retain(|extension| extension.name != name);
@@ -264,6 +265,7 @@ impl Supervisor {
             self.budget_limits,
             self.timeouts,
             &self.permissions.of(name),
+            true,
         ) {
             Ok((endpoint, shared, budget, topics)) => {
                 let extension = &mut self.tracked[index];

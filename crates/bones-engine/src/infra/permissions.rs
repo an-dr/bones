@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use bones_engine_messages::renderer::{DisplayChanged, LogicalCanvas};
 use bones_engine_messages::tick::{Phase, Tick};
 use bones_engine_messages::ui::{FreeImage, SetImage, Spec};
-use bones_engine_messages::{persistence, private_topic, Message};
+use bones_engine_messages::{catalogue, persistence, private_topic, Message};
 
 /// What drives a guest rather than tells it something: always allowed.
 const CLOCK: &[&str] = &[Tick::TOPIC, Phase::TOPIC];
@@ -235,14 +235,17 @@ fn covers<S: AsRef<str>>(granted: &[S], pattern: &str) -> bool {
     })
 }
 
-/// Whether `pattern` lies under the guest's own name.
+/// Whether `pattern` lies under the guest's own name. A guest named like a
+/// part of the engine owns nothing; the hosts do not load one either.
 fn is_own(guest: &str, pattern: &str) -> bool {
     !guest.is_empty()
         && !guest.contains(['/', '*'])
+        && !catalogue::is_engine_name(guest)
         && pattern
             .strip_prefix(guest)
             .is_some_and(|rest| rest.starts_with('/'))
 }
+
 /// Whether `pattern` covers only what the engine addresses to the guest: its
 /// widget events and the answers to its `os` requests. A guest hears these and
 /// may not forge them, so publishing there needs a grant.

@@ -7,6 +7,7 @@
 //!   is what a host does to report a malformed payload at its source.
 //! - [`explain`] turns a failure into a line a person or an agent can act on.
 //! - [`closest`] names the core topic a misspelt one most likely meant.
+//! - [`is_engine_name`] tells the names no extension can have.
 
 use crate::{
     ai, audio, deployment, extension_control, game_area, game_behaviours, game_core, game_effects,
@@ -387,6 +388,30 @@ pub fn closest(topic: &str) -> Option<&'static str> {
         .filter(|(distance, _)| *distance <= MAX_EDITS)
         .min_by_key(|(distance, _)| *distance)
         .map(|(_, candidate)| candidate)
+}
+
+/// Endpoints and senders of the engine that no core topic starts with.
+const ENGINE_NAMES: &[&str] = &[
+    "bones-test",
+    "devtools",
+    "engine",
+    "extension-manager",
+    "files",
+    "lua-host",
+    "persistence",
+    "platform",
+    "renderer",
+    "runner",
+];
+
+/// Whether `name` belongs to the engine, so that no extension is loaded under
+/// it: an endpoint, a sender, or the first part of a core topic. It does also
+/// when an application leaves out the part that uses the name.
+pub fn is_engine_name(name: &str) -> bool {
+    ENGINE_NAMES.contains(&name)
+        || TOPICS
+            .iter()
+            .any(|topic| topic.split('/').next() == Some(name))
 }
 
 /// How far a topic may be from a core one and still count as a misspelling.

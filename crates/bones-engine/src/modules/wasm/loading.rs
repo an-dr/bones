@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
 use crate::infra::bus::{BudgetLimits, Bus, Endpoint, EndpointBudget, Registry};
+use crate::infra::guest_name;
 use crate::infra::logging::Logger;
 use crate::infra::permissions::Permissions;
 use crate::modules::wasm::host::{DisplayInfo, ExtensionTimeouts, Host};
@@ -27,8 +28,10 @@ pub const ENGINE_SENDER: &str = "engine";
 /// `request-exit` sets the same flag the caller's own run loop reads.
 /// `load_timeout` bounds `instantiate` + `init`; a component too large for it
 /// traps instead of attaching, so it travels with the budget rather than being
-/// fixed here. `permissions` is the extension's deny-list (ADR-042), enforced
-/// on every call it makes.
+/// fixed here. `permissions` is what the application granted, checked on every
+/// call the extension makes.
+/// `replaces` says that the caller already runs an instance under `name`;
+/// otherwise a name that is not allowed or in use is refused.
 #[allow(clippy::too_many_arguments)]
 pub fn attach_extension(
     wasm_engine: &wasmtime::Engine,
@@ -42,7 +45,11 @@ pub fn attach_extension(
     budget_limits: BudgetLimits,
     timeouts: ExtensionTimeouts,
     permissions: &Permissions,
+    replaces: bool,
 ) -> wasmtime::Result<(Endpoint, SharedHost, EndpointBudget, Vec<String>)> {
+    if !replaces {
+        guest_name::check(name, registry).map_err(wasmtime::Error::msg)?;
+    }
     let budget = EndpointBudget::new(budget_limits);
     let mut extension = Host::load(
         wasm_engine,

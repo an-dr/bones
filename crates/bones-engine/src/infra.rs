@@ -11,6 +11,8 @@ pub mod draw_target;
 pub mod exit;
 pub mod files;
 pub mod frame_control;
+#[cfg_attr(not(any(feature = "wasm", feature = "lua")), allow(dead_code))]
+pub(crate) mod guest_name;
 pub mod logging;
 pub(crate) mod paths;
 /// What a guest may do on the bus: each guest host enforces it, and `consent`

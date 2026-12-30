@@ -45,7 +45,7 @@ To add a rule, an effect, or a component type to the game engine, you may not ne
 
 - **Four callbacks:** `init` once at load, `on_message` for every delivery and direct send, `on_tick(dt)` each frame if subscribed to `core/tick`, `shutdown` before unload. The host calls them; an extension never owns a thread or a loop, and its calls never overlap.
 - **Four host operations:** `subscribe`, `publish`, `send`, `log`. A WASM extension can also ask the application to close, and list the display's resolutions.
-- **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application.
+- **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application. It holds only `a` to `z`, `0` to `9`, `_`, and `-`. An extension named like a part of the engine, a module of the application, another extension, or a Windows device such as `con` is not loaded, and the log says why.
 - **Faults stay contained.** A call that runs too long, a flood of messages, or a crash quarantines the extension: it stops, the application runs on, the log says why, and `core/lifecycle` tells the other parts. Nothing retries automatically; saving a repaired `.wasm`, or a reload, brings it back.
 - **Reload replaces it whole.** The replacement starts first; if it fails, the old one keeps running. In-memory state does not survive: keep what must as [saved state](../app/saved-state.md).
 - **It may do only what it was granted.** Without a grant from the application an extension runs but shows, hears, and saves nothing, and the log names each missing grant ([permissions](permissions.md)).
@@ -216,7 +216,7 @@ control.reload_all();
 
 <!-- /generated -->
 
-A guest whose replacement fails to load keeps running as it was. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
+A guest whose replacement fails to load keeps running as it was, except after `set_permissions`: then it stops, so that it cannot go on with permissions you took away. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
 
 ### Read and send core messages
 
@@ -1106,7 +1106,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 ## Limits
 
-- An extension's name comes from its file name, where Cargo writes `_` for `-`. **bones** reads no version from it.
+- An extension's name comes from its file name, where Cargo writes `_` for `-`. A file with [any other character or a name in use](index.md#what-wasm-and-lua-extensions-share) is not loaded. **bones** reads no version from it.
 - By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
 - An extension must be built for the contract version the application uses. One that does not fit is refused at load, and the log says to rebuild it. That version is the version of `bones-engine-messages`: any 4.x fits an application with 4.x, while a pre-release fits only itself.
 - Messages to an extension being replaced may be dropped; nothing is replayed into the replacement.

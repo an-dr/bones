@@ -65,7 +65,7 @@ control.reload_all();
 
 <!-- /generated -->
 
-A guest whose replacement fails to load keeps running as it was. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
+A guest whose replacement fails to load keeps running as it was, except after `set_permissions`: then it stops, so that it cannot go on with permissions you took away. `start`, `stop`, `set_config`, `set_permissions`, and `records` (each guest's state) are on the same handle.
 
 ### Read and send core messages
 
