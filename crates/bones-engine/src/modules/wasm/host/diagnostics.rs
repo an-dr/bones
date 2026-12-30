@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use crate::infra::bus::Bus;
 use crate::infra::logging::Logger;
-use bones_engine_messages::catalogue;
+use bones_engine_messages::{catalogue, os, private_topic, Message};
 
 /// Reports the mistakes one extension makes without faulting
 /// (Docs: Extensions design, "Diagnostics").
@@ -61,7 +61,23 @@ impl Diagnostics {
     /// Warns when the extension subscribes to a topic that is not a core one
     /// but is within a few edits of one: almost always a typo, which would
     /// otherwise deliver nothing and say nothing.
+    ///
+    /// A widget event arrives on `ui/<extension>/<event>` alone, and an answer
+    /// of the `os` module on `os/<extension>/reply`, so the topic without the
+    /// name, or a widget event with another name, is reported too.
     pub(crate) fn check_subscribe(&mut self, logger: &Logger, extension: &str, pattern: &str) {
+        if let Some(own) = own_topic(extension, pattern) {
+            if own != pattern && self.first_time("not its own", pattern) {
+                logger.warn(
+                    extension,
+                    &format!(
+                        "subscribed to '{pattern}', but what is meant for this extension arrives \
+                         on '{own}'; the name in the topic is the name of its .wasm file"
+                    ),
+                );
+            }
+            return;
+        }
         if pattern.ends_with('*') || catalogue::TOPICS.contains(&pattern) {
             return;
         }
@@ -106,5 +122,17 @@ impl Diagnostics {
     }
 }
 
+/// The topic on which `extension` receives the private message that `pattern`
+/// names, with a name or without; `None` when it names none.
+///
+/// A grant can open the answers of `os` to another extension, so subscribing
+/// to them is no mistake.
+fn own_topic(extension: &str, pattern: &str) -> Option<String> {
+    match private_topic::split(pattern) {
+        Some((_, os::Reply::TOPIC)) => Some(pattern.to_string()),
+        Some((_, short)) => private_topic::for_extension(extension, short),
+        None => private_topic::for_extension(extension, pattern),
+    }
+}
 #[cfg(test)]
 mod tests;

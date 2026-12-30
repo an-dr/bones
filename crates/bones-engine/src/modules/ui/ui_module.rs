@@ -6,6 +6,7 @@ use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::infra::draw_target::{DrawTargetService, UiMesh, UiVertex};
 use crate::infra::logging::Logger;
 use crate::infra::ui_port::UiService;
+use bones_engine_messages::private_topic;
 use bones_engine_messages::tick::Tick;
 use bones_engine_messages::ui::{Event, FreeImage, Root, SetImage, Spec};
 use bones_engine_messages::{DecodeMessage, Message};
@@ -514,7 +515,8 @@ impl Ui {
         for event in outcome.events {
             let (topic, payload) = event.to_message();
             self.bus.publish(Envelope {
-                topic: topic.to_string(),
+                topic: private_topic::for_extension(owner, topic)
+                    .unwrap_or_else(|| topic.to_string()),
                 sender: "ui".to_string(),
                 payload,
             });

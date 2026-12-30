@@ -681,6 +681,7 @@
         },
         {
           "topics": ["ui/clicked"],
+          "private": true,
           "description": "Published when a `Button` widget is clicked.",
           "payload": {
             "fields": [
@@ -690,6 +691,7 @@
         },
         {
           "topics": ["ui/changed"],
+          "private": true,
           "description": "Published when a `TextEdit` widget changes, with the full new text.",
           "payload": {
             "fields": [
@@ -700,6 +702,7 @@
         },
         {
           "topics": ["ui/selected"],
+          "private": true,
           "description": "A `select` widget's option was chosen.",
           "payload": {
             "fields": [
@@ -710,6 +713,7 @@
         },
         {
           "topics": ["ui/toggled"],
+          "private": true,
           "description": "A `checkbox` widget was clicked.",
           "payload": {
             "fields": [
@@ -720,6 +724,7 @@
         },
         {
           "topics": ["ui/value"],
+          "private": true,
           "description": "A `slider` widget was dragged.",
           "payload": {
             "fields": [
@@ -747,6 +752,7 @@
         },
         {
           "topics": ["ui/dropped"],
+          "private": true,
           "description": "A `draggable` container was dropped on a `drop-target` container.",
           "payload": { "fields": [
             { "name": "id", "type": "u32", "meaning": "the drop target's id" },
@@ -755,21 +761,25 @@
         },
         {
           "topics": ["ui/submitted"],
+          "private": true,
           "description": "Enter was pressed in a `text-edit` widget.",
           "payload": { "fields": [{ "name": "id", "type": "u32", "meaning": "the widget id from the spec" }] }
         },
         {
           "topics": ["ui/key"],
+          "private": true,
           "description": "A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.",
           "payload": { "fields": [{ "name": "key", "type": "str-rest", "meaning": "egui's name for the key: `Escape`, `ArrowLeft`, `Enter`, `A`" }] }
         },
         {
           "topics": ["ui/appeared"],
+          "private": true,
           "description": "A `tile` container is on screen for the first time: the moment to start loading its image.",
           "payload": { "fields": [{ "name": "id", "type": "u32", "meaning": "the tile's id" }] }
         },
         {
           "topics": ["ui/reached-end"],
+          "private": true,
           "description": "A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.",
           "payload": { "fields": [{ "name": "id", "type": "u32", "meaning": "the scroll container's id" }] }
         }
@@ -2450,6 +2460,7 @@
           "topics": [
             "os/reply"
           ],
+          "private": true,
           "description": "Published by the os module: the answer to an `os/request`, naming who asked and its id.",
           "payload": {
             "fields": [

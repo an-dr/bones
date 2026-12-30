@@ -6,6 +6,7 @@ use crate::bus::Envelope;
 use crate::logging::{Logger, RecordingSink};
 use crate::{BuiltKernel, Kernel};
 use bones_engine_messages::gfx::Command;
+use bones_engine_messages::private_topic;
 use bones_engine_messages::{DecodeMessage, EncodeMessage};
 
 use crate::test::recorder::Recorder;
@@ -129,7 +130,8 @@ impl App {
     /// Publishes a core message as the engine's platform would; it arrives
     /// during the next [`App::step`].
     pub fn send<M: EncodeMessage>(&mut self, message: &M) -> &mut Self {
-        self.send_raw(M::TOPIC, message.encode())
+        let topic = private_topic::for_extension(&self.name, M::TOPIC);
+        self.send_raw(topic.as_deref().unwrap_or(M::TOPIC), message.encode())
     }
 
     /// Publishes any payload on any topic, for an extension's own topics.
@@ -165,13 +167,15 @@ impl App {
         self
     }
 
-    /// Every recorded message of type `M`, oldest first, from any sender.
+    /// Every recorded message of type `M`, oldest first, from any sender. A
+    /// widget event or an answer of `os` counts for every extension it was
+    /// addressed to; [`App::messages`] shows the topic with the name.
     /// A recorded payload that does not decode is skipped; [`App::logs`]
     /// carries the host's report of it.
     pub fn published<'a, M: DecodeMessage<'a>>(&'a self) -> Vec<M> {
         self.envelopes
             .iter()
-            .filter(|envelope| envelope.topic == M::TOPIC)
+            .filter(|envelope| private_topic::short(&envelope.topic) == M::TOPIC)
             .filter_map(|envelope| M::decode(&envelope.payload).ok())
             .collect()
     }

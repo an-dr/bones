@@ -10,7 +10,7 @@
 
 use crate::persistence::{Reply, Request};
 use crate::web::Command;
-use crate::{EncodeMessage, Message};
+use crate::{private_topic, EncodeMessage, Message};
 
 use crate::guest::bindings::bones::extension::host_api;
 
@@ -22,10 +22,17 @@ pub fn publish<M: EncodeMessage>(message: &M) {
     host_api::publish(M::TOPIC, &message.encode());
 }
 
-/// Subscribes to the topic of message type `M`; deliveries arrive in
-/// `on_message` and decode with [`crate::guest::Inbound::decode`].
+/// Subscribes to message type `M`; deliveries arrive in `on_message` and
+/// decode with [`crate::guest::Inbound::decode`].
+///
+/// A message addressed to one extension, a widget event such as `Clicked` or
+/// an [`os::Reply`](crate::os::Reply), arrives on a topic with its name, such
+/// as `ui/<name>/clicked`. This subscribes to the topic of the caller.
 pub fn subscribe<M: Message>() {
-    host_api::subscribe(M::TOPIC);
+    match private_topic::for_extension(&host_api::name(), M::TOPIC) {
+        Some(own) => host_api::subscribe(&own),
+        None => host_api::subscribe(M::TOPIC),
+    }
 }
 
 /// This extension's saved state; empty when nothing was saved.

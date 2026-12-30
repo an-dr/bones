@@ -236,6 +236,9 @@ fn every_event_publishes_as_its_own_topic() {
     .iter()
     .map(|event| event.to_message().0)
     .collect();
+    assert!(topics
+        .iter()
+        .all(|topic| crate::private_topic::PRIVATE.contains(topic)));
     assert_eq!(
         topics,
         [
@@ -250,5 +253,37 @@ fn every_event_publishes_as_its_own_topic() {
             "ui/reached-end",
             "ui/key"
         ]
+    );
+}
+
+#[cfg(feature = "guest")]
+#[test]
+fn per_owner_ui_topics_decode_through_inbound() {
+    use crate::guest::Inbound;
+
+    let payload = Clicked { id: 42 }.encode();
+    assert_eq!(
+        Inbound::decode("ui/notes_demo/clicked", &payload),
+        Ok(Inbound::Clicked(Clicked { id: 42 }))
+    );
+    let changed = Changed { id: 3, text: "hi" }.encode();
+    assert_eq!(
+        Inbound::decode("ui/other/changed", &changed),
+        Ok(Inbound::Changed(Changed { id: 3, text: "hi" }))
+    );
+}
+
+#[cfg(feature = "guest")]
+#[test]
+fn a_ui_topic_without_an_owner_name_is_not_a_widget_event() {
+    use crate::guest::Inbound;
+
+    let payload = Clicked { id: 42 }.encode();
+    assert_eq!(
+        Inbound::decode("ui//clicked", &payload),
+        Ok(Inbound::Other {
+            topic: "ui//clicked",
+            payload: &payload
+        })
     );
 }

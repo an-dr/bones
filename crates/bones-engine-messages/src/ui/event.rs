@@ -89,7 +89,9 @@ impl Event {
         }
     }
 
-    /// The event as the topic and payload published to an extension owner.
+    /// The short topic and the payload of the message an extension owner gets.
+    /// [`crate::private_topic::for_extension`] gives the topic it is published
+    /// on.
     pub fn to_message(&self) -> (&'static str, Vec<u8>) {
         match self {
             Event::Clicked { id } => (Clicked::TOPIC, Clicked { id: *id }.encode()),

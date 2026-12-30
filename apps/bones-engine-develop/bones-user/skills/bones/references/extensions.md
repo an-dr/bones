@@ -117,7 +117,7 @@ Type a note and press *Add*.
 
 ## Start
 
-In `init` the extension subscribes to `core/tick`, because it describes its window in every frame, and to the two events it needs: `ui/changed` and `ui/clicked`.
+In `init` the extension subscribes to `core/tick`, because it describes its window in every frame, and to its own widget events: `ui/notes_demo/changed` and `ui/notes_demo/clicked` (or `ui/notes_demo/*`).
 
 ## One click
 
@@ -126,9 +126,9 @@ sequenceDiagram
     participant UI as ui module
     participant N as notes
     N->>UI: ui/spec
-    UI->>N: ui/changed
+    UI->>N: ui/notes_demo/changed
     N->>UI: ui/spec
-    UI->>N: ui/clicked
+    UI->>N: ui/notes_demo/clicked
     N->>UI: ui/spec
 ```
 
@@ -141,7 +141,7 @@ The extension never sees single keys. The module handles typing, focus, and the 
 
 ## What to know when you build your own
 
-- **Choose your ids with care.** `ui/clicked` and `ui/changed` go to everyone who subscribed, and carry the widget's id only. When several extensions show widgets, give each its own range of ids.
+- **Events are scoped to the owner.** `ui` publishes an extension's widget events on `ui/<owner>/<event>` (for example `ui/notes_demo/clicked`), so extensions do not see each other's widget ids. `bus::subscribe` puts the name in, and `Inbound::decode` gives the event.
 - **A window that is not described is not shown.** To hide it, stop publishing. Returning early from `on_tick` is enough.
 - **The notes live in memory.** They are gone after a reload or a restart, until you keep them as [saved state](../app/saved-state.md).
 - **A mistake stays inside.** An extension that hangs is stopped, its window disappears, and the application runs on.
@@ -218,7 +218,7 @@ A guest whose replacement fails to load keeps running as it was. `start`, `stop`
 
 ### Read and send core messages
 
-`bones.messages.decode(topic, payload)` turns a core topic's payload into a table of its named fields, and `bones.messages.encode(topic, fields)` does the reverse, with the same codec every extension uses:
+`bones.messages.decode(topic, payload)` turns a core topic's payload into a table of its named fields, and `bones.messages.encode(topic, fields)` does the reverse, with the same codec every extension uses. A topic with the guest's name in it, such as `ui/greeter/clicked`, decodes as well:
 
 ```lua
 function on_message(topic, sender, payload)

@@ -654,6 +654,47 @@ fn letting_go_of_ctrl_ends_it() {
 }
 
 #[test]
+fn extension_widget_events_publish_on_per_owner_topics() {
+    let bus = Bus::new();
+    let seen = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    struct Spy(Arc<std::sync::Mutex<Vec<String>>>);
+    impl Handler for Spy {
+        fn handle(&mut self, envelope: &Envelope) {
+            self.0.lock().unwrap().push(envelope.topic.clone());
+        }
+    }
+    let alpha = bus.register("alpha", Spy(seen.clone()));
+    alpha.subscribe("ui/alpha/*");
+
+    let mut ui = Ui::new(bus.clone(), Logger::default());
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+
+    ui.report(
+        "alpha",
+        false,
+        super::Outcome {
+            events: vec![Event::Clicked { id: 7 }],
+            problems: Vec::new(),
+        },
+    );
+    ui.report(
+        "beta",
+        false,
+        super::Outcome {
+            events: vec![Event::Clicked { id: 7 }],
+            problems: Vec::new(),
+        },
+    );
+    bus.dispatch();
+
+    assert_eq!(*seen.lock().unwrap(), vec!["ui/alpha/clicked".to_string()]);
+}
+
+#[test]
 fn paint_callback_is_skipped_and_warned_once() {
     struct GpuKind;
     impl crate::modules::ui::Kind for GpuKind {

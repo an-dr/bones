@@ -90,7 +90,7 @@ The guest is not told, and the host logs each refusal once per guest and name. T
 
 ### Diagnostics
 
-The WASM host reports mistakes that break nothing, each once per guest and topic: a payload that does not decode, a published topic nobody subscribes to, and a topic one typing mistake away from a core one.
+The WASM host reports mistakes that break nothing, each once per guest and topic: a payload that does not decode, a published topic nobody subscribes to, a topic one typing mistake away from a core one, and a subscription to a private message without the extension's name in the topic.
 
 ## Interfaces
 

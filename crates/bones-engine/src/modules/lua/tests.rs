@@ -269,14 +269,15 @@ fn a_core_payload_decodes_to_a_table_and_nil_when_malformed() {
             r#"function init()
                 local fields = bones.messages.decode('tray/selected', bones.messages.encode('tray/selected', { id = 'q' }))
                 local bad = bones.messages.decode('tray/selected', 'x')
-                bones.publish('test/j', fields.id .. tostring(bad))
+                local private = bones.messages.decode('ui/d/clicked', '\7\0\0\0')
+                bones.publish('test/j', fields.id .. tostring(bad) .. private.id)
             end"#,
         )],
         |h| h,
     );
     world.frame();
     let heard = world.heard.lock().unwrap().clone();
-    assert_eq!(heard[0].2, b"qnil".to_vec());
+    assert_eq!(heard[0].2, b"qnil7".to_vec());
 }
 
 #[test]

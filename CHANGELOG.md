@@ -32,11 +32,14 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: `SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
 - **engine: `Envelope::correlation` is removed.** Async replies already carry `request_id` in their payloads, and guests never saw envelope correlation. `BridgePublisher::publish` now takes only the payload.
 - **engine, ABI: saved state has one path, and it reports failures.** `bus::load_state` and `bus::save_state` return `StateError`, so a part learns when a file cannot be written or read; before, an unreadable file looked like one that was never saved. The topic `persistence/save` is removed. A native module uses `Registry::load_state` and `save_state`, and a Lua guest `bones.load_state` and `bones.save_state`.
+- **engine, ABI: extension widget events publish on per-owner topics `ui/<owner>/<event>`.** Extensions subscribe to their own prefix (`bus::subscribe::<Clicked>()` puts the name in, or `ui/<owner>/*`) instead of shared `ui/*` topics; `Inbound::decode` decodes per-owner topics automatically. The log names the right topic when an extension subscribes to another one, and `App::send` in tests delivers a widget event on the extension's own topic.
 - **engine: Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
 - **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
 
 ### Added
 
+- **ABI: private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
+- **ABI: an extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
 - **docs: [native modules](docs/user-guide/extensions/modules.md) are a way to extend the engine,** explained beside WASM extensions and Lua guests: from a first module to messages, services, tests, and a crate of its own.
 - **ai: the agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.
 - **engine: devtools gives input to the window.** `POST /input` presses keys, types text, and uses the mouse as the user does, so widgets and text fields get it before it becomes an `input/*` message. A message published on `input/*` still skips them.

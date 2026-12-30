@@ -1405,3 +1405,19 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "ai/request": [["request_id", "u32"], ["request", "str-rest"]],
   "ai/result": [["requester", "str"], ["request_id", "u32"], ["result", "str-rest"]],
 };
+
+/** The messages that arrive with the name of one extension in the topic, such as
+ * `ui/clicked` on `ui/<name>/clicked`. */
+export const PRIVATE: ReadonlySet<string> = new Set([
+  "ui/clicked",
+  "ui/changed",
+  "ui/selected",
+  "ui/toggled",
+  "ui/value",
+  "ui/dropped",
+  "ui/submitted",
+  "ui/key",
+  "ui/appeared",
+  "ui/reached-end",
+  "os/reply",
+]);

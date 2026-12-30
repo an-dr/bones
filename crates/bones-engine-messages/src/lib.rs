@@ -35,6 +35,7 @@ pub mod json;
 pub mod lifecycle;
 pub mod os;
 pub mod persistence;
+pub mod private_topic;
 pub mod renderer;
 pub mod tick;
 pub mod tray;
