@@ -64,6 +64,7 @@ pub fn attach_extension(
     for topic in &topics {
         ep.subscribe(topic);
     }
+    shared.0.lock().unwrap().attach_endpoint(&ep);
     registry.insert(name.to_string(), Arc::new(shared.clone()));
 
     Ok((ep, shared, budget, topics))

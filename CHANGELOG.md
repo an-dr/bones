@@ -38,6 +38,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: the application's logger is a service.** A module gets it in `init` with `ctx.get_service::<Logger>()`, so its constructor need not take one. Audio now logs a sound that does not load or was never loaded, and `persistence` a save that fails.
 - **engine: `Bus::publish_message(sender, &message)`** publishes a typed message without building an `Envelope`.
 - **engine: game-UI labels wrap to their width.** A `label` breaks into lines between words and at `\n`, growing vertically a line at a time, while buttons and inputs stay on one line.
+- **engine: WASM extensions can subscribe after `init`.** Calls to `subscribe` during `on_tick` or `on_message` attach immediately to the extension's live endpoint with pattern deduplication.
 ### Fixed
 - **lib-deployment: registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
 

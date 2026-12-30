@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::infra::bus::adapter::{Adapter, Patterns};
+use crate::infra::bus::subscriptions::Subscriptions;
 
 /// One persistent adapter per endpoint, for the engine's lifetime (ADR-013);
 /// subscribe/release just mutate its pattern set.
@@ -18,9 +19,14 @@ impl Endpoint {
     }
 
     /// Receives messages whose topic matches `pattern`: a topic, or a prefix
-    /// ending in `*`.
+    /// ending in `*`. Duplicate patterns are ignored.
     pub fn subscribe(&self, pattern: impl Into<String>) {
-        self.patterns().lock().unwrap().push(pattern.into());
+        self.subscriptions().add(pattern);
+    }
+
+    /// A handle that subscribes for this endpoint without keeping it alive.
+    pub(crate) fn subscriptions(&self) -> Subscriptions {
+        Subscriptions(self.patterns.clone())
     }
 
     /// Ends the subscription made with exactly this pattern.
