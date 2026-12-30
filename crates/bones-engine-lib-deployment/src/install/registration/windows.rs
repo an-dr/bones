@@ -3,6 +3,7 @@
 //! desktop.
 
 use std::path::Path;
+use std::sync::{Mutex, PoisonError};
 
 use windows::core::{Interface, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{
@@ -224,6 +225,10 @@ fn write_shortcut(path: &Path, target: &Path) -> Result<(), String> {
         std::fs::create_dir_all(parent)
             .map_err(|error| format!("could not create {}: {error}", parent.display()))?;
     }
+    // One at a time: when the last apartment is left, COM unloads the shell's
+    // libraries, which aborts the process if another thread begins to use them.
+    static SHELL: Mutex<()> = Mutex::new(());
+    let _turn = SHELL.lock().unwrap_or_else(PoisonError::into_inner);
     // A thread that already joined another apartment can still use the
     // shell link object; only an apartment this call joined is left again.
     let initialized = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };

@@ -273,6 +273,23 @@ mod windows {
         integration(executable.to_str().unwrap())
     }
 
+    /// Without turns, one thread unloads the shell while another starts to use
+    /// it, which now and then aborts the whole test binary.
+    #[test]
+    fn threads_can_register_at_the_same_time() {
+        std::thread::scope(|scope| {
+            for thread in 0..8 {
+                scope.spawn(move || {
+                    let scratch = Scratch::new(&format!("thread-{thread}"));
+                    let app = app(&scratch);
+                    for _ in 0..10 {
+                        crate::install::registration::register(&app, &scratch.locations).unwrap();
+                    }
+                });
+            }
+        });
+    }
+
     #[test]
     fn autostart_writes_the_quoted_command_and_removes_it() {
         let scratch = Scratch::new("autostart");
