@@ -355,7 +355,7 @@ fn a_denied_publish_is_dropped_and_an_allowed_one_is_not() {
     });
     endpoint.subscribe("*");
 
-    state.publish("os/request".to_string(), Vec::new());
+    state.publish("os/fetch".to_string(), Vec::new());
     state.publish("plugin/hello".to_string(), Vec::new());
     state.bus.dispatch();
 

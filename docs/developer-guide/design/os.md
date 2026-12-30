@@ -12,7 +12,7 @@ A guest cannot reach the machine, and a desktop application's behaviour often li
 
 Seven actions exist: read the clipboard, write it, open a URL in the browser, pick a file, pick a folder, open a folder in the file manager, and fetch a URL over HTTPS.
 
-1. The caller publishes `os/request` with an id of its choice, an action, and a value.
+1. The caller publishes an id of its choice, an action, and a value on the topic of the ability: `os/clipboard`, `os/open`, `os/dialog`, or `os/fetch`. The payload is the same on all four; the topics are separate so that an application can grant one ability without the others. An action on the wrong topic does not decode and is ignored.
 2. The module starts a thread for it, at most 16 at once.
 3. When the work ends, the answer is published on `os/reply` with the caller's name and id.
 

@@ -1033,8 +1033,29 @@ export interface WindowManagerSetOverlay {
   fade_in: number;
 }
 
-/** `os/request` */
-export interface OsRequest {
+/** `os/clipboard` */
+export interface OsClipboard {
+  request_id: number;
+  action: number;
+  value: string;
+}
+
+/** `os/open` */
+export interface OsOpen {
+  request_id: number;
+  action: number;
+  value: string;
+}
+
+/** `os/dialog` */
+export interface OsDialog {
+  request_id: number;
+  action: number;
+  value: string;
+}
+
+/** `os/fetch` */
+export interface OsFetch {
   request_id: number;
   action: number;
   value: string;
@@ -1233,7 +1254,10 @@ export interface Messages {
   "window-manager/unregister-hotkey": WindowManagerUnregisterHotkey;
   "window-manager/clear-overlay": WindowManagerClearOverlay;
   "window-manager/set-overlay": WindowManagerSetOverlay;
-  "os/request": OsRequest;
+  "os/clipboard": OsClipboard;
+  "os/open": OsOpen;
+  "os/dialog": OsDialog;
+  "os/fetch": OsFetch;
   "os/result": OsResult;
   "os/reply": OsReply;
   "deployment/request": DeploymentRequest;
@@ -1398,7 +1422,10 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "window-manager/unregister-hotkey": [["id", "str"]],
   "window-manager/clear-overlay": [["id", "str"]],
   "window-manager/set-overlay": [["id", "str"], ["x", "i32"], ["y", "i32"], ["w", "i32"], ["h", "i32"], ["color", "str"], ["width", "i32"], ["fill", "f32"], ["radius", "i32"], ["badge", "str"], ["attach", "u32"], ["fade_in", "u32"]],
-  "os/request": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
+  "os/clipboard": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
+  "os/open": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
+  "os/dialog": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
+  "os/fetch": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "os/reply": [["requester", "str"], ["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "deployment/request": [["request_id", "u32"], ["action", "u8"]],

@@ -756,6 +756,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 | `bones_engine_messages::install::` / `Inbound::InstallResult`     | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`                                                                 |
 | `install/request`, `install/result`, endpoint `"install"`         | `deployment/request`, `deployment/result`, endpoint `"deployment"`                                                                  |
 | a message on `persistence/save`; an empty send to `persistence`   | `bus::save_state`, `bus::load_state`; `Registry::save_state`, `Registry::load_state`; in Lua `bones.save_state`, `bones.load_state` |
+| `os::Request` with `os::Action`                                   | `ClipboardRequest`, `OpenRequest`, `DialogRequest`, or `FetchRequest`, each with its own action and topic                           |
 | a `match` on `ui::Event`, `Layout`, or another enum that may grow | the same with a `_` arm                                                                                                             |
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).

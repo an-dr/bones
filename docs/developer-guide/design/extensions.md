@@ -117,5 +117,5 @@ The WASM host reports mistakes that break nothing, each once per guest and topic
 
 - Every message to or from a guest is copied, so a library called in a loop does not belong in one.
 - A guest cannot start a thread, and a call that waits holds up the frame until its deadline.
-- Permissions name topics, not their content: a guest allowed to use `os/request` may use every action behind it.
+- Permissions name topics, not their content: a guest allowed to publish `os/fetch` may fetch any address.
 - A message queued for an instance that is being replaced can be lost.

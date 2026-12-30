@@ -154,6 +154,7 @@ max = 64
 - No rule covers every extension at once. To deny something to all, start only extensions you name, with `.startup_extension(name)`, and give each of them the list. Or leave out the module: without `.os()` nobody has the clipboard.
 - A topic is the smallest unit. `os/*` covers the clipboard, dialogs, the browser, and the network together, because they share one topic.
 - A deny-list is not a list of what is allowed. A module you add later is open to every extension until you deny it.
+- A topic or an endpoint is the smallest unit. A grant to fetch allows every address, not only yours.
 - `consent` reads the manifest from a folder, so it suits Lua guests, which are folders. For a WASM file, keep a manifest in a folder of your own choosing.
 - The time and message limits of an extension are separate: see the [kernel builder](../reference/kernel-builder.md#wasm-extensions).
 
