@@ -1,66 +1,87 @@
-// Every conformance vector of a topic messages.ts covers must encode to its
-// exact bytes and decode back to its exact values (../vectors/README.md).
+// Every conformance vector must decode, encode back to its exact bytes, and
+// hold its exact values (../vectors/README.md).
 
-import { deepStrictEqual, strictEqual } from "node:assert";
+import { deepStrictEqual, strictEqual, throws } from "node:assert";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { FIELDS, type Messages } from "./messages.ts";
-import { decode, encode, type FieldType } from "./wire.ts";
+import { LAYOUTS, type Messages } from "./messages.ts";
+import { decode, encode, messageName, type Primitive } from "./wire.ts";
 
-const vectors = readFileSync(join(import.meta.dirname, "../vectors/vectors.txt"), "utf8");
+const vectors = readFileSync(join(import.meta.dirname, "../vectors/vectors.txt"), "utf8")
+  .split(/\r?\n/)
+  .filter((line) => line !== "" && !line.startsWith("#"))
+  .map((line) => {
+    // Three fields on the first two spaces; a value may contain spaces.
+    const [, name, hex, values] = /^(\S+) (\S+) (.*)$/.exec(line)!;
+    return { line, name: name as keyof Messages, hex: hex === "-" ? "" : hex, values };
+  });
 
 const hex = (bytes: Uint8Array): string => Buffer.from(bytes).toString("hex");
 const unhex = (text: string): Uint8Array => new Uint8Array(Buffer.from(text, "hex"));
 
 /** A vector's text value as the type its field takes. */
-function value(type: FieldType, text: string): unknown {
+function value(type: Primitive, text: string): unknown {
   switch (type) {
     case "bool": return text === "1" || text === "true";
     case "str": case "str-rest": return text;
     case "blob": case "rest": return unhex(text);
+    case "f32": return Math.fround(Number(text));
     default: return Number(text);
   }
 }
 
-test("every vector of a covered topic round-trips exactly", () => {
-  let checked = 0;
-  for (const line of vectors.split(/\r?\n/)) {
-    if (line === "" || line.startsWith("#")) continue;
-    // Three fields on the first two spaces; a value may contain spaces, and
-    // JavaScript's split limit would drop them instead of keeping the rest.
-    const first = line.indexOf(" ");
-    const second = line.indexOf(" ", first + 1);
-    const topic = line.slice(0, first);
-    const payload = second < 0 ? line.slice(first + 1) : line.slice(first + 1, second);
-    const values = second < 0 ? "" : line.slice(second + 1);
-    if (!(topic in FIELDS)) continue;
-    const fields = FIELDS[topic as keyof Messages];
-    const message: Record<string, unknown> = {};
-    for (const pair of values.split(";").filter(Boolean)) {
-      const [name, text] = pair.split("=", 2);
-      const field = fields.find(([field]) => field === name);
-      if (field) message[name] = value(field[1], text);
-    }
-    const bytes = encode(topic as keyof Messages, message as never);
-    strictEqual(hex(bytes), payload === "-" ? "" : payload, line);
-    const decoded = decode(topic as keyof Messages, bytes) as Record<string, unknown>;
-    for (const [name, type] of fields) {
-      if (type === "f32") strictEqual(Math.fround(decoded[name] as number), Math.fround(message[name] as number), line);
-      else deepStrictEqual(decoded[name], message[name], line);
-    }
-    checked += 1;
+test("every vector decodes and encodes back to its bytes", () => {
+  for (const { line, name, hex: payload } of vectors) {
+    strictEqual(name in LAYOUTS, true, `no layout for ${line}`);
+    strictEqual(hex(encode(name, decode(name, unhex(payload)))), payload, line);
   }
-  strictEqual(checked > 30, true, `only ${checked} vectors checked`);
 });
 
-test("a short payload is an error, not a partial message", () => {
-  let failed = false;
-  try { decode("gfx/clear", Uint8Array.of(1, 2)); } catch { failed = true; }
-  strictEqual(failed, true);
+test("every vector of plain fields has its values", () => {
+  let checked = 0;
+  for (const { line, name, hex: payload, values } of vectors) {
+    const { fields, tag } = LAYOUTS[name];
+    if (tag !== undefined || fields.some(([, type]) => typeof type !== "string")) continue;
+    const expected: Record<string, unknown> = {};
+    for (const pair of values.split(";")) {
+      const at = pair.indexOf("=");
+      const field = fields.find(([name]) => name === pair.slice(0, at));
+      if (field) expected[field[0]] = value(field[1] as Primitive, pair.slice(at + 1));
+    }
+    deepStrictEqual(decode(name, unhex(payload)), expected, line);
+    checked += 1;
+  }
+  strictEqual(checked > 150, true, `only ${checked} vectors checked`);
 });
+
+test("a widget tree nests, and its properties are a payload of their own", () => {
+  const props = encode("ui/spec:label", { text: "name" });
+  const spec: Messages["ui/spec"] = {
+    root: 0,
+    title: "notes",
+    node: 0,
+    id: 0,
+    layout: 0,
+    children: [{ node: 1, kind: "label", id: 0, props }],
+  };
+  deepStrictEqual(decode("ui/spec", encode("ui/spec", spec)), spec);
+});
+
+test("a malformed payload and a missing field are errors, not a partial message", () => {
+  throws(() => decode("gfx/clear", Uint8Array.of(1, 2)), /ended before/);
+  throws(() => decode("gfx/clear", Uint8Array.of(1, 2, 3, 4, 5)), /bytes left/);
+  throws(() => decode("persistence/reply", Uint8Array.of(9)), /unknown tag 9/);
+  throws(() => encode("input/key-down", {} as never), /needs field 'key'/);
+});
+
+test("a message for one extension is known without its name", () => {
+  strictEqual(messageName("ui/notes_demo/clicked"), "ui/clicked");
   strictEqual(messageName("os/notes_demo/reply"), "os/reply");
   strictEqual(messageName("os/notes_demo/dialog"), undefined);
   strictEqual(messageName("ui/notes_demo/spec"), undefined);
   strictEqual(messageName("ui//clicked"), undefined);
+  strictEqual(messageName("ui/spec"), "ui/spec");
+  strictEqual(messageName("my-game/score"), undefined);
+});
