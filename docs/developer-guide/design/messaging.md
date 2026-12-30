@@ -2,7 +2,7 @@
 
 This page describes the bus: how a message is addressed, queued, delivered, and limited. The guarantees every part may rely on are in [concepts](../architecture/concepts.md#bus-guarantees).
 
-Decisions: [ADR-003](../architecture/adr/ADR-003-hybrid-messaging.md), [ADR-009](../architecture/adr/ADR-009-delivery-semantics.md), [ADR-010](../architecture/adr/ADR-010-synchronous-send.md), [ADR-016](../architecture/adr/ADR-016-typed-core-messages.md), [ADR-080](../architecture/adr/ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md).
+Decisions: [ADR-003](../architecture/adr/ADR-003-hybrid-messaging.md), [ADR-016](../architecture/adr/ADR-016-typed-core-messages.md), [ADR-080](../architecture/adr/ADR-080-one-bus-with-one-adapter-per-endpoint-and-deferred-dispatch.md), [ADR-088](../architecture/adr/ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md).
 
 ## Purpose
 

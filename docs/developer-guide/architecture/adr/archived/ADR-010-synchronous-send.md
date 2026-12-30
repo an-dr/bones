@@ -1,5 +1,7 @@
 # ADR-010: Synchronous send — request/reply completes within the call
 
+Superseded by [ADR-088](../ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md).
+
 ## Problem
 
 `send(endpoint, payload, deadline) → reply` does not say *when* the target's `on-message` runs. If requests queue and dispatch on the next cycle, a round trip costs up to a frame of latency — fine for rare handshakes, unusable for query-style calls (e.g. a game core asking a level extension for data). The accidental behavior would become the contract (as ADR-009 argues for delivery), so dispatch timing must be stated.

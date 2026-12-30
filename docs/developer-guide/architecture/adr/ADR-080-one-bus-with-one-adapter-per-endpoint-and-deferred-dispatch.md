@@ -16,7 +16,7 @@ A handler that publishes in response to a message is normal here. If delivery ha
 ## Rationale
 
 - The lock an endpoint holds while it handles a message is the one a nested delivery would need. Making that safe takes a reentrant lock and lets a handler observe itself half way through a change; a queue makes it impossible instead.
-- One queue drained in arrival order is also where per-sender order comes from ([ADR-009](ADR-009-delivery-semantics.md)).
+- One queue drained in arrival order is also where per-sender order comes from ([ADR-088](ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md)).
 - One adapter keeps release simple, "stop matching", and gives a handler one caller at a time.
 
 ## Rejected alternatives

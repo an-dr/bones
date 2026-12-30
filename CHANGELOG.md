@@ -27,6 +27,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine, develop: a long `step` or `press --frames` runs to its end.** `/step` gave up five seconds after it began; now it does so only when no frame finishes for five seconds.
 - **engine: two modules with one name make `build` fail.** Before, both received messages and only the last one answered direct sends. The names of kernel endpoints, such as `persistence`, are taken as well.
 - **engine: saved state and granted files answer in `init`.** `persistence` and `files` register before every module, so a native module and a Lua guest load while they start, as a WASM extension always could. In `BuiltKernel::modules` they now come first.
+- **engine: `SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
 
 ### Added
 

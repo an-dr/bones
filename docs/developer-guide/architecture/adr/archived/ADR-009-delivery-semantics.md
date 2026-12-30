@@ -1,5 +1,7 @@
 # ADR-009: Bus delivery semantics — per-sender FIFO, at-most-once
 
+Superseded by [ADR-088](../ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md).
+
 ## Problem
 
 Extension authors will build on whatever ordering and delivery behavior the bus exhibits. Leaving it unspecified means the accidental behavior becomes the contract.

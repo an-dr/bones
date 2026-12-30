@@ -445,7 +445,6 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
                     Ok((Value::Nil, Some("unknown-endpoint".into())))
                 }
                 Err(SendError::Cycle) => Ok((Value::Nil, Some("cycle".into()))),
-                Err(SendError::Timeout) => Ok((Value::Nil, Some("timeout".into()))),
             }
         })?,
     )?;
