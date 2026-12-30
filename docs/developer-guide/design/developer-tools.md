@@ -2,7 +2,7 @@
 
 This page describes `bones-develop`, the build library it shares with the engine, and the agent plugins it installs. Using the tool is described in the [user guide](../../user-guide/bones-develop/index.md). The repository's own tool, `xtask`, is described in [building](../contributing/building.md).
 
-Decisions: [ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md), [ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md), [ADR-084](../architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md).
+Decisions: [ADR-092](../architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md), [ADR-086](../architecture/adr/ADR-086-applications-own-their-executables-and-their-deployment.md), [ADR-084](../architecture/adr/ADR-084-bones-is-built-for-ai-assisted-product-development.md).
 
 ## Purpose
 

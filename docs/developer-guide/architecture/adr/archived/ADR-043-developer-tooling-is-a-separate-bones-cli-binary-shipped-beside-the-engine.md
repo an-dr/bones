@@ -1,6 +1,6 @@
 # ADR-043: Developer tooling is a separate bones-cli binary shipped beside the engine
 
-Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+Superseded by [ADR-085](ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
 
 ## Problem
 

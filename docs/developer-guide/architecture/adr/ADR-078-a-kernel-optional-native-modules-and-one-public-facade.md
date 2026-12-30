@@ -1,6 +1,6 @@
 # ADR-078: A kernel, optional native modules, and one public facade
 
-Supersedes [ADR-011](archived/ADR-011-native-core-modules.md), [ADR-020](archived/ADR-020-persistence-is-kernel-tier-host-lifecycle-and-persistence-merge-into-wasm-extensions.md), [ADR-030](archived/ADR-030-package-structure-follows-consumer-use-cases.md), and [ADR-038](archived/ADR-038-the-assembled-system-is-the-kernel-built-on-kernel-infrastructure.md). What ADR-011, ADR-020, and ADR-030 say of extension hosting and of packages is in [ADR-081](ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md) and [ADR-085](ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+Supersedes [ADR-011](archived/ADR-011-native-core-modules.md), [ADR-020](archived/ADR-020-persistence-is-kernel-tier-host-lifecycle-and-persistence-merge-into-wasm-extensions.md), [ADR-030](archived/ADR-030-package-structure-follows-consumer-use-cases.md), and [ADR-038](archived/ADR-038-the-assembled-system-is-the-kernel-built-on-kernel-infrastructure.md). What ADR-011, ADR-020, and ADR-030 say of extension hosting and of packages is in [ADR-081](ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md) and [ADR-092](ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md).
 
 ## Problem
 

@@ -2,7 +2,7 @@
 
 This page shows how to bring a project from **bones** 6, or one from before that without an `app/` folder, to **bones** 7.
 
-Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working, except that a game has to [rename one file](#5-keep-the-save-slots-of-a-game). Extension files built for **bones** 6 work too, except for those that exchange update messages or messages of the game engine: these topics [have new names](#4-rename-in-the-source), so the extensions need a new build.
+Most of the work is renaming: dependencies in the manifests and paths in the source. Saved data keeps working, except that a game has to [rename one file](#6-keep-the-save-slots-of-a-game). Every WASM extension needs a new build: the application refuses one made for **bones** 6, and its log says so. An extension or Lua guest also [needs grants now](#5-grant-what-each-extension-needs): without them it runs, but does nothing you can see.
 
 `bones-develop` 1 works with **bones** 7 only and does not change your project for you. Do these steps once, by hand.
 

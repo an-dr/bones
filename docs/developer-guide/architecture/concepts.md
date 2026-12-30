@@ -61,7 +61,7 @@ Native modules also share **services**: typed Rust values that one part provides
 
 ## Dependency direction
 
-Dependencies point towards the kernel's parts, and modules never name each other ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md), [ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)):
+Dependencies point towards the kernel's parts, and modules never name each other ([ADR-031](adr/ADR-031-native-modules-reach-each-other-only-through-services.md), [ADR-092](adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)):
 
 | Code in                      | May name                                     |
 | ---------------------------- | -------------------------------------------- |
@@ -136,14 +136,14 @@ A capability no guest should ever have, such as starting a program or choosing a
 
 ## Version lines
 
-Each crate has a version of its own, because their users differ ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)). Two matter to an application:
+Each crate has a version of its own, because their users differ ([ADR-092](adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)). Two matter to an application:
 
 | Line       | Is                                            | Changes when                                                                            |
 | ---------- | --------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **Engine** | the Rust API of `bones-engine`                | the library's surface changes                                                           |
 | **ABI**    | the guest contract in `bones-engine-messages` | a message or a call is added, which older guests survive, or changed, which they do not |
 
-A built guest outlives the engine that loaded it, so the engine checks the contract when it loads one: a guest built for another contract is refused at load with a message that names both, never run on a mismatch ([ADR-032](adr/ADR-032-the-extension-abi-is-bones-extension-with-qualified-exports.md)).
+A built guest outlives the engine that loaded it, so the engine checks the contract when it loads one: a guest built for another contract is refused at load with a message that names both, never run on a mismatch ([ADR-092](adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)).
 
 ## Support for AI-assisted development
 

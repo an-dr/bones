@@ -2,7 +2,7 @@
 
 This page describes how guests run: WASM extensions in the `wasm` module and Lua guests in the `lua` module, with their limits, reload, permissions, and the user's consent. Both hosts are optional, and what is said of a guest holds for both unless a section says otherwise.
 
-Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-024](../architecture/adr/ADR-024-runtime-managed-extension-activation.md), [ADR-032](../architecture/adr/ADR-032-the-extension-abi-is-bones-extension-with-qualified-exports.md), [ADR-050](../architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md), [ADR-051](../architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-024](../architecture/adr/ADR-024-runtime-managed-extension-activation.md), [ADR-092](../architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md), [ADR-050](../architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md), [ADR-051](../architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
 
 ## Purpose
 
@@ -94,7 +94,7 @@ The WASM host reports mistakes that break nothing, each once per guest and topic
 
 ## Interfaces
 
-- The WASM contract is the `bones:extension` package in the [`wit` folder](../../../crates/bones-engine-messages/wit/README.md). Its version is checked when a guest is loaded.
+- The WASM contract is the `bones:extension` package in the [`wit` folder](../../../crates/bones-engine-messages/wit/README.md). It has the version of `bones-engine-messages`, and the host checks it when a guest is loaded: the same major version with the same or an older minor one fits, a pre-release only itself.
 - A Lua guest gets the same calls as the `bones` table, except asking the application to exit and listing resolutions, and `bones.messages` encodes and decodes with the engine's own message library.
 - Topics `core/lifecycle` and `core/extensions/*`; the endpoints `extension-manager` and `lua-host` for the hosts themselves.
 - `LuaControl`, for the application's native code: load, stop, and reload guests, and read their states and log.
@@ -105,13 +105,13 @@ The WASM host reports mistakes that break nothing, each once per guest and topic
 | What fails                                             | What happens                                                                         |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | A startup extension is missing or does not load        | It is logged and skipped, or ends `build` when the application marked it as required |
-| The file was built for another contract                | Loading is refused, and the log carries the runtime's reason                         |
 | Two extensions have the same name                      | The second is skipped with a log line that names both files' shared name             |
 | The new file of a reload does not load                 | The running instance stays                                                           |
 | A guest traps, overruns, or floods                     | Quarantine; everything else continues                                                |
 | A command comes from someone other than the controller | It is refused and logged                                                             |
 | `consent` cannot read a manifest                       | The application gets the error and decides                                           |
 | The file of a first load does not load                 | `faulted` is published, and there is no older instance to keep                       |
+| The file was built for another contract                | Loading is refused, and the log names both versions and says to rebuild                           |
 
 ## Limits
 

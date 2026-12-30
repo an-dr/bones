@@ -1,6 +1,8 @@
 # ADR-085: Three main crates, optional libraries, and a version line for each
 
-Supersedes [ADR-029](archived/ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-043](archived/ADR-043-developer-tooling-is-a-separate-bones-cli-binary-shipped-beside-the-engine.md), [ADR-046](archived/ADR-046-releases-publish-source-not-binary-archives.md), [ADR-067](archived/ADR-067-bones-is-three-main-crates-and-optional-libraries.md), and [ADR-070](archived/ADR-070-bones-is-distributed-through-crates-io.md); replaces what [ADR-030](archived/ADR-030-package-structure-follows-consumer-use-cases.md) says of packages.
+Superseded by [ADR-092](../ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md).
+
+Supersedes [ADR-029](ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-043](ADR-043-developer-tooling-is-a-separate-bones-cli-binary-shipped-beside-the-engine.md), [ADR-046](ADR-046-releases-publish-source-not-binary-archives.md), [ADR-067](ADR-067-bones-is-three-main-crates-and-optional-libraries.md), and [ADR-070](ADR-070-bones-is-distributed-through-crates-io.md); replaces what [ADR-030](ADR-030-package-structure-follows-consumer-use-cases.md) says of packages.
 
 ## Problem
 
@@ -18,8 +20,8 @@ An application, an extension, and a developer's machine need different things fr
 | `bones-engine-lib-deployment` | deploying any program   | lib-deployment | `lib-deployment-v*` |
 | `bones-engine-lib-ai`         | AI setup in any program | lib-ai         | `lib-ai-v*`         |
 
-- A module is a Rust module of `bones-engine` behind a feature, not a crate. `cargo xtask lint` rejects a forbidden import between them ([ADR-031](ADR-031-native-modules-reach-each-other-only-through-services.md)), and tests compile each feature alone.
-- An optional library has a use without the engine, never depends on it, and is reached by it only through a bridge module ([ADR-071](ADR-071-portable-libraries-and-bridge-modules.md)). A new library needs such a use; a fourth main crate needs a new ADR.
+- A module is a Rust module of `bones-engine` behind a feature, not a crate. `cargo xtask lint` rejects a forbidden import between them ([ADR-031](../ADR-031-native-modules-reach-each-other-only-through-services.md)), and tests compile each feature alone.
+- An optional library has a use without the engine, never depends on it, and is reached by it only through a bridge module ([ADR-071](../ADR-071-portable-libraries-and-bridge-modules.md)). A new library needs such a use; a fourth main crate needs a new ADR.
 - `bones-engine-messages` holds the whole guest contract: the typed messages, the guest bindings, and `wit/`, a folder other languages use alone. `wit/wire-format.json` and the vectors are source, every codec is tested against the vectors, and generated files are checked. An existing vector changes only in a breaking ABI release. The crate never depends on a WASM runtime; the host's bindings are in the engine.
 
 **Versions.** The five lines move independently. The ABI line moves only with the guest contract. A host matches the ABI version of the WIT package exactly, so any change of it breaks every extension: a new topic is preferred to a new WIT function. Only engine tags start with `v`.

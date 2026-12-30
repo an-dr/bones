@@ -43,7 +43,7 @@ flowchart TD
 | `bones-engine-develop`        | The `bones-develop` command: create, build, run, inspect, and drive a product                                         | Product developers and their agents          | [Developer tools design](../design/developer-tools.md) |
 | `agent-plugins/`              | Skills that teach AI agents to use **bones** (`bones-user`) and to change it (`bones-dev`)                            | AI agents                                    | [Developer tools design](../design/developer-tools.md) |
 
-The two `bones-engine-lib-*` crates never depend on the engine, so a program that is not a **bones** application can use them ([ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)).
+The two `bones-engine-lib-*` crates never depend on the engine, so a program that is not a **bones** application can use them ([ADR-092](adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)).
 
 A product built with **bones** has pieces of its own:
 
