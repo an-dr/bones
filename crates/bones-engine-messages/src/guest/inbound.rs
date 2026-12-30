@@ -26,11 +26,13 @@ use crate::window_manager::{
     WindowMaximized as WmWindowMaximized, WindowMinimized as WmWindowMinimized,
     WindowMoved as WmWindowMoved, WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
 };
-use crate::{DecodeError, DecodeMessage, Message};
+use crate::{private_topic, DecodeError, DecodeMessage, Message};
 
 /// A message delivered to `on_message`, decoded by its topic.
 ///
 /// - One variant per core topic an extension can subscribe to and receive.
+/// - A `ui/*` event and `os/reply` arrive with the extension's name in the
+///   topic, `ui/<name>/clicked`; the variants name the short topic.
 /// - `Other` carries everything else unchanged: an extension's own topics,
 ///   and a direct `send`, which arrives with an empty topic.
 /// - Borrows from the payload, so decoding copies nothing.
@@ -165,7 +167,7 @@ impl<'a> Inbound<'a> {
         ) -> Result<Inbound<'a>, DecodeError> {
             M::decode(payload).map(wrap)
         }
-        match topic {
+        match private_topic::short(topic) {
             Tick::TOPIC => as_(payload, Self::Tick),
             Phase::TOPIC => as_(payload, Self::Phase),
             LifecycleEvent::TOPIC => as_(payload, Self::Lifecycle),

@@ -41,7 +41,7 @@ fn the_paddle_moves_up() {
 - `send(&message)` publishes a core message, as the engine's platform would for input. `send_raw(topic, payload)` does the same for any topic.
 - `request(payload)` makes a direct `send` to the extension, as another extension would, and returns its reply.
 - `step(frames)` runs that many frames at a fixed 1/60 s each, so a test sees the same thing every run. A message sent before `step` arrives during the first of those frames, before its tick, and what the last frame publishes is delivered before `step` returns.
-- `published::<M>()` decodes every recorded message of type `M`, oldest first. `messages()` returns every recorded envelope, from every sender. `clear()` forgets both.
+- `published::<M>()` decodes every recorded message of type `M`, oldest first, also one addressed to a single extension, such as `ui/<name>/clicked`. `messages()` returns every recorded envelope, from every sender. `clear()` forgets both.
 - `frame_text()` is the last frame as text: a `[sender]` line, then that sender's most recent `gfx/*` batch, one `Debug`-formatted command per line, such as `DrawRect(DrawRect { x: 20, … })`. That is what the renderer would composite. Compare it with a snapshot to catch any visual change.
 - `is_running()` is `false` once the extension was quarantined.
 - `logs()` returns every log line so far, the extension's own included, as `LEVEL category: message`.

@@ -56,7 +56,17 @@ pub fn render(spec: &Spec) -> String {
             .collect();
         out.push_str(&format!("  \"{topic}\": [{}],\n", list.join(", ")));
     }
-    out.push_str("};\n");
+    out.push_str(
+        "};\n\n/** The messages that arrive with the name of one extension in the topic, such as\n\
+         \x20* `ui/clicked` on `ui/<name>/clicked`. */\n\
+         export const PRIVATE: ReadonlySet<string> = new Set([\n",
+    );
+    for entry in spec.entries().filter(|entry| entry.private) {
+        for topic in &entry.topics {
+            out.push_str(&format!("  \"{topic}\",\n"));
+        }
+    }
+    out.push_str("]);\n");
     out
 }
 

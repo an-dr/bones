@@ -5,6 +5,8 @@ use std::path::PathBuf;
 
 use bones_engine::bus::BudgetLimits;
 use bones_engine::messages::gfx::DrawSprite;
+use bones_engine::messages::os::Reply;
+use bones_engine::messages::ui::Clicked;
 use bones_engine::messages::window::CloseRequested;
 use bones_engine::test::App;
 use bones_engine::Kernel;
@@ -104,4 +106,24 @@ fn each_loaded_app_starts_with_no_saved_state() {
         "{:?}",
         second.logs()
     );
+}
+
+#[test]
+fn a_private_message_is_found_by_its_type() {
+    let mut app = App::load(fixture("sprite-demo", "sprite_demo")).unwrap();
+    app.send(&Clicked { id: 4 });
+    app.send(&Reply {
+        requester: "sprite_demo",
+        request_id: 9,
+        accepted: true,
+        value: "a.txt",
+        error: "",
+    });
+    app.step(1);
+
+    assert_eq!(app.published::<Clicked>(), [Clicked { id: 4 }]);
+    assert_eq!(app.published::<Reply>()[0].request_id, 9);
+    let topics: Vec<&str> = app.messages().iter().map(|m| m.topic.as_str()).collect();
+    assert!(topics.contains(&"ui/sprite_demo/clicked"), "{topics:?}");
+    assert!(topics.contains(&"os/sprite_demo/reply"), "{topics:?}");
 }

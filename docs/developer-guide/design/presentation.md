@@ -53,7 +53,7 @@ sequenceDiagram
 1. The **ui** module keeps the tree until the next tick.
 2. Input arrives through the frame's input step. The module claims an event when the pointer or keyboard is over its widgets, so the game below does not see it.
 3. In render, the module lays the tree out, draws it above the scene, and collects what the user did.
-4. A native owner takes its events from the service, which hands each owner only its own. A guest's events are published on `ui/*` with the widget's id and without the owner's name, so every subscribed guest sees them ([TD-003](../techdebt.md)).
+4. A native owner takes its events from the service, which hands each owner only its own. A guest's events are published on `ui/<owner>/<event>` (such as `ui/notes_demo/clicked`), so each extension subscribes to its own prefix (`ui/<owner>/*`) and receives only its own widget events.
 5. The owner updates its own state and shows a new tree. A tree lasts until the next tick, so an owner that stops showing one has no UI, and a paused application keeps showing what it showed.
 
 What happens when a step fails is under [failure cases](#failure-cases).

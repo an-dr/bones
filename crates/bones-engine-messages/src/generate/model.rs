@@ -78,6 +78,10 @@ pub struct Entry {
     /// endpoint's request and reply.
     #[serde(default)]
     pub endpoints: Vec<String>,
+    /// Whether the topics carry what the engine addresses to one extension, so
+    /// that they arrive with its name: `ui/clicked` on `ui/<name>/clicked`.
+    #[serde(default)]
+    pub private: bool,
     /// Markdown shown before the payload.
     pub description: Option<String>,
     pub payload: Payload,

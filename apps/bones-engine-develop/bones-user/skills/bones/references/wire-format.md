@@ -709,6 +709,8 @@ Empty payload, zero bytes.
 
 Published when a `Button` widget is clicked.
 
+Private: it arrives on `ui/<name>/clicked`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the widget id from the spec |
@@ -716,6 +718,8 @@ Published when a `Button` widget is clicked.
 ### `ui/changed`
 
 Published when a `TextEdit` widget changes, with the full new text.
+
+Private: it arrives on `ui/<name>/changed`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -726,6 +730,8 @@ Published when a `TextEdit` widget changes, with the full new text.
 
 A `select` widget's option was chosen.
 
+Private: it arrives on `ui/<name>/selected`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the widget id from the spec |
@@ -735,6 +741,8 @@ A `select` widget's option was chosen.
 
 A `checkbox` widget was clicked.
 
+Private: it arrives on `ui/<name>/toggled`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the widget id from the spec |
@@ -743,6 +751,8 @@ A `checkbox` widget was clicked.
 ### `ui/value`
 
 A `slider` widget was dragged.
+
+Private: it arrives on `ui/<name>/value`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -771,6 +781,8 @@ Forgets an image the sender uploaded; widgets still naming it draw an empty box.
 
 A `draggable` container was dropped on a `drop-target` container.
 
+Private: it arrives on `ui/<name>/dropped`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the drop target's id |
@@ -780,6 +792,8 @@ A `draggable` container was dropped on a `drop-target` container.
 
 Enter was pressed in a `text-edit` widget.
 
+Private: it arrives on `ui/<name>/submitted`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the widget id from the spec |
@@ -787,6 +801,8 @@ Enter was pressed in a `text-edit` widget.
 ### `ui/key`
 
 A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.
+
+Private: it arrives on `ui/<name>/key`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -796,6 +812,8 @@ A key no widget took, published to the owner of the `screen`: Escape or an arrow
 
 A `tile` container is on screen for the first time: the moment to start loading its image.
 
+Private: it arrives on `ui/<name>/appeared`, where `<name>` is the extension it is for. Nothing is published on the short topic.
+
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | `u32` | the tile's id |
@@ -803,6 +821,8 @@ A `tile` container is on screen for the first time: the moment to start loading 
 ### `ui/reached-end`
 
 A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.
+
+Private: it arrives on `ui/<name>/reached-end`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1983,6 +2003,8 @@ The answer without the requester, kept for older callers; use `os/reply`.
 ### `os/reply`
 
 Published by the os module: the answer to an `os/request`, naming who asked and its id.
+
+Private: it arrives on `os/<name>/reply`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |

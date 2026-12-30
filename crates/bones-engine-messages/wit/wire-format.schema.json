@@ -79,6 +79,11 @@
         "payload": {
           "$ref": "#/$defs/Payload"
         },
+        "private": {
+          "description": "Whether the topics carry what the engine addresses to one extension, so\nthat they arrive with its name: `ui/clicked` on `ui/<name>/clicked`.",
+          "type": "boolean",
+          "default": false
+        },
         "topics": {
           "description": "Bus topics with this payload.",
           "type": "array",

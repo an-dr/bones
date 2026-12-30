@@ -17,16 +17,16 @@ While only pre-releases are published, add `--version <version>`. The [guide](..
 
 ## Modules
 
-| Module                                     | Owns                                                                  |
-| ------------------------------------------ | --------------------------------------------------------------------- |
-| `new_project`, `kind`, `dependencies`      | Offline project generation, kinds, and crates.io / local path pins.   |
-| `scaffold`                                 | The generated application and launcher packages.                      |
-| `versions`, `supported`                    | Compile-time crate versions and minimum supported engine check.       |
-| `project`, `run`, `doctor`                 | Product build, start with devtools, and diagnosis.                    |
-| `app`, `screenshot`                        | The commands that work on a running application.                      |
-| `port`                                     | Which devtools port to use, and the one a project remembers.          |
-| `ai_plugin`                                | Bundled `bones-user` plugin install, remove, and status via `lib-ai`. |
-| `mcp`, `devtools_client`, `catalogue`      | Agent tools, app devtools transport, and message descriptions.        |
+| Module                                | Owns                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| `new_project`, `kind`, `dependencies` | Offline project generation, kinds, and crates.io / local path pins.   |
+| `scaffold`                            | The generated application and launcher packages.                      |
+| `versions`, `supported`               | Compile-time crate versions and minimum supported engine check.       |
+| `project`, `run`, `doctor`            | Product build, start with devtools, and diagnosis.                    |
+| `app`, `screenshot`                   | The commands that work on a running application.                      |
+| `port`                                | Which devtools port to use, and the one a project remembers.          |
+| `ai_plugin`                           | Bundled `bones-user` plugin install, remove, and status via `lib-ai`. |
+| `mcp`, `devtools_client`, `catalogue` | Agent tools, app devtools transport, and message descriptions.        |
 
 ## Tests
 

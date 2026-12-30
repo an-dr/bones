@@ -125,3 +125,22 @@ fn core_application_and_prefix_subscriptions_are_quiet() {
     diagnostics.check_subscribe(&logger, "orbit", "input/*");
     assert!(sink.records().is_empty());
 }
+
+#[test]
+fn a_widget_event_of_another_name_is_reported_and_the_extensions_own_is_not() {
+    let (logger, sink) = recording();
+    let mut diagnostics = Diagnostics::new();
+    diagnostics.check_subscribe(&logger, "a", "ui/a/clicked");
+    diagnostics.check_subscribe(&logger, "a", "ui/a/*");
+    diagnostics.check_subscribe(&logger, "a", "ui/spec");
+    assert!(lines(&sink).is_empty(), "{:?}", lines(&sink));
+
+    for pattern in ["ui/clicked", "ui/old_name/clicked", "ui/clicked"] {
+        diagnostics.check_subscribe(&logger, "a", pattern);
+    }
+    let lines = lines(&sink);
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines
+        .iter()
+        .all(|(level, line)| *level == Level::Warn && line.contains("arrives on 'ui/a/clicked'")));
+}

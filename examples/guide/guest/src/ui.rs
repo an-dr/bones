@@ -16,10 +16,16 @@ thread_local! {
 
 // guide: notes
 use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_engine_messages::ui::{Changed, Clicked, Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
+
+fn init() {
+    // Events arrive under the name of the extension's .wasm file.
+    bus::subscribe::<Changed>();
+    bus::subscribe::<Clicked>();
+}
 
 fn on_tick(state: &State) {
     let mut widgets = vec![

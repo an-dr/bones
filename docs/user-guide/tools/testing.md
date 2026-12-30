@@ -47,6 +47,10 @@ Read it as a story: build the extension, run one frame and note where the rectan
 
 ## How to
 
+### Click a widget
+
+`app.send(&Clicked { id: 1 })` delivers a widget event as the application does: on the extension's own topic, `ui/<name>/clicked`; an `os::Reply` goes to `os/<name>/reply`. An extension that subscribed to the wrong topic fails its test.
+
 ### Check one frame's output
 
 `published` collects everything since the last `clear()`. For a single frame: `clear()`, `step(1)`, then read.

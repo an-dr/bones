@@ -56,6 +56,9 @@ fn push_entry(blocks: &mut Vec<String>, entry: &Entry) {
     let names: Vec<String> = entry.names().map(|name| format!("`{name}`")).collect();
     blocks.push(format!("### {}", names.join(", ")));
     blocks.extend(entry.description.clone());
+    if entry.private {
+        blocks.push(private_note(entry));
+    }
     push_payload(blocks, entry, &entry.payload);
     for ty in &entry.types {
         blocks.push(format!("#### {}", ty.name));
@@ -64,6 +67,20 @@ fn push_entry(blocks: &mut Vec<String>, entry: &Entry) {
         blocks.extend(ty.notes.clone());
     }
     blocks.extend(entry.notes.clone());
+}
+
+/// Where a message addressed to one extension arrives.
+fn private_note(entry: &Entry) -> String {
+    let arrives: Vec<String> = entry
+        .topics
+        .iter()
+        .filter_map(|topic| topic.split_once('/'))
+        .map(|(area, message)| format!("`{area}/<name>/{message}`"))
+        .collect();
+    format!(
+        "Private: it arrives on {}, where `<name>` is the extension it is for. Nothing is published on the short topic.",
+        arrives.join(", ")
+    )
 }
 
 fn push_payload(blocks: &mut Vec<String>, entry: &Entry, payload: &Payload) {

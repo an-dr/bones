@@ -185,3 +185,14 @@ fn describe_lists_entries_under_a_prefix_with_their_group() {
     assert_eq!(listed[0]["group"], "input/*");
     assert_eq!(listed[0]["payload"]["fields"][0]["name"], "key");
 }
+
+#[test]
+fn a_private_topic_decodes_with_the_name_of_an_extension() {
+    let catalogue = Catalogue::load();
+    let clicked = 7u32.to_le_bytes();
+    for topic in ["ui/clicked", "ui/notes/clicked"] {
+        let fields = catalogue.decode(topic, &clicked).unwrap();
+        assert_eq!(fields["id"], 7, "{topic}");
+    }
+    assert!(catalogue.decode("ui/notes/spec", &clicked).is_none());
+}

@@ -28,10 +28,16 @@ The notes demo is a text field, an Add button, and the notes so far. From a WASM
 
 ```rust
 use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
-use bones_engine_messages::ui::{Layout, Node, Root, Spec, WidgetProps};
+use bones_engine_messages::ui::{Changed, Clicked, Layout, Node, Root, Spec, WidgetProps};
 
 const INPUT_ID: u32 = 1;
 const ADD_ID: u32 = 2;
+
+fn init() {
+    // Events arrive under the name of the extension's .wasm file.
+    bus::subscribe::<Changed>();
+    bus::subscribe::<Clicked>();
+}
 
 fn on_tick(state: &State) {
     let mut widgets = vec![
@@ -120,6 +126,7 @@ A `Scroll` container with an id reports `ui/reached-end` when the user nears its
 
 A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. **bones** keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 
+
 ### Use an icon
 
 Icons are [Lucide](https://lucide.dev/), by name: the `Icon` and `IconButton` kinds take the name, and constants such as `ui::icons::TRASH_2` go straight into any text.
@@ -166,7 +173,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 
 <!-- /generated -->
 
-Each names the widget's id. Every subscriber receives every event, whoever placed the widget, so parts that show widgets side by side need ids that do not clash.
+Each event names the widget's id. An extension receives the events of its own widgets on `ui/<name>/<event>`, where `<name>` is the file name of its `.wasm` without the ending: `ui/notes_demo/clicked`. `bus::subscribe` subscribes to that topic of the extension that calls it, and `Inbound::decode` reads it. Nothing is published on the short topics in the table, and the log warns an extension that subscribes to one. A native `UiView` gets its events directly.
 
 ### Widget kinds
 
@@ -184,7 +191,6 @@ Containers are `Node::container(Layout::..., children)`, where `Layout` is `Vert
 
 ## Limits
 
-- An event published on `ui/*` does not say whose widget it comes from, only its id, and every subscribed extension receives it. Use ids that no other extension uses. A native `UiView` gets only its own.
 - **bones** draws its own widgets that resemble the platform's; they are not the platform's real controls.
 - Game menus and HUDs in the game's art belong in [game-ui](../game-engine/game-ui.md).
 

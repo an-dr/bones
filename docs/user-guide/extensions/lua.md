@@ -67,7 +67,7 @@ A guest whose replacement fails to load keeps running as it was. `start`, `stop`
 
 ### Read and send core messages
 
-`bones.messages.decode(topic, payload)` turns a core topic's payload into a table of its named fields, and `bones.messages.encode(topic, fields)` does the reverse, with the same codec every extension uses:
+`bones.messages.decode(topic, payload)` turns a core topic's payload into a table of its named fields, and `bones.messages.encode(topic, fields)` does the reverse, with the same codec every extension uses. A topic with the guest's name in it, such as `ui/greeter/clicked`, decodes as well:
 
 ```lua
 function on_message(topic, sender, payload)

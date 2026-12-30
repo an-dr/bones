@@ -13,7 +13,7 @@ use crate::{
     game_input, game_inspector, game_states, game_ui, gfx, input, instance, lifecycle, os, tray,
 };
 use crate::{game, renderer, tick, ui, web, window, window_manager};
-use crate::{DecodeError, DecodeMessage, Message};
+use crate::{private_topic, DecodeError, DecodeMessage, Message};
 
 /// Every core topic, in the order Docs: Wire format specifies them.
 pub const TOPICS: &[&str] = &[
@@ -215,7 +215,7 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
     if let Some(result) = found(extension_control::Command::decode(topic, payload)) {
         return Some(result);
     }
-    let result = match topic {
+    let result = match private_topic::short(topic) {
         tick::Tick::TOPIC => check::<tick::Tick>(payload),
         tick::Phase::TOPIC => check::<tick::Phase>(payload),
         lifecycle::LifecycleEvent::TOPIC => check::<lifecycle::LifecycleEvent>(payload),
