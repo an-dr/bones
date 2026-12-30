@@ -82,7 +82,7 @@ An extension whose `init` sends to `web` fails without it. Register `Stub::new("
 
 ### Test a restart
 
-Each `App` gets its own empty save folder. To test that state survives a restart, build two with `Kernel::new().saves_dir(dir)` and the same `dir`.
+Each `App` gets its own empty save folder. To test that state survives a restart, build both with `App::with_kernel`, each on `Kernel::new().saves_dir(dir).default_extension_permissions(Permissions::none().saved_state())` with the same `dir`. Without that grant nothing is saved.
 
 ## Reference
 

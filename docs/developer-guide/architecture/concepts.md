@@ -42,12 +42,12 @@ Each message is copied when it crosses into a sandbox, so cost follows the *numb
 
 ## Bus guarantees
 
-| Guarantee         | Meaning                                                                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Delivery**      | At most once. A message is lost when its receiver is not running or is over its allowance; nothing is sent again.                                                           |
-| **Serialization** | No part ever has two handlers running at once, so none needs a lock of its own for the bus.                                                                                 |
-| **Attribution**   | The engine stamps the sender's name. A guest cannot publish under another name.                                                                                             |
+| Guarantee         | Meaning                                                                                                                                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ordering**      | Messages from one sender on one topic arrive in the order they were published. Nothing is promised across senders or topics ([ADR-088](adr/ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md)). |
+| **Delivery**      | At most once. A message is lost when its receiver is not running or is over its allowance; nothing is sent again.                                                                                                                   |
+| **Serialization** | No part ever has two handlers running at once, so none needs a lock of its own for the bus.                                                                                                                                         |
+| **Attribution**   | The engine stamps the sender's name. A guest cannot publish under another name.                                                                                                                                                     |
 
 ## Deferred publishing
 

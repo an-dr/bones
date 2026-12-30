@@ -1,6 +1,6 @@
 # Build
 
-Builds **bones** WASM extensions and a product's native application and launcher, returning the artifacts Cargo produced. Reached through `bones-engine`'s `build` feature as `bones_engine::build`: for a build script or a development tool, not for the application itself. `cargo xtask`, `bones-develop`, and the `test` feature share these mechanics (ADR-043, ADR-055).
+Builds **bones** WASM extensions and a product's native application and launcher, returning the artifacts Cargo produced. Reached through `bones-engine`'s `build` feature as `bones_engine::build`: for a build script or a development tool, not for the application itself. `cargo xtask`, `bones-develop`, and the `test` feature share these mechanics (ADR-092, ADR-086).
 
 ## Public shape
 

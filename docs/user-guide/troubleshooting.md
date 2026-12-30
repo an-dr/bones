@@ -54,14 +54,14 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 ## Installed applications
 
-| What you see                                        | Cause                                                                  | Remedy                                                                              |
-| --------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| saved state is gone after an update                 | it was stored in the version folder                                    | [store it beside the versions](app/saved-state.md#choose-where-it-is-stored)        |
-| saved state is missing after a restart              | the write failed, on a full disk for example; the log says so          | check that the folder can be written                                                |
-| areas or Lua guests are not found                   | their relative path starts at the current folder of the process        | [give an absolute path](game-engine/index.md#start-your-own-game)                   |
-| an update is refused                                | the release manifest has no `sha256`, or the archive does not match it | publish the manifest again with the archive's checksum                              |
-| the application starts, but a new version is broken | —                                                                      | start the launcher with `--previous`, then [roll back](app/deployment.md#roll-back) |
-| the icon is missing in the Linux task bar           | the window's id differs from the desktop entry                         | give `.app_id(id)` the id the application registers with                            |
+| What you see                                        | Cause                                                                      | Remedy                                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| saved state is gone after an update                 | it was stored in the version folder                                        | [store it beside the versions](app/saved-state.md#choose-where-it-is-stored)        |
+| saved state is missing after a restart              | the write failed, on a full disk for example; the log says so              | check that the folder can be written                                                |
+| areas or Lua guests are not found                   | a relative path starts at the folder of the executable, not of the project | put the folder beside the executable, or give an absolute path                      |
+| an update is refused                                | the release manifest has no `sha256`, or the archive does not match it     | publish the manifest again with the archive's checksum                              |
+| the application starts, but a new version is broken | —                                                                          | start the launcher with `--previous`, then [roll back](app/deployment.md#roll-back) |
+| the icon is missing in the Linux task bar           | the window's id differs from the desktop entry                             | give `.app_id(id)` the id the application registers with                            |
 
 ## Devtools
 

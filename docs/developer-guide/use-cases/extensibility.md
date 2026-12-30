@@ -75,8 +75,8 @@
 
 - **Actor**: application developer.
 - **Goal**: an extension from a stranger that cannot read the clipboard or reach the network unless allowed.
-- **Flow**: list what the extension asks for, ask the user, and pass the refused topics to the kernel.
-- **Success**: the refused messages are never delivered, and the log names the extension and what it was refused.
+- **Flow**: list what the extension asks for, ask the user, and grant the kernel's extension only what the user allowed.
+- **Success**: whatever was not granted does not happen, and the log names the extension and the missing grant.
 
 ### UC-EXT-08: Turn an extension on and off
 

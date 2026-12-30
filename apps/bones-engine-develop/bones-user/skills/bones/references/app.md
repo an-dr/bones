@@ -1753,7 +1753,7 @@ Always available.
 | Call                       | Does                                                         | Default                                   |
 | -------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | `.saves_dir(path)`         | the folder for [saved state](../app/saved-state.md)          | `states`                                  |
-| `.read_only_persistence()` | loads saved state and ignores every save                     | saves are written                         |
+| `.read_only_persistence()` | loads saved state and makes every save fail                  | saves are written                         |
 | `.files_root(path)`        | the one folder extensions may read, at most 4 MiB for a file | none: the `files` endpoint does not exist |
 
 A relative path given to the kernel, `LuaHost::guests_dir`, `Areas::new`, or `Areas::assets` starts at the folder of the executable, not at the folder the program was started from. Absolute paths pass through unchanged.
