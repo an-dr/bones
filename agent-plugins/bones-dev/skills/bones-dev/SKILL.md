@@ -69,7 +69,7 @@ For a code review, of your own change before it is committed or of someone else'
 
 ## Keep the invariants
 
-bones is built for AI-assisted product development (ADR-044). Read [references/invariants.md](references/invariants.md) before adding a topic, a failure path, a capability, or a tool, and say in your summary how the change keeps each invariant it touches.
+bones is built for AI-assisted product development (ADR-084). Read [references/invariants.md](references/invariants.md) before adding a topic, a failure path, a capability, or a tool, and say in your summary how the change keeps each invariant it touches.
 
 ## Code conventions
 
