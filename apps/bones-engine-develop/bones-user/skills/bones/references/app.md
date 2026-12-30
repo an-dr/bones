@@ -1304,6 +1304,19 @@ A `Scroll` container with an id reports `ui/reached-end` when the user nears its
 
 A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. **bones** keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 
+### Edit text of several lines
+
+`TextEdit::multiline(text)` is a text field that takes the full width and holds several lines. Enter adds a line instead of publishing `ui/submitted`, and `ui/changed` carries the whole text with `\n` between lines.
+
+```rust
+            body: TextEdit::multiline(self.text.clone())
+                .rows(12)
+                .monospace(true)
+                .node(TEXT_ID),
+```
+
+`.rows(n)` is the smallest height; the field grows with its text, so put it in a `Scroll` container when the text can be longer than the window. `.monospace(true)` gives every character one width, for code or a table. Tab moves the focus to the next widget, as in a one-line field.
+
 ### Use keyboard shortcuts
 
 Every key that no widget uses arrives at the owner of the `Screen` as `KeyPressed`, with the modifiers held:
@@ -1364,7 +1377,7 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 | `ui/image`       | `handle`, `width`, `height`, `rgba`      | Uploads an image the sender's `image` widgets show by handle, so a tree never carries pixels. Handles are per sender; a second upload under a handle replaces the first.                      |
 | `ui/image-free`  | `handle`                                 | Forgets an image the sender uploaded; widgets still naming it draw an empty box.                                                                                                              |
 | `ui/dropped`     | `id`, `payload`                          | A `draggable` container was dropped on a `drop-target` container.                                                                                                                             |
-| `ui/submitted`   | `id`                                     | Enter was pressed in a `text-edit` widget.                                                                                                                                                    |
+| `ui/submitted`   | `id`                                     | Enter was pressed in a `text-edit` widget of one line.                                                                                                                                        |
 | `ui/key`         | `ctrl`, `alt`, `shift`, `command`, `key` | A key no widget uses, published to the owner of the `screen`. While a widget has the focus: function keys, and combinations with Ctrl, Alt, or Command that a text field does not use itself. |
 | `ui/appeared`    | `id`                                     | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                                    |
 | `ui/reached-end` | `id`                                     | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                          |

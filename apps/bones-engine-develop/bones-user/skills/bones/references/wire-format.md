@@ -516,7 +516,7 @@ How a container arranges its children.
 
 #### text-edit
 
-`props` of kind `text-edit`: a one-line field; an edit publishes `ui/changed`, Enter `ui/submitted`.
+`props` of kind `text-edit`: a text field; an edit publishes `ui/changed` with the whole text, and Enter `ui/submitted` in a field of one line.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -525,6 +525,8 @@ How a container arranges its children.
 | `disabled` | `bool` | |
 | `focused` | `bool` | takes the keyboard focus |
 | `error` | `str` | why the text is refused, shown below a red outline; empty while valid |
+| `rows` | `u32` | 0 for one line; otherwise several lines, and at least this many high |
+| `monospace` | `bool` | every character has one width |
 
 #### button
 
@@ -790,7 +792,7 @@ Private: it arrives on `ui/<name>/dropped`, where `<name>` is the extension it i
 
 ### `ui/submitted`
 
-Enter was pressed in a `text-edit` widget.
+Enter was pressed in a `text-edit` widget of one line.
 
 Private: it arrives on `ui/<name>/submitted`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 

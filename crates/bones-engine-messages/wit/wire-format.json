@@ -565,8 +565,8 @@
             },
             {
               "name": "text-edit",
-              "description": "`props` of kind `text-edit`: a one-line field; an edit publishes `ui/changed`, Enter `ui/submitted`.",
-              "payload": { "fields": [{ "name": "text", "type": "str" }, { "name": "hint", "type": "str", "meaning": "shown while empty; empty for none" }, { "name": "disabled", "type": "bool" }, { "name": "focused", "type": "bool", "meaning": "takes the keyboard focus" }, { "name": "error", "type": "str", "meaning": "why the text is refused, shown below a red outline; empty while valid" }] }
+              "description": "`props` of kind `text-edit`: a text field; an edit publishes `ui/changed` with the whole text, and Enter `ui/submitted` in a field of one line.",
+              "payload": { "fields": [{ "name": "text", "type": "str" }, { "name": "hint", "type": "str", "meaning": "shown while empty; empty for none" }, { "name": "disabled", "type": "bool" }, { "name": "focused", "type": "bool", "meaning": "takes the keyboard focus" }, { "name": "error", "type": "str", "meaning": "why the text is refused, shown below a red outline; empty while valid" }, { "name": "rows", "type": "u32", "meaning": "0 for one line; otherwise several lines, and at least this many high" }, { "name": "monospace", "type": "bool", "meaning": "every character has one width" }] }
             },
             {
               "name": "button",
@@ -762,7 +762,7 @@
         {
           "topics": ["ui/submitted"],
           "private": true,
-          "description": "Enter was pressed in a `text-edit` widget.",
+          "description": "Enter was pressed in a `text-edit` widget of one line.",
           "payload": { "fields": [{ "name": "id", "type": "u32", "meaning": "the widget id from the spec" }] }
         },
         {

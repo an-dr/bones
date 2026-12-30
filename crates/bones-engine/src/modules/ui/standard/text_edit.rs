@@ -11,11 +11,23 @@ impl Kind for TextEditKind {
 
     fn draw(&self, ui: &mut egui::Ui, id: u32, props: TextEdit, cx: &mut DrawContext<'_>) {
         let mut text = props.text;
-        // egui's usual field width, or less where the row is narrower, so a
-        // field in a wrapping row leaves its neighbours room to wrap.
-        let width = ui.spacing().text_edit_width.min(ui.available_width());
-        let field = egui::TextEdit::singleline(&mut text)
-            .desired_width(width)
+        let multiline = props.rows > 0;
+        let field = if multiline {
+            egui::TextEdit::multiline(&mut text)
+                .desired_rows(props.rows as usize)
+                .desired_width(ui.available_width())
+        } else {
+            // egui's usual field width, or less where the row is narrower, so
+            // a field in a wrapping row leaves its neighbours room to wrap.
+            let width = ui.spacing().text_edit_width.min(ui.available_width());
+            egui::TextEdit::singleline(&mut text).desired_width(width)
+        };
+        let field = if props.monospace {
+            field.font(egui::TextStyle::Monospace)
+        } else {
+            field
+        };
+        let field = field
             .hint_text(props.hint)
             .margin(egui::Margin::symmetric(10, 5));
         let refused = !props.error.is_empty();
@@ -47,7 +59,7 @@ impl Kind for TextEditKind {
         if response.changed() {
             cx.emit(Event::Changed { id, text });
         }
-        if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        if !multiline && response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
             cx.emit(Event::Submitted { id });
         }
     }

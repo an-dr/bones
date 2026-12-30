@@ -102,6 +102,7 @@ fn set_a_kinds_round_trip() {
     round_trips(Toast {
         text: "Saved".into(),
     });
+    round_trips(TextEdit::multiline("a\nb").rows(12).monospace(true));
     round_trips(Icon {
         name: "trash-2".into(),
         size: 0.0,
