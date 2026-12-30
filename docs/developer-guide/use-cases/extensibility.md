@@ -1,6 +1,6 @@
 # Use cases: extensibility
 
-**bones** can be extended in two ways. A **module** is native Rust code compiled into the application; it extends the engine itself, with the same rights as the modules that **bones** ships ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)). An **extension** adds a feature to an application that is already built. It runs in a sandbox, so the application can accept one it did not write ([ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
+**bones** can be extended in two ways. A **module** is native Rust code compiled into the application; it extends the engine itself, with the same rights as the modules that **bones** ships ([ADR-078](../architecture/adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md)). An **extension** adds a feature to an application that is already built. It runs in a sandbox, so the application can accept one it did not write ([ADR-091](../architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md)).
 
 ## Extending the engine with modules
 

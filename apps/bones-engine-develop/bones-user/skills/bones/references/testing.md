@@ -15,7 +15,7 @@ This page shows how to test a built extension in an ordinary `cargo test`, witho
 
 An extension never draws pixels or touches the machine: everything it does is a message. So a test that records its messages sees everything it did, and its picture is plain data that a test compares as text.
 
-`bones-engine`'s `test` feature runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog, budgets, and permissions. Frames step at a fixed 1/60 s, so every run sees the same thing.
+`bones-engine`'s `test` feature runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog and budgets, and with the [permissions](../extensions/permissions.md) you give it. Give it those of the application: a missing grant then fails the test instead of the product. Frames step at a fixed 1/60 s, so every run sees the same thing.
 
 An extension and its tests live in two crates side by side, because one crate cannot be both a `wasm32-wasip2` library and a native test:
 
@@ -70,7 +70,7 @@ Read it as a story: build the extension, run one frame and note where the rectan
 
 ### Check the pixels
 
-Enable the `test-render` feature and use `App::rendered(&wasm, 800, 600)`; `screenshot()` returns the frame as composited, with `pixel(x, y)` and `save(path)`. It needs no display, so it runs in CI, but it builds SDL and so needs the engine's build prerequisites. Keep the feature out of your application: it turns on SDL's test mode for the whole build.
+Enable the `test-render` feature and use `App::rendered(&wasm, permissions, 800, 600)`; `screenshot()` returns the frame as composited, with `pixel(x, y)` and `save(path)`. It needs no display, so it runs in CI, but it builds SDL and so needs the engine's build prerequisites. Keep the feature out of your application: it turns on SDL's test mode for the whole build.
 
 ### Test with game-core or other modules
 
@@ -124,13 +124,14 @@ bones-engine = { version = "7.0.0-pre.2", default-features = false, features = [
 
 ```rust
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 use bones_engine::messages::gfx::DrawRect;
 use bones_engine::messages::input::KeyDown;
 
 #[test]
 fn the_paddle_moves_up() {
     let wasm = bones_engine::test::build("../extension").unwrap();
-    let mut app = App::load(&wasm).unwrap();
+    let mut app = App::load(&wasm, Permissions::none().graphics().input()).unwrap();
 
     app.step(1);
     let before = app.published::<DrawRect>()[0].y;
@@ -144,7 +145,7 @@ fn the_paddle_moves_up() {
 ## Public shape
 
 - `build(dir)` runs `cargo build --release --target wasm32-wasip2` in an extension's directory and returns the path of the `.wasm` it produced.
-- `App::load(path)` starts a headless kernel with that one extension, named after the file stem as in the engine. `App::with_kernel(kernel, path)` takes a `Kernel` you configured yourself, for permissions, budgets, or native modules such as `game-core`.
+- `App::load(path, permissions)` starts a headless kernel with that one extension, named after the file stem as in the engine. Give it the permissions the application gives it: a missing grant then fails the test, and `logs()` names it. `App::with_kernel(kernel, path)` takes a `Kernel` you configured yourself, for permissions, budgets, or native modules such as `game-core`.
 - `send(&message)` publishes a core message, as the engine's platform would for input. `send_raw(topic, payload)` does the same for any topic.
 - `request(payload)` makes a direct `send` to the extension, as another extension would, and returns its reply.
 - `step(frames)` runs that many frames at a fixed 1/60 s each, so a test sees the same thing every run. A message sent before `step` arrives during the first of those frames, before its tick, and what the last frame publishes is delivered before `step` returns.
@@ -166,21 +167,21 @@ bones-engine = { version = "7.0.0-pre.2", default-features = false, features = [
 ```
 
 ```rust
-let mut app = App::rendered(&wasm, 800, 600).unwrap();
+let mut app = App::rendered(&wasm, Permissions::none().graphics(), 800, 600).unwrap();
 app.step(1);
 let shot = app.screenshot().unwrap();
 assert_eq!(shot.pixel(0, 0), Some([20, 20, 30, 255]));
 shot.save("docs/README/title-screen.png").unwrap();
 ```
 
-- `App::rendered(path, width, height)` is `App::load` with the engine's renderer drawing into an offscreen window of that size. It needs no display, so it runs in CI.
+- `App::rendered(path, permissions, width, height)` is `App::load` with the engine's renderer drawing into an offscreen window of that size. It needs no display, so it runs in CI.
 - `screenshot()` returns the frame as the renderer composites it now, without advancing the simulation. It holds the PNG, its `width` and `height`, and `pixel(x, y)` as `[r, g, b, a]`. `save(path)` writes the PNG, for documentation or for a person to judge a design.
 - Rendered `App`s take turns, because SDL runs one window per process: a second waits until the first is dropped. Headless `App`s run alongside them.
 - The feature builds SDL from source, as the engine does, so it needs the engine's build prerequisites (`cargo xtask doctor`).
 
 ## Constraints
 
-- Persistence is real. `App::load` gives each `App` its own empty save directory, so tests cannot see each other's state. To test a restart, build both `App`s with `App::with_kernel(Kernel::new().saves_dir(dir), path)` and the same `dir`.
+- Persistence is real. `App::load` gives each `App` its own empty save directory, so tests cannot see each other's state. To test a restart, build both `App`s with `App::with_kernel`, on kernels with the same `saves_dir(dir)` and a `default_extension_permissions` that has `.saved_state()`.
 
 - Headless means no renderer, `ui`, `web`, or `audio` module, and `App::rendered` adds only the renderer. An extension that sends to one of their endpoints gets `unknown-endpoint`. An extension that publishes to one of their topics is still recorded.
 - `step` drives `BuiltKernel::step` with a fixed `dt`, not wall-clock time. A hung call still trips the watchdog's wall-clock time budget.

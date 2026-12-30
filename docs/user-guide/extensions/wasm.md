@@ -91,7 +91,7 @@ Kernel::new()
 
 The folder is scanned recursively; each `.wasm` is one extension named by its file stem. Without `startup_extension`, every extension found starts. `required_extension` fails the build when an extension is missing or does not start, for an application that is nothing without it.
 
-### Keep a plugin away from the desktop
+### Say what each extension may do
 
 <!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
 
@@ -114,7 +114,7 @@ let kernel = Kernel::new()
 
 <!-- /generated -->
 
-[Permissions](permissions.md) shows what to deny, and how to let the user decide.
+[Permissions](permissions.md) lists the grants, and shows how to let the user decide.
 
 ### Raise a budget
 
@@ -160,5 +160,5 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
-- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-081](../../developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-091](../../developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
 - [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.

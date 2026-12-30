@@ -8,7 +8,7 @@ This page shows how to test a built extension in an ordinary `cargo test`, witho
 
 An extension never draws pixels or touches the machine: everything it does is a message. So a test that records its messages sees everything it did, and its picture is plain data that a test compares as text.
 
-`bones-engine`'s `test` feature runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog, budgets, and permissions. Frames step at a fixed 1/60 s, so every run sees the same thing.
+`bones-engine`'s `test` feature runs the real extension host on a headless kernel, so the extension runs exactly as in the application, with the same watchdog and budgets, and with the [permissions](../extensions/permissions.md) you give it. Give it those of the application: a missing grant then fails the test instead of the product. Frames step at a fixed 1/60 s, so every run sees the same thing.
 
 An extension and its tests live in two crates side by side, because one crate cannot be both a `wasm32-wasip2` library and a native test:
 
@@ -63,7 +63,7 @@ Read it as a story: build the extension, run one frame and note where the rectan
 
 ### Check the pixels
 
-Enable the `test-render` feature and use `App::rendered(&wasm, 800, 600)`; `screenshot()` returns the frame as composited, with `pixel(x, y)` and `save(path)`. It needs no display, so it runs in CI, but it builds SDL and so needs the engine's build prerequisites. Keep the feature out of your application: it turns on SDL's test mode for the whole build.
+Enable the `test-render` feature and use `App::rendered(&wasm, permissions, 800, 600)`; `screenshot()` returns the frame as composited, with `pixel(x, y)` and `save(path)`. It needs no display, so it runs in CI, but it builds SDL and so needs the engine's build prerequisites. Keep the feature out of your application: it turns on SDL's test mode for the whole build.
 
 ### Test with game-core or other modules
 

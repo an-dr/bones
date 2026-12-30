@@ -66,7 +66,7 @@ if envelope.topic == Changed::TOPIC {
 
 ### Decide who may change the stack
 
-`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller anyone may, so an application that runs scripts should name one, or deny them `game-states/*`.
+`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller every module may, and every extension with a [grant](../extensions/permissions.md) for `game-states/*`.
 
 ### Run code when a state begins or ends
 

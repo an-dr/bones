@@ -176,7 +176,7 @@ In the same way an application can let extensions read files from one folder it 
 
 ## Extensions: optional guests
 
-An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module and uses the same messages, but the bus is all it can reach: it has no files, no network, and no system calls of its own. The application decides [which topics each extension may use](extensions/permissions.md). One that crashes, hangs, or sends too much is stopped alone, and both kinds reload while the program runs ([extensions](extensions/index.md)).
+An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module and uses the same messages, but the bus is all it can reach: it has no files, no network, and no system calls of its own. It may do [only what the application grants](extensions/permissions.md). One that crashes, hangs, or sends too much is stopped alone, and both kinds reload while the program runs ([extensions](extensions/index.md)).
 
 Use an extension for behaviour that you want to change without rebuilding, that others write, or that you do not trust. An application that needs none simply leaves the extension subsystem out.
 
@@ -254,7 +254,7 @@ This page defines the words that have a particular meaning in **bones**. Words w
 
 **ABI**: the contract between an extension and its host: the calls and the bytes of the messages. It has versions of its own, independent of the engine's.
 
-**Deny-list**: the topics and endpoints an application refuses to an extension.
+**Grant**: one thing an application lets an extension do, such as publishing on a topic. Without grants an extension reaches nothing.
 
 **Controller**: the one sender whose commands a part obeys, by its endpoint name. The extension host, the areas, and the state stack can each have one.
 
@@ -756,8 +756,11 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 | `bones_engine_messages::install::` / `Inbound::InstallResult`     | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`                                                                 |
 | `install/request`, `install/result`, endpoint `"install"`         | `deployment/request`, `deployment/result`, endpoint `"deployment"`                                                                  |
 | a message on `persistence/save`; an empty send to `persistence`   | `bus::save_state`, `bus::load_state`; `Registry::save_state`, `Registry::load_state`; in Lua `bones.save_state`, `bones.load_state` |
+| `Permissions::deny([…])`, `consent.deny_list(…)`                  | [grants](../extensions/permissions.md): `Permissions::none().ui()…`, `consent.grants(…)`; `Permissions::all()` is the old default   |
 | `os::Request` with `os::Action`                                   | `ClipboardRequest`, `OpenRequest`, `DialogRequest`, or `FetchRequest`, each with its own action and topic                           |
 | `subscribe::<os::Reply>()`, `subscribe::<os::Result>()`           | `subscribe::<os::Reply>()`: answers come on `os/<extension>/reply`, without `requester`; `os/result` is removed                     |
+| `App::load(&wasm)`, `App::rendered(&wasm, w, h)`                  | `App::load(&wasm, permissions)`, `App::rendered(&wasm, permissions, w, h)`, with the permissions of the application                 |
+| an `OsBackend` of your own                                        | the same with `save_file`                                                                                                           |
 | a `match` on `ui::Event`, `Layout`, or another enum that may grow | the same with a `_` arm                                                                                                             |
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
@@ -786,7 +789,7 @@ Every part of the game engine now has one name that starts with `game-`. It is t
 | `inspector`, `inspector/*`         | `game-inspector`       | `game-inspector`, `game-inspector/*`            | `game_inspector`              |
 | `states`, `states/*`               | `game-states`          | `game-states`, `game-states/*`                  | `game_states`                 |
 
-Look for these names in Rust, in Lua and area scripts, in deny-lists, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
+Look for these names in Rust, in Lua and area scripts, in permissions, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
 
 A type of an internal crate that `bones_engine` does not export is private in **bones** 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
@@ -836,26 +839,27 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 ## Extensions
 
-| What you see                         | Cause                                                                       | Remedy                                                                                                                                                                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the log says `failed to load`        | the file is broken, or built for another version of the extension contract  | rebuild it with the `bones-engine-messages` version that fits; `doctor` compares them                                                                                                                                         |
-| the log says `is not in the catalog` | no file with that name is in the extensions folder                          | the name is the file name without `.wasm`; Cargo turns `-` into `_`                                                                                                                                                           |
-| the log says `is already cataloged`  | two files have the same name                                                | rename or remove one                                                                                                                                                                                                          |
-| the log says `quarantined`           | the extension crashed, took too long, or sent or received too many messages | the line names the limit and the call that raises it; fix it and save the file, which reloads a WASM extension; a Lua guest needs `reload_all`. Raise a limit with the [builder](reference/kernel-builder.md#wasm-extensions) |
-| an edit does not show                | the new version failed to start, so the old one still runs                  | read the reason in the log                                                                                                                                                                                                    |
-| `on_tick` never runs                 | it needs a subscription                                                     | subscribe to `core/tick` in `init`                                                                                                                                                                                            |
-| memory is empty after a reload       | a reload starts a new instance                                              | keep it as [saved state](app/saved-state.md)                                                                                                                                                                                  |
+| What you see                                   | Cause                                                                       | Remedy                                                                                                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the log says `failed to load`                  | the file is broken, or built for another version of the extension contract  | rebuild it with the `bones-engine-messages` version that fits; `doctor` compares them                                                                                                                                         |
+| the log says `is not in the catalog`           | no file with that name is in the extensions folder                          | the name is the file name without `.wasm`; Cargo turns `-` into `_`                                                                                                                                                           |
+| the log says `is already cataloged`            | two files have the same name                                                | rename or remove one                                                                                                                                                                                                          |
+| the log says `quarantined`                     | the extension crashed, took too long, or sent or received too many messages | the line names the limit and the call that raises it; fix it and save the file, which reloads a WASM extension; a Lua guest needs `reload_all`. Raise a limit with the [builder](reference/kernel-builder.md#wasm-extensions) |
+| an edit does not show                          | the new version failed to start, so the old one still runs                  | read the reason in the log                                                                                                                                                                                                    |
+| an extension runs, but shows and hears nothing | it has no permissions                                                       | the log names each missing grant ([permissions](extensions/permissions.md))                                                                                                                                                   |
+| `on_tick` never runs                           | it needs a subscription                                                     | subscribe to `core/tick` in `init`                                                                                                                                                                                            |
+| memory is empty after a reload                 | a reload starts a new instance                                              | keep it as [saved state](app/saved-state.md)                                                                                                                                                                                  |
 
 ## Messages
 
-| What you see                                                                                 | Cause                                                                           | Remedy                                                                   |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| a message has no effect, and the log says the module that handles it is probably not enabled | the module is not composed                                                      | add its feature and its builder call                                     |
-| the application stops at start with `two modules are named`                                  | a module is registered twice, or yours has the name of one that **bones** ships | rename yours, or leave the other out                                     |
-| the log asks `did you mean`                                                                  | the topic is misspelt                                                           | use the name it suggests                                                 |
-| the log says `denied`                                                                        | the application's deny-list covers it                                           | change the [permissions](extensions/permissions.md), if that is intended |
-| a direct send fails with `UnknownEndpoint`                                                   | the module or extension is missing, stopped, or denied                          | check the composition and the log                                        |
-| a direct send fails with `Cycle`                                                             | the endpoint is waiting for you already                                         | publish a message instead, or answer first                               |
+| What you see                                                                                 | Cause                                                                           | Remedy                                                                                                         |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| a message has no effect, and the log says the module that handles it is probably not enabled | the module is not composed                                                      | add its feature and its builder call                                                                           |
+| the application stops at start with `two modules are named`                                  | a module is registered twice, or yours has the name of one that **bones** ships | rename yours, or leave the other out                                                                           |
+| the log asks `did you mean`                                                                  | the topic is misspelt                                                           | use the name it suggests                                                                                       |
+| the log says `not granted`                                                                   | the application did not grant the call                                          | add the grant the line names to the extension's [permissions](extensions/permissions.md), if it should have it |
+| a direct send fails with `UnknownEndpoint`                                                   | the module or extension is missing, stopped, or not granted                     | check the composition and the log                                                                              |
+| a direct send fails with `Cycle`                                                             | the endpoint is waiting for you already                                         | publish a message instead, or answer first                                                                     |
 
 ## Window, widgets, and sound
 

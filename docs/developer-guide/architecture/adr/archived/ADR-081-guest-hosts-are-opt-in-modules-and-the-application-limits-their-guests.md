@@ -1,6 +1,8 @@
 # ADR-081: Guest hosts are opt-in modules, and the application limits their guests
 
-Supersedes [ADR-040](archived/ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) and [ADR-042](archived/ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md); replaces what [ADR-020](archived/ADR-020-persistence-is-kernel-tier-host-lifecycle-and-persistence-merge-into-wasm-extensions.md) and [ADR-030](archived/ADR-030-package-structure-follows-consumer-use-cases.md) say of extension hosting.
+Superseded by [ADR-091](../ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
+
+Supersedes [ADR-040](ADR-040-the-wasm-extension-host-is-an-opt-in-module.md) and [ADR-042](ADR-042-extension-permissions-are-deny-lists-the-composition-root-declares.md); replaces what [ADR-020](ADR-020-persistence-is-kernel-tier-host-lifecycle-and-persistence-merge-into-wasm-extensions.md) and [ADR-030](ADR-030-package-structure-follows-consumer-use-cases.md) say of extension hosting.
 
 ## Problem
 
@@ -8,7 +10,7 @@ Sandboxed, reloadable extensions suit product logic and plugins, and an applicat
 
 ## Decision
 
-- **Each guest host is a native module behind its own feature,** off by default: `wasm` for components ([ADR-001](ADR-001-wasm-component-model.md)) and `lua` for scripts ([ADR-051](ADR-051-lua-guests-share-the-extension-contract.md)). It owns loading, dispatch, budgets, quarantine, reload, activation, and lifecycle events of its guests, and its runtime is its own dependency.
+- **Each guest host is a native module behind its own feature,** off by default: `wasm` for components ([ADR-001](../ADR-001-wasm-component-model.md)) and `lua` for scripts ([ADR-051](ADR-051-lua-guests-share-the-extension-contract.md)). It owns loading, dispatch, budgets, quarantine, reload, activation, and lifecycle events of its guests, and its runtime is its own dependency.
 - **The bus stays universal.** A host registers one endpoint for each guest. No module is wired for guests, and a guest reaches every module, an application's own included.
 - **The kernel names no host.** It calls hooks any module has: before the tick, after it, and at the start of shutdown.
 - **The ABI belongs to the bus, not to a host.** The wire format describes every message, native or guest.

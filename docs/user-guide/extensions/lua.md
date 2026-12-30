@@ -6,7 +6,7 @@ This page shows how to write an extension as a script: a folder of Luau source t
 
 ## The idea
 
-A guest is a folder: its name is the guest's name and bus endpoint, `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and per-name deny-lists.
+A guest is a folder: its name is the guest's name and bus endpoint, under the [rules every extension's name follows](index.md#what-wasm-and-lua-extensions-share), `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and [permissions](permissions.md) by name.
 
 Luau has no library for files, processes, or the network, so a guest does its work through the bus. `require` loads `.lua` modules only from inside the guest's own folder (rejecting `..`, absolute paths, and links outside it), and `package` is not exposed.
 
@@ -138,7 +138,7 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 
 `bones.query(request)` sends a component or world query to `game-core` and returns its decoded JSON reply; the requests are in [game core](../game-engine/game-core.md).
 
-### Keep a guest away from the desktop
+### Say what each guest may do
 
 <!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
 
@@ -152,7 +152,7 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-[Permissions](permissions.md) shows how to choose the list, and how to let the user decide.
+[Permissions](permissions.md) lists the grants, and shows how to let the user decide.
 
 ## Limits
 
@@ -163,5 +163,5 @@ let lua = LuaHost::new(logger.clone())
 ## Go deeper
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
-- Decisions: [ADR-051](../../developer-guide/architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md), [ADR-050](../../developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
+- Decisions: [ADR-091](../../developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md), [ADR-089](../../developer-guide/architecture/adr/ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md).
 - [The module](../../../crates/bones-engine/src/modules/lua/README.md) — working on the host.

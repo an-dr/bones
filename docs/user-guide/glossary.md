@@ -46,7 +46,7 @@ This page defines the words that have a particular meaning in **bones**. Words w
 
 **ABI**: the contract between an extension and its host: the calls and the bytes of the messages. It has versions of its own, independent of the engine's.
 
-**Deny-list**: the topics and endpoints an application refuses to an extension.
+**Grant**: one thing an application lets an extension do, such as publishing on a topic. Without grants an extension reaches nothing.
 
 **Controller**: the one sender whose commands a part obeys, by its endpoint name. The extension host, the areas, and the state stack can each have one.
 

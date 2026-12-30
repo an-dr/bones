@@ -48,7 +48,7 @@ To add a rule, an effect, or a component type to the game engine, you may not ne
 - **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application.
 - **Faults stay contained.** A call that runs too long, a flood of messages, or a crash quarantines the extension: it stops, the application runs on, the log says why, and `core/lifecycle` tells the other parts. Nothing retries automatically; saving a repaired `.wasm`, or a reload, brings it back.
 - **Reload replaces it whole.** The replacement starts first; if it fails, the old one keeps running. In-memory state does not survive: keep what must as [saved state](../app/saved-state.md).
-- **Permissions are per name.** The application can deny an extension any topic or endpoint, such as `os/*` ([permissions](permissions.md)).
+- **It may do only what it was granted.** Without a grant from the application an extension runs but shows, hears, and saves nothing, and the log names each missing grant ([permissions](permissions.md)).
 
 ## Worked examples
 
@@ -157,7 +157,7 @@ This page shows how to write an extension as a script: a folder of Luau source t
 
 ## The idea
 
-A guest is a folder: its name is the guest's name and bus endpoint, `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and per-name deny-lists.
+A guest is a folder: its name is the guest's name and bus endpoint, under the [rules every extension's name follows](index.md#what-wasm-and-lua-extensions-share), `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and [permissions](permissions.md) by name.
 
 Luau has no library for files, processes, or the network, so a guest does its work through the bus. `require` loads `.lua` modules only from inside the guest's own folder (rejecting `..`, absolute paths, and links outside it), and `package` is not exposed.
 
@@ -289,7 +289,7 @@ Then `"circle": { "speed": 60 }` on an actor or a prefab uses it. `ctx.memory` i
 
 `bones.query(request)` sends a component or world query to `game-core` and returns its decoded JSON reply; the requests are in [game core](../game-engine/game-core.md).
 
-### Keep a guest away from the desktop
+### Say what each guest may do
 
 <!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
 
@@ -303,7 +303,7 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-[Permissions](permissions.md) shows how to choose the list, and how to let the user decide.
+[Permissions](permissions.md) lists the grants, and shows how to let the user decide.
 
 ## Limits
 
@@ -314,7 +314,7 @@ let lua = LuaHost::new(logger.clone())
 ## Go deeper
 
 - [Extensions](index.md) — the contract shared with WASM extensions.
-- Decisions: [ADR-051](../../developer-guide/architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md), [ADR-050](../../developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md).
+- Decisions: [ADR-091](../../developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md), [ADR-073](../../developer-guide/architecture/adr/ADR-073-entities-carry-named-components-and-names-in-data-select-registered-code.md), [ADR-089](../../developer-guide/architecture/adr/ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md).
 - [The module](../../../crates/bones-engine/src/modules/lua/README.md) — working on the host.
 
 
@@ -750,19 +750,24 @@ This page shows how an application limits what an extension may do, and how it a
 
 An extension can reach nothing but the bus: no files, no network, no other program. So the messages it may use are all that has to be controlled.
 
-An extension may use the whole bus unless you say otherwise. For each one you can set a **deny-list**: topics and endpoints it may not use, by exact name or by a prefix ending in `*`. Deny what your composition offers and the extension does not need. A capability your application never composed needs no entry.
+An extension gets nothing until you grant it. It runs, writes to the log, hears `core/tick`, and uses topics under its own name, such as `pong/*`. It hears the events of its own widgets and the answers to its own `os` requests, and cannot publish them. Everything else needs a **grant** from the application:
 
-| The extension tries to      | What happens                                    |
-| --------------------------- | ----------------------------------------------- |
-| publish on a denied topic   | the message is dropped                          |
-| subscribe to a denied topic | it receives nothing                             |
-| send to a denied endpoint   | the call fails as if the endpoint did not exist |
+| Without a grant, the extension tries to | What happens                                    |
+| --------------------------------------- | ----------------------------------------------- |
+| publish on a topic                      | the message is dropped                          |
+| subscribe to a topic                    | it receives nothing                             |
+| send to an endpoint                     | the call fails as if the endpoint did not exist |
+| close the application                   | nothing                                         |
 
-The extension is not told that it was refused. The application's log says it once for each extension and name.
+The extension is not told. The application's log says it once and names the grant to add:
+
+```text
+WARN pong: not granted: may not publish on 'gfx/clear'; if it should, add .graphics() to the permissions the application gives 'pong'
+```
 
 ## Try it
 
-Keep a plugin away from the desktop and the updater:
+Give each extension what it needs:
 
 <!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
 
@@ -787,7 +792,7 @@ let kernel = Kernel::new()
 
 ## How to
 
-### Limit a Lua guest
+### Grant a Lua guest
 
 <!-- generated: snippet examples/guide/app/src/lua.rs#permissions -->
 
@@ -801,25 +806,49 @@ let lua = LuaHost::new(logger.clone())
 
 <!-- /generated -->
 
-`LuaControl::set_permissions` changes the list while the application runs; the guest reloads with it.
+`LuaControl::set_permissions` changes them while the application runs; the guest reloads with them, and stops if that fails. The `shutdown` of the replaced instance is the last call with the old ones. `default_permissions` is for every guest without its own.
 
-### Decide what to deny
+### Choose the grants
 
-| Entry                                | Keeps the extension from                                  |
-| ------------------------------------ | --------------------------------------------------------- |
-| `os/*`                               | the clipboard, file dialogs, the browser, and the network |
-| `deployment/*`                       | installing and updating the application                   |
-| `ai/*`                               | placing instructions for the user's AI agents             |
-| `web`, `web/*`                       | opening web panels, and reading what pages send           |
-| `files`                              | reading the granted folder                                |
-| `window-manager`, `window-manager/*` | seeing and moving the user's other windows                |
-| `input/*`                            | reading keys and the mouse                                |
+Start with `Permissions::none()` and add:
+
+| Call                | Lets the extension                                    |
+| ------------------- | ----------------------------------------------------- |
+| `.ui()`             | show widgets and their images                         |
+| `.graphics()`       | draw with `gfx/*`, and follow the size of the display |
+| `.input()`          | hear the keyboard, the mouse, and gamepads            |
+| `.audio()`          | play sounds and music                                 |
+| `.saved_state()`    | load and save its own state                           |
+| `.exit()`           | ask the application to close                          |
+| `.publish([…])`     | publish on these topics                               |
+| `.subscribe([…])`   | hear these topics                                     |
+| `.send([…])`        | send to these endpoints: modules and other extensions |
+| `.and(permissions)` | do everything in another list too                     |
+
+A name is exact, such as `files`, or a prefix ending in `*`, such as `gfx/*`. A subscription must lie within one grant: with `gfx/*` granted, `*` is refused.
+
+`Permissions::all()` grants everything. It suits an extension that you wrote and ship yourself; for one you did not write, name what it needs.
+
+Some grants reach outside the application. Give them with care:
+
+| Grant                                                                | Gives the extension                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `.publish(["os/clipboard"])`                                         | reading and replacing what the user copied                    |
+| `.publish(["os/open"])`                                              | opening pages in the browser, and folders in the file manager |
+| `.publish(["os/dialog"])`                                            | asking the user for a file or a folder                        |
+| `.publish(["os/fetch"])`                                             | the network                                                   |
+| `.publish(["deployment/request"])`                                   | installing and updating the application                       |
+| `.publish(["ai/request"])`                                           | placing instructions for the user's AI agents                 |
+| `.send(["web"])`, `.subscribe(["web/*"])`                            | opening web panels, and reading what every page sends         |
+| `.send(["files"])`                                                   | reading the granted folder                                    |
+| `.publish(["window-manager/*"])`, `.subscribe(["window-manager/*"])` | seeing and moving the user's other windows                    |
+| `.input()`                                                           | hearing every key, also what is typed for another extension   |
 
 ### Let the user decide
 
 With the `consent` feature, a guest asks for what it needs, and the user answers once. It has three parts.
 
-First, name the powers your application guards. Each has an id, a text for the user, and the names it covers:
+First, name the powers your application guards. Each has an id, a text for the user, and the permissions that come with it:
 
 <!-- generated: snippet examples/guide/app/src/permissions.rs#capabilities -->
 
@@ -851,10 +880,10 @@ Second, the guest asks for them in a `manifest.toml` in its folder:
 
 ```toml
 description = "Tiles windows"
-requests = ["desktop"]
+requests = ["windows"]
 ```
 
-Third, apply the answer. A guest that is still waiting is denied every guarded power, so it can start before the user has answered:
+Third, join the answer to what every guest gets. A guest that is still waiting has none of the powers, so it can start before the user has answered:
 
 <!-- generated: snippet examples/guide/app/src/permissions.rs#start -->
 
@@ -872,7 +901,7 @@ let prompt = match consent.status("tiler", &manifest) {
 
 <!-- /generated -->
 
-`prompt` is a ready [widget tree](../app/ui.md) with the request and two buttons. When the user clicks one, store the answer and give the guest its new list:
+`prompt` is a ready [widget tree](../app/ui.md) with the request and two buttons. When the user clicks one, store the answer and give the guest its new permissions:
 
 <!-- generated: snippet examples/guide/app/src/permissions.rs#answer -->
 
@@ -910,11 +939,7 @@ max = 64
 
 ## Limits
 
-- A Lua guest can still load Lua source from any folder with `require`, which no list covers ([TD-010](../../developer-guide/techdebt.md)).
-- A list applies to a name. Take care who may put a file with that name into the extensions folder.
-- No rule covers every extension at once. To deny something to all, start only extensions you name, with `.startup_extension(name)`, and give each of them the list. Or leave out the module: without `.os()` nobody has the clipboard.
-- A topic is the smallest unit. `os/*` covers the clipboard, dialogs, the browser, and the network together, because they share one topic.
-- A deny-list is not a list of what is allowed. A module you add later is open to every extension until you deny it.
+- A grant applies to a name. Take care who may put a file with that name into the extensions folder. It cannot take the name of a part of the engine, such as `os.wasm`, or of a module you registered before the extension host: such a file is not loaded.
 - A topic or an endpoint is the smallest unit. A grant to fetch allows every address, not only yours.
 - A grant to hear `os/*` includes the answers the `os` module gives to other extensions, such as clipboard text. An extension hears its own answers without a grant.
 - `consent` reads the manifest from a folder, so it suits Lua guests, which are folders. For a WASM file, keep a manifest in a folder of your own choosing.
@@ -923,7 +948,7 @@ max = 64
 ## Go deeper
 
 - [Extensions design](../../developer-guide/design/extensions.md): where the check happens.
-- Decisions: [ADR-050](../../developer-guide/architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md), [ADR-081](../../developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+- Decisions: [ADR-089](../../developer-guide/architecture/adr/ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md), [ADR-091](../../developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
 
 
 # docs/user-guide/extensions/wasm.md
@@ -1021,7 +1046,7 @@ Kernel::new()
 
 The folder is scanned recursively; each `.wasm` is one extension named by its file stem. Without `startup_extension`, every extension found starts. `required_extension` fails the build when an extension is missing or does not start, for an application that is nothing without it.
 
-### Keep a plugin away from the desktop
+### Say what each extension may do
 
 <!-- generated: snippet examples/guide/app/src/wasm.rs#permissions -->
 
@@ -1044,7 +1069,7 @@ let kernel = Kernel::new()
 
 <!-- /generated -->
 
-[Permissions](permissions.md) shows what to deny, and how to let the user decide.
+[Permissions](permissions.md) lists the grants, and shows how to let the user decide.
 
 ### Raise a budget
 
@@ -1090,7 +1115,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - [Extensions](index.md) — the contract shared with Lua guests.
 - [Testing an extension](../tools/testing.md) — headless tests of the real `.wasm`.
-- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-081](../../developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+- [Design: extensions](../../developer-guide/design/extensions.md); decisions [ADR-001](../../developer-guide/architecture/adr/ADR-001-wasm-component-model.md), [ADR-007](../../developer-guide/architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-091](../../developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
 - [The module](../../../crates/bones-engine/src/modules/wasm/README.md) — working on the host.
 
 
@@ -1196,7 +1221,7 @@ The global `config` holds what `config.lua` returned, with the settings the appl
 | `json.encode(value)`, `json.decode(text)`                                    | JSON                                                                                                                |
 | `info(text)`, `warn(text)`, `error(text)`, `debug(text)`, `log(level, text)` | writes to the application's log under the guest's name                                                              |
 
-A topic or endpoint the application [denies](../extensions/permissions.md) behaves as if nobody were there: `publish` does nothing, and `send` returns `unknown-endpoint`. The log names it once.
+A topic or endpoint the application did not [grant](../extensions/permissions.md) behaves as if nobody were there: `publish` does nothing, and `send` returns `unknown-endpoint`. The log names the missing grant once.
 
 ## Behaviours
 
@@ -1256,22 +1281,23 @@ What `ctx` does:
 
 The host is a module of the `lua` feature: `.module(LuaHost::new(logger).guests_dir(dir))`.
 
-| `LuaHost` call              | Does                                                                                                                                  | Default               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `guests_dir(dir)`           | every folder in it with an `init.lua` is a guest, named after the folder; a relative path starts at the current folder of the process | no guests             |
-| `startup(names)`            | starts only these; an empty list starts none                                                                                          | all start             |
-| `permissions(name, denied)` | what a guest [may not use](../extensions/permissions.md)                                                                              | everything on the bus |
-| `config(name, json)`        | settings laid over the guest's `config.lua`                                                                                           | none                  |
-| `budgets(load, call)`       | how long loading and each later call may take                                                                                         | 500 ms and 50 ms      |
-| `budget_limits(limits)`     | messages a guest may receive and publish in a frame                                                                                   | 1,024 each            |
-| `control()`                 | a handle to the running host, below                                                                                                   | —                     |
+| `LuaHost` call                     | Does                                                                                                                             | Default           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `guests_dir(dir)`                  | every folder in it with an `init.lua` is a guest, named after the folder; a relative path starts at the folder of the executable | no guests         |
+| `startup(names)`                   | starts only these; an empty list starts none                                                                                     | all start         |
+| `permissions(name, permissions)`   | [what a guest may do](../extensions/permissions.md)                                                                              | the default below |
+| `default_permissions(permissions)` | the same for every guest without an entry of its own                                                                             | nothing           |
+| `config(name, json)`               | settings laid over the guest's `config.lua`                                                                                      | none              |
+| `budgets(load, call)`              | how long loading and each later call may take                                                                                    | 500 ms and 50 ms  |
+| `budget_limits(limits)`            | messages a guest may receive and publish in a frame                                                                              | 1,024 each        |
+| `control()`                        | a handle to the running host, below                                                                                              | —                 |
 
-| `LuaControl` call                                         | Does                                                                       |
-| --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `reload_all()`                                            | searches the folder again and reloads every guest that runs or has faulted |
-| `start(name)`, `stop(name)`                               | starts or stops one                                                        |
-| `set_config(name, json)`, `set_permissions(name, denied)` | changes one; a running guest reloads with it                               |
-| `records()`                                               | every guest with its state                                                 |
+| `LuaControl` call                                              | Does                                                                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `reload_all()`                                                 | searches the folder again and reloads every guest that runs or has faulted                           |
+| `start(name)`, `stop(name)`                                    | starts or stops one                                                                                  |
+| `set_config(name, json)`, `set_permissions(name, permissions)` | changes one; a running guest reloads with it, and stops when it cannot load with its new permissions |
+| `records()`                                                    | every guest with its state                                                                           |
 
 A guest may use 64 MiB of memory.
 
@@ -1362,7 +1388,7 @@ Subscribe to `web/*` for `PanelOpened`, `PanelClosed`, `PanelFailed`, and `PageM
 
 The extension ABI — the one contract between the native core and every WASM extension, in any language (ADR-001). It has two halves, and an author outside Rust needs both. They are not equally WASM-specific:
 
-- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-081](../../../docs/developer-guide/architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
+- `extension.wit` matters only to an engine built with the opt-in `wasm` module, which hosts extensions ([ADR-091](../../../docs/developer-guide/architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md)).
 - `wire-format.json` is the format of every message on the bus. Native modules exchange exactly these bytes too; an extension is just one more party that has to produce them without sharing the Rust codec.
 
 [`extension.wit`](extension.wit) declares **the calls**:

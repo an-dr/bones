@@ -50,17 +50,18 @@ A relative path given to the kernel, `LuaHost::guests_dir`, `Areas::new`, or `Ar
 
 Feature `wasm`.
 
-| Call                                        | Does                                                                              | Default                          |
-| ------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------- |
-| `.extensions_dir(path)`                     | the folder searched for `.wasm` files, subfolders included                        | none: no extensions              |
-| `.catalog_extension(name, path)`            | adds one file by name, from any folder                                            | —                                |
-| `.startup_extension(name)`                  | starts only the extensions named this way; repeat it for each                     | all that were found start        |
-| `.required_extension(name)`                 | starts it, and makes the start of the application fail when it cannot             | a failure is logged              |
-| `.extension_controller(name)`               | the one sender that may load, unload, and reload extensions                       | nobody may                       |
-| `.extension_permissions(name, permissions)` | the topics and endpoints an extension [may not use](../extensions/permissions.md) | everything on the bus is allowed |
-| `.extension_budget(limits)`                 | messages an extension may receive and publish in one frame                        | 1,024 each                       |
-| `.extension_load_timeout(duration)`         | how long loading may take                                                         | 1 s                              |
-| `.extension_call_timeout(duration)`         | how long one later call may take                                                  | 50 ms                            |
+| Call                                          | Does                                                                  | Default                   |
+| --------------------------------------------- | --------------------------------------------------------------------- | ------------------------- |
+| `.extensions_dir(path)`                       | the folder searched for `.wasm` files, subfolders included            | none: no extensions       |
+| `.catalog_extension(name, path)`              | adds one file by name, from any folder                                | —                         |
+| `.startup_extension(name)`                    | starts only the extensions named this way; repeat it for each         | all that were found start |
+| `.required_extension(name)`                   | starts it, and makes the start of the application fail when it cannot | a failure is logged       |
+| `.extension_controller(name)`                 | the one sender that may load, unload, and reload extensions           | nobody may                |
+| `.extension_permissions(name, permissions)`   | [what an extension may do](../extensions/permissions.md)              | the default below         |
+| `.default_extension_permissions(permissions)` | the same for every extension without an entry of its own              | nothing                   |
+| `.extension_budget(limits)`                   | messages an extension may receive and publish in one frame            | 1,024 each                |
+| `.extension_load_timeout(duration)`           | how long loading may take                                             | 1 s                       |
+| `.extension_call_timeout(duration)`           | how long one later call may take                                      | 50 ms                     |
 
 The Lua host is a module with calls of its own: see the [Lua API](lua-api.md#host).
 

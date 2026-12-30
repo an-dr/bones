@@ -69,7 +69,7 @@ In the same way an application can let extensions read files from one folder it 
 
 ## Extensions: optional guests
 
-An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module and uses the same messages, but the bus is all it can reach: it has no files, no network, and no system calls of its own. The application decides [which topics each extension may use](extensions/permissions.md). One that crashes, hangs, or sends too much is stopped alone, and both kinds reload while the program runs ([extensions](extensions/index.md)).
+An application may also load **extensions**, code that runs sandboxed inside it: compiled **WASM** components, or folders of **Lua** source. An extension is an endpoint like any module and uses the same messages, but the bus is all it can reach: it has no files, no network, and no system calls of its own. It may do [only what the application grants](extensions/permissions.md). One that crashes, hangs, or sends too much is stopped alone, and both kinds reload while the program runs ([extensions](extensions/index.md)).
 
 Use an extension for behaviour that you want to change without rebuilding, that others write, or that you do not trust. An application that needs none simply leaves the extension subsystem out.
 
