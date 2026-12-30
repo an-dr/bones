@@ -1,6 +1,6 @@
 # Maintaining the wire format
 
-How maintainers of **bones** itself edit `wire-format.json`, add conformance vectors, and regenerate the derived contract files (ADR-032, ADR-085). They are in `crates/bones-engine-messages/wit/`, called `wit/` here. For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
+How maintainers of **bones** itself edit `wire-format.json`, add conformance vectors, and regenerate the derived contract files (ADR-092). They are in `crates/bones-engine-messages/wit/`, called `wit/` here. For what a guest author needs to use the contract, see [wit/README.md](../../../crates/bones-engine-messages/wit/README.md).
 
 ## Source and generated files
 
@@ -62,4 +62,4 @@ Every entry names the topics or endpoints that share one payload, and the payloa
 - **`values`** names what each value of an enumerated `u8` field means.
 - **Every Markdown string**, such as `description`, `meaning`, and `notes`, is rendered into `wit/docs/wire-format.md` as written, so a link in one is relative to `wit/docs/`.
 
-After changing `wit/extension.wit`, run `cargo xtask copies` so the `wasm` module's checked copy stays current.
+After changing `wit/extension.wit` or the version of `bones-engine-messages`, run `cargo xtask copies`. It writes the crate's version into the package line and refreshes the `wasm` module's checked copy.

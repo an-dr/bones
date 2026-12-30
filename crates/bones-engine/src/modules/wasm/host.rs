@@ -5,6 +5,7 @@
 //! requested by the extension itself via the `subscribe` import, in `init`
 //! or later (Docs: Messaging design).
 
+mod contract_version;
 mod diagnostics;
 mod extension_timeouts;
 
@@ -161,6 +162,10 @@ impl HostApiImports for State {
         }
     }
 
+    fn name(&mut self) -> String {
+        self.name.clone()
+    }
+
     fn subscribe(&mut self, topic: String) {
         if !self.permissions.allows_subscription(&topic) {
             self.diagnostics
@@ -255,7 +260,7 @@ pub struct Host {
 }
 
 impl Host {
-    /// Loads `wasm_path`, links the `log`/`subscribe`/`publish`/`send`/
+    /// Loads `wasm_path`, links the `log`/`name`/`subscribe`/`publish`/`send`/
     /// `request-exit`/`list-display-modes`/`native-display-mode` imports,
     /// and calls `init` once — under the budget for loading, so a hanging
     /// `init` faults instead of blocking `load` forever.
@@ -282,6 +287,7 @@ impl Host {
         permissions: Permissions,
     ) -> wasmtime::Result<Self> {
         let component = Component::from_file(engine, wasm_path)?;
+        contract_version::check(engine, &component)?;
         let mut linker = Linker::new(engine);
         wasmtime_wasi::p2::add_to_linker_sync(&mut linker)?;
         Extension::add_to_linker::<_, HasSelf<_>>(&mut linker, |state: &mut State| state)?;

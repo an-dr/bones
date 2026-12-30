@@ -1,6 +1,6 @@
 # ADR-070: bones is distributed through crates.io
 
-Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+Superseded by [ADR-085](ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
 
 Replaces the Git-tag distribution in [ADR-046](ADR-046-releases-publish-source-not-binary-archives.md), whose source-not-binary-archives rule otherwise stands. Completes [ADR-055](ADR-055-applications-own-executables-and-choose-the-extension-subsystem.md) and [ADR-067](ADR-067-bones-is-three-main-crates-and-optional-libraries.md).
 

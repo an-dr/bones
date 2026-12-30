@@ -1,5 +1,7 @@
 # ADR-032: The extension ABI is bones:extension, with qualified exports
 
+Superseded by [ADR-092](../ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md).
+
 ## Problem
 
 The WIT package was `bones:core`, and `world extension` exported four bare functions: `init`, `shutdown`, `on-tick`, `on-message`.

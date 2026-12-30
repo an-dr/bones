@@ -1037,6 +1037,7 @@ The [ts-demo](../../../examples/extensions/ts-demo/README.md) builds a component
 | `publish(topic, payload)`                       | broadcasts to every subscriber                                                |
 | `send(endpoint, payload)`                       | calls one endpoint and returns its reply or an error                          |
 | `log(level, text)`                              | writes to the application's log under your name                               |
+| `name()`                                        | the name this extension runs under                                            |
 | `request_exit()`                                | asks the application to close, in the usual order                             |
 | `list_display_modes()`, `native_display_mode()` | the display's resolutions when the application started, and the desktop's own |
 
@@ -1046,7 +1047,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - An extension's name comes from its file name, where Cargo writes `_` for `-`. **bones** reads no version from it.
 - By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
-- An extension must be built for the contract version the application uses. One that does not fit fails to load.
+- An extension must be built for the contract version the application uses. One that does not fit is refused at load, and the log says to rebuild it. That version is the version of `bones-engine-messages`: any 4.x fits an application with 4.x, while a pre-release fits only itself.
 - Messages to an extension being replaced may be dropped; nothing is replayed into the replacement.
 
 ## Go deeper
@@ -1328,16 +1329,16 @@ The extension ABI — the one contract between the native core and every WASM ex
 
 [`extension.wit`](extension.wit) declares **the calls**:
 
-- **`host-api`** — what an extension may call: `log`, `subscribe`, `publish`, `send`, `request-exit`, and display queries.
+- **`host-api`** — what an extension may call: `log`, `subscribe`, `publish`, `send`, `name`, `request-exit`, and display queries.
 - **`world extension`** — what an extension must export: `init`, `shutdown`, `on-tick`, `on-message`.
 
 [`wire-format.json`](wire-format.json) declares **the bytes those calls carry** on core-owned topics: the primitive encodings, the framing rules, and every topic and endpoint with its payload. It is structured data, so tools read it directly. [`docs/wire-format.md`](docs/wire-format.md) is the same specification rendered for people, [`typescript/`](typescript/wire.ts) is a codec for TypeScript guests with its message types made from it, and machine-readable [conformance vectors](vectors/README.md) sit beside them.
 
-The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. The two halves version differently. `extension.wit`'s package version, `bones:extension@<version>`, moves only when the calls change, because wasmtime matches it exactly and a bump breaks every extension. The ABI line — the `abi-v*` tag and the version of `bones-engine-messages` — moves whenever either half changes, including a new topic in `wire-format.md`.
+The split is not arbitrary. WIT can describe a `list<u8>` payload but not what is inside it, so a `publish` signature alone tells a guest author nothing about how to build a `gfx/draw-sprite`. Both halves have one version: `bones:extension@<version>` in `extension.wit` is the version of `bones-engine-messages` and of the `abi-v*` tag ([ADR-092](../../../docs/developer-guide/architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)). `cargo xtask copies` writes it.
 
 ## The specification as data
 
-Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-085](../../../docs/developer-guide/architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
+Three files here are generated from [`wire-format.json`](wire-format.json) and never edited by hand ([ADR-092](../../../docs/developer-guide/architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)): [`docs/wire-format.md`](docs/wire-format.md), [`wire-format.schema.json`](wire-format.schema.json), and [`typescript/messages.ts`](typescript/messages.ts). Every other file in this directory — `extension.wit`, `wire-format.json`, `vectors/vectors.txt`, and `typescript/wire.ts` — is source.
 
 For editing the specification, adding vectors, and regenerating these files in the **bones** repository, see [maintaining the wire format](../../../docs/developer-guide/contributing/wire-format.md).
 
@@ -1364,15 +1365,20 @@ That qualification is not decoration. A world-level export takes the **bare name
 
 ## Changing it
 
-This is a published ABI. Any change here breaks every extension built against the old package, including the three projects listed in the root [README](../../../README.md).
+This is a published ABI, and the host enforces its version when it loads an extension:
 
-Enforcement is not advisory and not semver-ranged. wasmtime refuses to instantiate a component whose imported interface version differs from the host's at all, so a guest built against `bones:extension@0.2.0` fails to load on a `@0.1.0` engine even when nothing else changed. The error names the mismatch directly:
+| The extension was built for | The host has  | Result                                                  |
+| --------------------------- | ------------- | ------------------------------------------------------- |
+| `4.0.0`                     | `4.1.0`       | loads                                                   |
+| `4.1.0`                     | `4.0.0`       | refused: the host may lack what the extension uses       |
+| `3.0.0` or `1.0.0`          | `4.0.0`       | refused                                                 |
+| `4.0.0-pre.1`               | `4.0.0-pre.2` | refused: a pre-release matches only itself              |
+
+The log names both versions and says what to do:
 
 ```text
-component imports instance bones:extension/host-api@0.2.0, but a matching
-implementation was not found in the linker
+built for bones:extension@1.0.0, but this application has 4.0.0; rebuild the
+extension with bones-engine-messages 4.0.0
 ```
 
-Structural changes are caught the same way even without a version bump, so a forgotten bump fails safe rather than silently mismatching. One exception is worth knowing: a component that imports nothing at all is version-agnostic, because unused imports are stripped before the check applies.
-
-The practical consequence is that a bump costs every extension in existence, so prefer adding a topic and a typed message in `bones-engine-messages` — that needs no ABI change at all.
+A changed signature is refused too, even when the version was forgotten. Changed bytes of a message are not: only the version tells the host about them. So a change that breaks an extension, in the calls or in the bytes, always moves the major version. An addition moves the minor version and breaks nothing.

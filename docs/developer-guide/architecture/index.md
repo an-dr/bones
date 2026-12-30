@@ -13,6 +13,6 @@ These pages explain how **bones** is built as a whole. Read them in this order w
 
 Every lasting decision is an ADR in [adr/](adr/), and the file name says what was decided. A decision that no longer holds moves to [adr/archived/](adr/archived/), and its status line names what replaced it. The pages above state the rules in force and link the ADR behind each; read an ADR for the reasons.
 
-Older records keep the crate names of their time, such as `bones-module-window-manager`; [ADR-085](adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md) says what each is called now.
+Older records keep the crate names of their time, such as `bones-module-window-manager`; [ADR-092](adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md) says what each is called now.
 
 Write one when a change settles something later work will depend on and would be expensive to reverse. A choice inside one part, or of a tool, needs none.

@@ -131,6 +131,7 @@ The [ts-demo](../../../examples/extensions/ts-demo/README.md) builds a component
 | `publish(topic, payload)`                       | broadcasts to every subscriber                                                |
 | `send(endpoint, payload)`                       | calls one endpoint and returns its reply or an error                          |
 | `log(level, text)`                              | writes to the application's log under your name                               |
+| `name()`                                        | the name this extension runs under                                            |
 | `request_exit()`                                | asks the application to close, in the usual order                             |
 | `list_display_modes()`, `native_display_mode()` | the display's resolutions when the application started, and the desktop's own |
 
@@ -140,7 +141,7 @@ The exact signatures are in [`wit/extension.wit`](../../../crates/bones-engine-m
 
 - An extension's name comes from its file name, where Cargo writes `_` for `-`. **bones** reads no version from it.
 - By default a call may take 50 ms, loading 1 s, and a frame 1,024 messages in each direction. An extension over a limit is stopped until it is reloaded.
-- An extension must be built for the contract version the application uses. One that does not fit fails to load.
+- An extension must be built for the contract version the application uses. One that does not fit is refused at load, and the log says to rebuild it. That version is the version of `bones-engine-messages`: any 4.x fits an application with 4.x, while a pre-release fits only itself.
 - Messages to an extension being replaced may be dropped; nothing is replayed into the replacement.
 
 ## Go deeper

@@ -2,7 +2,7 @@
 
 <!-- Generated from ../wire-format.json by `cargo wit update`. Do not edit. -->
 
-This specification and [extension.wit](../extension.wit) are the two halves of the extension ABI: `extension.wit` defines the calls, this defines the bytes those calls carry on core-owned topics. It describes the ABI line of the `abi-v*` tag or build you took it from; `bones-engine-messages` carries the same version number.
+This specification and [extension.wit](../extension.wit) are the two halves of the extension ABI: `extension.wit` defines the calls, this defines the bytes those calls carry on core-owned topics. It describes the ABI line of the `abi-v*` tag or build you took it from; `bones-engine-messages` and `extension.wit` carry the same version number.
 
 Written so an extension author in any language can produce and consume core messages without reading Rust. The Rust implementation lives in `bones-engine-messages`; where the two ever disagree, the [conformance vectors](../vectors/README.md) decide, because both this specification and that crate are checked against them.
 
@@ -18,11 +18,11 @@ So there are three kinds of traffic, and only the first is in scope:
 
 ## Versioning
 
-This specification carries the **ABI version line**, not the engine's (ADR-085). It moves when the encoding of an existing message changes or a core topic is removed — both of which break every extension built against the previous version — and not when the engine's Rust API changes.
+This specification carries the **ABI version line**, not the engine's (ADR-092). It moves with this contract, not when the engine's Rust API changes. A changed encoding of an existing message or a removed core topic breaks every extension built against the previous version, so it is a new major version.
 
 Adding a new core topic does not break a decoder that does not subscribe to it, and adding a new variant to a tagged union does not break a decoder that never receives one. Both are additive and do not force a major bump on their own. Removing or renumbering a tag does.
 
-There is no version field in a payload. The version is established out of band, by the `bones:extension@<version>` import in the component itself, which the host refuses to instantiate on a mismatch — see [README.md](../README.md) for how that check behaves.
+There is no version field in a payload. The version is established out of band, by the `bones:extension@<version>` import in the component itself: it is this version, and the host refuses a component built for another major version or a newer minor one. See [README.md](../README.md#changing-it) for the rule.
 
 ## Primitives
 

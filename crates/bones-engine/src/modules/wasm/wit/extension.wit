@@ -1,4 +1,4 @@
-package bones:extension@1.0.0;
+package bones:extension@4.0.0-pre.2;
 
 interface host-api {
     enum level {
@@ -19,6 +19,9 @@ interface host-api {
     }
 
     log: func(level: level, message: string);
+    // The name this guest runs under: the `sender` of what it publishes, and
+    // the owner in the topics of its widget events (`ui/<name>/clicked`).
+    name: func() -> string;
     subscribe: func(topic: string);
     publish: func(topic: string, payload: list<u8>);
     send: func(endpoint: string, payload: list<u8>) -> result<list<u8>, send-error>;

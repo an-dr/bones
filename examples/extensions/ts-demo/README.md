@@ -25,6 +25,6 @@ Copy `dist/ts_demo.wasm` into an engine's `extensions/` folder, with this direct
 | `build.mjs`                   | Strips the TypeScript types with Node's own `module.stripTypeScriptTypes`, then runs `jco componentize` against `wit/extension.wit`                                                                                                                                                     |
 | `wit/typescript/wire.test.ts` | Encodes and decodes every conformance vector of a plain topic and requires the exact bytes and values                                                                                                                                                                                   |
 
-The imports follow jco's mapping of WIT to JavaScript. `bones:extension/host-api@1.0.0` is an ES module whose functions take and return `Uint8Array` for `list<u8>`. The exported interface `extension-api` is an object named `extensionApi`.
+The imports follow jco's mapping of WIT to JavaScript. `bones:extension/host-api@<version>`, with the version from `extension.wit`, is an ES module whose functions take and return `Uint8Array` for `list<u8>`. The exported interface `extension-api` is an object named `extensionApi`.
 
 A topic whose payload is a tagged union or a counted sequence, such as `game-core/entity-op` or `ui/spec`, is not in `messages.ts`. Encode it by hand from `wit/docs/wire-format.md`.

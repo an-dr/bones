@@ -44,4 +44,4 @@ bones-engine-lib-ai = { path = "crates/bones-engine-lib-ai", version = "=1.0.0-p
 bones-engine-lib-deployment = { path = "crates/bones-engine-lib-deployment", version = "=1.0.0-pre.1" }
 
 # The ABI line moves on its own (ADR-029), only with the guest contract.
-bones-engine-messages = { path = "crates/bones-engine-messages", version = "=4.0.0-pre.1" }
+bones-engine-messages = { path = "crates/bones-engine-messages", version = "=4.0.0-pre.2" }

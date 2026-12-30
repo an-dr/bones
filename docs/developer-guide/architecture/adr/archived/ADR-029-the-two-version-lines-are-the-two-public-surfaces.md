@@ -1,6 +1,6 @@
 # ADR-029: The two version lines are the two public surfaces
 
-Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+Superseded by [ADR-085](ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
 
 ## Problem
 

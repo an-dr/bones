@@ -39,7 +39,7 @@ Start with [hello-demo](extensions/hello-demo/README.md), the smallest complete 
 
 ## Your own extension project
 
-An example here builds against the guest API by path. Your own WASM guest takes it from crates.io. While version 4 is a pre-release, write its exact version, such as `"=4.0.0-pre.1"`:
+An example here builds against the guest API by path. Your own WASM guest takes it from crates.io. While version 4 is a pre-release, write its exact version, such as `"=4.0.0-pre.2"`:
 
 ```toml
 [package]

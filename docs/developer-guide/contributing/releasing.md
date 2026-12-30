@@ -1,6 +1,6 @@
 # Releasing
 
-This page is the procedure for publishing a version of **bones**: crates on crates.io, the AI setup library on npm, tags, and the GitHub release. Each crate has a version line of its own ([ADR-085](../architecture/adr/ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md)), so the first step decides which lines this release moves. A release publishes source, never binaries.
+This page is the procedure for publishing a version of **bones**: crates on crates.io, the AI setup library on npm, tags, and the GitHub release. Each crate has a version line of its own ([ADR-092](../architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)), so the first step decides which lines this release moves. A release publishes source, never binaries.
 
 **What was uploaded can never be replaced.** A version on crates.io or npm is final, even when its upload was a mistake. Every step before the first upload exists to find the mistake earlier.
 
@@ -16,7 +16,7 @@ This page is the procedure for publishing a version of **bones**: crates on crat
 
 - The version of every crate but `bones-engine-develop` is repeated under `[workspace.dependencies]` in the root `Cargo.toml`. A pre-release is required exactly there (`=1.0.0-pre.1`), a release as a compatible version (`1.0.0`).
 - The lines move independently. Never raise one to match another.
-- `bones:extension@` in [extension.wit](../../../crates/bones-engine-messages/wit/extension.wit) moves only when a call of the interface changes, not for a new topic. It is a different number from the version of the crate `bones-engine-messages`: that one also moves for a new topic, as an addition that breaks no extension.
+- `bones:extension@` in [extension.wit](../../../crates/bones-engine-messages/wit/extension.wit) is the version of `bones-engine-messages`. After changing the crate's version, run `cargo xtask copies`, which writes it there and into the TypeScript example; a test fails until you do.
 
 ## Order of the crates
 

@@ -1,6 +1,6 @@
 # ADR-067: bones is three main crates and optional libraries
 
-Superseded by [ADR-085](../ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
+Superseded by [ADR-085](ADR-085-three-main-crates-optional-libraries-and-a-version-line-for-each.md).
 
 Supersedes [ADR-066](ADR-066-the-extension-contract-is-a-self-contained-crate-on-the-abi-line.md). Refines [ADR-029](ADR-029-the-two-version-lines-are-the-two-public-surfaces.md), [ADR-030](ADR-030-package-structure-follows-consumer-use-cases.md), [ADR-031](../ADR-031-native-modules-reach-each-other-only-through-services.md), and [ADR-043](ADR-043-developer-tooling-is-a-separate-bones-cli-binary-shipped-beside-the-engine.md).
 
