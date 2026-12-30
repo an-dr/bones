@@ -21,8 +21,6 @@ bones-develop run
 bones-develop build
 ```
 
-While **bones** 7 is a pre-release, the first one needs a version: `cargo install bones-engine-develop --version <version>`, with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions).
-
 1. [bones-develop](bones-develop/index.md) explains the commands, the project they create, and how to add **bones** to a program you already have.
 2. [Concepts](concepts.md) introduces the few ideas that every other page relies on.
 3. [Composing an application](app/composing.md) shows how to choose parts and put them together.
@@ -328,7 +326,7 @@ cargo install bones-engine-develop
 bones-develop doctor
 ```
 
-While **bones** 7 is a pre-release, add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions). `doctor` names what is missing on your machine and how to install it. Then:
+`doctor` names what is missing on your machine and how to install it. Then:
 
 ```sh
 bones-develop new pong --kind game
@@ -426,7 +424,7 @@ You do not need a new project:
 cargo add bones-engine
 ```
 
-While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `run` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
+Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `run` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
 
 ### Update
 
@@ -701,7 +699,7 @@ cargo install bones-engine-develop
 bones-develop new reference --extension   # leave it out if your product has no WASM extension
 ```
 
-While **bones** 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
+Run the second one outside your project. The result has the right dependency lines and the packages used below.
 
 **Your project has no `app/` folder?** Then it ran on a ready-made engine, and in **bones** 7 the application is your own. Do this first:
 
@@ -851,7 +849,6 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 | What you see                                                 | Cause                                                 | Remedy                                                                                                             |
 | ------------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `cargo install bones-engine-develop` finds no version        | only pre-releases are published, and Cargo skips them | add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions) |
 | the build of `sdl3-sys` fails                                | a C compiler or CMake is missing                      | run `bones-develop doctor`                                                                                         |
 | on Linux, the linker or `pkg-config` misses a library        | development packages are missing                      | install the packages that `doctor` lists                                                                           |
 | `can't find crate for std`, with `wasm32-wasip2`             | the WebAssembly target is missing                     | `rustup target add wasm32-wasip2`                                                                                  |

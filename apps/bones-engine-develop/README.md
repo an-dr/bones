@@ -6,7 +6,7 @@ The offline developer tool for products built on **bones** ([ADR-092](../../docs
 cargo install bones-engine-develop
 ```
 
-While only pre-releases are published, add `--version <version>`. The [guide](../../docs/user-guide/bones-develop/index.md) shows how to use it, and the [reference](../../docs/user-guide/bones-develop/commands.md) lists every command.
+The [guide](../../docs/user-guide/bones-develop/index.md) shows how to use it, and the [reference](../../docs/user-guide/bones-develop/commands.md) lists every command.
 
 ## Boundaries
 

@@ -1,7 +1,7 @@
 // A square the arrow keys move, drawn every frame: the TypeScript
 // counterpart of the Rust game template.
 
-import { log, publish, subscribe } from "bones:extension/host-api@4.0.0-pre.2";
+import { log, publish, subscribe } from "bones:extension/host-api@4.0.0";
 import { decode, encode } from "../../../../crates/bones-engine-messages/wit/typescript/wire.ts";
 
 /** Pixels per second. */

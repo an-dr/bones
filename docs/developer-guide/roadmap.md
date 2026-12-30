@@ -2,13 +2,20 @@
 
 This page holds planned work in the order it will be done, each entry with the result that shows it is finished. Finished work leaves the page: the [changelog](../../CHANGELOG.md) and the other pages describe it. Known problems are in [technical debt](techdebt.md); one that was chosen for fixing has an entry here that names its ID.
 
-## Version 7
+## Version 7.1
 
-The next breaking release puts **bones** on crates.io, so that an application needs no copy of the repository. Its measure is the best foundation for the versions after it, not compatibility with version 6: a contract that would be wrong later is changed now. Pre-releases are published; the entries below stand between them and the final version.
+Only what applications need and cannot reasonably do themselves. Each entry is independent and breaks nothing.
 
-### 1. Harden what exists
+| Addition                                | Why                                                                                                  | Done when                                                                                                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A log file and a startup error window   | An application without a console fails without a trace                                               | A **bones** application that fails to start shows why, and the file holds the same lines as the log                                                                                                  |
+| A web panel's data survives an update   | An update probably resets what a page stored; reproduce it before designing a setting for the folder | A page's stored value survives an update in a test, or the report is shown to be wrong                                                                                                               |
+| Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                               | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                                                                                  |
+| A packaging test for every project kind | What a new user does first is checked by hand before each release                                    | CI creates every kind with `bones-develop new`, builds it against the packaged crates, installs it, and starts it on Windows and Linux; the [release guide](contributing/releasing.md) names the job |
 
-These problems change no contract, but a public release must not ship with them. An application loads extensions it does not trust, so the first group is about security.
+### Harden what exists
+
+These problems change no contract, but should be closed with regression tests. An application loads extensions it does not trust, so the first group is about security.
 
 | Area                 | Done when                                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,40 +28,6 @@ These problems change no contract, but a public release must not ship with them.
 | Package descriptions | Every crate has keywords and categories, and no crate pulls in a dependency that its features do not use                                                                                                                                                |
 
 **Done when** every row holds with a regression test where a test can show it.
-
-### 2. Publish the final version
-
-`bones-engine` 7.0.0, `bones-engine-messages` 4.0.0, version 1.0.0 of `bones-engine-develop`, `bones-engine-lib-ai`, and `bones-engine-lib-deployment`, and the npm package.
-
-A last pre-release comes first, because the contracts changed after the previous one. A text editor with tabs is built from its published crates.
-
-**Done when** that editor needs no workaround for shortcuts, multiline text, or saving, and both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of **bones**:
-
-```sh
-cargo install bones-engine-develop
-bones-develop doctor
-bones-develop new pong
-cd pong
-bones-develop run
-bones-develop build
-```
-
-```toml
-# An existing Rust project
-[dependencies]
-bones-engine = { version = "7", features = ["web", "deployment"] }
-```
-
-## Version 7.1
-
-Only what applications need and cannot reasonably do themselves. Each entry is independent and breaks nothing.
-
-| Addition                                | Why                                                                                                  | Done when                                                                                                                                                                                            |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A log file and a startup error window   | An application without a console fails without a trace                                               | A **bones** application that fails to start shows why, and the file holds the same lines as the log                                                                                                  |
-| A web panel's data survives an update   | An update probably resets what a page stored; reproduce it before designing a setting for the folder | A page's stored value survives an update in a test, or the report is shown to be wrong                                                                                                               |
-| Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                               | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                                                                                  |
-| A packaging test for every project kind | What a new user does first is checked by hand before each release                                    | CI creates every kind with `bones-develop new`, builds it against the packaged crates, installs it, and starts it on Windows and Linux; the [release guide](contributing/releasing.md) names the job |
 
 ## Later
 

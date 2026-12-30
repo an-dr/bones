@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "bones-engine-messages"
-version = "4.0.0-pre.2"
+version = "4.0.0"
 
 [[package]]
 name = "host-facts-messages"

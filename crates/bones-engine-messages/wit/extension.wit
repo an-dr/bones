@@ -1,4 +1,4 @@
-package bones:extension@4.0.0-pre.2;
+package bones:extension@4.0.0;
 
 interface host-api {
     enum level {

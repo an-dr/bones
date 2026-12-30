@@ -2,7 +2,7 @@
 name = "bones-engine-messages"
 # The ABI version line, deliberately independent of the engine's
 # [workspace.package] version: this moves only when the contract changes.
-version = "4.0.0-pre.2"
+version = "4.0.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/an-dr/bones"

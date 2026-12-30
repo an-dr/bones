@@ -19,7 +19,7 @@ cargo install bones-engine-develop
 bones-develop doctor
 ```
 
-While **bones** 7 is a pre-release, add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions). `doctor` names what is missing on your machine and how to install it. Then:
+`doctor` names what is missing on your machine and how to install it. Then:
 
 ```sh
 bones-develop new pong --kind game
@@ -117,7 +117,7 @@ You do not need a new project:
 cargo add bones-engine
 ```
 
-While only pre-releases exist, Cargo adds the newest one. Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `run` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
+Then build a kernel in your `main` as [composing an application](../app/composing.md) shows. `run` and `build` expect the packages of a generated project; the other commands work without them, and those for a running application need [devtools](../tools/devtools.md).
 
 ### Update
 

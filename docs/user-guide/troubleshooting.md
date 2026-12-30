@@ -8,7 +8,6 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 | What you see                                                 | Cause                                                 | Remedy                                                                                                             |
 | ------------------------------------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `cargo install bones-engine-develop` finds no version        | only pre-releases are published, and Cargo skips them | add `--version <version>` with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions) |
 | the build of `sdl3-sys` fails                                | a C compiler or CMake is missing                      | run `bones-develop doctor`                                                                                         |
 | on Linux, the linker or `pkg-config` misses a library        | development packages are missing                      | install the packages that `doctor` lists                                                                           |
 | `can't find crate for std`, with `wasm32-wasip2`             | the WebAssembly target is missing                     | `rustup target add wasm32-wasip2`                                                                                  |

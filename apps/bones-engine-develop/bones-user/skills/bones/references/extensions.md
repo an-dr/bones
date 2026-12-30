@@ -710,7 +710,7 @@ A module that several applications use is an ordinary library crate. It needs on
 
 ```toml
 [dependencies]
-bones-engine = { version = "=7.0.0-pre.3", default-features = false }
+bones-engine = { version = "7.0.0", default-features = false }
 ```
 
 The application adds the crate and registers the module like any other, `.module(Dice::default())`. Both must use the same version of `bones-engine`.

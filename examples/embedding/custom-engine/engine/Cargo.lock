@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine"
-version = "7.0.0-pre.3"
+version = "7.0.0"
 dependencies = [
  "ab_glyph",
  "anyhow",
@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "bones-engine-messages"
-version = "4.0.0-pre.2"
+version = "4.0.0"
 
 [[package]]
 name = "bumpalo"

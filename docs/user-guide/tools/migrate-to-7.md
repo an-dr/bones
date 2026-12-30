@@ -13,7 +13,7 @@ cargo install bones-engine-develop
 bones-develop new reference --extension   # leave it out if your product has no WASM extension
 ```
 
-While **bones** 7 is a pre-release, add `--version <version>` to the first command. Run the second one outside your project. The result has the right dependency lines and the packages used below.
+Run the second one outside your project. The result has the right dependency lines and the packages used below.
 
 **Your project has no `app/` folder?** Then it ran on a ready-made engine, and in **bones** 7 the application is your own. Do this first:
 

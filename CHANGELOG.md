@@ -9,10 +9,18 @@ bones is three main crates and optional libraries (ADR-085). Each has its own ve
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library. Through engine 6.3.0, the engine line covered the developer tool and both libraries as well.
 
-## engine 7.0.0-pre.3 - 2026-12-30
+## engine 7.0.0 - 2026-12-30
+
+[Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) goes through these changes in order.
 
 ### Changed
 
+- **`bones-kernel` is now `bones-engine`, and it is the only engine crate.** Every `bones-module-*`, `bones-game-engine-*`, and plain library crate is a part of it, behind the feature it already had (ADR-085). An application that depended on `bones-kernel` alone changes the name; one that named an internal crate uses `bones_engine`'s export of it. Without a public export are the web backend types, `Renderer`, `InstanceModule`, and the infrastructure behind the `files` and `persistence` endpoints.
+- **`bones-build` and `bones-test` are the features `build` and `test`.** `bones_build::` becomes `bones_engine::build::` and `bones_test::` becomes `bones_engine::test::`; the harness's `render` feature is `test-render`. Depend on it with `default-features = false`, and enable the test features only where tests are: `test-render` turns off a safety check of SDL.
+- **A launcher links `bones-engine-lib-deployment`** in place of `bones-execs`: `bones_execs::launcher` becomes `bones_engine_lib_deployment::launcher`.
+- **Bridge modules and `deployment` capability naming (ADR-071).** `bones-engine` renames features `install` / `install-download` to `deployment` / `deployment-download`, `InstallModule` to `DeploymentModule`, `Kernel::install` to `Kernel::deployment`, and internal bridge folders to `modules/bridge_ai` and `modules/bridge_deployment`. What deployment does without a kernel is `bones_engine::deployment::Installation` (`install`, `rollback`, `register`, and the other methods moved there from the module, which now only serves the bus). Bridge modules implement `BridgeModule` wrapped in the sealed `Bridge<B>` adapter, enforced by `cargo xtask lint`.
+- **Only `presentation` is enabled by default.** Add `audio` and `game-core`, or `game` for the whole game engine, where an application relied on them.
+- **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
 - **An extension may do only what the application grants.** `Permissions::deny` is gone; `Permissions::none()` with `.ui()`, `.graphics()`, `.input()`, `.audio()`, `.saved_state()`, `.exit()`, `.publish([…])`, `.subscribe([…])`, and `.send([…])` says what a WASM extension or a Lua guest may do, and `Kernel::default_extension_permissions` and `LuaHost::default_permissions` say it for those without an entry. Without a grant an extension runs, logs, hears the tick, and uses the topics under its own name; the log names each missing grant. `Permissions::all()` is the old default. `request-exit`, which no list covered, needs a grant too.
 - **The name of an extension is checked.** It holds only `a` to `z`, `0` to `9`, `_`, and `-`, and an extension named like a part of the engine, a module, another extension, or a Windows device such as `con` is not loaded. Before, `persistence.wasm` replaced the engine's own endpoint, and two names that differ in case shared one file of saved state on Windows.
 - **A Lua guest that cannot load with changed permissions stops.** Before, the old instance kept running with the permissions it had.
@@ -43,6 +51,8 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **`game` feature**, which enables all parts of the game engine and `audio`; `area-scripts` stays opt-in.
+- **`bones_engine::os`** exports `OsModule`, `OsBackend`, and `SystemOsBackend`, so an application can supply its own backend.
 - **A `UiView` hears the shutdown and may call the ui from an event.** `begin_shutdown` is the place to save, `Frame::owner` says the view's name, and the ui service is free during `on_event`; before, a view that locked it there hung.
 - **docs: [native modules](docs/user-guide/extensions/modules.md) are a way to extend the engine,** explained beside WASM extensions and Lua guests: from a first module to messages, services, tests, and a crate of its own.
 - **Devtools gives input to the window.** `POST /input` presses keys, types text, and uses the mouse as the user does, so widgets and text fields get it before it becomes an `input/*` message. A message published on `input/*` still skips them.
@@ -56,27 +66,37 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 - **Ctrl with Alt types a character instead of copying, cutting, or pasting,** as AltGr does on many keyboards.
 
-## ABI 4.0.0-pre.2 - 2026-12-30
+## ABI 4.0.0 - 2026-12-30
 
-The entries of engine 7.0.0-pre.3 marked **ABI** or **all libraries** belong to this version as well. Every extension needs a new build.
+The entries of engine 7.0.0 marked **ABI** or **all libraries** belong to this version as well. Every extension needs a new build.
 
 ### Changed
 
 - **`bones:extension` carries the version of `bones-engine-messages`.** It is 4.0.0 instead of 1.0.0, so an extension built for bones 6 is refused at load, with a log line that says to rebuild it. Before, it loaded and misread messages. An extension runs on its own 4.x version and every later one; a pre-release fits only itself ([ADR-092](docs/developer-guide/architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)).
+- **`bones-messages` is now `bones-engine-messages`, with the contract inside it.** `crates/bones-engine-messages/wit/` holds the WIT package, wire format, and vectors, and still works when copied alone. The Rust guest bindings stay at `bones_engine_messages::guest`.
+- **`wit/` generates its own files.** `cargo wit update` and `cargo wit check` replace `cargo xtask wire-format`; in a copy of `wit/` alone, run `cargo run --features generate --bin wit -- update`.
+- **`wit/wire-format.md` is now `wit/docs/wire-format.md`.** When a core payload does not decode, the log links to that page on the web, at the ABI version the program was built with.
+- **`install/*` topics renamed to `deployment/*`.** `install/request` and `install/result` become `deployment/request` and `deployment/result`, `bones_engine_messages::install` becomes `bones_engine_messages::deployment`, `Inbound::InstallResult` becomes `Inbound::DeploymentResult`, and the endpoint name becomes `"deployment"`.
 - **`window_manager::Snapshot` is a reply, not a topic.** It has `encode` and `decode` of its own and is no longer in `TOPICS`.
 
 ### Added
 
+- **`cargo wit add-vector <topic> '<values as JSON>'`** appends a conformance vector with its bytes worked out from `wire-format.json`. The vectors are now part of the contract and `bones-engine-messages` is tested against them; `cargo xtask vectors`, which wrote them from its codec, is gone.
+- **`bones_engine_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
 - **The specification covers every reply and widget.** `wire-format.json` names what each endpoint answers (`persistence/reply`, `files/reply`, `web/reply`, `game-core/reply`, `window-manager/snapshot`) and the properties of each widget kind (`ui/spec:button`), and every payload has a conformance vector.
 - **Private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
-- **The TypeScript codec covers every message,** tagged unions, lists, and widget trees included. `messageName(topic)` names a received topic for `decode`.
+- **The TypeScript codec is part of the contract and covers every message,** tagged unions, lists, and widget trees included. `wit/typescript/` holds it, `cargo xtask dist` ships it, `cargo wit update` replaces `cargo xtask ts-codec`, and `messageName(topic)` names a received topic for `decode`.
 - **Every widget kind has a `new`** and a method for each optional property, and `IconButton::icon` makes a button without a caption.
 - **An extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
 
-## develop 1.0.0-pre.2 - 2026-12-30
+## develop 1.0.0 - 2026-12-30
 
 ### Changed
 
+- **`bones-develop` is the crate `bones-engine-develop`, with its own version.** Install it with `cargo install bones-engine-develop`.
+- **It works with engine 7.0 and newer.** In a project on an older engine, every command stops and links to the repository, where that release has its own tools; `doctor` reports it.
+- **`new` and `add` pin the newest release they support.**
+- **A new project's launcher is a package of its own**, `launcher/`, beside `app/`, so it carries none of the application's features.
 - **Every kind of project is native, and `--extension` adds a WASM extension to any of them.** `bones-develop new --kind game`, `egui`, and `web` put their content into the application itself instead of a WASM extension, so they need no `wasm32-wasip2` target. `game` now composes the game engine. The kind `embed`, another name for `game`, is gone.
 - **`bones-develop app` works on a running application, as a debugger does.** Its commands `pause`, `resume`, `step`, `press`, `type`, `click`, `screenshot`, `messages`, `logs`, `frame`, `publish`, `send`, `extensions`, `load`, `unload`, `reload`, and `stop` attach to an application with devtools on, wherever it was started: `bones-develop app step 10`, or `bones-develop app 9000 step 10` for one on another port. A project remembers the port of its last run, and `app default <port>` sets it. `publish --hex` sends a topic of the application's own. `screenshot` no longer builds or starts anything, so its options `--press` and `--frames` are gone: use `app press` and `app step`. The MCP server gains the tools `press`, `type`, and `click`.
 - **`run` replaces `watch`.** It builds the application once and starts it with devtools; it does not rebuild or restart on a save. `run --offscreen` needs no display. `build --extension` builds only the extension, and a running application replaces it.
@@ -88,114 +108,37 @@ The entries of engine 7.0.0-pre.3 marked **ABI** or **all libraries** belong to 
 - **The rules for agents follow version 7** in what they say of extension names, private topics, and `os` answers.
 - **The agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.
 
-## lib-ai 1.0.0-pre.3 - 2026-12-30
-
-### Changed
-
-- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
-- **`wit-bindgen` is a dependency only for WebAssembly.** A native build no longer compiles it.
-
-## lib-deployment 1.0.0-pre.2 - 2026-12-30
-
-### Changed
-
-- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
-
-### Added
-
-- **`InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
-
 ### Fixed
 
-- **Registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
+- **`self-update` installs the crate under its current name.**
 
-## engine 7.0.0-pre.2 - 2026-12-27
-
-### Changed
-
-- **Bridge modules and `deployment` capability naming (ADR-071).** `bones-engine` renames features `install` / `install-download` to `deployment` / `deployment-download`, `InstallModule` to `DeploymentModule`, `Kernel::install` to `Kernel::deployment`, and internal bridge folders to `modules/bridge_ai` and `modules/bridge_deployment`. Bridge modules now implement `BridgeModule` wrapped in the sealed `Bridge<B>` adapter, enforced by `cargo xtask lint`.
-
-## ABI 4.0.0-pre.1 - 2026-12-27
+## lib-ai 1.0.0 - 2026-12-30
 
 ### Changed
 
-- **`install/*` topics renamed to `deployment/*`.** `install/request` and `install/result` become `deployment/request` and `deployment/result`, `bones_engine_messages::install` becomes `bones_engine_messages::deployment`, `Inbound::InstallResult` becomes `Inbound::DeploymentResult`, and the endpoint name becomes `"deployment"`. Applications sandboxing guests must deny `deployment/*` instead of `install/*`.
-
-## lib-ai 1.0.0-pre.2 - 2026-12-27
-
-### Changed
-
+- **`bones-ai` is the crate `bones-engine-lib-ai`, an optional library with its own version** (ADR-069).
 - **Portable across native and `wasm32-wasip2`; `bones-ai` CLI removed (ADR-071).** All OS and filesystem calls go behind `Host` (with `NativeHost` behind the default `native` feature) and `PathStyle`-aware path helpers; the standalone `bones-ai` executable is removed in favour of the Rust crate, `bones-engine`'s `ai` bridge module, and `@bones-engine/lib-ai`.
+- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
+- **`wit-bindgen` is a dependency only for WebAssembly.** A native build no longer compiles it.
 
 ### Added
 
 - **`@bones-engine/lib-ai` WebAssembly/TypeScript package.** Ships the `bones:lib-ai@1.0.0` WIT contract, `wasm` feature adapter, zero-dependency Node/WASM package under `crates/bones-engine-lib-ai/npm/`, and WIT-generated TypeScript definitions.
 
-## engine 7.0.0-pre.1 - 2026-12-26
-
-[Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) goes through these changes in order.
+## lib-deployment 1.0.0 - 2026-12-30
 
 ### Changed
 
-- **`bones-kernel` is now `bones-engine`, and it is the only engine crate.** Every `bones-module-*`, `bones-game-engine-*`, and plain library crate is a part of it, behind the feature it already had (ADR-085). An application that depended on `bones-kernel` alone changes the name; one that named an internal crate uses `bones_engine`'s export of it. Without a public export are the web backend types, `Renderer`, `InstanceModule`, and the infrastructure behind the `files` and `persistence` endpoints.
-- **`bones-build` and `bones-test` are the features `build` and `test`.** `bones_build::` becomes `bones_engine::build::` and `bones_test::` becomes `bones_engine::test::`; the harness's `render` feature is `test-render`. Depend on it with `default-features = false`, and enable the test features only where tests are: `test-render` turns off a safety check of SDL.
-- **A launcher links `bones-engine-lib-deployment`** in place of `bones-execs`: `bones_execs::launcher` becomes `bones_engine_lib_deployment::launcher`.
-- **What an installation does without a kernel is `bones_engine::install::Installation`.** `install`, `rollback`, `register`, and the other methods moved there from `InstallModule`, which now only serves the bus.
-- **Only `presentation` is enabled by default.** Add `audio` and `game-core`, or `game` for the whole game engine, where an application relied on them.
-- **`pubsub-bus` comes from crates.io.** A clone of bones, or a project that keeps bones as a submodule, no longer needs its submodules.
-
-### Added
-
-- **`game` feature**, which enables all parts of the game engine and `audio`; `area-scripts` stays opt-in.
-- **`bones_engine::os`** exports `OsModule`, `OsBackend`, and `SystemOsBackend`, so an application can supply its own backend.
-
-## ABI 3.1.0-pre.2 - 2026-12-26
-
-The contract itself is unchanged since 3.0.0: an extension needs no rebuild.
-
-### Changed
-
-- **The contract is a folder of `bones-engine-messages`.** `bones-engine-wit`, new in 3.1.0-pre.1, is gone; `crates/bones-engine-messages/wit/` holds the WIT package, wire format, and vectors, and still works when copied alone. The Rust guest bindings stay at `bones_engine_messages::guest`.
-
-## develop 1.0.0-pre.1 - 2026-12-26
-
-### Changed
-
-- **`bones-develop` is the crate `bones-engine-develop`, with its own version.** Install it with `cargo install --git https://github.com/an-dr/bones bones-engine-develop`.
-- **It works with engine 7.0 and newer.** In a project on an older engine, every command stops and links to the repository, where that release has its own tools; `doctor` reports it.
-- **`new` and `add` pin the newest release they support**, and the newest pre-release while 7.0 has none.
-- **A new project's launcher is a package of its own**, `launcher/`, beside `app/`, so it carries none of the application's features.
-
-### Fixed
-
-- **`self-update` installs the crate under its current name.**
-
-## lib-deployment 1.0.0-pre.1 - 2026-12-26
+- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
 
 ### Added
 
 - **`bones-engine-lib-deployment`, how an application installs and updates itself, as a library** (ADR-068). It holds the launcher of `bones-execs`, the version rules of `bones-versioning`, and, with its `install` feature, the placement, updates, rollback, and desktop registration of the engine's install module. A program that does not run on bones can use it alone.
+- **`InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
 
-## lib-ai 1.0.0-pre.1 - 2026-12-26
+### Fixed
 
-### Changed
-
-- **`bones-ai` is the crate `bones-engine-lib-ai`, an optional library with its own version** (ADR-069). The command stays `bones-ai`.
-
-## ABI 3.1.0-pre.1 - 2026-12-26
-
-### Changed
-
-- **`bones-messages` is now `bones-engine-messages`.**
-- **`wit/` generates its own files.** `cargo wit update` and `cargo wit check` replace `cargo xtask wire-format`; in a copy of `wit/` alone, run `cargo run --features generate --bin wit -- update`.
-- **`wit/wire-format.md` is now `wit/docs/wire-format.md`.** When a core payload does not decode, the log links to that page on the web, at the ABI version the program was built with.
-
-### Added
-
-- **`cargo wit add-vector <topic> '<values as JSON>'`** appends a conformance vector with its bytes worked out from `wire-format.json`. The vectors are now part of the contract and `bones-engine-messages` is tested against them; `cargo xtask vectors`, which wrote them from its codec, is gone.
-- **The TypeScript message codec is part of the contract.** `wit/typescript/` holds what was in `examples/extensions/ts-demo/src/`, and `cargo xtask dist` ships it. `cargo wit update` replaces `cargo xtask ts-codec`.
-- **`bones-engine-wit`, the extension contract as a crate.** `wit/` holds the WIT package, the wire format, and the vectors as before, and is now also the crate that gives Rust their text and the guest bindings. `bones-engine-messages` re-exports the guest bindings at the same path, so an extension changes nothing.
-- **`bones_engine_messages::ABI_VERSION`**, the version of the ABI line a program is built with.
+- **Registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
 
 ## engine 6.3.0 - 2026-12-17
 

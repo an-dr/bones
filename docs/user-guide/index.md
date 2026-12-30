@@ -14,8 +14,6 @@ bones-develop run
 bones-develop build
 ```
 
-While **bones** 7 is a pre-release, the first one needs a version: `cargo install bones-engine-develop --version <version>`, with the newest from [crates.io](https://crates.io/crates/bones-engine-develop/versions).
-
 1. [bones-develop](bones-develop/index.md) explains the commands, the project they create, and how to add **bones** to a program you already have.
 2. [Concepts](concepts.md) introduces the few ideas that every other page relies on.
 3. [Composing an application](app/composing.md) shows how to choose parts and put them together.
