@@ -195,6 +195,7 @@ fn execute(backend: &dyn OsBackend, work: Work, value: &str) -> Result<Option<St
         Work::Open(OpenAction::Url) => backend.open_url(value).map(done),
         Work::Dialog(DialogAction::PickFile) => backend.pick_file(value),
         Work::Dialog(DialogAction::PickFolder) => backend.pick_folder(value),
+        Work::Dialog(DialogAction::SaveFile) => backend.save_file(value),
         Work::Open(OpenAction::Directory) => backend.open_directory(value).map(done),
         Work::Fetch(FetchAction::Url) => backend.fetch_url(value),
         _ => Err("the os module does not know this action".into()),

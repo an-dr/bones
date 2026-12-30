@@ -4,7 +4,7 @@
 //! dialog — because the sandbox that makes it safe to load also cuts it off
 //! from the machine. This module is how it asks the trusted `os` native
 //! module to act on its behalf, the same module-vs-extension trust split
-//! `persistence/*` rests on.
+//! `persistence` rests on.
 //!
 //! Each ability has a request topic of its own, so an application can grant
 //! an extension the clipboard without the network.

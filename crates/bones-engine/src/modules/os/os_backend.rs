@@ -19,6 +19,8 @@ pub trait OsBackend: Send + Sync {
     fn pick_file(&self, title: &str) -> Result<Option<String>, String>;
     /// Asks the user for a folder, with `title` on the dialog; returns its path.
     fn pick_folder(&self, title: &str) -> Result<Option<String>, String>;
+    /// Asks the user where to save, suggesting `file_name`; returns the path.
+    fn save_file(&self, file_name: &str) -> Result<Option<String>, String>;
     /// Fetches an HTTPS URL, answering `"{content-type};base64,{data}"` -- a
     /// self-describing shape the caller can turn into a data URI or decode
     /// directly. A 404 is `Ok(None)`, a normal "nothing at this URL"; network

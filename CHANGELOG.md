@@ -44,6 +44,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
 - **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
 - **engine, ABI: a text field can have several lines.** `TextEdit::multiline(text)` with `.rows(n)` and `.monospace(true)`; Enter adds a line, and the field grows with its text. The props of `text-edit` end with `rows` and `monospace`.
+- **engine, ABI: a save dialog.** `DialogAction::SaveFile` on `os/dialog` suggests a file name and answers the chosen path; an `OsBackend` of your own needs `save_file`.
 
 ### Added
 

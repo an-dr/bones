@@ -43,6 +43,9 @@ impl OsBackend for StubBackend {
         // The user cancelled: an answer, not a failure.
         Ok(None)
     }
+    fn save_file(&self, file_name: &str) -> Result<Option<String>, String> {
+        Ok(Some(format!("C:/{file_name}")))
+    }
     fn fetch_url(&self, url: &str) -> Result<Option<String>, String> {
         if url == "https://example.com/missing" {
             return Ok(None);
@@ -149,6 +152,13 @@ fn answers_every_action() {
 }
 
 #[test]
+fn a_save_dialog_suggests_the_name_and_answers_the_path() {
+    let results = run(&[(1, Ask::Dialog(DialogAction::SaveFile), "notes.md")]);
+
+    assert!(results[0].1);
+    assert_eq!(results[0].2, "C:/notes.md");
+}
+
 #[test]
 fn a_cancelled_dialog_is_refused_without_an_error() {
     let results = run(&[(1, Ask::Dialog(DialogAction::PickFolder), "folder")]);

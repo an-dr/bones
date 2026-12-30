@@ -980,6 +980,14 @@ fn vectors() -> Vec<Vector> {
             "request_id=6;action=3;value=Open",
         ),
         vector(
+            &DialogRequest {
+                request_id: 8,
+                action: DialogAction::SaveFile,
+                value: "notes.md",
+            },
+            "request_id=8;action=7;value=notes.md",
+        ),
+        vector(
             &FetchRequest {
                 request_id: 7,
                 action: FetchAction::Url,

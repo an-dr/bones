@@ -2005,8 +2005,8 @@ Asks the os module to let the user choose in a dialog; answered on `os/<name>/re
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `request_id` | `u32` | chosen by the caller, echoed on the reply |
-| `action` | `u8` | `3` pick file, `4` pick folder |
-| `value` | `str` | the dialog's title |
+| `action` | `u8` | `3` pick file, `4` pick folder, `7` save file |
+| `value` | `str` | the dialog's title; for `save file`, the suggested file name |
 
 ### `os/fetch`
 
