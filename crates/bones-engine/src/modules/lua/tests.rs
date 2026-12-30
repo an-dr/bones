@@ -452,3 +452,26 @@ fn bones_messages_matches_the_conformance_vectors() {
     }
     assert!(checked > 100, "only {checked} vectors were checked");
 }
+
+/// The logger's sink is held by the guest, so its count shows whether the
+/// instance still exists.
+#[test]
+fn a_stopped_guest_is_freed() {
+    let sink = Arc::new(crate::infra::logging::RecordingSink::new());
+    let dir = tempfile::tempdir().unwrap();
+    write(dir.path(), "s", "init.lua", "bones.subscribe('test/x')");
+    let bus = Bus::new();
+    let mut host = LuaHost::new(Logger::new(sink.clone())).guests_dir(dir.path());
+    let control = host.control();
+    let before = Arc::strong_count(&sink);
+    let mut services = ServiceRegistry::new();
+    services.provide(bus.clone()).unwrap();
+    services.provide(Registry::new()).unwrap();
+    host.init(&mut ModuleContext::new(&mut services)).unwrap();
+    assert!(Arc::strong_count(&sink) > before);
+
+    control.stop("s");
+    host.before_tick();
+
+    assert_eq!(Arc::strong_count(&sink), before);
+}

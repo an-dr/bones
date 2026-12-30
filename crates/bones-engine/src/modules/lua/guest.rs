@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::infra::bus::{Bus, Endpoint, EndpointBudget, Envelope, Registry, SendError};
+use crate::infra::bus::{Bus, EndpointBudget, Envelope, Registry, SendError, Subscriptions};
 use crate::infra::logging::Logger;
 use bones_engine_messages::{DecodeMessage, Message};
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, SerializeOptions, Value, VmState};
@@ -23,7 +23,7 @@ pub(crate) struct HostApi {
     pub name: String,
     pub bus: Bus,
     pub registry: Registry,
-    pub endpoint: Endpoint,
+    pub subscriptions: Subscriptions,
     pub budget: EndpointBudget,
     pub permissions: Permissions,
     pub logger: Logger,
@@ -356,9 +356,9 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         "subscribe",
         lua.create_function(move |_, pattern: String| {
             if a.permissions.allows_subscription(&pattern) {
-                a.endpoint.subscribe(pattern);
             } else {
                 r(&pattern);
+                a.subscriptions.add(pattern);
             }
             Ok(())
         })?,
@@ -376,7 +376,7 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
             let bones: mlua::Table = lua.globals().get("bones")?;
             let listeners: mlua::Table = bones.get("_event_listeners")?;
             if listeners.raw_len() == 0 {
-                a.endpoint.subscribe("game/event");
+                a.subscriptions.add("game/event");
             }
             let entry = lua.create_table()?;
             entry.set(1, pattern)?;

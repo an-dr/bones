@@ -55,7 +55,7 @@ sequenceDiagram
 1. The **WASM host** publishes `reloading` on `core/lifecycle`.
 2. It instantiates the new file and calls `init`, both under the load deadline, while the old instance keeps running.
 3. It gives the new instance the endpoint's name and its subscriptions.
-4. It calls `shutdown` on the old instance and releases it. Messages `shutdown` published are still delivered.
+4. It calls `shutdown` on the old instance and releases it, which frees its memory. Messages `shutdown` published are still delivered.
 5. It publishes `reloaded`. A first load skips the old instance and publishes `loaded`.
 
 What happens when a step fails is under [failure cases](#failure-cases).
