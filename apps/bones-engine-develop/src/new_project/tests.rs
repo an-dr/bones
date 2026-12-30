@@ -133,6 +133,10 @@ fn an_extension_comes_with_its_checks_and_a_host_in_every_kind() {
         let app = file(&files, "app/src/app.rs");
         assert!(app.contains("extensions_dir"));
         assert!(app.contains(".extension_controller(\"devtools\")"));
+        // The application and the checks give the extension the same grants.
+        let grants = format!("Permissions::none(){}", kind.extension_grants());
+        assert!(app.contains(&grants));
+        assert!(file(&files, "checks/tests/extension.rs").contains(&grants));
     }
 }
 

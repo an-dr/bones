@@ -2,11 +2,14 @@
 
 use bones_engine::messages::web::PageMessage;
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 
 fn app() -> App {
     let wasm =
         bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
-    App::load(wasm).unwrap()
+    // The same permissions as in app/src/app.rs.
+    let permissions = Permissions::none().subscribe(["web/page-message"]);
+    App::load(wasm, permissions).unwrap()
 }
 
 #[test]

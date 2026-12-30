@@ -1,3 +1,7 @@
 extensions_dir = "extensions"
 window_title = "Bones audio demo"
 audio = true
+
+[permissions.audio_demo]
+audio = true
+subscribe = ["input/key-down"]

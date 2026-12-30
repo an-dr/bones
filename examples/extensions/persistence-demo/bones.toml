@@ -1,2 +1,5 @@
 extensions_dir = "extensions"
 window_title = "Bones persistence demo"
+
+[permissions.persistence_demo]
+saved_state = true

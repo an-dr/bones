@@ -3,3 +3,7 @@
 # its first load can take more than the default second.
 extension_load_timeout_ms = 10000
 extension_call_timeout_ms = 200
+
+[permissions.ts_demo]
+graphics = true
+subscribe = ["input/key-down", "input/key-up"]

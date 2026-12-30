@@ -3,10 +3,11 @@
 use bones_engine::messages::gfx::{DrawRect, DrawText};
 use bones_engine::messages::input::{KeyDown, KeyUp};
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 
 fn app() -> App {
     let wasm = bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
-    App::load(wasm).unwrap()
+    App::load(wasm, Permissions::all()).unwrap()
 }
 
 /// The rectangles and text of one frame.

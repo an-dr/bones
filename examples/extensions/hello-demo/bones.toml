@@ -1,2 +1,6 @@
 extensions_dir = "extensions"
 window_title = "Bones hello demo"
+
+[permissions.hello_demo]
+subscribe = ["window/close-requested"]
+publish = ["hello/*"]

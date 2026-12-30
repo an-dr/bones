@@ -5,3 +5,11 @@ window_height = 640
 renderer = false
 ui = false
 web = true
+
+[permissions.dashboard_demo]
+send = ["web", "metrics_demo"]
+subscribe = ["web/*", "metrics/updated"]
+exit = true
+
+[permissions.metrics_demo]
+publish = ["metrics/updated"]

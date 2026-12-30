@@ -2,3 +2,11 @@ extensions_dir = "extensions"
 window_title = "Bones game-core demo"
 game_core = true
 audio = true
+
+[permissions.game_core_demo]
+graphics = true
+input = true
+audio = true
+exit = true
+publish = ["game-core/*"]
+subscribe = ["game-core/collision"]

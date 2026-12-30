@@ -3,11 +3,13 @@
 use bones_engine::messages::ui::kinds::Label;
 use bones_engine::messages::ui::{Clicked, Spec};
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 
 fn app() -> App {
     let wasm =
         bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
-    App::load(wasm).unwrap()
+    // The same permissions as in app/src/app.rs.
+    App::load(wasm, Permissions::none().ui()).unwrap()
 }
 
 fn label(app: &App) -> String {

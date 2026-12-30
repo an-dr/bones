@@ -1,2 +1,5 @@
 extensions_dir = "extensions"
 window_title = "Bones notes demo"
+
+[permissions.notes_demo]
+ui = true

@@ -107,6 +107,15 @@ impl Kind {
             ),
         }
     }
+
+    /// The permissions the starter extension needs, as calls on
+    /// `Permissions::none()`. Its headless checks state the same ones.
+    pub fn extension_grants(self) -> &'static str {
+        match self {
+            Self::App | Self::Game | Self::Egui => ".ui()",
+            Self::Web => ".subscribe([\"web/page-message\"])",
+        }
+    }
 }
 
 #[cfg(test)]
