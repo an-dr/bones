@@ -69,7 +69,8 @@ pub trait UiView: Send + 'static {
         Ok(())
     }
 
-    /// One event from this view's widgets, before the next `view`.
+    /// One event from this view's widgets, before the next `view`. The ui is
+    /// free meanwhile, so a view that keeps the `UiService` may call it here.
     fn on_event(&mut self, event: Event);
 
     /// A bus message for this view's endpoint name.
@@ -78,7 +79,18 @@ pub trait UiView: Send + 'static {
     /// The whole interface for this frame. Through `frame` the view may
     /// also show extra trees such as dialogs, upload images its widgets
     /// show, and set the interface zoom and theme.
+    ///
+    /// The ui is in use until this returns: call it through `frame`, and not
+    /// through a `UiService` the view keeps, which would wait forever.
     fn view(&mut self, frame: &mut Frame<'_>) -> Spec;
+
+    /// The application closes, and every part still runs: save what the user
+    /// has not saved, or publish a last message.
+    fn begin_shutdown(&mut self) {}
+
+    /// The last call, after every part's `begin_shutdown`: release what the
+    /// view holds.
+    fn shutdown(&mut self) {}
 }
 
 /// What a view may do besides returning its main tree, for one frame.
@@ -97,6 +109,11 @@ impl<'a> Frame<'a> {
             owner,
             extra: Vec::new(),
         }
+    }
+
+    /// The name the view is registered under, which owns its trees and images.
+    pub fn owner(&self) -> &str {
+        self.owner
     }
 
     /// Shows another tree this frame, such as a `Modal` dialog or a floating
@@ -183,18 +200,31 @@ impl<V: UiView> Module for ViewModule<V> {
         let Some(port) = self.port.clone() else {
             return;
         };
-        let mut port = port.lock().unwrap();
-        let mut events = port.take_events(&self.name);
-        for owner in &self.extra {
-            events.extend(port.take_events(owner));
-        }
+        let events = {
+            let mut port = port.lock().unwrap();
+            let mut events = port.take_events(&self.name);
+            for owner in &self.extra {
+                events.extend(port.take_events(owner));
+            }
+            events
+        };
+        // Without the lock, so the view may call the ui service itself.
         for event in events {
             self.view.on_event(event);
         }
+        let mut port = port.lock().unwrap();
         let mut frame = Frame::new(&mut *port, &self.name);
         let spec = self.view.view(&mut frame);
         self.extra = frame.extra;
         port.show(&self.name, spec);
+    }
+
+    fn begin_shutdown(&mut self) {
+        self.view.begin_shutdown();
+    }
+
+    fn shutdown(&mut self) {
+        self.view.shutdown();
     }
 }
 

@@ -1,5 +1,7 @@
 //! Snippets of Docs: Widget UI
 
+mod editor;
+
 use bones_engine::Kernel;
 
 fn main() -> bones_engine::Result<()> {
@@ -22,10 +24,7 @@ fn main() -> bones_engine::Result<()> {
         fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
             Spec {
                 root: Root::Screen,
-                body: Label {
-                    text: self.clicks.to_string(),
-                }
-                .node(0),
+                body: Label::new(self.clicks.to_string()).node(0),
             }
         }
     }

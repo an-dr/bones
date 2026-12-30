@@ -99,10 +99,7 @@ impl UiView for Counter {
     fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
         Spec {
             root: Root::Screen,
-            body: Label {
-                text: self.clicks.to_string(),
-            }
-            .node(0),
+            body: Label::new(self.clicks.to_string()).node(0),
         }
     }
 }
@@ -116,7 +113,16 @@ Kernel::new()
 
 <!-- /generated -->
 
-Through `frame`, a view can also show dialogs, upload images, and set the interface zoom and the light or dark theme.
+Through `frame`, a view can also show dialogs, upload images, and set the interface zoom and the light or dark theme; `frame.owner()` is the name the view is registered under.
+
+Every other method of `UiView` does nothing until you write it:
+
+| Method           | Called                              | Use it to                                                 |
+| ---------------- | ----------------------------------- | --------------------------------------------------------- |
+| `init`           | once, when the application is built | load state, subscribe, and keep a service such as `Bus`   |
+| `on_message`     | for each message it subscribes to   | react to the rest of the application                      |
+| `begin_shutdown` | once, while all parts still run     | [save what is not saved yet](#edit-text-of-several-lines) |
+| `shutdown`       | once, at the end                    | release what the view holds                               |
 
 ### Show a long list without loading it all
 
@@ -130,12 +136,60 @@ A `Tabs` container shows one child at a time behind a row of tabs, each named by
 
 `TextEdit::multiline(text)` is a text field that takes the full width and holds several lines. Enter adds a line instead of publishing `ui/submitted`, and `ui/changed` carries the whole text with `\n` between lines.
 
+This view keeps its text between runs:
+
+<!-- generated: snippet examples/guide/app/src/ui/editor.rs#editor -->
+
 ```rust
+use bones_engine::bus::{ModuleContext, Registry};
+use bones_engine::messages::ui::{kinds::TextEdit, Root, Spec, WidgetProps};
+use bones_engine::ui::{Event, Frame, UiView};
+
+const NAME: &str = "editor"; // the name given to ViewModule::new
+const TEXT_ID: u32 = 1;
+
+#[derive(Default)]
+struct Editor {
+    text: String,
+    registry: Option<Registry>,
+}
+
+impl UiView for Editor {
+    fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
+        let registry = ctx.get_service::<Registry>().ok_or("no registry")?;
+        let saved = registry.load_state(NAME).map_err(|e| e.to_string())?;
+        self.text = String::from_utf8_lossy(&saved).into_owned();
+        self.registry = Some(registry.clone());
+        Ok(())
+    }
+
+    fn on_event(&mut self, event: Event) {
+        if let Event::Changed { id: TEXT_ID, text } = event {
+            self.text = text;
+        }
+    }
+
+    fn view(&mut self, _frame: &mut Frame<'_>) -> Spec {
+        Spec {
+            root: Root::Screen,
             body: TextEdit::multiline(self.text.clone())
                 .rows(12)
                 .monospace(true)
                 .node(TEXT_ID),
+        }
+    }
+
+    fn begin_shutdown(&mut self) {
+        if let Some(registry) = &self.registry {
+            if let Err(error) = registry.save_state(NAME, self.text.as_bytes()) {
+                eprintln!("the text was not saved: {error}");
+            }
+        }
+    }
+}
 ```
+
+<!-- /generated -->
 
 `.rows(n)` is the smallest height; the field grows with its text, so put it in a `Scroll` container when the text can be longer than the window. `.monospace(true)` gives every character one width, for code or a table. Tab moves the focus to the next widget, as in a one-line field.
 
@@ -212,7 +266,7 @@ Each event names the widget's id. An extension receives the events of its own wi
 
 ### Widget kinds
 
-Widgets are in `bones_engine_messages::ui::kinds`, each placed with `.node(id)`:
+Widgets are in `bones_engine_messages::ui::kinds`. Make one with `new`, which takes what the widget cannot do without, change the rest with a method per property, and place it with `.node(id)`: `Slider::new(4.0, 0.0, 10.0).suffix(" px").node(7)`. `Separator` and `Spinner` have no properties and no `new`, and `IconButton::icon("save")` is a button without a caption.
 
 | Group   | Kinds                                                                               |
 | ------- | ----------------------------------------------------------------------------------- |
