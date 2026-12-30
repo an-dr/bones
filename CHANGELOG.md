@@ -31,6 +31,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: an extension that is stopped or reloaded frees its memory,** WASM or Lua. Before, the old instance stayed in memory until the application ended.
 - **engine: `SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
 - **engine: `Envelope::correlation` is removed.** Async replies already carry `request_id` in their payloads, and guests never saw envelope correlation. `BridgePublisher::publish` now takes only the payload.
+- **engine, ABI: saved state has one path, and it reports failures.** `bus::load_state` and `bus::save_state` return `StateError`, so a part learns when a file cannot be written or read; before, an unreadable file looked like one that was never saved. The topic `persistence/save` is removed. A native module uses `Registry::load_state` and `save_state`, and a Lua guest `bones.load_state` and `bones.save_state`.
 - **engine: Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
 - **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
 

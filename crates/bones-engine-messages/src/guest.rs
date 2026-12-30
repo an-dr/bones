@@ -25,5 +25,6 @@ pub use bindings::export;
 
 pub mod bus;
 mod inbound;
+mod state_error;
 
 pub use inbound::Inbound;

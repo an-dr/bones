@@ -145,7 +145,7 @@ pub mod bus {
     pub use crate::infra::bus::{
         Bridge, BridgeContext, BridgeModule, BridgePersistence, BridgePublisher, BudgetLimits, Bus,
         DropCounters, Endpoint, EndpointBudget, Envelope, Handler, Module, ModuleContext,
-        ModuleRegistration, Registry, Respond, SendError, ServiceRegistry,
+        ModuleRegistration, Registry, Respond, SendError, ServiceRegistry, StateError,
     };
 
     /// The raw platform event a module's `filter_event` hook is offered, and

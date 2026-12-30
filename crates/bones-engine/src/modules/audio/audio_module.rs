@@ -11,7 +11,6 @@ use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry}
 use crate::infra::logging::Logger;
 use crate::infra::runner::read_tick_dt;
 use bones_engine_messages::audio::{Bus as BusState, Command};
-use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
 use bones_engine_messages::{EncodeMessage, Message};
 use kira::sound::static_sound::{StaticSoundData, StaticSoundHandle};
 use kira::track::{TrackBuilder, TrackHandle};
@@ -115,7 +114,7 @@ impl Audio {
         let saved = self
             .registry
             .as_ref()
-            .and_then(|registry| registry.call(NAME, PERSISTENCE, &[]).ok());
+            .and_then(|registry| registry.load_state(NAME).ok());
         if let Some(saved) = saved.filter(|saved| !saved.is_empty()) {
             self.mixer.restore(&String::from_utf8_lossy(&saved));
         }
@@ -231,9 +230,10 @@ impl Handler for Audio {
                 self.mixer.set(id, set.volume, set.muted);
                 self.apply();
                 self.announce(id);
-                self.publish(&Save {
-                    bytes: self.mixer.save().as_bytes(),
-                });
+                if let Some(registry) = &self.registry {
+                    // A failure is in the log; the volume still applies.
+                    let _ = registry.save_state(NAME, self.mixer.save().as_bytes());
+                }
             }
             Command::Pause(pause) => self.hold(pause.paused),
             Command::Duck(duck) => {

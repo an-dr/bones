@@ -37,22 +37,16 @@ fn json_value(ty: &str, text: &str) -> Value {
     }
 }
 
-/// Checks every vector against the specification, lists included. The
-/// request of `persistence` is the one shape specified only in prose.
+/// Checks every vector against the specification, lists included.
 #[test]
 fn every_vector_decodes_and_encodes_back_to_its_bytes() {
     let catalogue = Catalogue::load();
-    let mut unspecified = Vec::new();
     for line in VECTORS
         .lines()
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
     {
         let mut parts = line.splitn(3, ' ');
         let (topic, hex) = (parts.next().unwrap(), parts.next().unwrap());
-        if catalogue.layout(topic).is_none() {
-            unspecified.push(topic);
-            continue;
-        }
         let bytes = super::hex::parse(&hex.replace('-', "")).unwrap();
         let fields = catalogue
             .decode(topic, &bytes)
@@ -60,7 +54,6 @@ fn every_vector_decodes_and_encodes_back_to_its_bytes() {
         let again = catalogue.encode(topic, fields.as_object().unwrap());
         assert_eq!(again.unwrap(), bytes, "{line}");
     }
-    assert_eq!(unspecified, ["persistence"]);
 }
 
 #[test]

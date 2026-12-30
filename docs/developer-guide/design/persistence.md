@@ -12,10 +12,11 @@ A guest has no file access, and every part may need to remember something. One t
 
 ### Saved state
 
-- Saving is a message, `persistence/save`, with any bytes. They replace what the sender saved before. The file is named after the sender, which the bus stamps, so a part can reach only its own state.
-- Loading is a direct send with an empty payload. The reply is the saved bytes, or empty when there are none.
+- Loading and saving are direct sends to `persistence`: a tagged request, `load` or `save` with the bytes. The reply is tagged as well: the state, `saved`, or `failed` with the reason. There is no topic for it, because a published message has no answer and a lost save would stay unnoticed.
+- The file is named after the sender, which the bus stamps, so a part can reach only its own state.
+- A part that never saved gets an empty state. A file that exists but cannot be read is a failure, so a part does not start fresh and overwrite good data.
 - Every part can load while it starts: both endpoints are registered before the first module.
-- An application can make the store read-only: loading works, and saves are ignored.
+- An application can make the store read-only: loading works, and every save fails.
 
 The folder is `states` beside the executable unless the application chooses one. An installed application should choose one outside its version folder, or its state stays with the old version.
 
@@ -25,16 +26,18 @@ The folder is `states` beside the executable unless the application chooses one.
 
 ## Interfaces
 
-The topic `persistence/save` and direct sends to `persistence` and `files`; their payloads are bytes, not a format. The builder calls that set the folder, the read-only mode, and the granted root are in the [user guide](../../user-guide/app/saved-state.md).
+Direct sends to `persistence` and `files`; the state is bytes, not a format. A guest uses `bus::load_state` and `bus::save_state`, or `bones.load_state` and `bones.save_state` in Lua. A native module has the same two on `Registry`. The builder calls that set the folder, the read-only mode, and the granted root are in the [user guide](../../user-guide/app/saved-state.md).
 
 ## Failure cases
 
-| What fails                                          | What happens                                                                                                   |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Writing fails: full disk, no rights                 | The log names the part and the reason; the part does not learn of it, and its state is missing after a restart |
-| Nothing was saved, or the saved file cannot be read | An empty reply; the two cannot be told apart                                                                   |
 | A file outside the folder, missing, or too large    | An empty reply                                                                                                 |
-| No folder was granted                               | `UnknownEndpoint`                                                                                              |
+| What fails                                               | What happens                                                          |
+| -------------------------------------------------------- | --------------------------------------------------------------------- |
+| Writing fails: full disk, no rights                      | The log names the part and the reason, and the caller gets the reason |
+| The saved file cannot be read                            | The same                                                              |
+| Nothing was saved                                        | An empty state                                                        |
+| The application does not let the guest use `persistence` | `UnknownEndpoint`                                                     |
+| No folder was granted for `files`                        | `UnknownEndpoint`                                                     |
 
 ## Limits
 

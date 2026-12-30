@@ -346,7 +346,7 @@ fn count_files(bus: Bus, folder: std::path::PathBuf) {
 
 ### Keep state between runs
 
-Load it in `init`, and publish `persistence/save` when it changes: [saved state](../app/saved-state.md#save-from-a-native-module) has a complete module.
+Load it in `init` with `Registry::load_state`, and save it with `Registry::save_state` when it changes: [saved state](../app/saved-state.md#save-from-a-native-module) has a complete module.
 
 ### Test it
 

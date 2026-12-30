@@ -1,5 +1,3 @@
-use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
-
 use crate::infra::bus::{Bus, Envelope, Handler, Registry};
 
 use super::{Module, ModuleContext};
@@ -29,7 +27,6 @@ impl BridgePublisher {
 /// former endpoint names for state migration).
 #[derive(Clone)]
 pub struct BridgePersistence {
-    bus: Bus,
     registry: Option<Registry>,
     capability: &'static str,
 }
@@ -43,15 +40,18 @@ impl BridgePersistence {
             .chain(legacy_endpoints.iter().copied())
             .find_map(|endpoint| {
                 registry
-                    .call(endpoint, PERSISTENCE, &[])
+                    .load_state(endpoint)
                     .ok()
                     .filter(|bytes| !bytes.is_empty())
             })
     }
 
-    /// Saves `bytes` under this bridge's capability endpoint.
+    /// Saves `bytes` under this bridge's capability endpoint. A failure is
+    /// in the log.
     pub fn save(&self, bytes: &[u8]) {
-        self.bus.publish_message(self.capability, &Save { bytes });
+        if let Some(registry) = &self.registry {
+            let _ = registry.save_state(self.capability, bytes);
+        }
     }
 }
 
@@ -173,12 +173,11 @@ impl<B: BridgeModule> Module for Bridge<B> {
             .ok_or("no Bus service available")?;
         let registry = ctx.get_service::<Registry>().cloned();
         let publisher = BridgePublisher {
-            bus: bus.clone(),
+            bus,
             capability: B::CAPABILITY,
             result_topic: B::RESULT_TOPIC,
         };
         let persistence = BridgePersistence {
-            bus,
             registry,
             capability: B::CAPABILITY,
         };

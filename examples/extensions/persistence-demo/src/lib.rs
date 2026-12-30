@@ -47,8 +47,11 @@ impl Guest for Component {
 
         let counter = COUNTER.get() + 1;
         COUNTER.set(counter);
-        bus::save_state(&counter.to_le_bytes());
-        log(Level::Info, &format!("tick: saved counter = {counter}"));
+        if let Err(err) = bus::save_state(&counter.to_le_bytes()) {
+            log(Level::Warn, &format!("tick: failed to save counter: {err}"));
+        } else {
+            log(Level::Info, &format!("tick: saved counter = {counter}"));
+        }
     }
 
     fn on_message(_topic: String, _sender: String, _payload: Vec<u8>) -> Option<Vec<u8>> {

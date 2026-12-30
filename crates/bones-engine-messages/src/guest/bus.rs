@@ -8,13 +8,14 @@
 //! - The raw imports stay available in [`crate::guest::bindings`] for an
 //!   extension's own topics, which bones does not type.
 
-use crate::persistence::Save;
+use crate::persistence::{Reply, Request};
 use crate::web::Command;
 use crate::{EncodeMessage, Message};
 
 use crate::guest::bindings::bones::extension::host_api;
 
 pub use crate::guest::bindings::bones::extension::host_api::SendError;
+pub use crate::guest::state_error::StateError;
 
 /// Publishes a core message on its own topic.
 pub fn publish<M: EncodeMessage>(message: &M) {
@@ -27,14 +28,25 @@ pub fn subscribe<M: Message>() {
     host_api::subscribe(M::TOPIC);
 }
 
-/// This extension's saved state, or empty when nothing was saved.
-pub fn load_state() -> Result<Vec<u8>, SendError> {
-    host_api::send(crate::persistence::ENDPOINT, &[])
+/// This extension's saved state; empty when nothing was saved.
+pub fn load_state() -> Result<Vec<u8>, StateError> {
+    ask_state(Request::Load, |reply| reply.into_state())
 }
 
-/// Replaces this extension's saved state. Fire-and-forget: there is no reply.
-pub fn save_state(bytes: &[u8]) {
-    publish(&Save { bytes });
+/// Replaces this extension's saved state. When it returns `Ok`, the state is
+/// written.
+pub fn save_state(bytes: &[u8]) -> Result<(), StateError> {
+    ask_state(Request::Save(bytes), |reply| reply.into_saved())
+}
+
+fn ask_state<T>(
+    request: Request,
+    read: impl Fn(Reply) -> Result<T, String>,
+) -> Result<T, StateError> {
+    let reply = host_api::send(crate::persistence::ENDPOINT, &request.encode())
+        .map_err(StateError::Unavailable)?;
+    let reply = Reply::decode(&reply).map_err(|error| StateError::Failed(error.to_string()))?;
+    read(reply).map_err(StateError::Failed)
 }
 
 /// A file's bytes from the directory the application granted, or empty when

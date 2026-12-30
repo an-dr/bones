@@ -10,7 +10,6 @@ use bones_engine_messages::game_area::{
 };
 use bones_engine_messages::game_behaviours::{Defeated, Projectile, ProjectileEnd, State};
 use bones_engine_messages::game_core::EntityTransform;
-use bones_engine_messages::persistence::{Save, ENDPOINT as PERSISTENCE};
 use bones_engine_messages::{DecodeMessage, Message};
 
 use crate::modules::game_engine::area::loader::{Loader, Out, Paths};
@@ -170,13 +169,9 @@ impl Areas {
     /// they changed.
     fn publish(&mut self, outs: Vec<Out>) {
         if self.loader.take_flags_changed() {
-            if let Some(bus) = &self.bus {
-                bus.publish_message(
-                    NAME,
-                    &Save {
-                        bytes: &self.loader.saved_json(),
-                    },
-                );
+            if let Some(registry) = &self.registry {
+                // A failure is in the log; the flags still apply to this run.
+                let _ = registry.save_state(NAME, &self.loader.saved_json());
             }
         }
         if let Some(bus) = &self.bus {
@@ -205,7 +200,7 @@ impl Areas {
         let saved = self
             .registry
             .as_ref()
-            .and_then(|registry| registry.call(NAME, PERSISTENCE, &[]).ok());
+            .and_then(|registry| registry.load_state(NAME).ok());
         if let Some(bytes) = saved.filter(|bytes| !bytes.is_empty()) {
             self.loader.restore_saved(&bytes);
         }

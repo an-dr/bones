@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -2564,14 +2564,17 @@
         { "endpoints": ["game-core"], "description": "Queries named entity components and world geometry.", "payload": { "fields": [{ "name": "query", "type": "str-rest", "meaning": "JSON query object" }] }, "notes": "An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string." },
         {
           "endpoints": ["persistence"],
-          "topics": ["persistence/save"],
-          "description": "Keeps a part's own state across runs, keyed by who saved it; a direct send to `persistence` reads it back.",
+          "description": "Loads or replaces the sender's own saved state, which is kept across runs.",
           "payload": {
-            "fields": [
-              { "name": "bytes", "type": "rest", "meaning": "the whole state to keep, opaque to the engine" }
-            ]
+            "union": {
+              "tag": "tag",
+              "variants": [
+                { "tag": 0, "name": "load", "fields": [] },
+                { "tag": 1, "name": "save", "fields": [{ "name": "bytes", "type": "rest", "meaning": "the whole state to keep, opaque to the engine" }] }
+              ]
+            }
           },
-          "notes": "- **Save** — publish to the topic `persistence/save` with the payload above. The sender's own name selects the slot; an extension cannot write another's.\n- **Load** — `send` to `persistence` with an empty payload. The reply is the previously saved bytes, or empty if there is nothing saved.\n\nAn empty reply is not distinguishable from an empty saved state. That is deliberate: the caller's next move is the same either way."
+          "notes": "The reply is a tagged union as well:\n\n| Tag | Reply | Fields |\n| --- | --- | --- |\n| 0 | `state`: the answer to `load` | `bytes`: the rest of the payload, empty when nothing was saved |\n| 1 | `saved`: the answer to `save` | none |\n| 2 | `failed`: the state could not be read or written, or the application made the store read-only | `reason`: a string to the end of the payload |\n\nThe sender's own name selects the state; an extension can neither read nor write another's."
         },
         {
           "endpoints": ["files"],
@@ -2581,7 +2584,7 @@
               { "name": "path", "type": "str-rest", "meaning": "relative to a directory the embedder granted" }
             ]
           },
-          "notes": "The reply is the file's raw bytes, or empty.\n\nEmpty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root — for the same reason as `persistence`. The extension is never told the root and cannot escape it."
+          "notes": "The reply is the file's raw bytes, or empty.\n\nEmpty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root. The extension is never told the root and cannot escape it."
         },
         {
           "endpoints": ["web"],

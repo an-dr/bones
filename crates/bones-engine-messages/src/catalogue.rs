@@ -12,7 +12,7 @@ use crate::{
     ai, audio, deployment, extension_control, game_area, game_behaviours, game_core, game_effects,
     game_input, game_inspector, game_states, game_ui, gfx, input, instance, lifecycle, os, tray,
 };
-use crate::{game, persistence, renderer, tick, ui, web, window, window_manager};
+use crate::{game, renderer, tick, ui, web, window, window_manager};
 use crate::{DecodeError, DecodeMessage, Message};
 
 /// Every core topic, in the order Docs: Wire format specifies them.
@@ -189,7 +189,6 @@ pub const TOPICS: &[&str] = &[
     os::Reply::TOPIC,
     deployment::Request::TOPIC,
     deployment::Result::TOPIC,
-    persistence::Save::TOPIC,
 ];
 
 /// Decodes `payload` as the core message `topic` names.
@@ -367,7 +366,6 @@ pub fn validate(topic: &str, payload: &[u8]) -> Option<Result<(), DecodeError>> 
         os::Reply::TOPIC => check::<os::Reply>(payload),
         deployment::Request::TOPIC => check::<deployment::Request>(payload),
         deployment::Result::TOPIC => check::<deployment::Result>(payload),
-        persistence::Save::TOPIC => check::<persistence::Save>(payload),
         _ => return None,
     };
     Some(result)

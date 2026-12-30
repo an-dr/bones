@@ -836,7 +836,9 @@ if let Ok(bytes) = bus::load_state() {
 }
 
 // after every change worth keeping
-bus::save_state(notes.join("\n").as_bytes());
+if let Err(err) = bus::save_state(notes.join("\n").as_bytes()) {
+    log(Level::Warn, &format!("the notes are not saved: {err}"));
+}
 ```
 
 <!-- /generated -->
@@ -865,19 +867,18 @@ A project made by `bones-develop new` already does this.
 
 ### Save from a native module
 
-Publish `persistence/save` with the whole state as the payload and your module's name as the sender. To load, send an empty payload to the endpoint `persistence`; the reply is the saved bytes. Load it in `init`:
+`Registry::load_state` and `Registry::save_state` take your module's name. Load in `init`:
 
 <!-- generated: snippet examples/guide/app/src/saved_state.rs#native -->
 
 ```rust
-use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
-use bones_engine::messages::persistence::Save;
+use bones_engine::bus::{Envelope, Handler, Module, ModuleContext, Registry};
 
 const NAME: &str = "score";
 
 #[derive(Default)]
 struct Score {
-    bus: Option<Bus>,
+    registry: Option<Registry>,
     best: u32,
 }
 
@@ -887,14 +888,14 @@ impl Module for Score {
     }
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-        self.bus = ctx.get_service::<Bus>().cloned(); // to publish
         ctx.subscribe("score/reached");
-        let saved = ctx
-            .get_service::<Registry>() // for direct sends
-            .and_then(|registry| registry.call(NAME, "persistence", &[]).ok());
-        self.best = saved
-            .and_then(|bytes| String::from_utf8(bytes).ok()?.parse().ok())
-            .unwrap_or(0); // nothing was saved yet
+        let registry = ctx.get_service::<Registry>().ok_or("no registry")?;
+        let saved = registry
+            .load_state(NAME)
+            .map_err(|error| error.to_string())?;
+        // Empty when nothing was saved yet.
+        self.best = String::from_utf8_lossy(&saved).parse().unwrap_or(0);
+        self.registry = Some(registry.clone());
         Ok(())
     }
 }
@@ -904,14 +905,9 @@ impl Handler for Score {
         if envelope.topic == "score/reached" {
             let reached = std::str::from_utf8(&envelope.payload).unwrap_or("0");
             self.best = self.best.max(reached.parse().unwrap_or(0));
-            if let Some(bus) = &self.bus {
-                let bytes = self.best.to_string();
-                bus.publish_message(
-                    NAME, // whose state it is
-                    &Save {
-                        bytes: bytes.as_bytes(),
-                    },
-                );
+            if let Some(registry) = &self.registry {
+                // A failure is in the log already.
+                let _ = registry.save_state(NAME, self.best.to_string().as_bytes());
             }
         }
     }
@@ -932,7 +928,7 @@ Put a version number into your data from the start. The store keeps only the las
 
 ### Keep a run from writing
 
-`.read_only_persistence()` loads state and ignores every save, for a demonstration or a test.
+`.read_only_persistence()` loads state and refuses every save, for a demonstration or a test.
 
 ### Read files from an extension
 
@@ -954,16 +950,24 @@ To let the user pick any file instead, ask for a [file dialog](os.md).
 
 ## Reference
 
-| Endpoint or topic            | Payload                      | Answer                                                        |
-| ---------------------------- | ---------------------------- | ------------------------------------------------------------- |
-| `persistence/save`, a topic  | the whole state, any bytes   | none                                                          |
-| `persistence`, a direct send | empty                        | the saved bytes, or empty when there are none                 |
-| `files`, a direct send       | a path in the granted folder | the content, or empty; `UnknownEndpoint` when none is granted |
+| Direct send to | Request                           | Reply                                                                           |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| `persistence`  | `load`: tag 0                     | tag 0 and the saved bytes, none when nothing was saved; or tag 2 and the reason |
+| `persistence`  | `save`: tag 1 and the whole state | tag 1 when written; or tag 2 and the reason                                     |
+| `files`        | a path in the granted folder      | the content, or empty; `UnknownEndpoint` when none is granted                   |
+
+| Call                                                              | In               | Returns                                     |
+| ----------------------------------------------------------------- | ---------------- | ------------------------------------------- |
+| `bus::load_state()`, `bus::save_state(bytes)`                     | a WASM extension | the bytes, or `StateError`                  |
+| `Registry::load_state(name)`, `Registry::save_state(name, bytes)` | a native module  | the bytes, or `StateError`                  |
+| `bones.load_state()`, `bones.save_state(text)`                    | a Lua guest      | the text or `true`; or `nil` and the reason |
+
+`StateError` is `Failed(reason)` when a file cannot be read or written, and `Unavailable(error)` when `persistence` did not take the call, as for an extension the application gave no saved state.
 
 ## Limits
 
-- A save that fails, on a full disk for example, is not reported.
 - A read or write holds up the frame, so keep the state small. Large data belongs in a native module with a thread of its own.
+- An unreadable state is an error, not an empty one. Do not save over it before you know why.
 - A file above 4 MiB, one outside the folder, and a missing one all give an empty answer.
 - `files` cannot list a folder or write.
 

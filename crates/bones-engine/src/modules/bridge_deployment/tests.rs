@@ -10,7 +10,6 @@ use crate::infra::persistence::Persistence;
 use crate::modules::bridge_deployment::{Fetch, ReleaseSource};
 use base64::Engine;
 use bones_engine_messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
-use bones_engine_messages::persistence::Save;
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::modules::bridge_deployment::{AppIdentity, DeploymentModule, InstallConfig};
@@ -262,12 +261,7 @@ fn an_installed_run_reports_the_version_that_ran_before_it() {
         Some(state.path()),
     );
     // What the previous run saved.
-    harness.bus.publish(Envelope {
-        topic: Save::TOPIC.into(),
-        sender: "deployment".into(),
-        payload: Save { bytes: b"1.0.0" }.encode(),
-    });
-    harness.bus.dispatch();
+    std::fs::write(state.path().join("deployment.bin"), b"1.0.0").unwrap();
 
     let (first, _) = harness.ask(1, Action::LastApplied);
     harness.bus.dispatch();
