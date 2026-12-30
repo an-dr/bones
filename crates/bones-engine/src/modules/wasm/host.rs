@@ -36,14 +36,6 @@ fn map_send_error(err: crate::infra::bus::SendError) -> SendError {
     match err {
         crate::infra::bus::SendError::UnknownEndpoint => SendError::UnknownEndpoint,
         crate::infra::bus::SendError::Cycle => SendError::Cycle,
-        // TODO: the WIT contract has no timeout case yet; `crate::infra::bus::SendError`
-        // grew one ahead of it. `unreachable!` rather than silently mapping
-        // to a wrong variant — bus.rs's own doc comment says dispatch is
-        // single-threaded, so nothing constructs this today; the panic is
-        // the signal to add a real WIT case the day something does.
-        crate::infra::bus::SendError::Timeout => {
-            unreachable!("crate::infra::bus::SendError::Timeout is not constructed yet")
-        }
     }
 }
 

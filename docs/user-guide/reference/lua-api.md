@@ -22,7 +22,7 @@ The global `config` holds what `config.lua` returned, with the settings the appl
 | `name`                                                                       | the guest's name                                                                                                    |
 | `subscribe(pattern)`                                                         | a topic, or a prefix ending in `*`                                                                                  |
 | `publish(topic, payload)`                                                    | publishes a string, or a table as JSON                                                                              |
-| `send(endpoint, payload)`                                                    | asks an endpoint; returns the reply, or `nil` and `unknown-endpoint`, `cycle`, or `timeout`                         |
+| `send(endpoint, payload)`                                                    | asks an endpoint; returns the reply, or `nil` and `unknown-endpoint` or `cycle`                                     |
 | `on_event(pattern, callback)`                                                | calls back for `game/event` by exact name or `prefix.*`, with `{ name, entity, data }`                              |
 | `query(request)`                                                             | sends a [game core](../game-engine/game-core.md) query and returns the decoded reply; raises an error when it fails |
 | `behaviour(name, spec)`                                                      | implements a [behaviour](#behaviours)                                                                               |

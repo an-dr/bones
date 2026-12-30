@@ -34,7 +34,7 @@ A guest that exceeds a time or message limit is **quarantined**: it is removed f
 Parts talk over one bus, in two forms ([ADR-003](adr/ADR-003-hybrid-messaging.md)):
 
 - **Publish and subscribe** for facts and commands with no single recipient. The publisher does not learn who listens.
-- **Direct send** for a question that needs an answer now. It names an endpoint and returns a reply or an error, and a chain of sends that comes back to a waiting part is refused, because it would never end ([ADR-010](adr/ADR-010-synchronous-send.md)).
+- **Direct send** for a question that needs an answer now. It names an endpoint and returns a reply or an error, and a chain of sends that comes back to a waiting part is refused, because it would never end ([ADR-088](adr/ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md)).
 
 Messages the engine defines have typed fields and one byte layout for every language ([ADR-016](adr/ADR-016-typed-core-messages.md)). Messages between guests are bytes the engine never interprets, so two guests can share a protocol the engine has never heard of.
 
@@ -44,10 +44,10 @@ Each message is copied when it crosses into a sandbox, so cost follows the *numb
 
 | Guarantee         | Meaning                                                                                                                                                                     |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ordering**      | Messages from one sender on one topic arrive in the order they were published. Nothing is promised across senders or topics ([ADR-009](adr/ADR-009-delivery-semantics.md)). |
 | **Delivery**      | At most once. A message is lost when its receiver is not running or is over its allowance; nothing is sent again.                                                           |
 | **Serialization** | No part ever has two handlers running at once, so none needs a lock of its own for the bus.                                                                                 |
 | **Attribution**   | The engine stamps the sender's name. A guest cannot publish under another name.                                                                                             |
+| **Ordering**      | Messages from one sender on one topic arrive in the order they were published. Nothing is promised across senders or topics ([ADR-088](adr/ADR-088-messages-arrive-in-order-at-most-once-and-a-send-completes-within-the-call.md)). |
 
 ## Deferred publishing
 
