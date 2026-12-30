@@ -763,6 +763,10 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 | an extension named `My Game.wasm`, `Hello.wasm`, or `web.wasm`    | the same with a name of `a` to `z`, `0` to `9`, `_`, and `-` that no part of the engine has; its saved state is under the name      |
 | `App::load(&wasm)`, `App::rendered(&wasm, w, h)`                  | `App::load(&wasm, permissions)`, `App::rendered(&wasm, permissions, w, h)`, with the permissions of the application                 |
 | an `OsBackend` of your own                                        | the same with `save_file`                                                                                                           |
+| `ui/clicked` and other `ui/*` events, subscribed to by topic      | `ui/<extension>/clicked`; `bus::subscribe::<Clicked>()` puts the name in                                                            |
+| `SendError::Timeout`, `Envelope::correlation`                     | removed: a send has no deadline of its own, and a reply carries its `request_id`                                                    |
+| `bones-develop plugin`, `bones-develop watch`                     | `bones-develop ai-plugin`; `bones-develop run`, which builds once and does not watch                                                |
+| `schemas/area.schema.json`, `schemas/game-ui.schema.json`         | `schemas/game-engine-area.schema.json`, `schemas/game-engine-ui.schema.json`                                                        |
 | a `match` on `ui::Event`, `Layout`, or another enum that may grow | the same with a `_` arm                                                                                                             |
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
@@ -795,7 +799,23 @@ Look for these names in Rust, in Lua and area scripts, in permissions, and where
 
 A type of an internal crate that `bones_engine` does not export is private in **bones** 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
-## 5. Keep the save slots of a game
+## 5. Grant what each extension needs
+
+In **bones** 6 an extension could do everything that you did not deny. Now it can do nothing until you grant it. For each extension and Lua guest, add its [grants](../extensions/permissions.md) in `app/src/app.rs`:
+
+```rust
+.extension_permissions("notes", Permissions::none().ui().saved_state())
+```
+
+Start the application and read its log: each refused call names the grant to add. `Permissions::all()` is how **bones** 6 behaved.
+
+Three more things behave differently without a compile error:
+
+- **Relative folders start at the executable**, not at the folder the program was started from, for `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` too. Put the folders beside the executable, or give absolute paths.
+- **Lua `require` stays in the guest's own folder**, and `package` is gone. Copy shared files into each guest.
+- **Two modules with one name** make `build` return an error.
+
+## 6. Keep the save slots of a game
 
 Saved state is stored in a file named after its endpoint, so flags and save slots of areas move from `area.bin` to `game-area.bin`. Without this step your players start with empty slots. Rename the file before the kernel is built, in the folder you give to `.saves_dir(...)`:
 
@@ -808,7 +828,7 @@ if old.is_file() && !new.exists() {
 
 An application without areas has nothing to rename.
 
-## 6. Check
+## 7. Check
 
 ```sh
 bones-develop doctor
@@ -877,14 +897,14 @@ This page lists problems you may meet, each with its cause and its remedy. Look 
 
 ## Installed applications
 
-| What you see                                        | Cause                                                                  | Remedy                                                                              |
-| --------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| saved state is gone after an update                 | it was stored in the version folder                                    | [store it beside the versions](app/saved-state.md#choose-where-it-is-stored)        |
-| saved state is missing after a restart              | the write failed, on a full disk for example; the log says so          | check that the folder can be written                                                |
-| areas or Lua guests are not found                   | their relative path starts at the current folder of the process        | [give an absolute path](game-engine/index.md#start-your-own-game)                   |
-| an update is refused                                | the release manifest has no `sha256`, or the archive does not match it | publish the manifest again with the archive's checksum                              |
-| the application starts, but a new version is broken | —                                                                      | start the launcher with `--previous`, then [roll back](app/deployment.md#roll-back) |
-| the icon is missing in the Linux task bar           | the window's id differs from the desktop entry                         | give `.app_id(id)` the id the application registers with                            |
+| What you see                                        | Cause                                                                      | Remedy                                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| saved state is gone after an update                 | it was stored in the version folder                                        | [store it beside the versions](app/saved-state.md#choose-where-it-is-stored)        |
+| saved state is missing after a restart              | the write failed, on a full disk for example; the log says so              | check that the folder can be written                                                |
+| areas or Lua guests are not found                   | a relative path starts at the folder of the executable, not of the project | put the folder beside the executable, or give an absolute path                      |
+| an update is refused                                | the release manifest has no `sha256`, or the archive does not match it     | publish the manifest again with the archive's checksum                              |
+| the application starts, but a new version is broken | —                                                                          | start the launcher with `--previous`, then [roll back](app/deployment.md#roll-back) |
+| the icon is missing in the Linux task bar           | the window's id differs from the desktop entry                             | give `.app_id(id)` the id the application registers with                            |
 
 ## Devtools
 

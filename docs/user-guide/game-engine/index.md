@@ -109,7 +109,7 @@ const BINDINGS: &str = r#"{
 <!-- generated: snippet examples/guide/app/src/game_engine.rs#platformer -->
 
 ```rust
-let areas = Areas::new("examples/platformer/areas").start("hills");
+let areas = Areas::new("areas").start("hills");
 let engine = GameEngine::new()
     .actions(InputActions::new(BINDINGS)?)
     .areas(areas);

@@ -1,20 +1,20 @@
 # infrastructure
 
-The host infrastructure every native module depends *on*, kept apart from `src/kernel` because none of it names an optional module (ADR-030). Always present: must build and run with no native module registered at all.
+The host infrastructure every native module depends *on*, kept apart from `src/kernel` because none of it names an optional module (ADR-078). Always present: must build and run with no native module registered at all.
 
 ## bus
 
-The message bus (ADR-003, ADR-009, ADR-013): pub/sub over hierarchical topics with exact and prefix-wildcard subscriptions, built on `pubsub-bus`.
+The message bus (ADR-003, ADR-088, ADR-080): pub/sub over hierarchical topics with exact and prefix-wildcard subscriptions, built on `pubsub-bus`.
 
 - `Envelope` — topic, sender, payload.
 - `Handler` — implemented by anything that receives envelopes.
 - `Bus` — register/unregister endpoints, publish (enqueue) an envelope or a typed message, dispatch (deliver). Cheap to clone; every clone shares the same underlying bus.
 
-Publish only enqueues; delivery happens on `dispatch()`, deferred so a handler can safely publish in response to what it just received (ADR-015).
+Publish only enqueues; delivery happens on `dispatch()`, deferred so a handler can safely publish in response to what it just received (ADR-080).
 
 `EndpointBudget` supplies ADR-007's per-frame inbound and publish allowances for untrusted endpoints. A bounded adapter drops matching deliveries over its allowance; the extension host in the `wasm` module applies the same object before guest publishes. `Bus::begin_frame` resets every registered allowance while cumulative `DropCounters` and the violation flag remain observable; `Runner::step` calls it at the authoritative frame boundary.
 
-Direct send (ADR-010) addresses endpoints by name, separately from topic pub/sub: `Respond` is implemented by anything answerable via direct send, and `Registry::call(from, to, payload)` invokes `to` synchronously and returns its reply — a `to` already in the current call chain fails immediately with `SendError::Cycle` rather than deadlocking. `ModuleRegistration` attaches a native `Module` to both message paths at runtime and owns its shutdown/unregistration, supporting temporary compositions without rebuilding the engine.
+Direct send (ADR-088) addresses endpoints by name, separately from topic pub/sub: `Respond` is implemented by anything answerable via direct send, and `Registry::call(from, to, payload)` invokes `to` synchronously and returns its reply — a `to` already in the current call chain fails immediately with `SendError::Cycle` rather than deadlocking. `ModuleRegistration` attaches a native `Module` to both message paths at runtime and owns its shutdown/unregistration, supporting temporary compositions without rebuilding the engine.
 
 ## logging
 
@@ -43,7 +43,7 @@ Behind the `presentation` feature: `draw_target`, the service a drawing surface 
 
 ## persistence and files
 
-Bus endpoints any part may call, native or WASM, so they stay here rather than in the extension host (ADR-040):
+Bus endpoints any part may call, native or WASM, so they stay here rather than in the extension host (ADR-091):
 
 - **`persistence`** — saves and restores an endpoint's own state, keyed by the sender, so an extension's state survives a reload. Unconditional, unlike the native modules — see the module's own doc comment for why.
 - **`files`** — reads files inside one embedder-granted directory, mediated through the bus. Opt-in, and canonicalised on both sides so no `..`, absolute path, or symlink escapes it.

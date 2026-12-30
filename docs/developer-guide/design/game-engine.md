@@ -97,16 +97,16 @@ A game registers its own behaviours, effects, screen widgets, and component type
 
 ## Failure cases
 
-| What fails                                                       | What happens                                                                                                 |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| An area file has an unknown name, a bad value, or a missing file | The area is refused with the place and the reason; the running one stays                                     |
-| A scripted behaviour rejects its parameters                      | It is reported when it attaches: the area check runs without guests                                          |
-| A guest that provides a behaviour or effect is quarantined       | Its instances do nothing until it returns                                                                    |
-| A screen document has an error                                   | It is not shown, and the error is reported                                                                   |
-| A map lacks its ground or collision layer                        | It loads without that part                                                                                   |
-| Someone other than the controller commands an area               | Refused, with a message naming the sender                                                                    |
-| A slot is empty, or its area no longer loads                     | Nothing changes, and the flags return to what they were                                                      |
-| A save cannot be written                                         | The game continues, and the save is missing after a restart; only the log says so ([TD-005](../techdebt.md)) |
+| What fails                                                       | What happens                                                                                                         |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| An area file has an unknown name, a bad value, or a missing file | The area is refused with the place and the reason; the running one stays                                             |
+| A scripted behaviour rejects its parameters                      | It is reported when it attaches: the area check runs without guests                                                  |
+| A guest that provides a behaviour or effect is quarantined       | Its instances do nothing until it returns                                                                            |
+| A screen document has an error                                   | It is not shown, and the error is reported                                                                           |
+| A map lacks its ground or collision layer                        | It loads without that part                                                                                           |
+| Someone other than the controller commands an area               | Refused, with a message naming the sender                                                                            |
+| A slot is empty, or its area no longer loads                     | Nothing changes, and the flags return to what they were                                                              |
+| A save cannot be written                                         | The game continues, and the save is missing after a restart; the log names the reason, but no message tells the game |
 
 ## Limits
 

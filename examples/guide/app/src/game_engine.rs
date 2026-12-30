@@ -11,7 +11,7 @@ use crate::BINDINGS;
 
 fn platformer() -> Result<(), Box<dyn std::error::Error>> {
     // guide: platformer
-    let areas = Areas::new("examples/platformer/areas").start("hills");
+    let areas = Areas::new("areas").start("hills");
     let engine = GameEngine::new()
         .actions(InputActions::new(BINDINGS)?)
         .areas(areas);

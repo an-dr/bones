@@ -1,6 +1,6 @@
 # extension-host
 
-An example application that composes the kernel with the WASM extension host, and the one the extension examples run on (`cargo xtask example <name>`). Bones ships no stock executable (ADR-055): a product composes its own, as this one does, built solely on `bones-engine`'s public surface. Package and built binary are both named `extension-host`.
+An example application that composes the kernel with the WASM extension host, and the one the extension examples run on (`cargo xtask example <name>`). Bones ships no stock executable (ADR-086): a product composes its own, as this one does, built solely on `bones-engine`'s public surface. Package and built binary are both named `extension-host`.
 
 Opens one window (800x600 by default), feeds keyboard events onto `input/*`, and renders `gfx/*` draw commands (`crates/bones-engine/src/modules/renderer`).
 

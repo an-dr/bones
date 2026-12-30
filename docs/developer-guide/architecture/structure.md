@@ -136,7 +136,7 @@ A **bridge module**, in a folder named `bridge_<name>`, joins an optional librar
 
 ### Support libraries
 
-Functions an application's native code calls directly. They have no endpoint on purpose: a guest that could start any program would leave its sandbox. `launch`, `watch`, and `consent` name nothing else of the engine, so each could become a library crate of its own. That happens when a program without the kernel needs it, not before ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
+Functions an application's native code calls directly. They have no endpoint on purpose: a guest that could start any program would leave its sandbox. `launch` and `watch` name nothing else of the engine, so each could become a library crate of its own; `consent` names only the permissions it grants. That happens when a program without the kernel needs it, not before ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
 | Library | Responsibility                                                           | Behaviour                                              |
 | ------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |

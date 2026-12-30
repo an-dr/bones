@@ -69,7 +69,7 @@ Five failures are distinguishable, and an implementation should report them sepa
 | `invalid-utf8` | a `str`, `str-rest`, or string field was not valid UTF-8 |
 | `too-deep` | a nested structure exceeded its depth limit (a `ui/spec` tree deeper than 64) |
 
-A malformed payload is dropped by the receiver, not reported back to the sender. The bus is at-most-once and has no negative acknowledgement (ADR-009).
+A malformed payload is dropped by the receiver, not reported back to the sender. The bus is at-most-once and has no negative acknowledgement (ADR-088).
 
 The extension host checks every core-topic payload an extension publishes against this specification before delivering it. When one fails, it logs a warning naming the extension, the topic, the failure, the payload's length and leading bytes, and this specification's section for the topic. It warns once per extension and topic, so a malformed message published every frame produces one line. The payload is still delivered, and its receiver drops it as above.
 

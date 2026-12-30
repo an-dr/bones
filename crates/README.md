@@ -17,11 +17,11 @@ Optional libraries, which work without the engine:
 
 ## The engine
 
-[bones-engine](bones-engine/README.md) is the one crate an embedder depends on, and its single public library surface (ADR-030). The infrastructure and the modules inside it are private: what the crate root does not export is an implementation detail.
+[bones-engine](bones-engine/README.md) is the one crate an embedder depends on, and its single public library surface (ADR-078). The infrastructure and the modules inside it are private: what the crate root does not export is an implementation detail.
 
 ### Infrastructure
 
-[src/infra](bones-engine/src/infra/README.md) holds the bus, logging, platform (SDL), persistence, and the frame loop: everything modules depend *on*, plus everything that runs without naming one (ADR-030, ADR-031). It must build and run with no module registered at all.
+[src/infra](bones-engine/src/infra/README.md) holds the bus, logging, platform (SDL), persistence, and the frame loop: everything modules depend *on*, plus everything that runs without naming one (ADR-078, ADR-031). It must build and run with no module registered at all.
 
 ### Modules
 
@@ -32,13 +32,13 @@ Each is a folder behind a feature, so a disabled one never compiles. `cargo xtas
 | [renderer](bones-engine/src/modules/renderer/README.md)                   | Executes `gfx/*` draw batches, presents                                                                                                           |
 | [ui](bones-engine/src/modules/ui/README.md)                               | egui: widget specs in, draw data and events out                                                                                                   |
 | [audio](bones-engine/src/modules/audio/README.md)                         | `audio/*` music and effects, backed by kira                                                                                                       |
-| [game-engine](bones-engine/src/modules/game_engine/README.md)             | The game engine: registers the parts below together (ADR-059)                                                                                     |
+| [game-engine](bones-engine/src/modules/game_engine/README.md)             | The game engine: registers the parts below together (ADR-072)                                                                                     |
 | [web](bones-engine/src/modules/web/README.md)                             | wry panels and the bus/page JSON bridge                                                                                                           |
 | [os](bones-engine/src/modules/os/README.md)                               | Clipboard, browser, native file dialogs, and HTTPS fetch on a guest's behalf                                                                      |
 | [single-instance](bones-engine/src/modules/single_instance/README.md)     | Single instance per user: the claim an application makes in `main`, and later launches carried onto the bus                                       |
 | [bridge_deployment](bones-engine/src/modules/bridge_deployment/README.md) | Bridge module putting `bones-engine-lib-deployment` on `deployment/*`; the `deployment` feature (ADR-071)                                         |
 | [devtools](bones-engine/src/modules/devtools/README.md)                   | An opt-in, loopback-only channel that posts page messages and records the bus                                                                     |
-| [wasm](bones-engine/src/modules/wasm/README.md)                           | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-040) |
+| [wasm](bones-engine/src/modules/wasm/README.md)                           | The opt-in extension host: loads `.wasm` components, gives each a bus endpoint, and owns quarantine, hot reload, and runtime activation (ADR-091) |
 | [lua](bones-engine/src/modules/lua/README.md)                             | The Lua side of the extension subsystem: extensions as folders of Luau source with the extension contract; the `lua` feature                      |
 | [window-manager](bones-engine/src/modules/window_manager/README.md)       | The desktop's windows, monitors, hotkeys, overlays, and menus on the bus; the `window-manager` feature                                            |
 | [bridge_ai](bones-engine/src/modules/bridge_ai/README.md)                 | Bridge module putting `bones-engine-lib-ai` on `ai/*`; the `ai` feature (ADR-071)                                                                 |
@@ -74,7 +74,7 @@ Plain Rust for an application's native code, with no bus module:
 
 ## The shared contract
 
-[bones-engine-messages](bones-engine-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). Its default build stays small for native users; the optional `guest` feature adds WIT bindings, typed bus helpers, and inbound decoding for Rust WASM guests (ADR-055). The contract itself — the WIT package, the wire format, and its conformance vectors — is its folder [wit](bones-engine-messages/wit/README.md) (ADR-067). The crate is the ABI line.
+[bones-engine-messages](bones-engine-messages/README.md) is the one crate both the host and WASM guest code depend on — typed core messages and their payload codecs (tick, input, gfx, ui, audio, web, lifecycle, extension control). Its default build stays small for native users; the optional `guest` feature adds WIT bindings, typed bus helpers, and inbound decoding for Rust WASM guests (ADR-086). The contract itself — the WIT package, the wire format, and its conformance vectors — is its folder [wit](bones-engine-messages/wit/README.md) (ADR-092). The crate is the ABI line.
 
 ## Rules
 

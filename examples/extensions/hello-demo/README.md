@@ -53,7 +53,7 @@ fn init() {
 }
 ```
 
-**Handle deliveries in `on_message`.** `topic` is empty for a direct send — those have a sender and a payload but no topic (ADR-010). Return `Some(bytes)` to reply to a direct send; return `None` for pub/sub deliveries, where the return value is ignored. To read a core message, decode the arguments with `Inbound::decode(&topic, &payload)` and match on the variant; `hello` only logs the topic, so it needs no decoding:
+**Handle deliveries in `on_message`.** `topic` is empty for a direct send — those have a sender and a payload but no topic (ADR-088). Return `Some(bytes)` to reply to a direct send; return `None` for pub/sub deliveries, where the return value is ignored. To read a core message, decode the arguments with `Inbound::decode(&topic, &payload)` and match on the variant; `hello` only logs the topic, so it needs no decoding:
 
 ```rust
 fn on_message(topic: String, sender: String, _payload: Vec<u8>) -> Option<Vec<u8>> {
@@ -72,7 +72,7 @@ The raw `publish` and `subscribe` imports take a topic string; payloads are raw 
 - **Core-defined topics** — `core/tick`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `web/*`, `core/lifecycle`, and the rest in [`wit/docs/wire-format.md`](../../../crates/bones-engine-messages/wit/docs/wire-format.md). Their payloads are typed, and the encoders and decoders live in [`crates/bones-engine-messages`](../../../crates/bones-engine-messages/README.md). Use the typed calls — `bus::publish(&message)`, `bus::subscribe::<Message>()`, and `Inbound::decode` — rather than hand-rolling a format. The full topic table is in [`docs/developer-guide/design/messaging.md`](../../../docs/developer-guide/design/messaging.md).
 - **Your own topics** — anything else, like `hello/received`. The engine treats these as opaque bytes and never inspects them; the extensions on both ends agree on the schema.
 
-For a reply-shaped exchange rather than a broadcast, use `send` to a named endpoint instead of `publish`. It completes within the call (ADR-010).
+For a reply-shaped exchange rather than a broadcast, use `send` to a named endpoint instead of `publish`. It completes within the call (ADR-088).
 
 ## Writing your own
 

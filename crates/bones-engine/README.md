@@ -24,9 +24,9 @@ Which folder may name which is checked by `cargo xtask lint`; the rules are in [
 ## Public shape
 
 - Root — `Kernel`, `BuiltKernel`, `Runner`, `read_tick_dt`, and the `Error`/`Result` pair the fallible calls return.
-- `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-040).
+- `wasm` (with `wasm`) — `Wasm`, the extension host module, and `ExtensionTimeouts`. The builder's extension methods register it for you (ADR-091).
 - `window_manager` (with `window-manager`) — `WindowManager`, the window management module, and `native_backend`; compose it with `.module(...)` (ADR-053).
-- `ai` (with `ai`, bridge module `modules/bridge_ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also re-exports [bones-engine-lib-ai](../bones-engine-lib-ai/README.md) (ADR-069, ADR-071).
+- `ai` (with `ai`, bridge module `modules/bridge_ai`) — `AiModule`, which lets the user's AI agents work with the application: it installs the instructions the application ships, such as how to sort its downloads, organize its files, or generate a widget for it. It also re-exports [bones-engine-lib-ai](../bones-engine-lib-ai/README.md) (ADR-087, ADR-071).
 - `tray` (with `tray`) — `Tray`, the tray icon module; compose it with `.module(...)` after `.window(...)` (ADR-052).
 - `lua` (with `lua`) — `LuaHost`, the Lua side of the extension subsystem, and `LuaControl`; compose it with `.module(...)` (ADR-091).
 - `exit`, `display` — `ExitRequest` and `DisplayInfo`, the `exit-request` and `display-info` services.

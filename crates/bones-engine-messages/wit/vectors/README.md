@@ -42,4 +42,4 @@ The vectors are part of the contract, not made from an implementation: `bones-en
 cargo wit add-vector input/key-down '{"key": "F12"}'
 ```
 
-This works out the bytes from [`wire-format.json`](../wire-format.json) and appends the line. A duplicate (the same topic and bytes as an existing vector) is refused. It never changes an existing line: that is an ABI break for every extension in existence (ADR-029).
+This works out the bytes from [`wire-format.json`](../wire-format.json) and appends the line. A duplicate (the same topic and bytes as an existing vector) is refused. It never changes an existing line: that is an ABI break for every extension in existence (ADR-092).
