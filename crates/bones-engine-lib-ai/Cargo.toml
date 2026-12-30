@@ -27,6 +27,9 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["raw_value"] }
 sha2 = "0.10"
 toml_edit = "0.25"
+
+# Only the component adapter uses it, which is compiled for WASM alone.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 wit-bindgen = { version = "0.59.0", optional = true }
 
 [target.'cfg(windows)'.dependencies]
