@@ -18,6 +18,7 @@ cargo xtask dist            # developer tool, ABI, and agent guidance into dist/
 cargo xtask test            # fixtures, gates, and every test
 cargo xtask lint            # formatting and lints only
 cargo xtask fixtures        # the .wasm extensions some tests load
+cargo xtask starters        # a project with each starter extension, and its checks
 cargo xtask example <name>  # build one example into its own dist/ and say how to run it
 cargo xtask check-commits <range>  # reject commits that credit an AI tool as an author
 cargo xtask check-docs <range>     # warn when user-facing code changes but the user guide does not

@@ -31,6 +31,7 @@ mod prereq;
 mod process;
 mod schemas;
 mod standalone;
+mod starters;
 mod test;
 #[cfg(test)]
 mod tests;
@@ -63,6 +64,7 @@ commands:
   plugin-docs     regenerate the bones-user plugin's documentation reference
   plugins         check agent-plugins/ against Agent Plugins 1.0.0
   schemas         regenerate schemas/ from the types that read each data format
+  starters        create a project with each starter extension and run its checks
   test            build fixtures, run every gate and the whole test matrix";
 
 fn main() -> ExitCode {
@@ -77,6 +79,7 @@ fn main() -> ExitCode {
         Some("dist") => dist::run(&args[1..]),
         Some("example") => example::run(&args[1..]),
         Some("fixtures") => fixtures::run(&args[1..]),
+        Some("starters") => starters::run(&args[1..]),
         Some("guide") => guide::run(&args[1..]),
         Some("lint") => lint::run(&args[1..]),
         Some("linux-packages") => {
