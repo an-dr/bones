@@ -92,6 +92,18 @@ fn a_sender_name_that_looks_like_a_path_is_rejected_not_traversed() {
 }
 
 #[test]
+fn a_sender_named_like_a_windows_device_is_rejected() {
+    let dir = std::env::temp_dir().join("bones-persistence-test-device");
+    let mut persistence = ready(&dir, false);
+
+    for name in ["nul", "CON", "com1", "aux.old", "a:b"] {
+        assert!(save(&mut persistence, name, b"lost").is_err(), "{name}");
+        assert!(load(&mut persistence, name).is_err(), "{name}");
+    }
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
 fn read_only_mode_refuses_saves_but_still_loads() {
     let dir = std::env::temp_dir().join("bones-persistence-test-read-only");
     save(&mut ready(&dir, false), "sprite_demo", b"before").unwrap();

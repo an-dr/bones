@@ -90,6 +90,7 @@ fn a_released_extension_is_freed() {
         BudgetLimits::default(),
         ExtensionTimeouts::default(),
         &Permissions::default(),
+        false,
     )
     .unwrap();
     assert!(Arc::strong_count(&sink) > before);

@@ -64,6 +64,17 @@ impl Registry {
         self.inner.lock().unwrap().targets.contains_key(name)
     }
 
+    /// Whether an endpoint has this name when the case of ASCII letters is
+    /// ignored, as some file systems ignore it.
+    #[cfg_attr(not(any(feature = "wasm", feature = "lua")), allow(dead_code))]
+    pub(crate) fn contains_ignoring_case(&self, name: &str) -> bool {
+        let inner = self.inner.lock().unwrap();
+        inner
+            .targets
+            .keys()
+            .any(|taken| taken.eq_ignore_ascii_case(name))
+    }
+
     /// Synchronously calls `to` on behalf of `from`, returning its reply
     /// (empty if `to` chose not to reply). Fails immediately — never waits —
     /// if `to` is already somewhere in the current call chain, `from`

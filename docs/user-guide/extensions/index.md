@@ -38,7 +38,7 @@ To add a rule, an effect, or a component type to the game engine, you may not ne
 
 - **Four callbacks:** `init` once at load, `on_message` for every delivery and direct send, `on_tick(dt)` each frame if subscribed to `core/tick`, `shutdown` before unload. The host calls them; an extension never owns a thread or a loop, and its calls never overlap.
 - **Four host operations:** `subscribe`, `publish`, `send`, `log`. A WASM extension can also ask the application to close, and list the display's resolutions.
-- **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application.
+- **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application. It holds only `a` to `z`, `0` to `9`, `_`, and `-`. An extension named like a part of the engine, a module of the application, another extension, or a Windows device such as `con` is not loaded, and the log says why.
 - **Faults stay contained.** A call that runs too long, a flood of messages, or a crash quarantines the extension: it stops, the application runs on, the log says why, and `core/lifecycle` tells the other parts. Nothing retries automatically; saving a repaired `.wasm`, or a reload, brings it back.
 - **Reload replaces it whole.** The replacement starts first; if it fails, the old one keeps running. In-memory state does not survive: keep what must as [saved state](../app/saved-state.md).
 - **It may do only what it was granted.** Without a grant from the application an extension runs but shows, hears, and saves nothing, and the log names each missing grant ([permissions](permissions.md)).

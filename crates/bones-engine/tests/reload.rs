@@ -100,3 +100,27 @@ fn commanded_reload_initialises_then_cleans_up_once_and_preserves_cleanup_messag
     assert_eq!(calls, ["init", "init", "shutdown"]);
     assert_eq!(*cleanups.lock().unwrap(), vec![b"complete".to_vec()]);
 }
+
+#[test]
+fn an_extension_cannot_take_the_name_of_an_engine_endpoint() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::copy(HELLO, dir.path().join("persistence.wasm")).unwrap();
+    std::fs::copy(HELLO, dir.path().join("hello.wasm")).unwrap();
+    let sink = RecordingSink::new();
+    let engine = kernel()
+        .extensions_dir(dir.path())
+        .saves_dir(dir.path().join("saves"))
+        .logger(Logger::new(Arc::new(sink.clone())))
+        .build()
+        .unwrap();
+    assert!(engine.registry.contains("hello"));
+    assert!(sink
+        .records()
+        .iter()
+        .any(|record| record.2.contains("'persistence' belongs to the engine")));
+    engine
+        .registry
+        .save_state("test", b"kept")
+        .expect("the engine still answers");
+    assert_eq!(engine.registry.load_state("test").unwrap(), b"kept");
+}

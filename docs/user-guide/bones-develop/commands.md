@@ -16,11 +16,11 @@ Writes a [project](project.md) that builds and passes its tests. It needs no net
 bones-develop new <name> [--kind <kind>] [--extension] [--bones-path <checkout>]
 ```
 
-| Option                          | Means                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| `--kind <app\|game\|egui\|web>` | what to start from; `app`, the default, is an empty window                |
-| `--extension`                   | adds a WASM extension, its tests, and the calls that load it, to any kind |
-| `--bones-path <checkout>`       | depends on a local copy of the **bones** repository instead of crates.io  |
+| Option                          | Means                                                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--kind <app\|game\|egui\|web>` | what to start from; `app`, the default, is an empty window                                                                                                           |
+| `--extension`                   | adds a WASM extension, its tests, and the calls that load it, to any kind. The extension gets the project's name, so a name of the engine, such as `web`, is refused |
+| `--bones-path <checkout>`       | depends on a local copy of the **bones** repository instead of crates.io                                                                                             |
 
 ### run
 
@@ -45,8 +45,8 @@ Builds release versions of the application, the launcher, and the extension, and
 bones-develop build [--extension]
 ```
 
-| Option        | Means                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Option        | Means                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--extension` | builds only the extension and puts it where the project runs it from; an application that is running replaces it without a restart, a paused one with its next step |
 
 ### doctor
@@ -115,10 +115,10 @@ Saves what the application shows at this moment as a PNG. It presses nothing and
 bones-develop app screenshot [--out <file.png>] [--window]
 ```
 
-| Option             | Means                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| `--out <file.png>` | where to save the picture; `screenshot.png` by default                             |
-| `--window`         | the whole visible window, web pages included, instead of what the engine draws     |
+| Option             | Means                                                                          |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `--out <file.png>` | where to save the picture; `screenshot.png` by default                         |
+| `--window`         | the whole visible window, web pages included, instead of what the engine draws |
 
 ### messages, logs, and frame
 
@@ -172,9 +172,9 @@ Installs, removes, or inspects the instructions that teach an AI agent to build 
 bones-develop ai-plugin <install|remove|status> [<where>] [--overwrite]
 ```
 
-| Option                                                   | Means                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------- |
-| `--workspace <dir>`                                      | another folder than the current one, which is the default   |
-| `--global`                                               | every AI tool found on this machine                         |
-| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | one tool; may be repeated                                   |
-| `--overwrite`                                            | also replaces or removes copies the user edited             |
+| Option                                                   | Means                                                     |
+| -------------------------------------------------------- | --------------------------------------------------------- |
+| `--workspace <dir>`                                      | another folder than the current one, which is the default |
+| `--global`                                               | every AI tool found on this machine                       |
+| `--tool <antigravity\|claude\|codex\|copilot\|deepseek>` | one tool; may be repeated                                 |
+| `--overwrite`                                            | also replaces or removes copies the user edited           |

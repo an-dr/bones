@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::dependencies::Dependencies;
 use crate::kind::Kind;
 use crate::{help, scaffold, supported, versions, Result};
+use bones_engine_messages::catalogue;
 
 const WORKSPACE: &str = include_str!("../templates/common/workspace.Cargo.toml");
 const EXTENSION_MANIFEST: &str = include_str!("../templates/common/extension.Cargo.toml");
@@ -169,6 +170,11 @@ impl Request {
                 }
                 _ => return help::error("new"),
             }
+        }
+        if extension && catalogue::is_engine_name(&name) {
+            return Err(format!(
+                "'{name}' cannot name a project with an extension: the extension gets the same name, and this one belongs to the engine"
+            ));
         }
         let (dependencies, pin) = match checkout {
             Some(checkout) => {

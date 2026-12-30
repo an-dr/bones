@@ -11,6 +11,7 @@ use crate::infra::bus::{
 use crate::infra::logging::Logger;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 
+use crate::infra::guest_name;
 use crate::infra::permissions::{GuestPermissions, Permissions};
 use crate::modules::lua::control::{Command, GuestState, LuaControl};
 use crate::modules::lua::guest::{Guest, HostApi};
@@ -179,16 +180,16 @@ impl LuaHost {
 
     /// Loads `name` into a fresh endpoint. On success it replaces any running
     /// instance, which shuts down afterwards; on failure the running instance
-    /// stays.
-    fn load(&mut self, name: &str) {
+    /// stays, and the error is returned.
+    fn load(&mut self, name: &str) -> Result<(), String> {
         let (Some(bus), Some(registry)) = (self.bus.clone(), self.registry.clone()) else {
-            return;
+            return Ok(());
         };
         let Some(dir) = self.catalog.get(name).cloned() else {
-            self.control.update(name, |record| {
-                record.last_error = Some("no such guest folder".into());
-            });
-            return;
+            let err = "no such guest folder".to_string();
+            self.control
+                .update(name, |record| record.last_error = Some(err.clone()));
+            return Err(err);
         };
         let replacing = self.running.contains_key(name);
         if replacing {
@@ -208,7 +209,13 @@ impl LuaHost {
             control: self.control.clone(),
         };
         let config = self.configs.get(name).cloned();
-        match Guest::load(&dir, api, config, self.init_budget, self.call_budget) {
+        let allowed = match replacing {
+            true => Ok(()),
+            false => guest_name::check(name, &registry),
+        };
+        let loaded = allowed
+            .and_then(|()| Guest::load(&dir, api, config, self.init_budget, self.call_budget));
+        match loaded {
             Ok(guest) => {
                 cell.0.lock().unwrap().guest = Some(guest);
                 registry.insert(name.to_string(), Arc::new(cell.clone()));
@@ -235,6 +242,7 @@ impl LuaHost {
                         Event::Loaded
                     },
                 );
+                Ok(())
             }
             Err(err) => {
                 bus.unregister(&endpoint);
@@ -242,7 +250,7 @@ impl LuaHost {
                 self.control
                     .log(name, "error", &format!("failed to load: {err}"));
                 self.control.update(name, |record| {
-                    record.last_error = Some(err);
+                    record.last_error = Some(err.clone());
                     if !replacing {
                         record.state = GuestState::Faulted;
                     }
@@ -250,6 +258,7 @@ impl LuaHost {
                 if !replacing {
                     self.lifecycle(name, Event::Faulted);
                 }
+                Err(err)
             }
         }
     }
@@ -310,26 +319,33 @@ impl LuaHost {
                 names.sort();
                 names.dedup();
                 for name in names {
-                    self.load(&name);
+                    let _ = self.load(&name);
                 }
             }
             Command::Start(name) => {
                 if !self.running.contains_key(&name) {
                     self.scan();
-                    self.load(&name);
+                    let _ = self.load(&name);
                 }
             }
             Command::Stop(name) => self.stop(&name),
             Command::SetConfig(name, config) => {
                 self.configs.insert(name.clone(), config);
                 if self.running.contains_key(&name) {
-                    self.load(&name);
+                    let _ = self.load(&name);
                 }
             }
             Command::SetPermissions(name, permissions) => {
                 self.permissions.named.insert(name.clone(), permissions);
                 if self.running.contains_key(&name) {
-                    self.load(&name);
+                    // The running instance keeps what it was started with, so
+                    // it must not outlive a change that did not load.
+                    if let Err(err) = self.load(&name) {
+                        self.quarantine(
+                            &name,
+                            format!("could not reload with its new permissions: {err}"),
+                        );
+                    }
                 }
             }
         }
@@ -379,7 +395,7 @@ impl Module for LuaHost {
         };
         names.sort();
         for name in names {
-            self.load(&name);
+            let _ = self.load(&name);
         }
         Ok(())
     }

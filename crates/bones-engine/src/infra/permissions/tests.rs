@@ -49,6 +49,15 @@ fn the_tick_and_the_guests_own_topics_need_no_grant() {
 }
 
 #[test]
+fn a_guest_named_like_a_part_of_the_engine_owns_no_topics() {
+    let none = Permissions::none();
+    for name in ["os", "core", "ui", "gfx", "devtools", "persistence", ""] {
+        let topic = format!("{name}/request");
+        assert!(none.check(name, Call::Publish(&topic)).is_err(), "{name}");
+    }
+}
+
+#[test]
 fn each_verb_is_granted_on_its_own() {
     let hears = Permissions::none().subscribe(["core/lifecycle"]);
     assert!(may(&hears, Call::Subscribe("core/lifecycle")));

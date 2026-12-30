@@ -16,6 +16,7 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use crate::infra::bus::{Envelope, Handler, Module, ModuleContext};
+use crate::infra::guest_name;
 use crate::infra::logging::Logger;
 use bones_engine_messages::persistence::{Reply, Request, ENDPOINT};
 
@@ -46,7 +47,8 @@ impl Persistence {
     /// unusual name (a path-like string) must not be able to save outside
     /// its own directory even by accident.
     fn resolve_path(&self, sender: &str) -> Option<PathBuf> {
-        if sender.is_empty() || sender.contains(['/', '\\']) || sender.contains("..") {
+        let path_like = sender.contains(['/', '\\', ':']) || sender.contains("..");
+        if sender.is_empty() || path_like || guest_name::is_device_name(sender) {
             return None;
         }
         Some(self.dir.join(format!("{sender}.bin")))

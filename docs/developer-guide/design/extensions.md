@@ -89,6 +89,19 @@ Three things need no grant: the log and the guest's own name, the clock (`core/t
 
 Grants belong to the name, so they hold after a reload. A guest without its own gets the default of the host, which is nothing unless the application sets it.
 
+When the application changes the permissions of a running Lua guest, the guest is reloaded. If the new instance does not load, the old one is quarantined, because it holds the permissions it was started with.
+
+### Names
+
+A name is an address on the bus, the key of the grants, and the name of the file with the saved state. So both hosts check it before they load a guest, and refuse one that
+
+- holds anything but `a` to `z`, `0` to `9`, `_`, and `-`, because file systems that ignore case would give two guests one file;
+- belongs to the engine: an endpoint, a sender, or the first part of a core topic, also when the application does not use that part;
+- names a device on Windows, such as `con` or `com1`, because no state can be saved in a file of that name;
+- is in use by a module or by another guest, whatever the case of its letters.
+
+A reload keeps its own name.
+
 ### Consent
 
 `consent` lets the user decide instead of the developer. The application declares capabilities, each with a sentence for the user and the permissions a guest gets with it. A guest's manifest requests capabilities and may declare settings. The library compares the request with the stored answer and gives the permissions of every capability the user allowed, and none until the user has answered. The application joins them to what every guest gets. A changed request asks again.
@@ -107,16 +120,17 @@ The WASM host reports mistakes that break nothing, each once per guest and topic
 
 ## Failure cases
 
-| What fails                                             | What happens                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| A startup extension is missing or does not load        | It is logged and skipped, or ends `build` when the application marked it as required |
-| Two extensions have the same name                      | The second is skipped with a log line that names both files' shared name             |
-| The new file of a reload does not load                 | The running instance stays                                                           |
-| A guest traps, overruns, or floods                     | Quarantine; everything else continues                                                |
-| A command comes from someone other than the controller | It is refused and logged                                                             |
-| `consent` cannot read a manifest                       | The application gets the error and decides                                           |
-| The file of a first load does not load                 | `faulted` is published, and there is no older instance to keep                       |
+| What fails                                             | What happens                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| A startup extension is missing or does not load        | It is logged and skipped, or ends `build` when the application marked it as required              |
 | The file was built for another contract                | Loading is refused, and the log names both versions and says to rebuild                           |
+| Two extensions have the same name                      | The second is skipped with a log line that names both files' shared name                          |
+| The new file of a reload does not load                 | The running instance stays, unless the reload was for changed permissions: then it is quarantined |
+| A guest's name is not allowed or in use                | It is not loaded, `faulted` is published, and the log says why                                    |
+| A guest traps, overruns, or floods                     | Quarantine; everything else continues                                                             |
+| A command comes from someone other than the controller | It is refused and logged                                                                          |
+| `consent` cannot read a manifest                       | The application gets the error and decides                                                        |
+| The file of a first load does not load                 | `faulted` is published, and there is no older instance to keep                                    |
 
 ## Limits
 

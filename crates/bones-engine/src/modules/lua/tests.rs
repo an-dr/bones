@@ -530,6 +530,47 @@ fn a_stopped_guest_is_freed() {
     assert_eq!(Arc::strong_count(&sink), before);
 }
 
+#[test]
+fn a_guest_does_not_outlive_permissions_it_cannot_reload_with() {
+    let source = "function init()
+        bones.subscribe('test/go')
+        if config.stubborn and bones.send('an-echo', '') == nil then error('I stay') end
+    end
+    function on_message() return 'old' end";
+    let mut world = world(
+        &[
+            ("an-echo", "function on_message() return 'e' end"),
+            ("clingy", source),
+        ],
+        |host| host.config("clingy", serde_json::json!({ "stubborn": true })),
+    );
+    assert_eq!(world.state("clingy"), (GuestState::Running, None));
+
+    world.control.set_permissions("clingy", Permissions::none());
+    world.frame();
+
+    let (state, error) = world.state("clingy");
+    assert_eq!(state, GuestState::Faulted);
+    assert!(error.unwrap().contains("new permissions"));
+    assert!(!world.registry.contains("clingy"));
+}
+
+#[test]
+fn a_guest_cannot_take_a_name_in_use_or_of_the_engine() {
+    let source = "function on_message() return 'guest' end";
+    let world = world(
+        &[("devtools", source), ("Upper", source), ("fine", source)],
+        |host| host,
+    );
+    for (name, reason) in [("devtools", "belongs to the engine"), ("Upper", "a to z")] {
+        let (state, error) = world.state(name);
+        assert_eq!(state, GuestState::Faulted, "{name}");
+        assert!(error.unwrap().contains(reason), "{name}");
+        assert!(!world.registry.contains(name), "{name}");
+    }
+    assert_eq!(world.state("fine"), (GuestState::Running, None));
+}
+
 /// Runs `source` as the guest `demo` beside a real `persistence` endpoint.
 fn with_saves(source: &str, read_only: bool, permissions: Permissions) -> (Registry, World) {
     let saves = tempfile::tempdir().unwrap();
