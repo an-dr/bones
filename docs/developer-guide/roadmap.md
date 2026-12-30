@@ -4,31 +4,31 @@ This page holds planned work in the order it will be done, each entry with the r
 
 ## Version 7
 
-The next breaking release puts **bones** on crates.io, so that an application needs no copy of the repository. Pre-releases are published; the entries below stand between them and the final version.
+The next breaking release puts **bones** on crates.io, so that an application needs no copy of the repository. Its measure is the best foundation for the versions after it, not compatibility with version 6: a contract that would be wrong later is changed now. Pre-releases are published; the entries below stand between them and the final version.
 
-### 1. Test what users get
+### 1. Harden what exists
 
-`cargo xtask check-packages` proves that each packaged crate compiles, not that a product made from them works. A CI job creates a project with `bones-develop new`, builds it against the packaged crates, installs it, and starts it through its launcher. This comes before the final version, because a published version cannot be replaced.
+These problems change no contract, but a public release must not ship with them. An application loads extensions it does not trust, so the first group is about security.
 
-**Done when** the job passes for every project kind on Windows and Linux, and the [release guide](contributing/releasing.md) names it as a gate before any upload.
+| Area                 | Done when                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guest boundary       | A guest cannot open a local file or program through a link, forge a lifecycle event, crash the application with an image size, or use memory without a limit, each shown by a test                                                                      |
+| Web and network      | A web panel opens only the address schemes its page documents, only the application's own pages can control the window, and an HTTPS request never follows a redirect to plain HTTP                                                                     |
+| Module calls         | A direct send to `window-manager` is answered in a composed kernel, and a dropped kernel leaves no thread behind                                                                                                                                        |
+| Windows              | A batch file is started without `cmd /C`, and `bones-develop doctor` warns when the project's path is too long for the native build                                                                                                                     |
+| Linux                | Autostart entries are valid, copied text stays on the clipboard, and the KDE script is written where no other user can replace it                                                                                                                       |
+| Release checks       | A release waits for every CI job, CI builds every shipped example and the supported feature combinations, tests leave the user's home folder and registry untouched and do not race for SDL, and `cargo xtask bench score` works on a version 7 project |
+| Package descriptions | Every crate has keywords and categories, and no crate pulls in a dependency that its features do not use                                                                                                                                                |
 
-### 2. Use the AI setup library in Commits
+**Done when** every row holds with a regression test where a test can show it.
 
-[Commits](https://github.com/an-dr/commits), a Git client with a **bones** application and a VS Code extension, is the reason the library also ships as an npm package.
-
-**Done when** the Commits extension sets up AI tools through `@bones-engine/lib-ai` and its three native programs and their CI job are deleted.
-
-### 3. Decide on wrapped screen labels
-
-The branch `feature/label-wrap` holds one commit that wraps the labels of game screens to their width.
-
-**Done when** the commit is part of version 7, or the branch is deleted.
-
-### 4. Publish the final version
+### 2. Publish the final version
 
 `bones-engine` 7.0.0, `bones-engine-messages` 4.0.0, version 1.0.0 of `bones-engine-develop`, `bones-engine-lib-ai`, and `bones-engine-lib-deployment`, and the npm package.
 
-**Done when** both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of **bones**:
+A last pre-release comes first, because the contracts changed after the previous one. A text editor with tabs is built from its published crates.
+
+**Done when** that editor needs no workaround for shortcuts, multiline text, or saving, and both paths below work on clean Windows and Linux machines that have only the documented prerequisites and no copy of **bones**:
 
 ```sh
 cargo install bones-engine-develop
@@ -45,17 +45,16 @@ bones-develop build
 bones-engine = { version = "7", features = ["web", "deployment"] }
 ```
 
-## Additions for 7.x
+## Version 7.1
 
-Commits needs these, and each can land without another breaking release. They are independent of each other.
+Only what applications need and cannot reasonably do themselves. Each entry is independent and breaks nothing.
 
-| Addition                                | Why                                                                                       | Done when                                                                                                                               |
-| --------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                    | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                     |
-| A setting for the web panel data folder | An update probably resets what a page stored; reproduce it before designing the setting   | A page's stored value survives an update in a test, or the report is shown to be wrong                                                  |
-| A log file and a startup error window   | An application without a console fails without a trace; Commits wrote its own             | A **bones** application that fails to start shows why, and the file holds the same lines as the log                                     |
-| Release packaging in `bones-develop`    | Every product writes the archive, the checksum manifest, and the architecture check again | The command's output is accepted by the update of the example [self-updating-app](../../examples/embedding/self-updating-app/README.md) |
-| Installing from a local build           | Commits copies the folder layout of the deployment library in a script                    | A product installs its own `dist/` through the library, with a test                                                                     |
+| Addition                                | Why                                                                                                  | Done when                                                                                                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A log file and a startup error window   | An application without a console fails without a trace                                               | A **bones** application that fails to start shows why, and the file holds the same lines as the log                                                                                                  |
+| A web panel's data survives an update   | An update probably resets what a page stored; reproduce it before designing a setting for the folder | A page's stored value survives an update in a test, or the report is shown to be wrong                                                                                                               |
+| Watching that skips ignored folders     | Watching 5,921 folders, of which 834 matter, takes about 20 s on Linux                               | A watch on that tree starts in under 3 s and reports nothing from an ignored folder                                                                                                                  |
+| A packaging test for every project kind | What a new user does first is checked by hand before each release                                    | CI creates every kind with `bones-develop new`, builds it against the packaged crates, installs it, and starts it on Windows and Linux; the [release guide](contributing/releasing.md) names the job |
 
 ## Later
 
@@ -75,7 +74,7 @@ A web panel opened just before a long step on the frame thread, such as loading 
 
 Rust authors get the contract from crates.io. Others copy the `wit/` folder by hand.
 
-- **npm**: `extension.wit` with the TypeScript messages. Their codec covers only messages with a plain field list, so the rest must be added or listed as missing.
+- **npm**: `extension.wit` with the TypeScript messages.
 - **CMake**: `extension.wit`, generated C headers, and a C codec, once a real C or C++ extension needs them.
 
 **Done when** [ts-demo](../../examples/extensions/ts-demo/README.md) builds against the npm package, and, for CMake, an example in C or C++ passes the conformance vectors.
@@ -103,11 +102,17 @@ An example application that bundles extensions or lets its user add them, and of
 
 **Done when** the APK adds an extension on a device while running and toggles it from its own screen.
 
-### 7. A deadline for direct sends
+### 7. Test coverage
 
-A native module that hangs while it answers hangs the application, and the extension contract has no error for it ([TD-001 and TD-002](techdebt.md)). The two belong together and need a new version of the contract.
+[CI](../../.github/workflows/ci.yml) reports coverage but sets no threshold. Audio is not tested on machines without a sound device, and the web panel tests of a composed kernel run on Windows only.
 
-**Done when** a send to a module that does not answer returns an error in time, for native code and for guests, in a test.
+**Done when** audio has a test backend, those web panel tests also run on Linux, and the largest untested paths in the coverage report have tests.
+
+### 8. Shared release packaging
+
+Every product writes the archive, the checksum manifest, and the architecture check again, and copies the folder layout of the deployment library to install a local build. A script does both today.
+
+**Done when** `bones-develop` writes a release that the update of the example [self-updating-app](../../examples/embedding/self-updating-app/README.md) accepts, and a product installs its own `dist/` through the library.
 
 ## Out of scope
 
