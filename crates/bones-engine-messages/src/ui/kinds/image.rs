@@ -3,6 +3,7 @@ use crate::{DecodeError, Reader, Writer};
 
 /// How an `Image` fills its box when the shapes differ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Fit {
     /// Stretched to the box.
     Fill,

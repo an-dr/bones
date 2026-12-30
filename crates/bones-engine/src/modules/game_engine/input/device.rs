@@ -1,5 +1,6 @@
 /// Where a local player's input comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Device {
     /// Every device.
     Any,

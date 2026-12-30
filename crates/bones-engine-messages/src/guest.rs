@@ -7,7 +7,7 @@
 ///
 /// The host's `wasmtime` bindings are generated with the engine, so a
 /// `wasmtime` upgrade never moves the ABI line.
-#[allow(missing_docs)]
+#[allow(missing_docs, clippy::exhaustive_enums)]
 pub mod bindings {
     wit_bindgen::generate!({
         path: "wit/extension.wit",

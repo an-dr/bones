@@ -354,6 +354,7 @@ pub(crate) fn value_from_wire(value: WireValue) -> Result<Value, String> {
                     .collect::<Result<_, _>>()?,
             )
         }
+        _ => return Err("a value of an unknown type".into()),
     })
 }
 

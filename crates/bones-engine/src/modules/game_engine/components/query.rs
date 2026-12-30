@@ -7,6 +7,7 @@ pub type QueryService = Arc<RwLock<WorldQuery>>;
 
 /// Collider geometry supported by the simulation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[non_exhaustive]
 pub enum QueryShape {
     /// An axis-aligned rectangle.
     Rect,

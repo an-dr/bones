@@ -235,6 +235,7 @@ fn yes() -> bool {
 /// How an entity's body behaves in game-core.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
+#[non_exhaustive]
 pub enum Body {
     /// Never moves; blocks others.
     #[default]
@@ -263,6 +264,7 @@ impl Body {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(rename = "Shape")]
+#[non_exhaustive]
 pub enum Outline {
     /// The box itself.
     #[default]

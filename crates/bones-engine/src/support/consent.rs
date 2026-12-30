@@ -77,6 +77,7 @@ impl Manifest {
 
 /// Where a guest stands with the user.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Status {
     /// The user answered this exact request; these ids were granted.
     Answered {
@@ -231,6 +232,7 @@ impl Consent {
 
 /// The user's click on a [`Consent::prompt`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum PromptAnswer {
     /// Grant what the guest asks for.
     Allow,

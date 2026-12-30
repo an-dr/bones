@@ -4,6 +4,7 @@ use crate::Tool;
 
 /// Where a plugin goes: a tool, by its id, or `workspace`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Target {
     Tool(Tool),
     /// The one the application chose; a request cannot name a path.

@@ -4,6 +4,7 @@ use super::{Load, Reload, Unload};
 
 /// Any runtime extension-control command, selected by exact topic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Command<'a> {
     /// Loads a cataloged extension.
     Load(Load<'a>),

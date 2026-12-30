@@ -5,6 +5,7 @@ use super::{PhysicsWorlds, SpritePresentation};
 /// The rapier2d rigid-body type a spawned entity's collider gets, when it
 /// has one at all (`collider_half_w`/`collider_half_h` both `> 0.0`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum BodyKind {
     /// Pushed by other bodies and gravity, participates fully in rapier2d's
     /// collision response — the default, and every existing caller's
@@ -37,6 +38,7 @@ pub enum BodyKind {
 /// world has no non-rectangular collision concept, so it approximates a
 /// `Triangle` collider as its own `half_w`/`half_h` AABB bounding box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum Shape {
     /// An axis-aligned rectangle filling the collider's extent.
     #[default]
@@ -74,6 +76,7 @@ pub struct Sprite {
 /// adding a new bus topic, the same pattern `bones_ui::Widget` already uses for
 /// `ui/spec`.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum EntityOp {
     /// Spawns an entity with a world-space transform and either an
     /// animated `sprite` or a plain filled `square_color` square at the

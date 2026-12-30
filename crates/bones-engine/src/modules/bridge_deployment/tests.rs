@@ -7,12 +7,13 @@ use crate::infra::bus::{
     Bus, Envelope, Handler, Module, ModuleContext, ModuleRegistration, Registry, ServiceRegistry,
 };
 use crate::infra::persistence::Persistence;
-use crate::modules::bridge_deployment::{Fetch, ReleaseSource};
 use base64::Engine;
+use bones_engine_lib_deployment::install::{Fetch, ReleaseSource};
 use bones_engine_messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::modules::bridge_deployment::{AppIdentity, DeploymentModule, InstallConfig};
+use crate::modules::bridge_deployment::DeploymentModule;
+use bones_engine_lib_deployment::install::{AppIdentity, InstallConfig};
 
 /// The install location is read from one process-wide variable, so the tests
 /// that set it take turns.

@@ -2,6 +2,7 @@ use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 
 /// What one menu entry is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ItemKind {
     /// A plain entry; picking it publishes [`Selected`](super::Selected).
     Action,

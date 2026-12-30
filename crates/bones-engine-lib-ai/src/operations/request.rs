@@ -11,6 +11,7 @@ use crate::Method;
     rename_all_fields = "camelCase",
     deny_unknown_fields
 )]
+#[non_exhaustive]
 pub enum Request {
     /// The plugins offered, the tools present, and the workspace.
     Describe {},

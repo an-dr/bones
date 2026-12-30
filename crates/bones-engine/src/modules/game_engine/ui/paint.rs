@@ -56,6 +56,7 @@ pub type Color = [u8; 4];
 
 /// What a sprite draw shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum SpriteSource {
     /// A glyph atlas, by the index `AtlasImage::atlas` reports.
     Atlas(u32),
@@ -65,6 +66,7 @@ pub enum SpriteSource {
 
 /// One draw, in paint order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum DrawCommand {
     /// A filled rectangle.
     Rect {

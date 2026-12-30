@@ -30,6 +30,7 @@ impl std::error::Error for Error {}
 
 /// A UI direction or command, from whatever device.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Key {
     /// Move focus up.
     Up,
@@ -49,6 +50,7 @@ pub enum Key {
 
 /// Input in logical canvas coordinates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Input {
     /// A direction or command.
     Key(Key),

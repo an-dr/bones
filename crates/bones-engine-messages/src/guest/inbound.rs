@@ -37,6 +37,7 @@ use crate::{private_topic, DecodeError, DecodeMessage, Message};
 ///   and a direct `send`, which arrives with an empty topic.
 /// - Borrows from the payload, so decoding copies nothing.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Inbound<'a> {
     /// `game/event`.
     GameEvent(GameEvent<'a>),

@@ -5,6 +5,7 @@ use std::fmt;
 
 /// A value the game sets by name and a document binds to.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Value {
     /// A number; shown without a fraction when it is whole.
     Number(f64),

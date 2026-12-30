@@ -150,7 +150,7 @@ impl Handler for Wasm {
                 .commands
                 .lock()
                 .unwrap()
-                .push(OwnedCommand::from(command)),
+                .extend(OwnedCommand::new(command)),
             Ok(None) => self.logger.warn(
                 "engine",
                 &format!(

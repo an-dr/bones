@@ -5,6 +5,7 @@ use crate::portable_path::{self, path_str};
 
 /// An AI coding tool that loads skills from a folder in the user's home.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Tool {
     Antigravity,
     ClaudeCode,

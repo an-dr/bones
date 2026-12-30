@@ -14,6 +14,7 @@ pub struct Set<'a> {
 
 /// A bound value.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum Value<'a> {
     /// A bool, for `visible` and `disabled`.
     Bool(bool),

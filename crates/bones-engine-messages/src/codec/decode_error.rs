@@ -1,5 +1,6 @@
 #[derive(Debug, PartialEq, Eq)]
 /// A malformed core-defined message payload.
+#[non_exhaustive]
 pub enum DecodeError {
     /// The payload ended before a complete field could be read.
     Truncated,

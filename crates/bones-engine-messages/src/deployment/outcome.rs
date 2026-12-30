@@ -3,6 +3,7 @@
 /// Tags are part of the wire format: add new outcomes at the end, and never
 /// renumber an existing one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Outcome<'a> {
     /// A release newer than the running version exists.
     Available {

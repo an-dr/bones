@@ -6,6 +6,7 @@ use crate::modules::single_instance::{app_uid, platform, wire, Handoff, Primary}
 
 /// How [`claim`] ended.
 #[derive(Debug)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Claim {
     /// This process is the instance; start the application.
     Primary(Primary),

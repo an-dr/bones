@@ -1,5 +1,6 @@
 /// Something the host publishes as a result of a tick, an event, or a swing.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Event {
     /// A moving actor's new velocity, sent to game-core.
     Velocity {

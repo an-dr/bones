@@ -159,6 +159,7 @@ impl Backend for WryBackend {
                     .with_url(page_source::URL)
             }
             PanelSource::Url(url) => builder.with_url(url),
+            _ => return Err(format!("panel '{owner}/{panel}' has an unknown source")),
         };
         let view = builder
             .build_as_child(&*self.parent)

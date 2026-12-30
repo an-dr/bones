@@ -7,7 +7,12 @@
 //!
 //! The surface is curated rather than a glob of every internal module. Adding
 //! to it is a deliberate act, which is the point: what is re-exported here is
-//! what the engine promises to keep working.
+//! what the engine promises to keep working. The optional libraries and the
+//! messages keep versions of their own, and nothing of theirs arrives here
+//! unnamed except the whole of [`messages`].
+//!
+//! An enum that may gain variants in a minor version is `#[non_exhaustive]`:
+//! a `match` on it needs a `_` arm.
 //!
 //! Presentation *backends* (`renderer`, `ui`, `web`) are composed through
 //! builder methods on [`Kernel`] and are deliberately absent — `.window(...)`
@@ -81,6 +86,9 @@
 // what the engine commits to keeping working, so `cargo xtask test`'s clippy gate
 // (`-D warnings`) turns any gap here into a build failure.
 #![warn(missing_docs)]
+// An enum that may gain variants is `#[non_exhaustive]`; a closed one says so with
+// `#[expect(clippy::exhaustive_enums)]`.
+#![warn(clippy::exhaustive_enums)]
 
 // First, so the modules below see its macro.
 #[cfg(all(test, feature = "presentation"))]
@@ -402,9 +410,7 @@ pub mod logging {
 /// when the guest contract changes, so its version is deliberately not the one
 /// this crate carries. It is re-exported because a native module speaks the
 /// same vocabulary a WASM guest does.
-pub mod messages {
-    pub use bones_engine_messages::*;
-}
+pub use bones_engine_messages as messages;
 
 /// Sound effects and music, backed by kira.
 #[cfg(feature = "audio")]
@@ -439,7 +445,11 @@ pub mod game_engine {
     /// Add it with `GameEngine::behaviours`.
     #[cfg(feature = "game-behaviours")]
     pub mod behaviours {
-        pub use crate::modules::game_engine::behaviours::*;
+        pub use crate::modules::game_engine::behaviours::{
+            next_waypoint, select_target, ActorConfig, Actors, Behaviour, BehaviourCtx,
+            BehaviourFactory, BehaviourValidator, Behaviours, Chase, Contacts, Event, Flee, Melee,
+            Obstacle, Patrol, Ranged, Shot, Swing, Target, VelocityProposal,
+        };
     }
 
     /// Areas written as data — a Tiled map, placed entities with
@@ -447,7 +457,10 @@ pub mod game_engine {
     /// (ADR-075). Add it with `GameEngine::areas`, and with `game-area-scripts` give it the Lua host's control.
     #[cfg(feature = "game-area")]
     pub mod area {
-        pub use crate::modules::game_engine::area::*;
+        pub use crate::modules::game_engine::area::{
+            schema_json, sheet, AreaFile, AreaInfo, Areas, Body, CameraDef, Loader, MapDef, Out,
+            Paths, Placement, Prefab, Scripts, SpriteDef, TilesetDef,
+        };
     }
 
     /// Game screens as data: menus, HUDs, and dialogs shown over `game-ui/*`,
@@ -455,35 +468,46 @@ pub mod game_engine {
     /// `GameEngine::ui`.
     #[cfg(feature = "game-ui")]
     pub mod ui {
-        pub use crate::modules::game_engine::ui::*;
+        pub use crate::modules::game_engine::ui::{
+            parse_document, record, schema_json, Align, AtlasImage, BoolOrBinding, Canvas, Color,
+            Direction, Document, DrawCommand, Edges, Error, Frame, GameUi, ImageInfo, Input,
+            Justify, Key, Kind, Length, Node, NumberOrBinding, Position, Record, Rect,
+            SpriteSource, StateStyle, Style, TextAlign, Theme, Transition, Ui, Value, Widget,
+            Widgets,
+        };
     }
 
     /// Input actions: keys, gamepad buttons, and stick directions bound to
     /// named actions, with rebinding. Add it with `GameEngine::actions`.
     #[cfg(feature = "game-input")]
     pub mod input {
-        pub use crate::modules::game_engine::input::*;
+        pub use crate::modules::game_engine::input::{
+            Action, Binding, Bindings, Device, Event, Input, InputActions, Mapper, Modifier,
+            AXIS_THRESHOLD, DEAD_ZONE,
+        };
     }
 
     /// The game's state stack: menu, play, pause, and what each pauses. Add it
     /// with `GameEngine::states`.
     #[cfg(feature = "game-states")]
     pub mod states {
-        pub use crate::modules::game_engine::states::*;
+        pub use crate::modules::game_engine::states::{Change, Stack, States};
     }
 
     /// Screen fades and world-space particle bursts. Add it with
     /// `GameEngine::effects`.
     #[cfg(feature = "game-effects")]
     pub mod effects {
-        pub use crate::modules::game_engine::effects::*;
+        pub use crate::modules::game_engine::effects::{
+            DrawList, Effect, EffectFactory, Effects, EffectsState, Rect,
+        };
     }
 
     /// Looking into a running game: its entities, recent events, and an overlay.
     /// Add it with `GameEngine::inspector`.
     #[cfg(feature = "game-inspector")]
     pub mod inspector {
-        pub use crate::modules::game_engine::inspector::*;
+        pub use crate::modules::game_engine::inspector::Inspector;
     }
 }
 

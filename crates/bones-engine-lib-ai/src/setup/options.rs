@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 /// How a skill is placed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum Method {
     /// Works after the source is moved or removed; changes only on install.
     #[default]

@@ -36,6 +36,7 @@ pub struct Source {
 
 /// Why a sprite sheet cannot be read.
 #[derive(Debug)]
+#[non_exhaustive]
 pub enum SheetError {
     /// Its JSON is invalid.
     Json(serde_json::Error),

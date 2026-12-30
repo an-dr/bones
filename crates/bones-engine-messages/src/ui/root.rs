@@ -2,6 +2,7 @@ use crate::{DecodeError, Reader, Writer};
 
 /// Where a widget tree is drawn.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Root {
     /// A floating panel with a title; each owner may show one.
     Window {

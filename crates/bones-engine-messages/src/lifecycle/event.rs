@@ -2,6 +2,7 @@ use crate::DecodeError;
 
 /// A transition in an extension's lifecycle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Event {
     /// The extension finished `init` and is running.
     Loaded,

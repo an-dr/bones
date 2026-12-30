@@ -4,6 +4,7 @@ use serde::Deserialize;
 /// drawn, around the entity. One factor, or `[x, y]`.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum Scale {
     Both(f32),
     Axes([f32; 2]),

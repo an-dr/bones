@@ -92,7 +92,8 @@ impl SdlTray {
                     !SDL_InsertTrayEntryAt(self.menu, position, ptr::null(), SDL_TRAYENTRY_BUTTON)
                         .is_null()
                 },
-                ItemKind::Action | ItemKind::Check => self.insert(position, item),
+                // A kind this engine does not know is still an entry to pick.
+                _ => self.insert(position, item),
             };
             if inserted {
                 position += 1;

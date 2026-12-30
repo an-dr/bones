@@ -4,8 +4,16 @@
 
 mod deployment_module;
 
-pub use bones_engine_lib_deployment::install::*;
 pub use deployment_module::DeploymentModule;
+
+// By name, so the library can grow without changing the engine's API.
+#[cfg(feature = "deployment-download")]
+pub use bones_engine_lib_deployment::install::HttpsFetch;
+pub use bones_engine_lib_deployment::install::{
+    is_autostart, is_registered, register, set_autostart, unregister, AppIdentity,
+    CompanionOutcome, CompanionPolicy, Fetch, InstallConfig, Installation, Integration, Locations,
+    ReleaseSource,
+};
 
 #[cfg(test)]
 mod registration_tests;

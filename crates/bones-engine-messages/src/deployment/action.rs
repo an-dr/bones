@@ -5,6 +5,7 @@ use crate::DecodeError;
 /// Tags are part of the wire format: add new actions at the end, and never
 /// renumber an existing one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Action {
     /// Reads the release manifest and compares it with the running version.
     Check,

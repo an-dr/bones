@@ -7,6 +7,7 @@ use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 /// A stage of a game frame, in execution order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
+#[expect(clippy::exhaustive_enums)]
 pub enum PhaseKind {
     /// Input processing.
     Input = 0,

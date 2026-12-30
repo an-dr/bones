@@ -15,6 +15,7 @@ pub struct Modifiers {
 
 /// The key a hotkey ends with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Key {
     /// `a` to `z`, upper case.
     Letter(char),

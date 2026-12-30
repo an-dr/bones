@@ -1,5 +1,6 @@
 /// One input an action can be bound to.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[non_exhaustive]
 pub enum Binding {
     /// A key, by its `input/key-down` name.
     Key(String),

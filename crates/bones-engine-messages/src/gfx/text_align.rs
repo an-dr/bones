@@ -1,5 +1,6 @@
 /// Horizontal placement of rasterized text relative to its x anchor.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum TextAlign {
     /// The anchor is the text's left edge.
     #[default]
