@@ -1977,17 +1977,47 @@ One monitor.
 
 ## `os/*`
 
-Desktop OS capabilities. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
+Desktop OS capabilities, each with a request topic of its own. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
 
-### `os/request`
+### `os/clipboard`
 
-Asks the os module for a desktop capability; answered on `os/reply` with the same id.
+Asks the os module to read or replace the text on the clipboard; answered on `os/reply` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `request_id` | `u32` | chosen by the caller, echoed on the result |
-| `action` | `u8` | `0` read clipboard, `1` write clipboard, `2` open URL, `3` pick file, `4` pick folder, `5` open directory, `6` fetch URL |
-| `value` | `str` | the action's argument: text to copy, a URL, a dialog title, or a directory; empty when it takes none |
+| `request_id` | `u32` | chosen by the caller, echoed on the reply |
+| `action` | `u8` | `0` read, `1` write |
+| `value` | `str` | the text to copy; empty to read |
+
+### `os/open`
+
+Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/reply` with the same id.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `request_id` | `u32` | chosen by the caller, echoed on the reply |
+| `action` | `u8` | `2` open URL, `5` open directory |
+| `value` | `str` | the URL, or the directory |
+
+### `os/dialog`
+
+Asks the os module to let the user choose in a dialog; answered on `os/reply` with the same id.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `request_id` | `u32` | chosen by the caller, echoed on the reply |
+| `action` | `u8` | `3` pick file, `4` pick folder |
+| `value` | `str` | the dialog's title |
+
+### `os/fetch`
+
+Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the same id.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `request_id` | `u32` | chosen by the caller, echoed on the reply |
+| `action` | `u8` | `6` fetch URL |
+| `value` | `str` | the URL |
 
 ### `os/result`
 
@@ -2002,7 +2032,7 @@ The answer without the requester, kept for older callers; use `os/reply`.
 
 ### `os/reply`
 
-Published by the os module: the answer to an `os/request`, naming who asked and its id.
+Published by the os module: the answer to a request, naming who asked and its id.
 
 Private: it arrives on `os/<name>/reply`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 

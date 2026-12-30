@@ -2419,28 +2419,76 @@
     },
     {
       "name": "os/*",
-      "description": "Desktop OS capabilities. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.",
+      "description": "Desktop OS capabilities, each with a request topic of its own. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.",
       "entries": [
         {
-          "topics": ["os/request"],
-          "description": "Asks the os module for a desktop capability; answered on `os/reply` with the same id.",
+          "topics": ["os/clipboard"],
+          "description": "Asks the os module to read or replace the text on the clipboard; answered on `os/reply` with the same id.",
           "payload": {
             "fields": [
-              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the result" },
+              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the reply" },
               {
                 "name": "action",
                 "type": "u8",
                 "values": [
-                  { "value": 0, "name": "read clipboard" },
-                  { "value": 1, "name": "write clipboard" },
+                  { "value": 0, "name": "read" },
+                  { "value": 1, "name": "write" }
+                ]
+              },
+              { "name": "value", "type": "str", "meaning": "the text to copy; empty to read" }
+            ]
+          }
+        },
+        {
+          "topics": ["os/open"],
+          "description": "Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/reply` with the same id.",
+          "payload": {
+            "fields": [
+              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the reply" },
+              {
+                "name": "action",
+                "type": "u8",
+                "values": [
                   { "value": 2, "name": "open URL" },
+                  { "value": 5, "name": "open directory" }
+                ]
+              },
+              { "name": "value", "type": "str", "meaning": "the URL, or the directory" }
+            ]
+          }
+        },
+        {
+          "topics": ["os/dialog"],
+          "description": "Asks the os module to let the user choose in a dialog; answered on `os/reply` with the same id.",
+          "payload": {
+            "fields": [
+              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the reply" },
+              {
+                "name": "action",
+                "type": "u8",
+                "values": [
                   { "value": 3, "name": "pick file" },
-                  { "value": 4, "name": "pick folder" },
-                  { "value": 5, "name": "open directory" },
+                  { "value": 4, "name": "pick folder" }
+                ]
+              },
+              { "name": "value", "type": "str", "meaning": "the dialog's title" }
+            ]
+          }
+        },
+        {
+          "topics": ["os/fetch"],
+          "description": "Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the same id.",
+          "payload": {
+            "fields": [
+              { "name": "request_id", "type": "u32", "meaning": "chosen by the caller, echoed on the reply" },
+              {
+                "name": "action",
+                "type": "u8",
+                "values": [
                   { "value": 6, "name": "fetch URL" }
                 ]
               },
-              { "name": "value", "type": "str", "meaning": "the action's argument: text to copy, a URL, a dialog title, or a directory; empty when it takes none" }
+              { "name": "value", "type": "str", "meaning": "the URL" }
             ]
           }
         },
@@ -2461,7 +2509,7 @@
             "os/reply"
           ],
           "private": true,
-          "description": "Published by the os module: the answer to an `os/request`, naming who asked and its id.",
+          "description": "Published by the os module: the answer to a request, naming who asked and its id.",
           "payload": {
             "fields": [
               {

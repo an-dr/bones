@@ -48,7 +48,8 @@ use bones_engine_messages::input::{
 use bones_engine_messages::instance::Launched;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::os::{
-    Action as OsAction, Reply as OsReply, Request as OsRequest, Result as OsResult,
+    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
+    OpenAction, OpenRequest, Reply as OsReply, Result as OsResult,
 };
 use bones_engine_messages::persistence::{Reply as StateReply, Request as StateRequest};
 use bones_engine_messages::renderer::{Capture, Captured, DisplayChanged, LogicalCanvas, Scope};
@@ -938,20 +939,36 @@ fn vectors() -> Vec<Vector> {
         vector(&TraySelected { id: "show" }, "id=show"),
         // -- os -----------------------------------------------------------
         vector(
-            &OsRequest {
+            &OpenRequest {
                 request_id: 4,
-                action: OsAction::OpenUrl,
+                action: OpenAction::Url,
                 value: "https://example.com",
             },
             "request_id=4;action=2;value=https://example.com",
         ),
         vector(
-            &OsRequest {
+            &ClipboardRequest {
                 request_id: 5,
-                action: OsAction::ReadClipboard,
+                action: ClipboardAction::Read,
                 value: "",
             },
             "request_id=5;action=0;value=",
+        ),
+        vector(
+            &DialogRequest {
+                request_id: 6,
+                action: DialogAction::PickFile,
+                value: "Open",
+            },
+            "request_id=6;action=3;value=Open",
+        ),
+        vector(
+            &FetchRequest {
+                request_id: 7,
+                action: FetchAction::Url,
+                value: "https://example.com/a.png",
+            },
+            "request_id=7;action=6;value=https://example.com/a.png",
         ),
         vector(
             &OsResult {

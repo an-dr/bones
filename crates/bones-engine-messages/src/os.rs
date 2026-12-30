@@ -17,14 +17,15 @@
 //! with [`Result::error`] rather than failing to answer, so a guest never
 //! waits forever on a capability this host does not have.
 
-mod action;
 mod reply;
 mod request;
 mod result;
 
-pub use action::Action;
 pub use reply::Reply;
-pub use request::Request;
+pub use request::{
+    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
+    OpenAction, OpenRequest,
+};
 pub use result::Result;
 
 /// The bus endpoint of the OS module.

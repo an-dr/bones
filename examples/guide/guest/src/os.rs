@@ -7,12 +7,12 @@ const MY_NAME: &str = "editor";
 
 fn ask(payload: &[u8]) {
     // guide: ask
-    use bones_engine_messages::os::{Action, Reply, Request};
+    use bones_engine_messages::os::{DialogAction, DialogRequest, Reply};
 
     bus::subscribe::<Reply>();
-    bus::publish(&Request {
+    bus::publish(&DialogRequest {
         request_id: 7,
-        action: Action::PickFile,
+        action: DialogAction::PickFile,
         value: "Open a level",
     });
 

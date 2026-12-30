@@ -2,7 +2,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry};
-use bones_engine_messages::os::{Action, Reply, Request, Result as OsResult};
+use bones_engine_messages::os::{
+    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
+    OpenAction, OpenRequest, Reply, Result as OsResult,
+};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
 use crate::modules::os::{OsBackend, OsModule};
@@ -50,8 +53,45 @@ impl OsBackend for StubBackend {
     }
 }
 
+/// An action with its request; each kind of request has a topic of its own.
+#[derive(Clone, Copy)]
+enum Ask {
+    Clipboard(ClipboardAction),
+    Open(OpenAction),
+    Dialog(DialogAction),
+    Fetch(FetchAction),
+}
+
+fn request(sender: &str, request_id: u32, ask: Ask, value: &str) -> Envelope {
+    fn envelope<M: EncodeMessage>(sender: &str, message: M) -> Envelope {
+        Envelope {
+            topic: M::TOPIC.into(),
+            sender: sender.into(),
+            payload: message.encode(),
+        }
+    }
+    macro_rules! ask {
+        ($request:ident, $action:expr) => {
+            envelope(
+                sender,
+                $request {
+                    request_id,
+                    action: $action,
+                    value,
+                },
+            )
+        };
+    }
+    match ask {
+        Ask::Clipboard(action) => ask!(ClipboardRequest, action),
+        Ask::Open(action) => ask!(OpenRequest, action),
+        Ask::Dialog(action) => ask!(DialogRequest, action),
+        Ask::Fetch(action) => ask!(FetchRequest, action),
+    }
+}
+
 /// Drives the module over a real bus and collects what it answers.
-fn run(requests: &[(u32, Action, &str)]) -> Vec<(u32, bool, String, String)> {
+fn run(requests: &[(u32, Ask, &str)]) -> Vec<(u32, bool, String, String)> {
     let bus = Bus::new();
     let mut services = ServiceRegistry::new();
     services.provide(bus.clone()).unwrap();
@@ -72,16 +112,7 @@ fn run(requests: &[(u32, Action, &str)]) -> Vec<(u32, bool, String, String)> {
     endpoint.subscribe(OsResult::TOPIC);
 
     for (request_id, action, value) in requests {
-        module.handle(&Envelope {
-            topic: Request::TOPIC.into(),
-            sender: "test".into(),
-            payload: Request {
-                request_id: *request_id,
-                action: *action,
-                value,
-            }
-            .encode(),
-        });
+        module.handle(&request("test", *request_id, *action, value));
     }
 
     let deadline = Instant::now() + Duration::from_secs(3);
@@ -96,12 +127,16 @@ fn run(requests: &[(u32, Action, &str)]) -> Vec<(u32, bool, String, String)> {
 #[test]
 fn answers_every_action() {
     let results = run(&[
-        (1, Action::WriteClipboard, "copied"),
-        (2, Action::ReadClipboard, ""),
-        (3, Action::OpenUrl, "https://example.com"),
-        (4, Action::PickFile, "file"),
-        (5, Action::OpenDirectory, "C:/repo"),
-        (6, Action::FetchUrl, "https://example.com/avatar.png"),
+        (1, Ask::Clipboard(ClipboardAction::Write), "copied"),
+        (2, Ask::Clipboard(ClipboardAction::Read), ""),
+        (3, Ask::Open(OpenAction::Url), "https://example.com"),
+        (4, Ask::Dialog(DialogAction::PickFile), "file"),
+        (5, Ask::Open(OpenAction::Directory), "C:/repo"),
+        (
+            6,
+            Ask::Fetch(FetchAction::Url),
+            "https://example.com/avatar.png",
+        ),
     ]);
 
     assert_eq!(results.len(), 6);
@@ -116,7 +151,7 @@ fn answers_every_action() {
 #[test]
 #[test]
 fn a_cancelled_dialog_is_refused_without_an_error() {
-    let results = run(&[(1, Action::PickFolder, "folder")]);
+    let results = run(&[(1, Ask::Dialog(DialogAction::PickFolder), "folder")]);
 
     let (_, accepted, value, error) = &results[0];
     assert!(!accepted);
@@ -126,7 +161,11 @@ fn a_cancelled_dialog_is_refused_without_an_error() {
 
 #[test]
 fn nothing_at_a_url_is_refused_without_an_error() {
-    let results = run(&[(1, Action::FetchUrl, "https://example.com/missing")]);
+    let results = run(&[(
+        1,
+        Ask::Fetch(FetchAction::Url),
+        "https://example.com/missing",
+    )]);
 
     let (_, accepted, _, error) = &results[0];
     assert!(!accepted);
@@ -135,7 +174,7 @@ fn nothing_at_a_url_is_refused_without_an_error() {
 
 #[test]
 fn a_refused_url_reports_its_error() {
-    let results = run(&[(1, Action::OpenUrl, "file:///private")]);
+    let results = run(&[(1, Ask::Open(OpenAction::Url), "file:///private")]);
 
     let (_, accepted, _, error) = &results[0];
     assert!(!accepted);
@@ -145,8 +184,8 @@ fn a_refused_url_reports_its_error() {
 #[test]
 fn the_clipboard_round_trips_through_the_backend() {
     let results = run(&[
-        (1, Action::WriteClipboard, "copied"),
-        (2, Action::ReadClipboard, ""),
+        (1, Ask::Clipboard(ClipboardAction::Write), "copied"),
+        (2, Ask::Clipboard(ClipboardAction::Read), ""),
     ]);
 
     // Both requests run on their own threads, so the read may or may not see
@@ -163,7 +202,7 @@ fn a_malformed_request_is_ignored_rather_than_answered() {
     module.init(&mut ModuleContext::new(&mut services)).unwrap();
 
     module.handle(&Envelope {
-        topic: Request::TOPIC.into(),
+        topic: OpenRequest::TOPIC.into(),
         sender: "test".into(),
         payload: vec![9, 9],
     });
@@ -188,17 +227,8 @@ fn observe(backend: Arc<StubBackend>) -> (Bus, OsModule, Arc<Mutex<Vec<Envelope>
     (bus, module, events)
 }
 
-fn ask(module: &mut OsModule, sender: &str, id: u32, action: Action) {
-    module.handle(&Envelope {
-        topic: Request::TOPIC.into(),
-        sender: sender.into(),
-        payload: Request {
-            request_id: id,
-            action,
-            value: "",
-        }
-        .encode(),
-    });
+fn ask(module: &mut OsModule, sender: &str, id: u32, action: Ask) {
+    module.handle(&request(sender, id, action, ""));
 }
 
 fn wait_for(mut condition: impl FnMut() -> bool) {
@@ -215,8 +245,18 @@ fn equal_ids_from_two_callers_keep_identity_when_completed_out_of_order() {
     let mut hold = backend.clipboard.lock().unwrap();
     *hold = "first caller".into();
     let (bus, mut module, events) = observe(backend.clone());
-    ask(&mut module, "first", 7, Action::ReadClipboard);
-    ask(&mut module, "second", 7, Action::PickFile);
+    ask(
+        &mut module,
+        "first",
+        7,
+        Ask::Clipboard(ClipboardAction::Read),
+    );
+    ask(
+        &mut module,
+        "second",
+        7,
+        Ask::Dialog(DialogAction::PickFile),
+    );
     wait_for(|| {
         bus.dispatch();
         !events.lock().unwrap().is_empty()
@@ -271,9 +311,19 @@ fn excess_work_is_refused_and_capacity_returns_after_completion() {
     let hold = backend.clipboard.lock().unwrap();
     let (bus, mut module, events) = observe(backend.clone());
     for id in 0..16 {
-        ask(&mut module, "caller", id, Action::ReadClipboard);
+        ask(
+            &mut module,
+            "caller",
+            id,
+            Ask::Clipboard(ClipboardAction::Read),
+        );
     }
-    ask(&mut module, "overflow", 16, Action::PickFile);
+    ask(
+        &mut module,
+        "overflow",
+        16,
+        Ask::Dialog(DialogAction::PickFile),
+    );
     wait_for(|| {
         bus.dispatch();
         !events.lock().unwrap().is_empty()
@@ -301,7 +351,12 @@ fn excess_work_is_refused_and_capacity_returns_after_completion() {
             .count()
             == 17
     });
-    ask(&mut module, "after", 18, Action::PickFile);
+    ask(
+        &mut module,
+        "after",
+        18,
+        Ask::Dialog(DialogAction::PickFile),
+    );
     wait_for(|| {
         bus.dispatch();
         events.lock().unwrap().iter().any(|e| {
@@ -323,9 +378,19 @@ fn shutdown_suppresses_late_completions_and_new_work() {
     let backend = Arc::new(StubBackend::default());
     let hold = backend.clipboard.lock().unwrap();
     let (bus, mut module, events) = observe(backend.clone());
-    ask(&mut module, "caller", 1, Action::ReadClipboard);
+    ask(
+        &mut module,
+        "caller",
+        1,
+        Ask::Clipboard(ClipboardAction::Read),
+    );
     module.begin_shutdown();
-    ask(&mut module, "caller", 2, Action::PickFile);
+    ask(
+        &mut module,
+        "caller",
+        2,
+        Ask::Dialog(DialogAction::PickFile),
+    );
     drop(hold);
     // One reference in this test and one in the module; workers have released theirs.
     wait_for(|| Arc::strong_count(&backend) == 2);
@@ -341,7 +406,12 @@ fn dropping_the_module_suppresses_pending_replies() {
     let backend = Arc::new(StubBackend::default());
     let hold = backend.clipboard.lock().unwrap();
     let (bus, mut module, events) = observe(backend.clone());
-    ask(&mut module, "caller", 1, Action::ReadClipboard);
+    ask(
+        &mut module,
+        "caller",
+        1,
+        Ask::Clipboard(ClipboardAction::Read),
+    );
     drop(module);
     drop(hold);
     wait_for(|| Arc::strong_count(&backend) == 1);
@@ -353,16 +423,12 @@ fn dropping_the_module_suppresses_pending_replies() {
 fn backend_panics_answer_with_a_remedy_and_release_capacity() {
     let (bus, mut module, events) = observe(Arc::new(StubBackend::default()));
     for id in 0..16 {
-        module.handle(&Envelope {
-            topic: Request::TOPIC.into(),
-            sender: "caller".into(),
-            payload: Request {
-                request_id: id,
-                action: Action::PickFile,
-                value: "panic",
-            }
-            .encode(),
-        });
+        module.handle(&request(
+            "caller",
+            id,
+            Ask::Dialog(DialogAction::PickFile),
+            "panic",
+        ));
         wait_for(|| {
             bus.dispatch();
             events
@@ -386,7 +452,12 @@ fn backend_panics_answer_with_a_remedy_and_release_capacity() {
             );
         }
     }
-    ask(&mut module, "recovery", 17, Action::PickFile);
+    ask(
+        &mut module,
+        "recovery",
+        17,
+        Ask::Dialog(DialogAction::PickFile),
+    );
     wait_for(|| {
         bus.dispatch();
         events.lock().unwrap().iter().any(|e| {

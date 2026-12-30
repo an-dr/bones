@@ -1,7 +1,10 @@
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::modules::os::{OsBackend, SystemOsBackend};
-use bones_engine_messages::os::{Action, Reply, Request, Result as OsResult, ENDPOINT};
-use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
+use bones_engine_messages::os::{
+    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
+    OpenAction, OpenRequest, Reply, Result as OsResult, ENDPOINT,
+};
+use bones_engine_messages::{DecodeError, DecodeMessage, EncodeMessage, Message};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -16,7 +19,6 @@ struct WorkState {
     closed: bool,
 }
 
-/// Bounded OS work: `os/request` in, caller-aware `os/reply` and legacy `os/result` out.
 pub struct OsModule {
     bus: Option<Bus>,
     backend: Arc<dyn OsBackend>,
@@ -34,7 +36,7 @@ impl OsModule {
     }
 
     /// Runs one request off the bus thread and answers when it finishes.
-    fn start(&self, requester: &str, request_id: u32, action: Action, value: String) {
+    fn start(&self, requester: &str, request_id: u32, work: Work, value: String) {
         let Some(bus) = self.bus.clone() else { return };
         {
             let mut state = self.work.lock().unwrap();
@@ -50,21 +52,20 @@ impl OsModule {
             state.active += 1;
         }
         let backend = self.backend.clone();
-        let work = self.work.clone();
+        let state = self.work.clone();
         let caller = requester.to_string();
         let worker_bus = bus.clone();
         let spawned = thread::Builder::new()
             .name("bones-os".into())
             .spawn(move || {
-                let outcome = catch_unwind(AssertUnwindSafe(|| {
-                    execute(backend.as_ref(), action, &value)
-                }))
-                .unwrap_or_else(|_| {
-                    Err(format!(
+                let outcome =
+                    catch_unwind(AssertUnwindSafe(|| execute(backend.as_ref(), work, &value)))
+                        .unwrap_or_else(|_| {
+                            Err(format!(
                         "OS backend panicked for '{caller}'; fix the host backend before retrying"
                     ))
-                });
-                let mut state = work.lock().unwrap();
+                        });
+                let mut state = state.lock().unwrap();
                 state.active -= 1;
                 // Synchronize completion with shutdown so a closed module cannot
                 // enqueue a late reply.
@@ -92,16 +93,8 @@ impl Default for OsModule {
 
 impl Handler for OsModule {
     fn handle(&mut self, envelope: &Envelope) {
-        if envelope.topic != Request::TOPIC {
-            return;
-        }
-        if let Ok(request) = Request::decode(&envelope.payload) {
-            self.start(
-                &envelope.sender,
-                request.request_id,
-                request.action,
-                request.value.to_string(),
-            );
+        if let Ok(Some((request_id, work, value))) = read(envelope) {
+            self.start(&envelope.sender, request_id, work, value.to_string());
         }
     }
 }
@@ -120,7 +113,14 @@ impl Module for OsModule {
     }
 
     fn init(&mut self, context: &mut ModuleContext) -> Result<(), String> {
-        context.subscribe(Request::TOPIC);
+        for topic in [
+            ClipboardRequest::TOPIC,
+            OpenRequest::TOPIC,
+            DialogRequest::TOPIC,
+            FetchRequest::TOPIC,
+        ] {
+            context.subscribe(topic);
+        }
         self.bus = context.get_service::<Bus>().cloned();
         self.bus
             .as_ref()
@@ -167,19 +167,46 @@ fn publish(bus: &Bus, requester: &str, request_id: u32, outcome: Result<Option<S
     }
 }
 
+/// The action of a request, whichever topic it came on.
+#[derive(Clone, Copy)]
+enum Work {
+    Clipboard(ClipboardAction),
+    Open(OpenAction),
+    Dialog(DialogAction),
+    Fetch(FetchAction),
+}
+
+/// The id, the action, and the value of a request; `None` on another topic.
+fn read(envelope: &Envelope) -> Result<Option<(u32, Work, &str)>, DecodeError> {
+    let payload = &envelope.payload;
+    Ok(Some(match envelope.topic.as_str() {
+        ClipboardRequest::TOPIC => ClipboardRequest::decode(payload)
+            .map(|asked| (asked.request_id, Work::Clipboard(asked.action), asked.value))?,
+        OpenRequest::TOPIC => OpenRequest::decode(payload)
+            .map(|asked| (asked.request_id, Work::Open(asked.action), asked.value))?,
+        DialogRequest::TOPIC => DialogRequest::decode(payload)
+            .map(|asked| (asked.request_id, Work::Dialog(asked.action), asked.value))?,
+        FetchRequest::TOPIC => FetchRequest::decode(payload)
+            .map(|asked| (asked.request_id, Work::Fetch(asked.action), asked.value))?,
+        _ => return Ok(None),
+    }))
+}
+
 /// Dispatches one action to the backend.
 ///
 /// `Ok(None)` is the "nothing, and nothing wrong" answer: a cancelled dialog
 /// or a URL holding nothing. Actions with no result of their own answer with
 /// an empty string so the caller still learns they completed.
-fn execute(backend: &dyn OsBackend, action: Action, value: &str) -> Result<Option<String>, String> {
-    match action {
-        Action::ReadClipboard => backend.read_clipboard().map(Some),
-        Action::WriteClipboard => backend.write_clipboard(value).map(|_| Some(String::new())),
-        Action::OpenUrl => backend.open_url(value).map(|_| Some(String::new())),
-        Action::PickFile => backend.pick_file(value),
-        Action::PickFolder => backend.pick_folder(value),
-        Action::OpenDirectory => backend.open_directory(value).map(|_| Some(String::new())),
-        Action::FetchUrl => backend.fetch_url(value),
+fn execute(backend: &dyn OsBackend, work: Work, value: &str) -> Result<Option<String>, String> {
+    let done = |_| Some(String::new());
+    match work {
+        Work::Clipboard(ClipboardAction::Read) => backend.read_clipboard().map(Some),
+        Work::Clipboard(ClipboardAction::Write) => backend.write_clipboard(value).map(done),
+        Work::Open(OpenAction::Url) => backend.open_url(value).map(done),
+        Work::Dialog(DialogAction::PickFile) => backend.pick_file(value),
+        Work::Dialog(DialogAction::PickFolder) => backend.pick_folder(value),
+        Work::Open(OpenAction::Directory) => backend.open_directory(value).map(done),
+        Work::Fetch(FetchAction::Url) => backend.fetch_url(value),
+        _ => Err("the os module does not know this action".into()),
     }
 }

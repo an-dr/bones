@@ -2,8 +2,10 @@
 //!
 //! An extension has no clipboard, no browser and no file dialog, because the
 //! sandbox that makes it safe to load also cuts it off from the machine. This
-//! module is the trusted side of that split: it subscribes to `os/request`,
-//! performs the action, and answers with caller identity on os/reply and on `os/result`.
+//! module is the trusted side of that split: it subscribes to one topic
+//! for each ability (`os/clipboard`, `os/open`, `os/dialog`, `os/fetch`),
+//! performs the action, and answers the one who asked on
+//! `os/<name>/reply`.
 //!
 //! Work runs on at most 16 concurrent request threads, with no waiting queue. A file dialog blocks until the
 //! user chooses, and a fetch until the remote answers; neither may stall the

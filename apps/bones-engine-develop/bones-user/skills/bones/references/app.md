@@ -604,11 +604,11 @@ This page shows how an extension uses the clipboard, the browser, file and folde
 
 ## The idea
 
-The sandbox that makes an extension safe also cuts it off from the desktop. The `os` module is the trusted side of that split: it holds the capability, the extension asks for it with `os/request`, and the answer comes back on `os/reply`.
+The sandbox that makes an extension safe also cuts it off from the desktop. The `os` module is the trusted side of that split: it holds the capability, the extension asks for it on the topic of that capability, and the answer comes back on `os/<name>/reply`, a topic with the extension's own name.
 
 ```mermaid
 flowchart LR
-    guest["extension"] -- "os/request" --> os["os module"]
+    guest["extension"] -- "request" --> os["os module"]
     os -- "dialog" --> desktop["desktop"]
     os -- "os/reply" --> guest
 ```
@@ -627,12 +627,12 @@ Ask for a file from a Rust extension, then pick its reply out of the broadcast:
 <!-- generated: snippet examples/guide/guest/src/os.rs#ask -->
 
 ```rust
-use bones_engine_messages::os::{Action, Reply, Request};
+use bones_engine_messages::os::{DialogAction, DialogRequest, Reply};
 
 bus::subscribe::<Reply>();
-bus::publish(&Request {
+bus::publish(&DialogRequest {
     request_id: 7,
-    action: Action::PickFile,
+    action: DialogAction::PickFile,
     value: "Open a level",
 });
 
@@ -652,39 +652,43 @@ A cancelled dialog answers with `accepted: false` and no error.
 
 ### Read or write the clipboard
 
-`Action::ReadClipboard` answers the clipboard's text; `Action::WriteClipboard` replaces it with `value`.
+A `ClipboardRequest` with `ClipboardAction::Read` answers the clipboard's text; `ClipboardAction::Write` replaces it with `value`.
 
 ### Open a link
 
-`Action::OpenUrl` opens `value` in the user's browser. The host refuses schemes it does not trust.
+An `OpenRequest` with `OpenAction::Url` opens `value` in the user's browser. The host refuses schemes it does not trust.
 
 ### Fetch over HTTPS
 
-`Action::FetchUrl` fetches `value` and answers its body in the reply's `value` as `<content type>;base64,<data>`: put `data:` in front, and it is an address a web page can show. A body above 5 MiB, or an answer that takes longer than 10 seconds, is a failure.
+A `FetchRequest` with `FetchAction::Url` fetches `value` and answers its body in the reply's `value` as `<content type>;base64,<data>`: put `data:` in front, and it is an address a web page can show. A body above 5 MiB, or an answer that takes longer than 10 seconds, is a failure.
 
 ### Show a folder
 
-`Action::PickFolder` asks the user for a folder; `Action::OpenDirectory` reveals a folder in the file manager.
+`DialogAction::PickFolder` asks the user for a folder; `OpenAction::Directory` reveals a folder in the file manager.
 
 ## Reference
 
-| Action           | `value` in the request | `value` in the reply |
-| ---------------- | ---------------------- | -------------------- |
-| `ReadClipboard`  | ignored                | the clipboard's text |
-| `WriteClipboard` | the text               | —                    |
-| `OpenUrl`        | the URL                | —                    |
-| `PickFile`       | the dialog's title     | the chosen path      |
-| `PickFolder`     | the dialog's title     | the chosen path      |
-| `OpenDirectory`  | the folder             | —                    |
-| `FetchUrl`       | the HTTPS URL          | the encoded body     |
+| Topic          | Action                     | `value` in the request  | `value` in the reply |
+| -------------- | -------------------------- | ----------------------- | -------------------- |
+| `os/clipboard` | `ClipboardAction::Read`    | ignored                 | the clipboard's text |
+| `os/clipboard` | `ClipboardAction::Write`   | the text                | —                    |
+| `os/open`      | `OpenAction::Url`          | the URL                 | —                    |
+| `os/dialog`    | `DialogAction::PickFile`   | the dialog's title      | the chosen path      |
+| `os/dialog`    | `DialogAction::PickFolder` | the dialog's title      | the chosen path      |
+| `os/dialog`    | `DialogAction::SaveFile`   | the suggested file name | the chosen path      |
+| `os/open`      | `OpenAction::Directory`    | the folder              | —                    |
+| `os/fetch`     | `FetchAction::Url`         | the HTTPS URL           | the encoded body     |
 
 <!-- generated: topics os/ -->
 
-| Topic        | Fields                                                  | What it does                                                                            |
-| ------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `os/request` | `request_id`, `action`, `value`                         | Asks the os module for a desktop capability; answered on `os/reply` with the same id.   |
-| `os/result`  | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.               |
-| `os/reply`   | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to an `os/request`, naming who asked and its id. |
+| Topic          | Fields                                                  | What it does                                                                                                                 |
+| -------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `os/clipboard` | `request_id`, `action`, `value`                         | Asks the os module to read or replace the text on the clipboard; answered on `os/reply` with the same id.                    |
+| `os/open`      | `request_id`, `action`, `value`                         | Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/reply` with the same id. |
+| `os/dialog`    | `request_id`, `action`, `value`                         | Asks the os module to let the user choose in a dialog; answered on `os/reply` with the same id.                              |
+| `os/fetch`     | `request_id`, `action`, `value`                         | Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the same id.                                       |
+| `os/result`    | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.                                                    |
+| `os/reply`     | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to a request, naming who asked and its id.                                            |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

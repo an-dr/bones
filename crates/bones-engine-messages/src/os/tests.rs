@@ -1,79 +1,70 @@
-use super::{Action, Request, Result};
+use super::*;
 use crate::{DecodeError, DecodeMessage, EncodeMessage, Message};
 
+/// Every action with its topic and tag. These are the wire format: changing
+/// one silently repoints every guest already built against it.
 #[test]
-fn request_round_trips_every_action() {
-    for action in [
-        Action::ReadClipboard,
-        Action::WriteClipboard,
-        Action::OpenUrl,
-        Action::PickFile,
-        Action::PickFolder,
-        Action::OpenDirectory,
-        Action::FetchUrl,
-    ] {
-        let request = Request {
-            request_id: 7,
-            action,
-            value: "value",
+fn each_action_keeps_its_topic_and_tag() {
+    fn check<'a, M>(message: M, bytes: &'a [u8], topic: &str, tag: u8)
+    where
+        M: EncodeMessage + DecodeMessage<'a> + PartialEq + core::fmt::Debug,
+    {
+        assert_eq!(M::TOPIC, topic);
+        assert_eq!(message.encode(), bytes);
+        assert_eq!(bytes[4], tag);
+        assert_eq!(M::decode(bytes).unwrap(), message);
+    }
+    macro_rules! cases {
+        ($($request:ident $action:ident::$variant:ident $topic:literal $tag:literal,)+) => {
+            $(check(
+                $request { request_id: 1, action: $action::$variant, value: "hi" },
+                &[1, 0, 0, 0, $tag, 2, 0, b'h', b'i'],
+                $topic,
+                $tag,
+            );)+
         };
-        assert_eq!(Request::decode(&request.encode()).unwrap(), request);
+    }
+    cases! {
+        ClipboardRequest ClipboardAction::Read "os/clipboard" 0,
+        ClipboardRequest ClipboardAction::Write "os/clipboard" 1,
+        OpenRequest OpenAction::Url "os/open" 2,
+        DialogRequest DialogAction::PickFile "os/dialog" 3,
+        DialogRequest DialogAction::PickFolder "os/dialog" 4,
+        OpenRequest OpenAction::Directory "os/open" 5,
+        FetchRequest FetchAction::Url "os/fetch" 6,
     }
 }
 
 #[test]
-fn request_frames_id_then_tag_then_value() {
-    let bytes = Request {
+fn a_topic_refuses_the_action_of_another() {
+    let fetch = FetchRequest {
         request_id: 1,
-        action: Action::OpenUrl,
-        value: "hi",
+        action: FetchAction::Url,
+        value: "https://example.com",
     }
     .encode();
-    assert_eq!(bytes, [1, 0, 0, 0, 2, 2, 0, b'h', b'i']);
-}
-
-#[test]
-fn request_tags_are_stable() {
-    // These are the wire format. Changing one silently repoints every guest
-    // already built against it, so they are asserted rather than derived.
-    let tag = |action| {
-        Request {
-            request_id: 0,
-            action,
-            value: "",
-        }
-        .encode()[4]
-    };
-    assert_eq!(tag(Action::ReadClipboard), 0);
-    assert_eq!(tag(Action::WriteClipboard), 1);
-    assert_eq!(tag(Action::OpenUrl), 2);
-    assert_eq!(tag(Action::PickFile), 3);
-    assert_eq!(tag(Action::PickFolder), 4);
-    assert_eq!(tag(Action::OpenDirectory), 5);
-    assert_eq!(tag(Action::FetchUrl), 6);
-}
-
-#[test]
-fn request_refuses_an_unknown_action() {
     assert_eq!(
-        Request::decode(&[1, 0, 0, 0, 7, 0, 0]),
+        ClipboardRequest::decode(&fetch),
         Err(DecodeError::InvalidTag {
-            message: "os action",
-            tag: 7
+            message: "os/clipboard action",
+            tag: 6
         })
     );
 }
 
 #[test]
-fn request_refuses_trailing_bytes() {
-    let mut bytes = Request {
+fn a_request_refuses_trailing_bytes() {
+    let mut bytes = DialogRequest {
         request_id: 1,
-        action: Action::PickFile,
+        action: DialogAction::PickFile,
         value: "",
     }
     .encode();
     bytes.push(0);
-    assert_eq!(Request::decode(&bytes), Err(DecodeError::TrailingBytes));
+    assert_eq!(
+        DialogRequest::decode(&bytes),
+        Err(DecodeError::TrailingBytes)
+    );
 }
 
 #[test]
@@ -125,13 +116,11 @@ fn result_refuses_a_non_boolean_accepted() {
 
 #[test]
 fn topics_are_the_documented_names() {
-    assert_eq!(Request::TOPIC, "os/request");
     assert_eq!(Result::TOPIC, "os/result");
 }
 
 #[test]
 fn caller_aware_replies_round_trip_and_reject_malformed_payloads() {
-    use super::Reply;
     for (accepted, value, error) in [(true, "copied", ""), (false, "", ""), (false, "", "busy")] {
         let reply = Reply {
             requester: "editor",
