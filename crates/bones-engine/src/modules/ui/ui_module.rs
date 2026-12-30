@@ -71,6 +71,7 @@ pub struct Ui {
     // optional enhancement.
     target: Option<DrawTargetService>,
     wants_text_input: bool,
+    paint_callback_warned: bool,
 }
 
 impl Ui {
@@ -102,6 +103,7 @@ impl Ui {
             logger,
             target: None,
             wants_text_input: false,
+            paint_callback_warned: false,
         }
     }
 
@@ -346,7 +348,14 @@ impl Ui {
 
         for primitive in &clipped {
             let egui::epaint::Primitive::Mesh(mesh) = &primitive.primitive else {
-                continue; // TODO: PaintCallback (custom GPU code) primitives aren't supported.
+                if !self.paint_callback_warned {
+                    self.paint_callback_warned = true;
+                    logger.warn(
+                        "ui",
+                        "an egui widget emitted custom GPU code (PaintCallback), which ui cannot draw and has skipped",
+                    );
+                }
+                continue;
             };
             if mesh.indices.is_empty() {
                 continue;
