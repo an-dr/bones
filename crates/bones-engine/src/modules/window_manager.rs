@@ -576,7 +576,7 @@ impl Module for WindowManager {
             let snapshot = state.backend.snapshot();
             let payload = wire::snapshot(&snapshot).encode();
             self.trace
-                .message("snapshot", wm::Snapshot::TOPIC, None, &payload);
+                .message("snapshot", "window-manager/snapshot", None, &payload);
         }
         let now = std::time::Instant::now();
         let (due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut state.delayed)

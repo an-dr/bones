@@ -922,7 +922,7 @@ fn vectors() -> Vec<Vector> {
         vector(&WmRegisterHotkey { id: "focus_left", keys: "alt+left" }, "id=focus_left;keys=alt+left"),
         vector(&WmSetOverlay { id: "focus", rect: Rect { x: 1, y: 2, w: 3, h: 4 }, color: "#00bcd4", width: 3, fill: 0.0, radius: 8, badge: "", attach: 7, fade_in: 0 }, "id=focus;x=1;y=2;w=3;h=4;color=#00bcd4;width=3;fill=0;radius=8;badge=;attach=7;fade_in=0"),
         vector(&WmMenu { id: "m", at: Point { x: 5, y: 6 }, accent: "", items: vec![WmMenuItem { id: 2, label: "w", checked: true, window: 7 }] }, "id=m;at_x=5;at_y=6;accent=;count=1;items=2(w,1,7)"),
-        vector(&WmSnapshot { capabilities: WmCapabilities { list: true, ..Default::default() }, platform: "x11", windows: vec![], monitors: vec![], focused: 0 }, "list=1;move_windows=0;focus=0;minimize=0;hotkeys=0;overlays=0;menus=0;platform=x11;window_count=0;windows=;monitor_count=0;monitors=;focused=0"),
+        send_vector("window-manager/snapshot", WmSnapshot { capabilities: WmCapabilities { list: true, ..Default::default() }, platform: "x11", windows: vec![], monitors: vec![], focused: 0 }.encode(), "list=1;move_windows=0;focus=0;minimize=0;hotkeys=0;overlays=0;menus=0;platform=x11;window_count=0;windows=;monitor_count=0;monitors=;focused=0"),
         // -- ai -----------------------------------------------------------
         vector(
             &AiRequest {
