@@ -372,7 +372,7 @@ fn a_subscription_that_could_reach_a_denied_topic_is_not_requested() {
     state.permissions = Permissions::deny(["os/*"]);
 
     state.subscribe("*".to_string());
-    state.subscribe("os/result".to_string());
+    state.subscribe("os/other/reply".to_string());
     state.subscribe("core/tick".to_string());
 
     assert_eq!(state.requested_topics, ["core/tick"]);

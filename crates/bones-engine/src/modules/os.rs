@@ -10,7 +10,7 @@
 //! Work runs on at most 16 concurrent request threads, with no waiting queue. A file dialog blocks until the
 //! user chooses, and a fetch until the remote answers; neither may stall the
 //! engine, so replies arrive when the work finishes rather than in the order
-//! asked. The requester and request ID correlate each os/reply completion.
+//! asked. The request ID tells a caller which of its requests was answered.
 //!
 //! [`OsBackend`] is the seam. The module owns the bus protocol and nothing
 //! else, so a host or a test can use a backend that opens no dialogs.

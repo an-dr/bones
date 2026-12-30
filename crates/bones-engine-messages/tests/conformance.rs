@@ -49,7 +49,7 @@ use bones_engine_messages::instance::Launched;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::os::{
     ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
-    OpenAction, OpenRequest, Reply as OsReply, Result as OsResult,
+    OpenAction, OpenRequest, Reply as OsReply,
 };
 use bones_engine_messages::persistence::{Reply as StateReply, Request as StateRequest};
 use bones_engine_messages::renderer::{Capture, Captured, DisplayChanged, LogicalCanvas, Scope};
@@ -971,21 +971,12 @@ fn vectors() -> Vec<Vector> {
             "request_id=7;action=6;value=https://example.com/a.png",
         ),
         vector(
-            &OsResult {
-                request_id: 5,
-                accepted: true,
-                value: "copied",
-                error: "",
-            },
+            &OsReply { request_id: 5, accepted: true, value: "copied", error: "" },
             "request_id=5;accepted=1;value=copied;error=",
         ),
         vector(
-            &OsReply { requester: "editor", request_id: 5, accepted: true, value: "copied", error: "" },
-            "requester=editor;request_id=5;accepted=1;value=copied;error=",
-        ),
-        vector(
-            &OsReply { requester: "viewer", request_id: 5, accepted: false, value: "", error: "busy" },
-            "requester=viewer;request_id=5;accepted=0;value=;error=busy",
+            &OsReply { request_id: 5, accepted: false, value: "", error: "busy" },
+            "request_id=5;accepted=0;value=;error=busy",
         ),
         // -- install ------------------------------------------------------
         vector(

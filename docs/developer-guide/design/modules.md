@@ -61,7 +61,7 @@ sequenceDiagram
 1. The caller chooses an id and publishes the request.
 2. The **bridge module** decodes it. What a guest must not choose is not in the message: native code fixed the application's identity, the release address, the plugins, and the workspace.
 3. The work runs off the frame thread: one worker in order for `ai`, a thread for each request for `deployment`.
-4. The result is published with the caller's id. Everyone subscribed receives it, so a caller compares the id, and for `ai` and `os` also the requester's name.
+4. The result is published with the caller's id. Everyone subscribed receives it, so a caller compares the id, and for `ai` also the requester's name.
 
 What happens when a step fails is under [failure cases](#failure-cases).
 

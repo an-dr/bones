@@ -385,11 +385,9 @@ os/dialog 060000000304004f70656e request_id=6;action=3;value=Open
 
 os/fetch 0700000006190068747470733a2f2f6578616d706c652e636f6d2f612e706e67 request_id=7;action=6;value=https://example.com/a.png
 
-os/result 05000000010600636f706965640000 request_id=5;accepted=1;value=copied;error=
+os/reply 05000000010600636f706965640000 request_id=5;accepted=1;value=copied;error=
 
-os/reply 0600656469746f7205000000010600636f706965640000 requester=editor;request_id=5;accepted=1;value=copied;error=
-
-os/reply 060076696577657205000000000000040062757379 requester=viewer;request_id=5;accepted=0;value=;error=busy
+os/reply 05000000000000040062757379 request_id=5;accepted=0;value=;error=busy
 
 deployment/request 0300000004 request_id=3;action=4
 

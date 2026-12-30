@@ -128,7 +128,9 @@ impl App {
     }
 
     /// Publishes a core message as the engine's platform would; it arrives
-    /// during the next [`App::step`].
+    /// during the next [`App::step`]. A widget event, such as `Clicked`,
+    /// goes to the extension's own topic, `ui/<name>/clicked`, and so does an
+    /// answer of the `os` module, `os/<name>/reply`.
     pub fn send<M: EncodeMessage>(&mut self, message: &M) -> &mut Self {
         let topic = private_topic::for_extension(&self.name, M::TOPIC);
         self.send_raw(topic.as_deref().unwrap_or(M::TOPIC), message.encode())

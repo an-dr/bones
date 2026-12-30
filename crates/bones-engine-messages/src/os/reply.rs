@@ -1,12 +1,16 @@
 use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
 
-/// An OS completion correlated by the host-stamped caller and its request ID.
-/// Replies are broadcast; consumers filter by requester before matching an ID.
+/// The answer to one request, published on the topic of the one who asked:
+/// see [`reply_topic`].
+///
+/// `accepted` separates "there is no answer" from "the answer is empty",
+/// which the two string fields cannot do alone. A cancelled file dialog, a
+/// URL holding nothing, and a missing file are all ordinary outcomes: they
+/// answer `accepted: false` with an empty `error`. Only a genuine failure
+/// carries `error`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Reply<'a> {
-    /// Sender of the original request, stamped by the host.
-    pub requester: &'a str,
-    /// ID unique among that caller's outstanding requests.
+    /// The `request_id` of the request this answers.
     pub request_id: u32,
     /// Whether the action produced an answer.
     pub accepted: bool,
@@ -23,7 +27,6 @@ impl Message for Reply<'_> {
 impl EncodeMessage for Reply<'_> {
     fn encode(&self) -> Vec<u8> {
         Writer::new()
-            .str(self.requester)
             .u32(self.request_id)
             .u8(u8::from(self.accepted))
             .str(self.value)
@@ -35,7 +38,6 @@ impl EncodeMessage for Reply<'_> {
 impl<'a> DecodeMessage<'a> for Reply<'a> {
     fn decode(payload: &'a [u8]) -> Result<Self, DecodeError> {
         let mut reader = Reader::new(payload);
-        let requester = reader.read_str()?;
         let request_id = reader.read_u32()?;
         let accepted = match reader.read_u8()? {
             0 => false,
@@ -51,11 +53,18 @@ impl<'a> DecodeMessage<'a> for Reply<'a> {
         let error = reader.read_str()?;
         reader.finish()?;
         Ok(Self {
-            requester,
             request_id,
             accepted,
             value,
             error,
         })
     }
+}
+
+/// The topic that carries the answers to `requester`: `os/<requester>/reply`.
+///
+/// `requester` is the name the host stamps on what the asking module or
+/// extension publishes.
+pub fn reply_topic(requester: &str) -> String {
+    format!("os/{requester}/reply")
 }

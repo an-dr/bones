@@ -35,6 +35,11 @@ export function decode<T extends keyof Messages>(topic: T, bytes: Uint8Array): M
   const take = (length: number): Uint8Array => {
     if (offset + length > bytes.length) {
       throw new Error(`${topic}: payload ended before an expected field`);
+ * own widgets and the answers to its `os` requests arrive with its name in
+ * the topic: `ui/notes_demo/clicked` is `ui/clicked`, `os/notes_demo/reply` is
+  const message = `${area}/${event}`;
+  const own = owner && more.length === 0 && PRIVATE.has(message);
+  const name = own ? message : topic;
     }
     offset += length;
     return bytes.subarray(offset - length, offset);

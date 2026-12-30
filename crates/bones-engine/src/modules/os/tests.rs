@@ -3,8 +3,8 @@ use std::time::{Duration, Instant};
 
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRegistry};
 use bones_engine_messages::os::{
-    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
-    OpenAction, OpenRequest, Reply, Result as OsResult,
+    reply_topic, ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction,
+    FetchRequest, OpenAction, OpenRequest, Reply,
 };
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
@@ -101,7 +101,7 @@ fn run(requests: &[(u32, Ask, &str)]) -> Vec<(u32, bool, String, String)> {
     let results = Arc::new(Mutex::new(Vec::new()));
     let output = results.clone();
     let endpoint = bus.register("test", move |event: &Envelope| {
-        let result = OsResult::decode(&event.payload).unwrap();
+        let result = Reply::decode(&event.payload).unwrap();
         output.lock().unwrap().push((
             result.request_id,
             result.accepted,
@@ -109,7 +109,7 @@ fn run(requests: &[(u32, Ask, &str)]) -> Vec<(u32, bool, String, String)> {
             result.error.to_string(),
         ));
     });
-    endpoint.subscribe(OsResult::TOPIC);
+    endpoint.subscribe(reply_topic("test"));
 
     for (request_id, action, value) in requests {
         module.handle(&request("test", *request_id, *action, value));
@@ -222,8 +222,8 @@ fn observe(backend: Arc<StubBackend>) -> (Bus, OsModule, Arc<Mutex<Vec<Envelope>
     let observer = bus.register("observer", move |event: &Envelope| {
         output.lock().unwrap().push(event.clone());
     });
-    observer.subscribe(Reply::TOPIC);
-    observer.subscribe(OsResult::TOPIC);
+    // Everyone's answers, which only a trusted listener may hear.
+    observer.subscribe("os/*");
     (bus, module, events)
 }
 
@@ -240,7 +240,7 @@ fn wait_for(mut condition: impl FnMut() -> bool) {
 }
 
 #[test]
-fn equal_ids_from_two_callers_keep_identity_when_completed_out_of_order() {
+fn equal_ids_from_two_callers_are_answered_on_the_topic_of_each() {
     let backend = Arc::new(StubBackend::default());
     let mut hold = backend.clipboard.lock().unwrap();
     *hold = "first caller".into();
@@ -265,40 +265,22 @@ fn equal_ids_from_two_callers_keep_identity_when_completed_out_of_order() {
     drop(hold);
     wait_for(|| {
         bus.dispatch();
-        events
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|e| e.topic == OsResult::TOPIC)
-            .count()
-            == 2
+        events.lock().unwrap().len() == 2
     });
     let events = events.lock().unwrap();
-    let replies: Vec<_> = events
+    let answers: Vec<_> = events
         .iter()
-        .filter(|e| e.topic == Reply::TOPIC)
-        .map(|e| Reply::decode(&e.payload).unwrap())
+        .map(|e| {
+            let reply = Reply::decode(&e.payload).unwrap();
+            (e.topic.as_str(), reply.request_id, reply.value)
+        })
         .collect();
     assert_eq!(
-        replies.len(),
-        2,
-        "both completions need caller-aware replies"
-    );
-    assert_eq!(
-        (
-            replies[0].requester,
-            replies[0].request_id,
-            replies[0].value
-        ),
-        ("second", 7, "C:/chosen.txt")
-    );
-    assert_eq!(
-        (
-            replies[1].requester,
-            replies[1].request_id,
-            replies[1].value
-        ),
-        ("first", 7, "first caller")
+        answers,
+        [
+            ("os/second/reply", 7, "C:/chosen.txt"),
+            ("os/first/reply", 7, "first caller"),
+        ]
     );
     for event in events.iter() {
         assert_eq!(event.sender, "os");
@@ -330,8 +312,8 @@ fn excess_work_is_refused_and_capacity_returns_after_completion() {
     });
     let first = events.lock().unwrap().clone();
     drop(hold);
-    let legacy = first.iter().find(|e| e.topic == OsResult::TOPIC).unwrap();
-    let result = OsResult::decode(&legacy.payload).unwrap();
+    assert_eq!(first[0].topic, "os/overflow/reply");
+    let result = Reply::decode(&first[0].payload).unwrap();
     assert!(
         !result.accepted,
         "the seventeenth operation must not execute"
@@ -343,13 +325,7 @@ fn excess_work_is_refused_and_capacity_returns_after_completion() {
     );
     wait_for(|| {
         bus.dispatch();
-        events
-            .lock()
-            .unwrap()
-            .iter()
-            .filter(|e| e.topic == OsResult::TOPIC)
-            .count()
-            == 17
+        events.lock().unwrap().len() == 17
     });
     ask(
         &mut module,
@@ -359,17 +335,14 @@ fn excess_work_is_refused_and_capacity_returns_after_completion() {
     );
     wait_for(|| {
         bus.dispatch();
-        events.lock().unwrap().iter().any(|e| {
-            e.topic == Reply::TOPIC && Reply::decode(&e.payload).unwrap().requester == "after"
-        })
+        events
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|e| e.topic == "os/after/reply")
     });
     let events = events.lock().unwrap();
-    let after = events
-        .iter()
-        .find(|e| {
-            e.topic == Reply::TOPIC && Reply::decode(&e.payload).unwrap().requester == "after"
-        })
-        .unwrap();
+    let after = events.iter().find(|e| e.topic == "os/after/reply").unwrap();
     assert!(Reply::decode(&after.payload).unwrap().accepted);
 }
 
@@ -431,18 +404,12 @@ fn backend_panics_answer_with_a_remedy_and_release_capacity() {
         ));
         wait_for(|| {
             bus.dispatch();
-            events
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|e| e.topic == Reply::TOPIC)
-                .count()
-                == (id + 1) as usize
+            events.lock().unwrap().len() == (id + 1) as usize
         });
     }
     {
         let events = events.lock().unwrap();
-        for event in events.iter().filter(|e| e.topic == Reply::TOPIC) {
+        for event in events.iter() {
             let reply = Reply::decode(&event.payload).unwrap();
             assert!(!reply.accepted);
             assert!(
@@ -460,16 +427,42 @@ fn backend_panics_answer_with_a_remedy_and_release_capacity() {
     );
     wait_for(|| {
         bus.dispatch();
-        events.lock().unwrap().iter().any(|e| {
-            e.topic == Reply::TOPIC && Reply::decode(&e.payload).unwrap().requester == "recovery"
-        })
+        events
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|e| e.topic == "os/recovery/reply")
     });
     let events = events.lock().unwrap();
     let event = events
         .iter()
-        .find(|e| {
-            e.topic == Reply::TOPIC && Reply::decode(&e.payload).unwrap().requester == "recovery"
-        })
+        .find(|e| e.topic == "os/recovery/reply")
         .unwrap();
     assert!(Reply::decode(&event.payload).unwrap().accepted);
+}
+
+#[test]
+fn a_guest_does_not_hear_what_another_copied() {
+    let backend = Arc::new(StubBackend::default());
+    *backend.clipboard.lock().unwrap() = "secret".into();
+    let (bus, mut module, all) = observe(backend);
+    let heard = Arc::new(Mutex::new(0));
+    let count = heard.clone();
+    let spy = bus.register("spy", move |_: &Envelope| *count.lock().unwrap() += 1);
+    spy.subscribe(reply_topic("spy"));
+    spy.subscribe(Reply::TOPIC);
+
+    ask(
+        &mut module,
+        "editor",
+        1,
+        Ask::Clipboard(ClipboardAction::Read),
+    );
+    wait_for(|| {
+        bus.dispatch();
+        !all.lock().unwrap().is_empty()
+    });
+
+    assert_eq!(all.lock().unwrap()[0].topic, "os/editor/reply");
+    assert_eq!(*heard.lock().unwrap(), 0);
 }

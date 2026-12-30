@@ -134,5 +134,6 @@ fn own_topic(extension: &str, pattern: &str) -> Option<String> {
         None => private_topic::for_extension(extension, pattern),
     }
 }
+
 #[cfg(test)]
 mod tests;

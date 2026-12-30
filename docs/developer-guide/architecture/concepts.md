@@ -96,7 +96,7 @@ Each piece of state has one owner, and other parts learn about it by message:
 
 ## Concurrency
 
-The frame thread runs the loop, the bus, every module hook, and every guest call. Work with no bound tight enough for a frame, such as a file dialog, a download, or watching a folder, runs on a thread of its own and publishes its answer when it is done ([ADR-045](adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md)).
+The frame thread runs the loop, the bus, every module hook, and every guest call. Work with no bound tight enough for a frame, such as a file dialog, a download, or watching a folder, runs on a thread of its own and publishes its answer when it is done ([ADR-090](adr/ADR-090-an-os-answer-goes-only-to-the-guest-that-asked.md)).
 
 Consequences: answers come back in any order, so a request carries an id its caller chose; and a module's `handle` must return quickly, because nothing else runs until it does.
 

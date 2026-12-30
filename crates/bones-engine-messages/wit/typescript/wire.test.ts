@@ -60,5 +60,7 @@ test("a short payload is an error, not a partial message", () => {
   try { decode("gfx/clear", Uint8Array.of(1, 2)); } catch { failed = true; }
   strictEqual(failed, true);
 });
+  strictEqual(messageName("os/notes_demo/reply"), "os/reply");
+  strictEqual(messageName("os/notes_demo/dialog"), undefined);
   strictEqual(messageName("ui/notes_demo/spec"), undefined);
   strictEqual(messageName("ui//clicked"), undefined);
