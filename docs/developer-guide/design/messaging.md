@@ -50,7 +50,7 @@ A guest's endpoint has two counters for each frame: messages delivered to it and
 
 ## Interfaces
 
-A message carries a topic, the sender's name, an optional correlation number the engine's own answers use, and a payload. A direct send has a sender and a payload but no topic.
+A message carries a topic, the sender's name, and a payload. A direct send has a sender and a payload but no topic.
 
 A topic's prefix says who owns its meaning:
 

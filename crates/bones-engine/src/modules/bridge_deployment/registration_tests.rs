@@ -107,7 +107,6 @@ fn run(module: DeploymentModule, actions: &[Action]) -> Vec<(u32, Result<bool, S
     let sink = Arc::clone(&results);
     let endpoint = bus.register("guest", move |envelope: &Envelope| {
         let result = DeploymentResult::decode(&envelope.payload).unwrap();
-        assert_eq!(envelope.correlation, Some(u64::from(result.request_id)));
         sink.lock().unwrap().push((
             result.request_id,
             match result.outcome {
@@ -124,7 +123,6 @@ fn run(module: DeploymentModule, actions: &[Action]) -> Vec<(u32, Result<bool, S
         module.handle(&Envelope {
             topic: Request::TOPIC.into(),
             sender: "guest".into(),
-            correlation: None,
             payload: Request {
                 request_id,
                 action: *action,

@@ -30,7 +30,6 @@ fn envelope(topic: &str, payload: &str) -> Envelope {
     Envelope {
         topic: topic.to_string(),
         sender: "world".to_string(),
-        correlation: None,
         payload: payload.as_bytes().to_vec(),
     }
 }

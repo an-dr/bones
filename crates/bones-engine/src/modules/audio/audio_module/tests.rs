@@ -106,7 +106,6 @@ fn envelope(topic: &str, payload: Vec<u8>) -> Envelope {
     Envelope {
         topic: topic.to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload,
     }
 }

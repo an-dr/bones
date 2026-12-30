@@ -398,7 +398,6 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
                 a.bus.publish(Envelope {
                     topic,
                     sender: a.name.clone(),
-                    correlation: None,
                     payload: payload_bytes(lua, payload)?,
                 });
             }

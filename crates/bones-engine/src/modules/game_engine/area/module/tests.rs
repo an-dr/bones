@@ -70,7 +70,6 @@ impl Harness {
         self.module.handle(&Envelope {
             topic: M::TOPIC.into(),
             sender: sender.into(),
-            correlation: None,
             payload: message.encode(),
         });
     }

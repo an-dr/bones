@@ -101,7 +101,6 @@ impl Game {
         self.kernel.runner.bus().publish(Envelope {
             topic: M::TOPIC.into(),
             sender: "test".into(),
-            correlation: None,
             payload: message.encode(),
         });
     }

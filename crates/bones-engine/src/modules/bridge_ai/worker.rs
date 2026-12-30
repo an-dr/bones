@@ -36,5 +36,5 @@ pub fn answer(publisher: &BridgePublisher, requester: &str, request_id: u32, res
         request_id,
         result: &response.to_json(),
     };
-    publisher.publish(Some(u64::from(request_id)), message.encode());
+    publisher.publish(message.encode());
 }

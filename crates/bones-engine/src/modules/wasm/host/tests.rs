@@ -180,7 +180,6 @@ fn on_message_is_dispatched_for_non_tick_topics() {
     bus.publish(Envelope {
         topic: "test/event".to_string(),
         sender: "someone".to_string(),
-        correlation: None,
         payload: Vec::new(),
     });
     bus.dispatch();
@@ -206,7 +205,6 @@ fn on_tick_logs_through_the_engine_as_an_ordinary_bus_endpoint() {
     bus.publish(Envelope {
         topic: Tick::TOPIC.to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload: (1.0f32 / 60.0).to_le_bytes().to_vec(),
     });
     bus.dispatch();
@@ -235,7 +233,6 @@ fn publish_reaches_other_subscribers_on_the_same_bus() {
     bus.publish(Envelope {
         topic: "test/event".to_string(),
         sender: "someone".to_string(),
-        correlation: None,
         payload: Vec::new(),
     });
     bus.dispatch(); // delivers test/event to hello; its publish() only enqueues (ADR-015)
@@ -253,7 +250,6 @@ fn tick_envelope() -> Envelope {
     Envelope {
         topic: Tick::TOPIC.to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload: (1.0f32 / 60.0).to_le_bytes().to_vec(),
     }
 }

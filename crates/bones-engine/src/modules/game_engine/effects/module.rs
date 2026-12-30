@@ -292,7 +292,6 @@ mod tests {
         let envelope = |topic: &str, payload| Envelope {
             topic: topic.into(),
             sender: "test".into(),
-            correlation: None,
             payload,
         };
         effects.handle(&envelope(
@@ -341,7 +340,6 @@ mod tests {
             effects.handle(&Envelope {
                 topic: topic.into(),
                 sender: "test".into(),
-                correlation: None,
                 payload,
             });
             effects.active.len()
@@ -365,7 +363,6 @@ mod tests {
         let envelope = |topic: &str, payload| Envelope {
             topic: topic.into(),
             sender: "test".into(),
-            correlation: None,
             payload,
         };
         effects.handle(&envelope(

@@ -31,7 +31,6 @@ impl DirectSend {
         Envelope {
             topic: TOPIC.to_string(),
             sender: ENDPOINT.to_string(),
-            correlation: None,
             payload: Writer::new()
                 .u32(self.id)
                 .str(&self.endpoint)

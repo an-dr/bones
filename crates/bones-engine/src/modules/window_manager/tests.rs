@@ -134,7 +134,6 @@ impl World {
         self.desktop.handle(&Envelope {
             topic: topic.into(),
             sender: sender.into(),
-            correlation: None,
             payload: payload.to_vec(),
         });
     }

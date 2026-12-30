@@ -172,5 +172,5 @@ fn publish(publisher: &BridgePublisher, request_id: u32, outcome: Outcome) {
         }
         .encode()
     });
-    publisher.publish(Some(u64::from(request_id)), payload);
+    publisher.publish(payload);
 }

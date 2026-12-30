@@ -235,7 +235,6 @@ fn owner_lifecycle_and_module_shutdown_close_owned_panels() {
     web.handle(&Envelope {
         topic: LifecycleEvent::TOPIC.to_string(),
         sender: "engine".to_string(),
-        correlation: None,
         payload: LifecycleEvent {
             event: Event::Faulted,
             extension: "alice",

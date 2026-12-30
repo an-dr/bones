@@ -136,7 +136,6 @@ impl Harness {
         self.module.handle(&Envelope {
             topic: Request::TOPIC.into(),
             sender: "guest".into(),
-            correlation: None,
             payload: Request { request_id, action }.encode(),
         });
         let handled = started.elapsed();
@@ -147,7 +146,6 @@ impl Harness {
             if results.len() > before {
                 assert_eq!(results.len(), before + 1, "one request, one result");
                 let envelope = &results[before];
-                assert_eq!(envelope.correlation, Some(u64::from(request_id)));
                 assert_eq!(envelope.sender, "deployment");
                 return (envelope.payload.clone(), handled);
             }
@@ -267,7 +265,6 @@ fn an_installed_run_reports_the_version_that_ran_before_it() {
     harness.bus.publish(Envelope {
         topic: Save::TOPIC.into(),
         sender: "deployment".into(),
-        correlation: None,
         payload: Save { bytes: b"1.0.0" }.encode(),
     });
     harness.bus.dispatch();
@@ -355,7 +352,6 @@ fn release_check_without_a_transport_explains_the_missing_feature() {
     module.handle(&Envelope {
         topic: Request::TOPIC.into(),
         sender: "guest".into(),
-        correlation: None,
         payload: Request {
             request_id: 1,
             action: Action::Check,

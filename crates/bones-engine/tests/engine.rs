@@ -257,7 +257,6 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     runner.bus().publish(Envelope {
         topic: Load::TOPIC.to_string(),
         sender: "rogue".to_string(),
-        correlation: None,
         payload: Load { extension: "later" }.encode(),
     });
     runner.step(1.0 / 60.0);
@@ -270,7 +269,6 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     runner.bus().publish(Envelope {
         topic: Load::TOPIC.to_string(),
         sender: "menu".to_string(),
-        correlation: None,
         payload: vec![0xff],
     });
     runner.step(1.0 / 60.0);
@@ -282,7 +280,6 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     runner.bus().publish(Envelope {
         topic: Load::TOPIC.to_string(),
         sender: "menu".to_string(),
-        correlation: None,
         payload: Load { extension: "later" }.encode(),
     });
     runner.step(1.0 / 60.0);
@@ -293,7 +290,6 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     runner.bus().publish(Envelope {
         topic: Reload::TOPIC.to_string(),
         sender: "menu".to_string(),
-        correlation: None,
         payload: Reload { extension: "later" }.encode(),
     });
     runner.step(1.0 / 60.0);
@@ -309,7 +305,6 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     runner.bus().publish(Envelope {
         topic: Unload::TOPIC.to_string(),
         sender: "menu".to_string(),
-        correlation: None,
         payload: Unload { extension: "later" }.encode(),
     });
     runner.step(1.0 / 60.0);
@@ -443,7 +438,6 @@ sdl_test! { fn a_key_down_envelope_reaches_an_extension_through_a_real_window() 
     runner.bus().publish(Envelope {
         topic: "input/key-down".to_string(),
         sender: "platform".to_string(),
-        correlation: None,
         payload: b"A".to_vec(),
     });
     runner.step(1.0 / 60.0);
@@ -477,7 +471,6 @@ sdl_test! { fn a_mouse_down_envelope_reaches_an_extension_through_a_real_window(
     runner.bus().publish(Envelope {
         topic: "input/mouse-down".to_string(),
         sender: "platform".to_string(),
-        correlation: None,
         payload: bones_engine_messages::input::MouseDown {
             button: 1,
             x: 10.0,
@@ -540,7 +533,6 @@ fn audio_demo_loads_plays_music_and_reacts_to_a_key_press_through_a_real_audio_m
     runner.bus().publish(Envelope {
         topic: "input/key-down".to_string(),
         sender: "platform".to_string(),
-        correlation: None,
         payload: bones_engine_messages::input::KeyDown { key: "Space" }.encode(),
     });
     runner.step(1.0 / 60.0);
@@ -1050,7 +1042,6 @@ fn exceeding_the_publish_allowance_quarantines_with_drop_counters() {
     runner.bus().publish(Envelope {
         topic: bones_engine_messages::window::CloseRequested::TOPIC.to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload: Vec::new(),
     });
     runner.bus().dispatch();
@@ -1089,7 +1080,6 @@ fn exceeding_the_inbound_allowance_quarantines_with_drop_counters() {
         runner.bus().publish(Envelope {
             topic: bones_engine_messages::window::CloseRequested::TOPIC.to_string(),
             sender: "test".to_string(),
-            correlation: None,
             payload: Vec::new(),
         });
     }
@@ -1185,7 +1175,6 @@ fn a_custom_module_is_initialized_subscribed_and_hooked() {
     runner.bus().publish(Envelope {
         topic: "test/topic".to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload: Vec::new(),
     });
     runner.step(1.0 / 60.0);

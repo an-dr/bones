@@ -119,7 +119,6 @@ impl Bus {
         self.publish(Envelope {
             topic: M::TOPIC.to_string(),
             sender: sender.to_string(),
-            correlation: None,
             payload: message.encode(),
         });
     }

@@ -129,7 +129,6 @@ impl Game {
         self.kernel.runner.bus().publish(Envelope {
             topic: M::TOPIC.into(),
             sender: "test".into(),
-            correlation: None,
             payload: message.encode(),
         });
     }
@@ -355,7 +354,6 @@ fn a_game_adds_a_widget_node_type() {
     kernel.runner.bus().publish(Envelope {
         topic: Show::TOPIC.into(),
         sender: "test".into(),
-        correlation: None,
         payload: show.encode(),
     });
     for _ in 0..3 {
@@ -376,7 +374,6 @@ fn the_inspector_shows_a_state_machine_at_work() {
         kernel.runner.bus().publish(Envelope {
             topic: topic.into(),
             sender: "test".into(),
-            correlation: None,
             payload,
         });
         for _ in 0..3 {

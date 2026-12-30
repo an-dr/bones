@@ -7,7 +7,6 @@ fn clear(sender: &str, r: u8) -> Envelope {
     Envelope {
         topic: Clear::TOPIC.to_string(),
         sender: sender.to_string(),
-        correlation: None,
         payload: Clear {
             r,
             g: 0,
