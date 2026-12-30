@@ -14,6 +14,11 @@ on:
     tags: ["v*"]
   pull_request:
 
+# The virtual display of the Linux tests. A display without -noreset restarts
+# when its last window closes, and refuses a test that opens one meanwhile.
+env:
+  XVFB_ARGS: -screen 0 1280x1024x24 -noreset
+
 # A newer push to a pull request replaces the run of the older one. A run
 # that has started on main or on a release tag always finishes.
 concurrency:
@@ -112,7 +117,7 @@ jobs:
         run: cargo xtask test
       - name: Gates and tests
         if: runner.os == 'Linux'
-        run: xvfb-run -a cargo xtask test
+        run: xvfb-run -a -s "$XVFB_ARGS" cargo xtask test
 
   # Every crate meant for crates.io, compiled from the archive it would get.
   # One platform: what an archive contains does not depend on it.
@@ -139,6 +144,56 @@ jobs:
           sudo apt-get install -y --no-install-recommends $(cargo xtask linux-packages)
       - name: Every crate compiles from its archive
         run: cargo xtask check-packages
+
+  # Line and region coverage for the native Rust workspace crates, reported to
+  # the run summary and uploaded as lcov.info without gating on a threshold.
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Rust version from rust-toolchain.toml
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+          targets: wasm32-wasip2
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: coverage
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2
+        with:
+          tool: cargo-llvm-cov
+      - name: Linux packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb $(cargo xtask linux-packages)
+      - name: Build WASM test fixtures
+        run: cargo xtask fixtures
+      - name: Run tests with coverage
+        run: xvfb-run -a -s "$XVFB_ARGS" cargo llvm-cov --workspace --all-features --no-report
+      - name: Coverage summary and LCOV report
+        shell: bash
+        run: |
+          cargo llvm-cov report --summary-only | tee coverage-summary.txt
+          cargo llvm-cov report --lcov --output-path lcov.info
+          {
+            echo "## Rust workspace test coverage"
+            echo ""
+            echo '```text'
+            cat coverage-summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-lcov
+          path: lcov.info
+          retention-days: 14
 
   # A guest that is not Rust: the TypeScript codec against the
   # conformance vectors, then the built component through the real extension

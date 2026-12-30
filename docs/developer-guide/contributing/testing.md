@@ -34,6 +34,10 @@ To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is ste
 
 A new crate needs an entry with its version under `[workspace.dependencies]` in the root `Cargo.toml`, a description, and its copy of the licence, which `cargo xtask copies` writes. One that is not for crates.io says `publish = false` instead.
 
+## Test coverage in CI
+
+The `coverage` job of [CI](../../../.github/workflows/ci.yml) measures line coverage of the workspace on Linux x64. The table is in the summary of the run, and `lcov.info` is an artifact of it. No threshold fails the job.
+
 ## The SDL main-thread trap
 
 Some tests open a real SDL window or drive a wry panel. **Declare those with the `sdl_test!` macro, never a bare `#[test]`.**
