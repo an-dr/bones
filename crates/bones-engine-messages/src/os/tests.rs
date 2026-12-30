@@ -30,6 +30,7 @@ fn each_action_keeps_its_topic_and_tag() {
         OpenRequest OpenAction::Url "os/open" 2,
         DialogRequest DialogAction::PickFile "os/dialog" 3,
         DialogRequest DialogAction::PickFolder "os/dialog" 4,
+        DialogRequest DialogAction::SaveFile "os/dialog" 7,
         OpenRequest OpenAction::Directory "os/open" 5,
         FetchRequest FetchAction::Url "os/fetch" 6,
     }

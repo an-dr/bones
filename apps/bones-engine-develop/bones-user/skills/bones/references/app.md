@@ -664,6 +664,17 @@ An `OpenRequest` with `OpenAction::Url` opens `value` in the user's browser. The
 
 A `FetchRequest` with `FetchAction::Url` fetches `value` and answers its body in the reply's `value` as `<content type>;base64,<data>`: put `data:` in front, and it is an address a web page can show. A body above 5 MiB, or an answer that takes longer than 10 seconds, is a failure.
 
+### Ask where to save
+
+`DialogAction::SaveFile` opens the save dialog with `value` as the suggested file name and answers the chosen path. The dialog asks before the user picks an existing file, and it writes nothing: whoever has access to the path does.
+
+```rust
+bus::publish(&DialogRequest {
+    request_id: 8,
+    action: DialogAction::SaveFile,
+    value: "notes.md",
+});
+```
 
 ### Show a folder
 

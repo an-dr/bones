@@ -10,7 +10,7 @@ A guest cannot reach the machine, and a desktop application's behaviour often li
 
 ## Behaviour
 
-Seven actions exist: read the clipboard, write it, open a URL in the browser, pick a file, pick a folder, open a folder in the file manager, and fetch a URL over HTTPS.
+Eight actions exist: read the clipboard, write it, open a URL in the browser, pick a file, pick a folder, ask where to save a file, open a folder in the file manager, and fetch a URL over HTTPS.
 
 1. The caller publishes an id of its choice, an action, and a value on the topic of the ability: `os/clipboard`, `os/open`, `os/dialog`, or `os/fetch`. The payload is the same on all four; the topics are separate so that an application can grant one ability without the others. An action on the wrong topic does not decode and is ignored.
 2. The module starts a thread for it, at most 16 at once.

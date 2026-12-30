@@ -82,7 +82,7 @@ pub enum Inbound<'a> {
     ValueChanged(ValueChanged),
     /// `ui/dropped`: a `draggable` was dropped on a `drop-target`.
     Dropped(Dropped),
-    /// `ui/submitted`: Enter was pressed in a `text-edit` widget.
+    /// `ui/submitted`: Enter was pressed in a `text-edit` widget of one line.
     Submitted(Submitted),
     /// `ui/key`: a key no widget took, for the `Screen` owner.
     KeyPressed(KeyPressed<'a>),

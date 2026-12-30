@@ -52,6 +52,16 @@ impl OsBackend for SystemOsBackend {
             .pick_folder()
             .map(|path| path.to_string_lossy().into_owned()))
     }
+    fn save_file(&self, file_name: &str) -> Result<Option<String>, String> {
+        let mut dialog = rfd::FileDialog::new();
+        // An empty suggestion would replace the dialog's own default.
+        if !file_name.is_empty() {
+            dialog = dialog.set_file_name(file_name);
+        }
+        Ok(dialog
+            .save_file()
+            .map(|path| path.to_string_lossy().into_owned()))
+    }
     fn fetch_url(&self, url: &str) -> Result<Option<String>, String> {
         if !url.starts_with("https://") {
             return Err("only https URLs may be fetched".into());

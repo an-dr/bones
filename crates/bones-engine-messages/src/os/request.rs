@@ -91,6 +91,9 @@ os_request!(DialogRequest, "os/dialog", "Asks the user in a dialog of the system
     PickFile = 3,
     /// Asks for one folder, with `value` as the dialog title.
     PickFolder = 4,
+    /// Asks where to save, with `value` as the suggested file name. Answers
+    /// the path and writes nothing.
+    SaveFile = 7,
 });
 
 os_request!(FetchRequest, "os/fetch", "Fetches something from the network.", FetchAction {

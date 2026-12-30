@@ -385,6 +385,8 @@ os/clipboard 05000000000000 request_id=5;action=0;value=
 
 os/dialog 060000000304004f70656e request_id=6;action=3;value=Open
 
+os/dialog 080000000708006e6f7465732e6d64 request_id=8;action=7;value=notes.md
+
 os/fetch 0700000006190068747470733a2f2f6578616d706c652e636f6d2f612e706e67 request_id=7;action=6;value=https://example.com/a.png
 
 os/reply 05000000010600636f706965640000 request_id=5;accepted=1;value=copied;error=

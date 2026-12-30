@@ -2476,10 +2476,11 @@
                 "type": "u8",
                 "values": [
                   { "value": 3, "name": "pick file" },
-                  { "value": 4, "name": "pick folder" }
+                  { "value": 4, "name": "pick folder" },
+                  { "value": 7, "name": "save file" }
                 ]
               },
-              { "name": "value", "type": "str", "meaning": "the dialog's title" }
+              { "name": "value", "type": "str", "meaning": "the dialog's title; for `save file`, the suggested file name" }
             ]
           }
         },
