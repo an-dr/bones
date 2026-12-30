@@ -12,6 +12,9 @@
 //! command, Cargo compiles this crate once, with the application's features.
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
+// An enum that may gain variants is `#[non_exhaustive]`; a closed one says so with
+// `#[expect(clippy::exhaustive_enums)]`.
+#![warn(clippy::exhaustive_enums)]
 
 /// The deployment library's crate version, matching `Cargo.toml`.
 pub const DEPLOYMENT_VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -2,6 +2,7 @@
 /// must give each variant a meaning, even a backend (like the retro/arcade
 /// one) with no real non-rectangular collision concept.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum Shape {
     /// An axis-aligned box at the body's half-extents — the default, every
     /// caller's behavior before `Shape` existed.

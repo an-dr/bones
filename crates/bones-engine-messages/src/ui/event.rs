@@ -9,6 +9,7 @@ use super::{
 /// widget's owner (ADR-048): returned to a native owner, published as the
 /// matching `ui/*` message to an extension owner.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Event {
     /// A button-like widget was activated.
     Clicked {

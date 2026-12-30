@@ -6,6 +6,7 @@ use crate::{Change, Finding, InstalledServer, InstalledSkill};
 /// What came of a request: an object with one member, named after its kind.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[non_exhaustive]
 pub enum Response {
     Description(Description),
     /// How things stand.

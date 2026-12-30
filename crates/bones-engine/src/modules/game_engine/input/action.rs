@@ -5,6 +5,7 @@ use crate::modules::game_engine::input::{Binding, Modifier};
 
 /// How one named action is driven.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Action {
     /// On or off.
     Button {

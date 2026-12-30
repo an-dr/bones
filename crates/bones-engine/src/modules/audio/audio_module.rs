@@ -268,6 +268,7 @@ impl Handler for Audio {
                     handle.set_volume(linear_to_decibels(set.volume), Tween::default());
                 }
             }
+            _ => self.warn("ignored a command it does not know"),
         }
     }
 }

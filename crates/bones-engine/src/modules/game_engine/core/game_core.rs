@@ -336,6 +336,7 @@ impl GameCore {
                     self.parents.remove(&entity_id);
                 }
             }
+            _ => eprintln!("game-core: ignored an operation it does not know"),
         }
     }
 
@@ -513,10 +514,12 @@ impl GameCore {
                 WireBodyKind::Kinematic => physics::BodyKind::Kinematic,
                 WireBodyKind::Frictionless => physics::BodyKind::Frictionless,
                 WireBodyKind::Fixed => physics::BodyKind::Fixed,
+                _ => return eprintln!("game-core: entity {entity_id} has an unknown body kind"),
             };
             let physics_shape = match shape {
                 WireShape::Rect => Shape::Rect,
                 WireShape::Triangle => Shape::Triangle,
+                _ => return eprintln!("game-core: entity {entity_id} has an unknown shape"),
             };
             let mut bodies = Vec::new();
             for world in [

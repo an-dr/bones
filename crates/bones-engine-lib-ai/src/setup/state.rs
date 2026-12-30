@@ -3,6 +3,7 @@ use serde::Serialize;
 /// How far an installed skill or MCP server is from its source.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "state", rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum State {
     /// The plugin has it, the tool does not.
     Missing,

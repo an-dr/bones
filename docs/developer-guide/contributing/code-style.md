@@ -113,6 +113,15 @@ impl<'a> Command<'a> {
 
 Not every module needs one — only add it when there's a real dispatch enum, not preemptively.
 
+## Public API that can grow
+
+A new variant or a new item must not break an application, so every library crate keeps two rules:
+
+- **A public enum is `#[non_exhaustive]`,** which makes a `match` in another crate need a `_` arm. A closed enum, whose set is complete by its nature, such as left and right or allow and refuse, says so with `#[expect(clippy::exhaustive_enums)]`. The lint `clippy::exhaustive_enums` fails `cargo xtask lint` for an enum that says neither.
+- **A public module lists what it exports.** `pub use module::*` would publish a helper by accident.
+
+`bones-engine` can be built with a newer `bones-engine-messages`, because each has a version of its own. The `_` arm of a module that handles messages is that case: it answers or logs that it does not know the request, and draws unknown widgets as plainly as it can.
+
 ## Naming a document in code
 
 Code, comments, scripts, and configuration name a document by its ID (`ADR-017`, `UC-DEV-01`) or by its title, written `Docs: <title>`. They never hold its path, file name, or a link, so moving, splitting, or archiving a document changes no code.

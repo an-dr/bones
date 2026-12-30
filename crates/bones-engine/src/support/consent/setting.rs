@@ -11,6 +11,7 @@ use serde_json::{json, Map, Number, Value};
 /// How a setting is edited and checked.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[non_exhaustive]
 pub enum Kind {
     /// On or off.
     Bool,

@@ -2,6 +2,7 @@ use crate::DecodeError;
 
 /// Where a `Layout::Panel` sits on a `Screen`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[expect(clippy::exhaustive_enums)]
 pub enum PanelSide {
     /// Full width, along the top edge.
     Top,

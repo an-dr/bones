@@ -15,6 +15,9 @@
 //!   proven by its receipt, a link by where it points, a server by the ledger
 //!   beside the tool's configuration, and a section by its markers.
 #![cfg_attr(docsrs, feature(doc_cfg))]
+// An enum that may gain variants is `#[non_exhaustive]`; a closed one says so with
+// `#[expect(clippy::exhaustive_enums)]`.
+#![warn(clippy::exhaustive_enums)]
 
 mod content_hash;
 mod directory_link;

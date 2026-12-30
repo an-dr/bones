@@ -116,6 +116,7 @@ pub(crate) fn screenshot(query: &str, state: &State) -> Response {
             let shows = match scope {
                 Scope::Canvas => "canvas",
                 Scope::Window => "window",
+                _ => "unknown",
             };
             Response::png(png).with_header("X-Bones-Capture-Scope", shows)
         }

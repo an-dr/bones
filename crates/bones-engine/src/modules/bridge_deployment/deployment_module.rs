@@ -4,7 +4,7 @@ use bones_engine_messages::deployment::{
 };
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::modules::bridge_deployment::Installation;
+use bones_engine_lib_deployment::install::Installation;
 
 /// Former endpoint names checked when carrying over a user's saved version.
 const LEGACY_ENDPOINTS: &[&str] = &["install", "upgrader"];
@@ -154,6 +154,7 @@ fn perform(
         }
         // Answered on the frame thread, which owns what was recorded.
         Action::LastApplied => {}
+        _ => return Err("deployment does not know this action".into()),
     }
     Ok(())
 }

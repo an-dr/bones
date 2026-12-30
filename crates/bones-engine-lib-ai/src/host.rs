@@ -18,6 +18,7 @@ use std::fmt;
 
 /// Path conventions of the host operating system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum PathStyle {
     Posix,
     Windows,
@@ -25,6 +26,7 @@ pub enum PathStyle {
 
 /// Kind of a filesystem entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum EntryKind {
     File,
     Dir,
@@ -40,6 +42,7 @@ pub struct DirEntry {
 
 /// Coarse category of a host I/O error.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum HostErrorKind {
     NotFound,
     AlreadyExists,

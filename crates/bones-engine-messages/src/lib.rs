@@ -3,6 +3,9 @@
 //! and wire contract only for messages owned by bones (ADR-016).
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
+// An enum that may gain variants is `#[non_exhaustive]`; a closed one says so with
+// `#[expect(clippy::exhaustive_enums)]`.
+#![warn(clippy::exhaustive_enums)]
 
 #[macro_use]
 mod wire_macro;

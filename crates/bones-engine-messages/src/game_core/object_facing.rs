@@ -1,6 +1,7 @@
 /// A reusable screen-space facing value for 2D objects. Positive x points
 /// right and positive y points down, matching bones world coordinates.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum ObjectFacing {
     /// Toward negative y.
     Up,

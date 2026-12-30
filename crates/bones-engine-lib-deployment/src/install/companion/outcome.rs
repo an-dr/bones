@@ -1,5 +1,6 @@
 /// What [`crate::install::Installation::install_companion`] did.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Outcome {
     /// The archive was installed as `version`.
     Installed {

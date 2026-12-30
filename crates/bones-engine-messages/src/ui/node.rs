@@ -8,6 +8,7 @@ pub const MAX_DEPTH: usize = 64;
 
 /// One node of a widget tree.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Node {
     /// A layout container.
     Container {

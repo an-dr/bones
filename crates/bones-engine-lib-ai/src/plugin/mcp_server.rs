@@ -17,6 +17,7 @@ pub struct McpServer {
 /// How an AI tool reaches a server.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "type", rename_all = "kebab-case")]
+#[non_exhaustive]
 pub enum Transport {
     Stdio {
         command: String,

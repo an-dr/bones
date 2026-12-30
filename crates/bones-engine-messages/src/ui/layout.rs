@@ -4,6 +4,7 @@ use super::PanelSide;
 
 /// How a container node arranges its children.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Layout {
     /// Top to bottom.
     Vertical,

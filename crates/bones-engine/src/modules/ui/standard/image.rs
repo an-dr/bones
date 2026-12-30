@@ -72,7 +72,8 @@ fn placement(fit: Fit, rect: egui::Rect, natural: egui::Vec2) -> (egui::Rect, eg
             let uv = egui::Rect::from_center_size(egui::pos2(0.5, 0.5), egui::vec2(w, h));
             (rect, uv)
         }
-        Fit::Contain => {
+        // Also a fit this engine does not know: it shows the whole image.
+        _ => {
             let scale = (rect.width() / natural.x).min(rect.height() / natural.y);
             let painted = egui::Rect::from_center_size(rect.center(), natural * scale);
             (painted, whole)

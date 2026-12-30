@@ -106,6 +106,7 @@ pub struct Theme {
 /// What a node is.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Kind {
     /// Children top to bottom.
     #[default]
@@ -207,6 +208,7 @@ pub struct Node {
 /// Direction of a `list`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[expect(clippy::exhaustive_enums)]
 pub enum Direction {
     /// Top to bottom.
     Column,
@@ -328,6 +330,7 @@ pub struct StateStyle {
 /// A size: pixels, a percentage string such as `"50%"`, or `"auto"`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[non_exhaustive]
 pub enum Length {
     /// Pixels in the logical canvas.
     Px(f32),
@@ -338,6 +341,7 @@ pub enum Length {
 /// Edge sizes: one value, `[vertical, horizontal]`, or `[top, right, bottom, left]`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Edges {
     /// The same on every side.
     All(f32),
@@ -348,6 +352,7 @@ pub enum Edges {
 /// A number, or the name of a value holding one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[expect(clippy::exhaustive_enums)]
 pub enum NumberOrBinding {
     /// A fixed number.
     Number(f64),
@@ -358,6 +363,7 @@ pub enum NumberOrBinding {
 /// A bool, or the name of a value holding one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[expect(clippy::exhaustive_enums)]
 pub enum BoolOrBinding {
     /// A fixed bool.
     Bool(bool),
@@ -368,6 +374,7 @@ pub enum BoolOrBinding {
 /// Cross-axis alignment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Align {
     /// Start edge.
     Start,
@@ -382,6 +389,7 @@ pub enum Align {
 /// Main-axis distribution.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Justify {
     /// Packed at the start.
     Start,
@@ -400,6 +408,7 @@ pub enum Justify {
 /// How a node takes part in layout.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum Position {
     /// In the flow.
     Relative,
@@ -410,6 +419,7 @@ pub enum Position {
 /// Horizontal text alignment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+#[expect(clippy::exhaustive_enums)]
 pub enum TextAlign {
     /// Left edge.
     Left,

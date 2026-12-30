@@ -12,6 +12,7 @@ pub struct Capture {
 
 /// What a capture shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Scope {
     /// What the renderer drew: `gfx/*` and egui, read back before the frame
     /// is shown. Works everywhere, an offscreen window included.

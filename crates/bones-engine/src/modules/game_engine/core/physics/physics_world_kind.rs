@@ -4,6 +4,7 @@
 /// priority order `GameCore` resolves a multi-world entity's position
 /// from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum PhysicsWorldKind {
     /// Rigid bodies, by rapier2d.
     Rapier2d,

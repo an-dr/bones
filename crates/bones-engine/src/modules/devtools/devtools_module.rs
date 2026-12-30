@@ -205,6 +205,7 @@ impl Devtools {
             Event::Reloading => "reloading",
             Event::Reloaded => "reloaded",
             Event::Stopped => "stopped",
+            _ => "unknown",
         };
         self.extensions
             .lock()

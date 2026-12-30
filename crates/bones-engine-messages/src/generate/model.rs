@@ -132,6 +132,7 @@ pub struct Field {
 /// A field's type.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[expect(clippy::exhaustive_enums)]
 pub enum FieldType {
     /// A primitive, or a type the entry defines. A defined type with fields
     /// only is written in place: its fields follow on the wire as if listed

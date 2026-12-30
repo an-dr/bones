@@ -11,6 +11,7 @@ const LOG_LINES: usize = 200;
 
 /// Whether a guest runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum GuestState {
     /// Not running: never started, disabled, or unloaded.
     Stopped,

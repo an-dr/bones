@@ -15,6 +15,7 @@ pub const PLATFORM: Option<&str> = if cfg!(all(windows, target_arch = "x86_64"))
 
 /// The manifest an application checks for updates.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum ReleaseSource {
     /// The latest GitHub release of `owner/repo`, whose assets include one
     /// `<app>-<platform>.json` manifest per platform (see the README's

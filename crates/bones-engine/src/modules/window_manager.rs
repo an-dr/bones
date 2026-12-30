@@ -37,6 +37,7 @@ const ENDPOINT: &str = wm::ENDPOINT;
 
 /// What the operating system reported since the last poll.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RawEvent {
     /// A window appeared.
     Opened(WindowInfo),
@@ -131,6 +132,7 @@ impl Backend for Unsupported {
 
 /// What the keyboard says while the user is asked to press a hotkey.
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Capture {
     /// Nothing usable is held yet.
     Waiting,
@@ -349,7 +351,7 @@ impl WindowManager {
                         state.renewed.remove(&name);
                         state.release(&name, None);
                     }
-                    Lifecycle::Loaded => {}
+                    _ => {}
                 }
             }
             wm::Move::TOPIC => {

@@ -17,6 +17,7 @@ use crate::infra::bus::{Envelope, Handler, Module, ModuleContext};
 
 /// Light or dark, as an application's theme setting chooses it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum Theme {
     /// Follow the desktop's light or dark mode (the default).
     #[default]

@@ -5,6 +5,7 @@
 /// prefix. Every fixed-width field encodes any value of its type, which is why
 /// this enum is smaller than [`super::DecodeError`]: writing is total except
 /// where a length has to fit.
+#[non_exhaustive]
 pub enum EncodeError {
     /// A string field's UTF-8 length exceeded the `u16` prefix that frames it.
     StringTooLong,

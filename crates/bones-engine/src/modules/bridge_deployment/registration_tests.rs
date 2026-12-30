@@ -6,9 +6,9 @@ use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext, ServiceRe
 use bones_engine_messages::deployment::{Action, Outcome, Request, Result as DeploymentResult};
 use bones_engine_messages::{DecodeMessage, EncodeMessage, Message};
 
-use crate::modules::bridge_deployment::{
-    AppIdentity, DeploymentModule, InstallConfig, Installation, Integration, Locations,
-    ReleaseSource,
+use crate::modules::bridge_deployment::DeploymentModule;
+use bones_engine_lib_deployment::install::{
+    AppIdentity, InstallConfig, Installation, Integration, Locations, ReleaseSource,
 };
 
 /// Scratch locations, so nothing reaches the real desktop. On Windows the
@@ -65,7 +65,7 @@ impl Drop for Scratch {
             executable: PathBuf::new(),
             ..integration(Path::new(""))
         };
-        let _ = crate::modules::bridge_deployment::unregister(&application, &self.locations());
+        let _ = bones_engine_lib_deployment::install::unregister(&application, &self.locations());
     }
 }
 

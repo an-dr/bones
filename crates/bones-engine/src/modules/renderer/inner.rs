@@ -189,6 +189,7 @@ impl Inner {
                     },
                 );
             }
+            _ => return Err("the renderer does not know this command".into()),
         }
         Ok(())
     }

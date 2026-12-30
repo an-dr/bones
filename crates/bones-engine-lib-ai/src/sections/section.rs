@@ -12,6 +12,7 @@ pub struct Section {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
+#[expect(clippy::exhaustive_enums)]
 pub enum Lifetime {
     /// Stays until it is removed.
     Permanent,

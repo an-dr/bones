@@ -7,12 +7,14 @@ pub enum OwnedCommand {
     Reload(String),
 }
 
-impl From<Command<'_>> for OwnedCommand {
-    fn from(command: Command<'_>) -> Self {
-        match command {
+impl OwnedCommand {
+    /// `None` for a command this engine does not know.
+    pub fn new(command: Command<'_>) -> Option<Self> {
+        Some(match command {
             Command::Load(message) => Self::Load(message.extension.to_string()),
             Command::Unload(message) => Self::Unload(message.extension.to_string()),
             Command::Reload(message) => Self::Reload(message.extension.to_string()),
-        }
+            _ => return None,
+        })
     }
 }

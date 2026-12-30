@@ -13,6 +13,7 @@ pub const DEAD_ZONE: f32 = 0.2;
 
 /// One raw input change.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Input {
     /// A key went down or up.
     Key(String, bool),
@@ -24,6 +25,7 @@ pub enum Input {
 
 /// What the module publishes.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub enum Event {
     /// The action started.
     Pressed(String),

@@ -126,6 +126,7 @@ impl<'a> DecodeMessage<'a> for Pause {
 
 /// Cardinal direction of a melee swing; screen y grows downward.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Direction {
     /// Toward negative y.
     Up,

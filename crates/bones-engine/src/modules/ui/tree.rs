@@ -50,7 +50,6 @@ pub(crate) fn draw_spec(
                 .id(egui::Id::new(owner))
                 .show(ctx, |ui| walk.node(ui, &spec.body));
         }
-        Root::Screen => walk.screen(ctx, owner, &spec.body),
         Root::Modal { title } => {
             egui::Modal::new(egui::Id::new((owner, "modal"))).show(ctx, |ui| {
                 ui.set_width(360.0);
@@ -59,6 +58,8 @@ pub(crate) fn draw_spec(
                 walk.node(ui, &spec.body);
             });
         }
+        // `Screen`, or a root this engine does not know.
+        _ => walk.screen(ctx, owner, &spec.body),
     }
     outcome
 }
@@ -417,9 +418,6 @@ impl Walk<'_> {
             id => ui.id().with(id),
         };
         match layout {
-            Layout::Vertical | Layout::Panel { .. } => {
-                ui.vertical(|ui| self.children(ui, children));
-            }
             Layout::Horizontal => {
                 ui.horizontal(|ui| self.children(ui, children));
             }
@@ -574,6 +572,11 @@ impl Walk<'_> {
                         }
                     }
                 });
+            }
+            // `Vertical`, a `Panel` inside another container, or a layout this
+            // engine does not know, whose children still show.
+            _ => {
+                ui.vertical(|ui| self.children(ui, children));
             }
         }
     }

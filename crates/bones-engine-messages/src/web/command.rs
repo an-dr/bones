@@ -4,6 +4,7 @@ use super::{ClosePanel, Navigate, OpenPanel, PanelSource, SendJson};
 
 /// Any direct command accepted by the `web` endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Command<'a> {
     /// Opens a panel.
     Open(OpenPanel<'a>),

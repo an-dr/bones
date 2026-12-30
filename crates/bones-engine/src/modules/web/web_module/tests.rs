@@ -26,7 +26,7 @@ impl Backend for FakeBackend {
     fn open(&mut self, owner: &str, panel: &str, source: PanelSource<'_>) -> Result<(), String> {
         let source = match source {
             PanelSource::Html(_) => "html",
-            PanelSource::Url(_) => "url",
+            _ => "url",
         };
         self.state
             .calls

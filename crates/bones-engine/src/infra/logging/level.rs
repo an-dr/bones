@@ -1,5 +1,6 @@
 /// Log severity. Ordering is not meaningful; sinks may filter as they see fit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums)]
 pub enum Level {
     /// Detail for finding a fault.
     Debug,

@@ -189,6 +189,9 @@ impl Module for Web {
             Ok(Command::Close(close)) => self.close(sender, close),
             Ok(Command::Navigate(navigate)) => self.navigate(sender, navigate),
             Ok(Command::SendJson(message)) => self.send_json(sender, message),
+            Ok(_) => self
+                .logger
+                .error(ENDPOINT, &format!("unknown command from '{sender}'")),
             Err(err) => self
                 .logger
                 .error(ENDPOINT, &format!("invalid command from '{sender}': {err}")),

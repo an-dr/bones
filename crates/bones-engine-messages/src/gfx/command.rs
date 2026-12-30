@@ -8,6 +8,7 @@ use super::{
 /// Any currently supported `gfx/*` command, decoded by exact topic.
 // No `Eq`: `SetCamera` carries `f32` fields.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum Command<'a> {
     /// `gfx/clear`.
     Clear(Clear),

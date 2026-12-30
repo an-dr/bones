@@ -9,6 +9,7 @@ use super::{
 /// same grouping-enum pattern as `gfx::Command`.
 // No `Eq`: `PlaySound`/`PlayMusic`/`SetMusicVolume` carry `f32` fields.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum Command<'a> {
     /// Loads a sound from encoded audio bytes (`audio/load-sound`).
     LoadSound(LoadSound<'a>),

@@ -2,6 +2,7 @@ use crate::DecodeError;
 
 /// Initial content for a panel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum PanelSource<'a> {
     /// Inline HTML text.
     Html(&'a str),

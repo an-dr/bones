@@ -2,6 +2,7 @@
 /// `PhysicsBackend` implementation must give each variant a meaning, even
 /// a backend (like a retro/arcade one) with no real mass or solver.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[non_exhaustive]
 pub enum BodyKind {
     /// Pushed by other bodies (and gravity, if the backend has any),
     /// participates fully in collision response — the default.
