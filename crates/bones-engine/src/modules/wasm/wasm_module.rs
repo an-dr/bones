@@ -6,6 +6,7 @@ use crate::infra::bus::{BudgetLimits, Bus, Envelope, Handler, Module, ModuleCont
 use crate::infra::display::DisplayInfo;
 use crate::infra::exit::ExitRequest;
 use crate::infra::logging::Logger;
+use crate::infra::paths::resolve_relative_to_exe;
 use bones_engine_messages::extension_control::Command;
 
 use crate::infra::permissions::Permissions;
@@ -60,15 +61,18 @@ impl Wasm {
     }
 
     /// Catalogs every `.wasm` file beneath `dir`, recursively; the file stem
-    /// is the extension's name.
+    /// is the extension's name. A relative path resolves against the
+    /// executable's folder.
     pub fn extensions_dir(mut self, dir: impl Into<PathBuf>) -> Self {
-        self.extensions_dir = Some(dir.into());
+        self.extensions_dir = Some(resolve_relative_to_exe(dir.into()));
         self
     }
 
-    /// Catalogs one extension under an explicit name.
+    /// Catalogs one extension under an explicit name. A relative path
+    /// resolves against the executable's folder.
     pub fn catalog_extension(mut self, name: impl Into<String>, path: impl Into<PathBuf>) -> Self {
-        self.catalog_entries.push((name.into(), path.into()));
+        self.catalog_entries
+            .push((name.into(), resolve_relative_to_exe(path.into())));
         self
     }
 

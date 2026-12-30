@@ -102,9 +102,10 @@ impl LuaHost {
     }
 
     /// Catalogs every folder in `dir` that holds an `init.lua`; the folder
-    /// name is the guest's name.
+    /// name is the guest's name. A relative path resolves against the
+    /// executable's folder.
     pub fn guests_dir(mut self, dir: impl Into<PathBuf>) -> Self {
-        self.guests_dir = Some(dir.into());
+        self.guests_dir = Some(crate::infra::paths::resolve_relative_to_exe(dir.into()));
         self
     }
 

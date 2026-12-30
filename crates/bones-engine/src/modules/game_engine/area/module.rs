@@ -69,12 +69,13 @@ impl Areas {
         self.loader.set_components(components);
         self
     }
-    /// Areas are the folders of `areas` that hold an `area.json`.
+    /// Areas are the folders of `areas` that hold an `area.json`. A relative
+    /// path resolves against the executable's folder.
     pub fn new(areas: impl Into<PathBuf>) -> Self {
         Self {
             loader: Loader::new(
                 Paths {
-                    areas: areas.into(),
+                    areas: crate::infra::paths::resolve_relative_to_exe(areas.into()),
                     assets: None,
                 },
                 10_000,
@@ -93,12 +94,13 @@ impl Areas {
         }
     }
 
-    /// The folder `assets:<path>` names in an area resolve against.
+    /// The folder `assets:<path>` names in an area resolve against. A relative
+    /// path resolves against the executable's folder.
     pub fn assets(mut self, assets: impl Into<PathBuf>) -> Self {
         let areas = self.loader.paths().areas.clone();
         self.loader.set_paths(Paths {
             areas,
-            assets: Some(assets.into()),
+            assets: Some(crate::infra::paths::resolve_relative_to_exe(assets.into())),
         });
         self
     }
