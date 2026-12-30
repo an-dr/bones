@@ -15,7 +15,7 @@ A running application is made of four kinds of part, and they differ in trust an
 | Can be reloaded alive | no            | no                   | yes                             | no              |
 | Reaches the desktop   | yes           | yes                  | only by asking a module         | yes             |
 
-On the bus a module and a guest look the same: each registers a name, receives messages, and may answer a direct send. So a capability can move from one kind to the other without changing its protocol ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md), [ADR-081](adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
+On the bus a module and a guest look the same: each registers a name, receives messages, and may answer a direct send. So a capability can move from one kind to the other without changing its protocol ([ADR-078](adr/ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md), [ADR-091](adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md)).
 
 The module is the building block. The kernel gives modules a bus, a frame, and services, and knows none of them; nearly everything an application sees is done by one. A new ability is therefore a module, unless [a better place](structure.md#where-a-new-ability-goes) exists for it.
 
@@ -25,7 +25,7 @@ Native code is trusted: nothing measures it, and a module that stalls stalls the
 
 - **Time.** Every call into a guest has a deadline, and loading has a longer one.
 - **Messages.** A guest may receive and publish a limited number of messages per frame.
-- **Permissions.** An application can deny a guest topics and endpoints by name.
+- **Permissions.** A guest may do only what its application grants.
 
 A guest that exceeds a time or message limit is **quarantined**: it is removed from the bus and everything else continues. It never returns by itself; someone reloads it.
 
@@ -66,12 +66,14 @@ Dependencies point towards the kernel's parts, and modules never name each other
 | Code in                      | May name                                     |
 | ---------------------------- | -------------------------------------------- |
 | `infra`, `build`             | itself                                       |
-| `support/<name>`             | itself                                       |
+| `support/<name>`             | itself and `infra::permissions`              |
 | `modules/<name>`             | itself and `infra`                           |
 | `modules/game_engine/<part>` | itself, `infra`, and the shared `components` |
 | `test`                       | itself, `build`, and the public API          |
 | `kernel` and the crate root  | everything                                   |
 | `bones-engine-lib-*`         | nothing of the engine                        |
+
+`infra::permissions` is only a value, the definition of what a guest may do; the hosts enforce it and `support/consent` hands it out.
 
 This is what lets an application replace the renderer with its own: every consumer knows the service, not the module behind it. Only the bridge module of a library may name that library. `cargo xtask lint` enforces the table.
 
@@ -130,7 +132,7 @@ The [game engine](../design/game-engine.md) is a set of modules like any other, 
 
 ## Permissions
 
-A guest may use every topic and endpoint unless the application denies some by name. The denial belongs to the guest's name, so it survives a reload. An application can derive the list from what the guest requests and what the user answers ([ADR-050](adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md)).
+A guest may do only what the application grants it: which topics it publishes and hears, which endpoints it sends to, and whether it may close the application ([ADR-091](adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md)). Without a grant it runs, logs, hears the tick, and uses the topics under its own name. A new module is therefore closed to every guest until someone opens it. Grants belong to the guest's name, so they survive a reload, and an application can derive them from what the guest requests and what the user answers ([ADR-089](adr/ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md)).
 
 A capability no guest should ever have, such as starting a program or choosing an update's address, has no topic at all. Native code calls it as a function.
 

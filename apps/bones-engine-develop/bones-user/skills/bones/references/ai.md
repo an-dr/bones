@@ -35,7 +35,7 @@ A **workspace** is the folder the work is in: a repository, a folder of pictures
 
 Your native code fixes the plugins and the workspace. A message only chooses among them, because a skill instructs an agent: an extension that could name any folder could take over the user's AI tools.
 
-An extension you do not trust should not reach the module at all: deny it `ai/*`, as [permissions](../extensions/permissions.md) describes.
+No extension reaches the module unless the application [grants](../extensions/permissions.md) it `ai/request`.
 
 The module changes only what it placed. A skill the user edited is kept until they ask to overwrite it, and one that merely has the same name is never touched.
 

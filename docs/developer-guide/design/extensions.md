@@ -2,7 +2,7 @@
 
 This page describes how guests run: WASM extensions in the `wasm` module and Lua guests in the `lua` module, with their limits, reload, permissions, and the user's consent. Both hosts are optional, and what is said of a guest holds for both unless a section says otherwise.
 
-Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-024](../architecture/adr/ADR-024-runtime-managed-extension-activation.md), [ADR-092](../architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md), [ADR-050](../architecture/adr/ADR-050-guests-request-capabilities-and-the-user-grants-them.md), [ADR-051](../architecture/adr/ADR-051-lua-guests-share-the-extension-contract.md), [ADR-081](../architecture/adr/ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+Decisions: [ADR-001](../architecture/adr/ADR-001-wasm-component-model.md), [ADR-004](../architecture/adr/ADR-004-event-driven-execution.md), [ADR-007](../architecture/adr/ADR-007-watchdog-quarantine.md), [ADR-024](../architecture/adr/ADR-024-runtime-managed-extension-activation.md), [ADR-092](../architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md), [ADR-089](../architecture/adr/ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md), [ADR-091](../architecture/adr/ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
 
 ## Purpose
 
@@ -74,19 +74,24 @@ A guest over a limit, or one that traps, is quarantined: its endpoint disappears
 
 ### Permissions
 
-An application may deny a guest topics and endpoints, by exact name or by prefix:
+A guest may do only what the application grants, by exact name or by prefix. Both hosts ask the same check before every call:
 
-| The guest calls | On a denied name                                                                  |
-| --------------- | --------------------------------------------------------------------------------- |
-| publish         | The message is dropped                                                            |
-| subscribe       | The subscription is ignored, also when a wider pattern could match a denied topic |
-| send            | It fails as if the endpoint did not exist                                         |
+| The guest calls | Without a grant                                                            |
+| --------------- | -------------------------------------------------------------------------- |
+| publish         | The message is dropped                                                     |
+| subscribe       | The subscription is ignored, also when the pattern is wider than the grant |
+| send            | It fails as if the endpoint did not exist                                  |
+| request-exit    | Nothing happens                                                            |
 
-The guest is not told, and the host logs each refusal once per guest and name. The list belongs to the name, so it holds after a reload.
+The guest is not told. The host logs each refusal once, with the grant to add.
+
+Three things need no grant: the log and the guest's own name, the clock (`core/tick`, `core/phase`), and the topics under the guest's name, `<name>/*`. It may also hear, but not publish, what the engine addresses to it: its widget events on `ui/<name>/*` and the answers to its own requests on `os/<name>/*`.
+
+Grants belong to the name, so they hold after a reload. A guest without its own gets the default of the host, which is nothing unless the application sets it.
 
 ### Consent
 
-`consent` lets the user decide instead of the developer. The application declares capabilities, each with a sentence for the user and the names it covers. A guest's manifest requests capabilities and may declare settings. The library compares the request with the stored answer and gives the deny-list: everything not granted is denied, and so is everything until the user has answered. A changed request asks again.
+`consent` lets the user decide instead of the developer. The application declares capabilities, each with a sentence for the user and the permissions a guest gets with it. A guest's manifest requests capabilities and may declare settings. The library compares the request with the stored answer and gives the permissions of every capability the user allowed, and none until the user has answered. The application joins them to what every guest gets. A changed request asks again.
 
 ### Diagnostics
 

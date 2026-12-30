@@ -15,7 +15,7 @@ Support for AI-assisted development is an architectural property, held to the st
 3. **Behaviour is provable without a display, and repeatably.** A built extension runs in the test harness at a fixed rate, and the same steps give the same frames.
 4. **Failures name their cause and their fix,** where they are detected, once. Nothing a guest does wrong is dropped silently.
 5. **Context ships with the artifact.** What **bones** offers an agent is an Agent Plugins package, and AI-specific material lives only there. `bones-develop`, installed from crates.io, carries the product plugin and writes the files agents read into every new project, and its MCP server drives a running application.
-6. **Untrusted code is bounded by the composition root** ([ADR-081](ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md)).
+6. **Untrusted code is bounded by the composition root** ([ADR-091](ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md)).
 7. **Progress is measured.** An agent benchmark runs against releases, and a change that makes agents do worse is a regression.
 
 So a new topic arrives with its specification and vectors, a new failure path with a diagnostic, a new capability with a way to observe it, and a rule an agent would get wrong with an entry in the product plugin's rules.

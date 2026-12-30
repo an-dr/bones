@@ -29,11 +29,14 @@ Web panels require both the cargo feature and configuration switch: `cargo run -
 
 The two extension limits are per frame and apply independently to every WASM component. Exceeding either allowance drops and counts the excess work, then quarantines only that component.
 
-A `[deny]` table keeps named extensions away from topics and endpoints, which is how to run a plugin you did not write ([design/extensions.md](../../../docs/developer-guide/design/extensions.md#permissions)). Each key is an extension's name, the stem of its `.wasm` file:
+A `[permissions.<name>]` table grants an extension what it may do, and `[default_permissions]` does the same for those without one; without either an extension runs but reaches nothing, and the log names what is missing ([design/extensions.md](../../../docs/developer-guide/design/extensions.md#permissions)). The name is the stem of the `.wasm` file. The switches `ui`, `graphics`, `input`, `audio`, `saved_state`, `exit`, and `all` are the calls of [`Permissions`](../../../docs/user-guide/extensions/permissions.md#choose-the-grants):
 
 ```toml
-[deny]
-untrusted_plugin = ["os/*", "files"]
+[permissions.my_plugin]
+ui = true
+saved_state = true
+subscribe = ["input/key-down"]
+send = ["files"]
 ```
 
 Set `BONES_DEVTOOLS_PORT=<port>` to open the loopback devtools channel, which lets a test or an agent drive the running engine and read back what happened: publish any message, read the bus traffic and the log, see each extension's state, and reload one ([the `devtools` module](../../../crates/bones-engine/src/modules/devtools/README.md)). It is unauthenticated and listens on `127.0.0.1` only. Never set it in a shipped launch.
@@ -43,4 +46,3 @@ Set `BONES_OFFSCREEN=1` to open the window in memory instead of on a display, th
 Set `BONES_LOG_LEVEL` to `debug`, `info`, `warn`, or `error` to choose the quietest level written; the default is `info`. At `debug` the runner logs every tick.
 
 Set `BONES_LOG_FORMAT=json` to write the log as one JSON object per line, `{"level":"warn","category":"engine","message":"…"}`, for a tool or an agent to parse. Any other value, or none, keeps the plain `[LEVEL] category: message` lines.
-

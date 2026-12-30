@@ -20,7 +20,7 @@ Two things follow from how it works:
 - **Answers arrive out of order.** A dialog waits for the user and a fetch for the network, so each request runs off the frame thread and is answered when it finishes. Match replies by your own request id.
 - **An answer reaches only the one who asked.** The host stamps the name on the request, so no other extension hears the answer, and ids need to be unique only among your own requests.
 
-Granting these capabilities is the application's decision: the module is off unless compiled in and composed, and a [deny-list](../extensions/permissions.md) can keep any extension away from `os/*`.
+Giving these abilities away is the application's decision: the module is off unless compiled in and composed, and an extension reaches it only with a [grant](../extensions/permissions.md), one for each ability it asks for. Hearing its own answers needs none.
 
 ## Try it
 
@@ -49,6 +49,7 @@ if let Ok(reply) = Reply::decode(payload) {
 <!-- /generated -->
 
 `bus::subscribe::<Reply>()` subscribes to `os/<name>/reply`, where `<name>` is the file name of the `.wasm` without the ending. In another language, or in Lua, put the name into the topic yourself. A native module does the same with `os::reply_topic(name)`.
+
 A cancelled dialog answers with `accepted: false` and no error.
 
 ## How to
@@ -64,6 +65,7 @@ An `OpenRequest` with `OpenAction::Url` opens `value` in the user's browser. The
 ### Fetch over HTTPS
 
 A `FetchRequest` with `FetchAction::Url` fetches `value` and answers its body in the reply's `value` as `<content type>;base64,<data>`: put `data:` in front, and it is an address a web page can show. A body above 5 MiB, or an answer that takes longer than 10 seconds, is a failure.
+
 
 ### Show a folder
 

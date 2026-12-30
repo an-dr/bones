@@ -1,6 +1,6 @@
 # ADR-020: Persistence is kernel-tier; host, lifecycle, and persistence merge into wasm-extensions
 
-Superseded by [ADR-078](../ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) and [ADR-081](../ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+Superseded by [ADR-078](../ADR-078-a-kernel-optional-native-modules-and-one-public-facade.md) and [ADR-081](ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
 
 ## Problem
 

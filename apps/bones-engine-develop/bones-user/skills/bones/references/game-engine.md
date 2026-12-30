@@ -552,7 +552,7 @@ function on_message(topic, sender, payload)
 end
 ```
 
-Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder as the host's guests folder, and give the host an empty start list, `.startup([])`: otherwise the scripts of all areas start at once. An application has one Lua host, so an ordinary guest lives in the same folder, without an `area.json`, and is named in that list.
+Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder as the host's guests folder, and give the host an empty start list, `.startup([])`: otherwise the scripts of all areas start at once. An application has one Lua host, so an ordinary guest lives in the same folder, without an `area.json`, and is named in that list. A script may do only what its guest is granted; for areas you wrote yourself, `.default_permissions(Permissions::all())` on the host grants everything ([permissions](../extensions/permissions.md)).
 
 ### Check every area in a build
 
@@ -562,17 +562,16 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 ### `Areas`
 
-| Call                 | Does                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `.assets(folder)`    | where `assets:` paths resolve                                                           |
-| `.controller(name)`  | the only sender allowed to load and unload areas, clear flags, and use save slots       |
-| `.follow(entity)`    | the entity of yours the camera follows and triggers watch, usually the player           |
-| `.start(area)`       | loads an area on the first frame                                                        |
-| `.watch(seconds)`    | reloads the loaded area when its files change                                           |
-| `.scripts(control)`  | runs each area's `init.lua` on the Lua host                                             |
-| `.check()`           | validates every area and returns each one's problem                                     |
+| Call                 | Does                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------- |
 | `Areas::new(folder)` | the folder of area folders; a relative path starts at the folder of the executable    |
 | `.assets(folder)`    | where `assets:` paths resolve; a relative path starts at the folder of the executable |
+| `.controller(name)`  | the only sender allowed to load and unload areas, clear flags, and use save slots     |
+| `.follow(entity)`    | the entity of yours the camera follows and triggers watch, usually the player         |
+| `.start(area)`       | loads an area on the first frame                                                      |
+| `.watch(seconds)`    | reloads the loaded area when its files change                                         |
+| `.scripts(control)`  | runs each area's `init.lua` on the Lua host                                           |
+| `.check()`           | validates every area and returns each one's problem                                   |
 
 ### Topics
 
@@ -1862,7 +1861,7 @@ if envelope.topic == Changed::TOPIC {
 
 ### Decide who may change the stack
 
-`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller anyone may, so an application that runs scripts should name one, or deny them `game-states/*`.
+`States::new().controller("session")` lets only the endpoint `session` change it. Without a controller every module may, and every extension with a [grant](../extensions/permissions.md) for `game-states/*`.
 
 ### Run code when a state begins or ends
 

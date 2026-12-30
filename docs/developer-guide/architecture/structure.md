@@ -93,7 +93,7 @@ Every composition has these, with or without a window ([ADR-078](adr/ADR-078-a-k
 | bus                     | Topics, direct sends, delivery, per-endpoint message allowances, and the module and service contracts | [Messaging design](../design/messaging.md)               |
 | platform                | The window, input sources, pacing, and the offscreen mode                                             | [Platform design](../design/platform.md)                 |
 | persistence and `files` | Saves each endpoint's own bytes; reads files under one granted folder                                 | [Persistence design](../design/persistence.md)           |
-| permissions             | Checks a guest's calls against its deny-list                                                          | [Extensions design](../design/extensions.md#permissions) |
+| permissions             | Checks a guest's calls against its grants                                                             | [Extensions design](../design/extensions.md#permissions) |
 | logging                 | One replaceable sink with levels; every line names its source                                         | [Errors and logging](concepts.md#errors-and-logging)     |
 | frame control           | Pauses, resumes, and steps the simulation from development tools                                      | [Observation design](../design/observation.md)           |
 
@@ -138,13 +138,13 @@ A **bridge module**, in a folder named `bridge_<name>`, joins an optional librar
 
 Functions an application's native code calls directly. They have no endpoint on purpose: a guest that could start any program would leave its sandbox. `launch`, `watch`, and `consent` name nothing else of the engine, so each could become a library crate of its own. That happens when a program without the kernel needs it, not before ([ADR-071](adr/ADR-071-portable-libraries-and-bridge-modules.md)).
 
-| Library | Responsibility                                                              | Behaviour                                              |
-| ------- | --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| launch  | Find a program, start it detached, open a terminal at a folder              | [Platform design](../design/platform.md)               |
-| watch   | Report changes under watched folders                                        | [Platform design](../design/platform.md)               |
-| consent | Turn what a guest requests and the user's answer into the guest's deny-list | [Extensions design](../design/extensions.md#consent)   |
-| build   | Build an application, its launcher, and its extensions with Cargo           | [Developer tools design](../design/developer-tools.md) |
-| test    | Run a built extension on a kernel without a window                          | [Observation design](../design/observation.md)         |
+| Library | Responsibility                                                           | Behaviour                                              |
+| ------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| launch  | Find a program, start it detached, open a terminal at a folder           | [Platform design](../design/platform.md)               |
+| watch   | Report changes under watched folders                                     | [Platform design](../design/platform.md)               |
+| consent | Turn what a guest requests and the user's answer into the guest's grants | [Extensions design](../design/extensions.md#consent)   |
+| build   | Build an application, its launcher, and its extensions with Cargo        | [Developer tools design](../design/developer-tools.md) |
+| test    | Run a built extension on a kernel without a window                       | [Observation design](../design/observation.md)         |
 
 ## Source tree
 
@@ -179,7 +179,7 @@ Find the kind of change, then the folder, the contract it touches, and what must
 | A new topic or field            | `crates/bones-engine-messages/src/<area>/`, then the module that handles it               | The guest contract, on its own version line              | [Adding a topic](../contributing/wire-format.md#add-a-topic) lists the steps                                                                                                                                                                                |
 | A new module                    | `crates/bones-engine/src/modules/<name>/`, a feature, and its public name in `src/lib.rs` | [Module contract](../design/modules.md)                  | [Adding a module](../design/modules.md#add-a-module) lists the steps                                                                                                                                                                                        |
 | A new widget kind for everyone  | `crates/bones-engine/src/modules/ui/standard/` and the message in `bones-engine-messages` | The widget tree                                          | The list of kinds on the [widget page](../../user-guide/app/ui.md); `cargo wit update`; the ui module's tests                                                                                                                                               |
-| A new behaviour for every game  | `crates/bones-engine/src/modules/game_engine/behaviours/`                                 | Component names and their JSON                           | [Game engine design](../design/game-engine.md), the [behaviours](../../user-guide/reference/behaviours.md) reference; the behaviours tests                                                                                                                    |
+| A new behaviour for every game  | `crates/bones-engine/src/modules/game_engine/behaviours/`                                 | Component names and their JSON                           | [Game engine design](../design/game-engine.md), the [behaviours](../../user-guide/reference/behaviours.md) reference; the behaviours tests                                                                                                                  |
 | A field in area or screen data  | `modules/game_engine/area/format*` or `modules/game_engine/ui/`                           | The JSON a game ships                                    | The field's doc comment is its description; `cargo xtask schemas`, `cargo xtask guide`. An optional field leaves an area's `api` alone, a breaking change raises it ([ADR-075](adr/ADR-075-areas-are-data-with-optional-scripts-behind-a-versioned-api.md)) |
 | A new builder call              | `crates/bones-engine/src/kernel/`                                                         | The public Rust API                                      | The [kernel builder](../../user-guide/reference/kernel-builder.md) reference; an integration test in `crates/bones-engine/tests/`                                                                                                                           |
 | Support for another desktop     | The module's backend: `modules/window_manager/`, `modules/os/`, `infra/platform`          | None: the backend sits behind the module's own interface | The module's README says how a backend is chosen and tested; the tables of desktops on the module's design page and user page                                                                                                                               |

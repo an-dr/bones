@@ -1,6 +1,6 @@
 # ADR-042: Extension permissions are deny-lists the composition root declares
 
-Superseded by [ADR-081](../ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
+Superseded by [ADR-081](ADR-081-guest-hosts-are-opt-in-modules-and-the-application-limits-their-guests.md).
 
 ## Problem
 

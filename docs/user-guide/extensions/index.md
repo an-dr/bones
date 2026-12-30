@@ -41,7 +41,7 @@ To add a rule, an effect, or a component type to the game engine, you may not ne
 - **Its name is its address.** The file stem or folder name is the extension's bus endpoint, unique in the application.
 - **Faults stay contained.** A call that runs too long, a flood of messages, or a crash quarantines the extension: it stops, the application runs on, the log says why, and `core/lifecycle` tells the other parts. Nothing retries automatically; saving a repaired `.wasm`, or a reload, brings it back.
 - **Reload replaces it whole.** The replacement starts first; if it fails, the old one keeps running. In-memory state does not survive: keep what must as [saved state](../app/saved-state.md).
-- **Permissions are per name.** The application can deny an extension any topic or endpoint, such as `os/*` ([permissions](permissions.md)).
+- **It may do only what it was granted.** Without a grant from the application an extension runs but shows, hears, and saves nothing, and the log names each missing grant ([permissions](permissions.md)).
 
 ## Worked examples
 

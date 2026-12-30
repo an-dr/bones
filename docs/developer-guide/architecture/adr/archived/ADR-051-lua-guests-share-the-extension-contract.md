@@ -1,5 +1,7 @@
 # ADR-051: Lua guests share the extension contract
 
+Superseded by [ADR-091](../ADR-091-a-guest-does-only-what-the-application-grants-under-a-name-of-its-own.md).
+
 ## Problem
 
 A WASM extension is compiled, so it cannot be changed in a text editor and reloaded in place. Products whose users write their own small automations need guests edited as source. A scripting host with a contract of its own would split the extension model in two, and the engine running it must be stoppable when a script runs too long.

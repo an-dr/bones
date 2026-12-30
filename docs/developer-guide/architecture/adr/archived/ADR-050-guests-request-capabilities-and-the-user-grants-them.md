@@ -1,5 +1,7 @@
 # ADR-050: Guests request capabilities and the user grants them
 
+Superseded by [ADR-089](../ADR-089-guests-ask-for-capabilities-and-the-users-answer-becomes-grants.md).
+
 ## Problem
 
 ADR-042 lets the composition root deny a guest topics and endpoints, and rejects a manifest that grants its own permissions, because a guard the guarded code writes guards nothing. An application that loads guests other people wrote, such as user-installed plugins, still has to decide each guest's deny-list, and only the user knows which guests they trust with what. Every such application would write the same request, prompt, and storage code.

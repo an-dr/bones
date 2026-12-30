@@ -68,8 +68,11 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 | `bones_engine_messages::install::` / `Inbound::InstallResult`     | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`                                                                 |
 | `install/request`, `install/result`, endpoint `"install"`         | `deployment/request`, `deployment/result`, endpoint `"deployment"`                                                                  |
 | a message on `persistence/save`; an empty send to `persistence`   | `bus::save_state`, `bus::load_state`; `Registry::save_state`, `Registry::load_state`; in Lua `bones.save_state`, `bones.load_state` |
+| `Permissions::deny([…])`, `consent.deny_list(…)`                  | [grants](../extensions/permissions.md): `Permissions::none().ui()…`, `consent.grants(…)`; `Permissions::all()` is the old default   |
 | `os::Request` with `os::Action`                                   | `ClipboardRequest`, `OpenRequest`, `DialogRequest`, or `FetchRequest`, each with its own action and topic                           |
 | `subscribe::<os::Reply>()`, `subscribe::<os::Result>()`           | `subscribe::<os::Reply>()`: answers come on `os/<extension>/reply`, without `requester`; `os/result` is removed                     |
+| `App::load(&wasm)`, `App::rendered(&wasm, w, h)`                  | `App::load(&wasm, permissions)`, `App::rendered(&wasm, permissions, w, h)`, with the permissions of the application                 |
+| an `OsBackend` of your own                                        | the same with `save_file`                                                                                                           |
 | a `match` on `ui::Event`, `Layout`, or another enum that may grow | the same with a `_` arm                                                                                                             |
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
@@ -98,7 +101,7 @@ Every part of the game engine now has one name that starts with `game-`. It is t
 | `inspector`, `inspector/*`         | `game-inspector`       | `game-inspector`, `game-inspector/*`            | `game_inspector`              |
 | `states`, `states/*`               | `game-states`          | `game-states`, `game-states/*`                  | `game_states`                 |
 
-Look for these names in Rust, in Lua and area scripts, in deny-lists, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
+Look for these names in Rust, in Lua and area scripts, in permissions, and where code compares a message's `sender`. `GameEngine::gameplay()` is now `GameEngine::behaviours()`, and the type `Gameplay` is `Behaviours`. The topic `game/event` and the JSON of areas and screens did not change.
 
 A type of an internal crate that `bones_engine` does not export is private in **bones** 7. [Open an issue](https://github.com/an-dr/bones/issues) if your application needs one.
 
