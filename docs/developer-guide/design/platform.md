@@ -28,6 +28,11 @@ A build without the `presentation` feature links no window library at all.
 
 The platform polls events once per frame. Closing the window and connecting or removing a gamepad always get through; every other event is offered to the modules and published on `input/*` only if none claims it ([presentation design](presentation.md#input)).
 
+Typed text needs the system's text input, which may open an input method or an on-screen keyboard, so it is on only while someone can use it. The runner decides after each frame:
+
+- A module answers `wants_text_input` with yes or no, and that answer replaces its subscriptions: `ui` and `game-ui` say yes while a text field has the focus.
+- Every other endpoint, a guest or a module without an answer, turns text input on by subscribing to `input/text`, by name or with a prefix such as `input/*`. The pattern `*` does not count, because it observes everything and types nothing.
+
 ### Time
 
 The runner measures the time since the last frame and gives it to the tick, then sleeps until the period set by the tick rate, 60 per second by default, has passed. A step ordered by devtools uses the exact period instead, so a stepped run repeats.
@@ -64,5 +69,4 @@ The system's close request and a part's exit request both end the loop and start
 
 - One window. A second would need a new decision.
 - Resizing and changes of display scale are not published as `window/*` messages; the renderer reports the canvas it draws on.
-- Text input is always on, whether or not a text field has the focus.
 - macOS is neither built nor tested, though parts of the code allow for it.

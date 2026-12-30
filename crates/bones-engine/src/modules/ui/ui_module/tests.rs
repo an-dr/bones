@@ -652,3 +652,48 @@ fn letting_go_of_ctrl_ends_it() {
     }
     assert!(!ui.modifiers.ctrl);
 }
+
+#[test]
+fn wants_text_input_tracks_focused_text_field() {
+    use crate::infra::window_input::WindowInput;
+
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+
+    // Without a focused text field, text input stays off.
+    port.lock().unwrap().show("app", screen_of("hello", 0));
+    ui.update();
+    assert_eq!(ui.wants_text_input(), Some(false));
+    let typed = sdl3::event::Event::TextInput {
+        timestamp: 0,
+        window_id: 0,
+        text: "a".into(),
+    };
+    assert!(!ui.filter_event(&typed), "text belongs to the parts below");
+
+    // Clicking a text-edit focuses it and turns text input on.
+    let form = Spec {
+        root: Root::Screen,
+        body: TextEdit::new("").node(1),
+    };
+    let window = WindowInput::default();
+    let frame = |ui: &mut Ui| {
+        for event in window.take() {
+            ui.filter_event(&event);
+        }
+        port.lock().unwrap().show("app", form.clone());
+        ui.update();
+    };
+    frame(&mut ui);
+    for down in [true, false] {
+        window.mouse("left", down, 30.0, 20.0).unwrap();
+        frame(&mut ui);
+    }
+    assert_eq!(ui.wants_text_input(), Some(true));
+    assert!(ui.filter_event(&typed));
+}

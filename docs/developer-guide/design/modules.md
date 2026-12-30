@@ -23,18 +23,19 @@ Choose a module over a guest by cost and trust:
 
 A module is a bus endpoint first: it has a name and handles messages like a guest. On top of that the runner calls hooks, each of which does nothing unless the module implements it. They are listed in the order of a module's life:
 
-| Hook             | Called                                                            | Used by, for example                                       |
-| ---------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- |
-| `init`           | once, while the kernel is built                                   | everyone: subscribe, provide, and look up services         |
-| `filter_event`   | for each desktop event, topmost module first, until one claims it | `ui` and `game-ui` keep a click from the game below        |
-| `before_tick`    | each frame, before the game phases                                | the guest hosts apply reloads, so the tick runs new code   |
-| `handle`         | for each delivered message, `core/tick` included                  | everyone                                                   |
-| `respond`        | for a direct send                                                 | `persistence`, `files`, `web`                              |
-| `after_tick`     | each frame, after the phases                                      | the WASM host quarantines a guest that failed in this tick |
-| `render`         | each frame, after all ticks                                       | the renderer draws the scene, then `ui` draws above it     |
-| `present`        | each frame, after every module's `render`                         | the renderer shows the frame                               |
-| `begin_shutdown` | once, while every module can still receive                        | the guest hosts stop their guests                          |
-| `shutdown`       | once, last                                                        | everyone: release what it holds                            |
+| Hook               | Called                                                            | Used by, for example                                       |
+| ------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------- |
+| `init`             | once, while the kernel is built                                   | everyone: subscribe, provide, and look up services         |
+| `filter_event`     | for each desktop event, topmost module first, until one claims it | `ui` and `game-ui` keep a click from the game below        |
+| `before_tick`      | each frame, before the game phases                                | the guest hosts apply reloads, so the tick runs new code   |
+| `handle`           | for each delivered message, `core/tick` included                  | everyone                                                   |
+| `respond`          | for a direct send                                                 | `persistence`, `files`, `web`                              |
+| `after_tick`       | each frame, after the phases                                      | the WASM host quarantines a guest that failed in this tick |
+| `render`           | each frame, after all ticks                                       | the renderer draws the scene, then `ui` draws above it     |
+| `present`          | each frame, after every module's `render`                         | the renderer shows the frame                               |
+| `wants_text_input` | each frame of a window, last                                      | `ui` and `game-ui` turn typing on for a focused text field |
+| `begin_shutdown`   | once, while every module can still receive                        | the guest hosts stop their guests                          |
+| `shutdown`         | once, last                                                        | everyone: release what it holds                            |
 
 Registration order is layering. `render` and `present` run in that order, so a module registered later draws on top; `filter_event` runs in reverse, so it is also asked first.
 

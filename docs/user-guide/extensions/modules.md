@@ -304,16 +304,17 @@ It is `None` when the part that provides it is missing or is registered later. A
 
 Each of these methods of `Module` does nothing until you write it:
 
-| Method              | Called                                              | Use it to                                                                       |
-| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `filter_event`      | for each desktop event, before it becomes a message | take a click that belongs to you; return `true` to keep it from the parts below |
-| `before_tick`       | each frame, before the game's step                  | apply a change the step must see                                                |
-| `after_tick`        | each frame, after it                                | react to what the step did                                                      |
-| `render`, `present` | each frame, last                                    | draw with a library of your own                                                 |
-| `begin_shutdown`    | once, while all parts still run                     | tell others that you stop                                                       |
-| `shutdown`          | once, at the end                                    | release what you hold                                                           |
+| Method              | Called                                              | Use it to                                                                              |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `filter_event`      | for each desktop event, before it becomes a message | take a click that belongs to you; return `true` to keep it from the parts below        |
+| `before_tick`       | each frame, before the game's step                  | apply a change the step must see                                                       |
+| `after_tick`        | each frame, after it                                | react to what the step did                                                             |
+| `render`, `present` | each frame, last                                    | draw with a library of your own                                                        |
+| `wants_text_input`  | each frame of a window, after drawing               | turn typing on only while your text field has the focus: `Some(true)` or `Some(false)` |
+| `begin_shutdown`    | once, while all parts still run                     | tell others that you stop                                                              |
+| `shutdown`          | once, at the end                                    | release what you hold                                                                  |
 
-`filter_event` exists with the `presentation` feature, which is on by default. For something that happens in time, subscribe to `core/tick`, as the first example does. To draw simple things, publish [`gfx/*`](../app/drawing-and-input.md) messages; `render` is for a drawing library of your own.
+`filter_event` and `wants_text_input` exist with the `presentation` feature, which is on by default. For something that happens in time, subscribe to `core/tick`, as the first example does. To draw simple things, publish [`gfx/*`](../app/drawing-and-input.md) messages; `render` is for a drawing library of your own. A module that does not write `wants_text_input` gets [typed text](../app/drawing-and-input.md#let-the-player-type) for as long as it subscribes to `input/text`.
 
 ### Do slow work
 

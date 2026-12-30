@@ -7,7 +7,8 @@ use crate::infra::bus::{Endpoint, EndpointBudget, Envelope, Handler};
 use bones_engine_messages::EncodeMessage;
 
 type BudgetRegistrations = Arc<Mutex<Vec<(Weak<Mutex<Adapter>>, EndpointBudget)>>>;
-type PatternRegistrations = Arc<Mutex<Vec<Weak<Mutex<Vec<String>>>>>>;
+/// Each endpoint's name and what it subscribes to.
+type PatternRegistrations = Arc<Mutex<Vec<(String, Weak<Mutex<Vec<String>>>)>>>;
 
 /// Cheap to clone: an extension's `publish` import needs to hold a handle
 /// to the same bus it's registered on. `pubsub_bus::EventBus` is `Clone`
@@ -58,7 +59,7 @@ impl Bus {
         self.patterns
             .lock()
             .unwrap()
-            .push(Arc::downgrade(&patterns));
+            .push((name.clone(), Arc::downgrade(&patterns)));
         let adapter = Arc::new(Mutex::new(Adapter {
             patterns: patterns.clone(),
             handler: Box::new(handler),
@@ -92,18 +93,32 @@ impl Bus {
     /// Safe to call from inside a handler: it reads only the pattern lists,
     /// never an adapter, which is locked for the length of a delivery.
     pub fn has_subscriber(&self, topic: &str) -> bool {
+        self.any_pattern(|_, pattern| topic_matches(pattern, topic))
+    }
+
+    /// Whether an endpoint not named in `except` asks for `topic` itself.
+    /// The pattern `*` observes everything and asks for nothing.
+    #[cfg(feature = "presentation")]
+    pub(crate) fn is_requested(&self, topic: &str, except: &[String]) -> bool {
+        self.any_pattern(|name, pattern| {
+            pattern != "*"
+                && topic_matches(pattern, topic)
+                && !except.iter().any(|excepted| excepted == name)
+        })
+    }
+
+    fn any_pattern(&self, accepts: impl Fn(&str, &str) -> bool) -> bool {
         let mut registrations = self.patterns.lock().unwrap();
-        registrations.retain(|patterns| patterns.strong_count() > 0);
-        registrations
-            .iter()
-            .filter_map(Weak::upgrade)
-            .any(|patterns| {
+        registrations.retain(|(_, patterns)| patterns.strong_count() > 0);
+        registrations.iter().any(|(name, patterns)| {
+            patterns.upgrade().is_some_and(|patterns| {
                 patterns
                     .lock()
                     .unwrap()
                     .iter()
-                    .any(|pattern| topic_matches(pattern, topic))
+                    .any(|pattern| accepts(name, pattern))
             })
+        })
     }
 
     /// Enqueues only — safe to call from inside a Handler; delivery waits

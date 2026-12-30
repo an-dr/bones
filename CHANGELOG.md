@@ -40,6 +40,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: `Bus::publish_message(sender, &message)`** publishes a typed message without building an `Envelope`.
 - **engine: game-UI labels wrap to their width.** A `label` breaks into lines between words and at `\n`, growing vertically a line at a time, while buttons and inputs stay on one line.
 - **engine: WASM extensions can subscribe after `init`.** Calls to `subscribe` during `on_tick` or `on_message` attach immediately to the extension's live endpoint with pattern deduplication.
+- **engine: the system's text input is on only while something uses it.** `ui` and `game-ui` turn it on while a text field has the focus, through `Module::wants_text_input`, and any other endpoint by subscribing to `input/text`. `ui` logs a one-time warning when a widget emits an unsupported `PaintCallback`.
 ### Fixed
 - **lib-deployment: registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
 

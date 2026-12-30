@@ -74,7 +74,7 @@ pub trait Module: Handler {
     /// `begin_shutdown` has run and its messages have been dispatched.
     fn shutdown(&mut self) {}
 
-    /// Answers a direct `send` (ADR-010) addressed to this module by name.
+    /// Answers a direct `send` (ADR-088) addressed to this module by name.
     ///
     /// - Same capability WASM extensions already have via the WIT `send`
     ///   import — modules and extensions stay indistinguishable on the bus
@@ -83,6 +83,18 @@ pub trait Module: Handler {
     ///   returns `None`. Most modules (renderer, ui, audio) never override
     ///   this; `persistence` is the first that needs to.
     fn respond(&mut self, _sender: &str, _payload: &[u8]) -> Option<Vec<u8>> {
+        None
+    }
+
+    /// Whether this module needs the system's text input now, which may open
+    /// an input method or an on-screen keyboard.
+    ///
+    /// - `Some` replaces the module's subscriptions: `Some(true)` while its
+    ///   text field has the focus, `Some(false)` otherwise.
+    /// - Default: `None`, so text input is on while the module subscribes to
+    ///   `input/text`, as for any other endpoint.
+    #[cfg(feature = "presentation")]
+    fn wants_text_input(&self) -> Option<bool> {
         None
     }
 }
