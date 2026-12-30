@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::install::{AppIdentity, Fetch, Integration, ReleaseSource};
 
 /// What an installation is made of, fixed when the application is composed.
+#[derive(Clone)]
 pub struct InstallConfig {
     /// Installation identity supplied by the application.
     pub identity: AppIdentity,
