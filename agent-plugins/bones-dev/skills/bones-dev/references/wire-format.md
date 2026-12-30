@@ -1,10 +1,10 @@
 # Changing the wire format
 
-`crates/bones-engine-messages/wit/wire-format.json` is the specification of every core topic and endpoint (ADR-041, ADR-085). The conformance vectors beside it are sample messages with their exact bytes, and `bones-engine-messages` implements it: its tests fail until its codec produces every vector.
+`crates/bones-engine-messages/wit/wire-format.json` is the specification of every core topic and endpoint (ADR-092). The conformance vectors beside it are sample messages with their exact bytes, and `bones-engine-messages` implements it: its tests fail until its codec produces every vector.
 
 ## First, decide whether the ABI line moves
 
-| Change                                             | ABI line (ADR-029)                                     |
+| Change                                             | ABI line (ADR-092)                                     |
 | -------------------------------------------------- | ------------------------------------------------------ |
 | A new core topic                                   | minor: a decoder that does not subscribe never sees it |
 | A new variant of a tagged union                    | minor: a decoder that never receives it is unaffected  |

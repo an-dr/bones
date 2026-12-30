@@ -58,6 +58,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **lib-deployment: `InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
 - **ABI: an extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
 - **docs: [native modules](docs/user-guide/extensions/modules.md) are a way to extend the engine,** explained beside WASM extensions and Lua guests: from a first module to messages, services, tests, and a crate of its own.
+- **ai: the rules for agents follow version 7** in what they say of extension names, private topics, and `os` answers.
 - **ai: the agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.
 - **engine: devtools gives input to the window.** `POST /input` presses keys, types text, and uses the mouse as the user does, so widgets and text fields get it before it becomes an `input/*` message. A message published on `input/*` still skips them.
 - **engine: the application's logger is a service.** A module gets it in `init` with `ctx.get_service::<Logger>()`, so its constructor need not take one. Audio now logs a sound that does not load or was never loaded, and `persistence` a save that fails.

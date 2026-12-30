@@ -38,7 +38,7 @@ A guide page in them has the same shape: the idea, a runnable example, task reci
 For native behavior, write a module: a type that implements `Module` and `Handler`, one for each area of the product, in a file of its own, registered with `.module(...)` in `app/src/app.rs`. It has the same access as the modules bones ships, so what bones lacks is a module in the product, not a change to bones ("Native modules" in [references/extensions.md](references/extensions.md)). Test it on a kernel without a window, then run `cargo test` and `bones-develop run`. For a WASM guest, follow the message and headless-check steps below:
 
 1. Look up the messages you need with the MCP `topics` tool, or in [references/wire-format.md](references/wire-format.md). Use the exact topic and field names.
-2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`.
+2. Edit `extension/src/lib.rs` with the typed calls: `bus::subscribe::<T>()` in `init`, `bus::publish(&message)`, and `Inbound::decode` in `on_message`. An extension may do only what `app/src/app.rs` grants with `.extension_permissions(name, Permissions::none().ui())`; `App::load` in the checks repeats it. Grant only what it needs.
 3. Add or extend a check in `checks/tests/` with `bones_engine::test::App`:
    - `app.send(&message).step(frames)` drives it;
    - `app.published::<T>()` and `app.frame_text()` show what it did;
@@ -61,9 +61,9 @@ Compose `.game_engine(GameEngine::new()...)` in `app/src/app.rs`, adding only th
 Every frame the interface should show, publish one `ui/spec`: a `Root` (`Window` for a floating panel, `Screen` for the whole window with `Panel` containers) over a tree of `Node`s. Never draw widgets yourself.
 
 - Widgets are `bones_engine_messages::ui::kinds::*` (`Label`, `Button`, `TextEdit`, `Select`, `Checkbox`, `ColorPicker`, `Image`, `IconButton`, `Progress`, `Toast`, `TitleBar`, …), placed with `.node(id)`; containers are `Node::container(Layout::…, children)`.
-- Events come back as `ui/clicked`, `ui/changed`, `ui/selected`, `ui/toggled`, `ui/value`, `ui/submitted`, `ui/dropped`, `ui/appeared`, `ui/reached-end`, and `ui/key`, each naming the widget id you gave. They reach every subscriber, so extensions that run side by side need ids that do not clash.
-- Long lists: a `Scroll` with an id reports `ui/reached-end` to load more; a `Gallery` of `Tile`s draws only what is on screen, and each tile reports `ui/appeared` once, the moment to load its image.
-- Pages: a `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`; bones keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
+- Events come back on `ui/<name>/<event>`, where `<name>` is the `.wasm` file name without its ending and `<event>` is `clicked`, `changed`, `selected`, `toggled`, `value`, `submitted`, `dropped`, `appeared`, `reached-end`, or `key`. Each names the widget id you gave. `bus::subscribe::<Clicked>()` puts the name in. In Lua or another language write the whole topic: nothing is published on a bare `ui/clicked`.
+- Long lists: a `Scroll` with an id reports `reached-end` to load more; a `Gallery` of `Tile`s draws only what is on screen, and each tile reports `appeared` once, the moment to load its image.
+- Pages: a `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`; bones keeps the chosen page and reports a change as `selected` with the container's id and the page index.
 - Icons are Lucide, by lucide.dev name: the `Icon` and `IconButton` kinds take the name, and `ui::icons::TRASH_2` and its siblings go straight into any text.
 - Images are uploaded once with `ui/image` and shown by handle.
 - In a check, `spec.body.widgets_of::<Label>()` lists what a frame showed.
@@ -95,14 +95,15 @@ Without MCP, `bones-develop run` runs the same engine with the devtools channel 
 
 - On a running application, `bones-develop app pause`, `bones-develop app press Space --frames 60`, and `bones-develop app screenshot --out shot.png` save what it shows after the key. They build and start nothing; `bones-develop run --offscreen` runs it with no window on screen. Open the PNG to judge a layout, or commit it as a documentation image.
 - Web panels are child windows, so only a window capture shows them: `bones-develop app screenshot --window`, or the MCP `screenshot` tool with `"scope": "window"`, on an application started without `offscreen`.
-- In a check, enable `bones-engine`'s `test-render` feature: `App::rendered(&wasm, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
+- In a check, enable `bones-engine`'s `test-render` feature: `App::rendered(&wasm, permissions, 800, 600)`, then `app.screenshot()?.pixel(x, y)` asserts on what the player sees, and `save(path)` keeps the image.
 
 ## When something is wrong
 
-| Symptom                         | Look at                                                                                 |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| Nothing arrives in `on_message` | The subscription in `init`; `logs` for a refused or misspelt topic                      |
-| Nothing is drawn                | `frame`: no batch for your extension means `on_tick` did not publish                    |
-| The extension stopped           | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                  |
-| A payload is ignored            | `logs` for a malformed core payload, which names the topic's section of the wire format |
-| It does not load                | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine   |
+| Symptom                            | Look at                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------- |
+| Nothing arrives in `on_message`    | The subscription in `init`; `logs` for a refused or misspelt topic                      |
+| It runs but shows or hears nothing | `logs` says `not granted` and names the grant to add in `app/src/app.rs` and the checks |
+| Nothing is drawn                   | `frame`: no batch for your extension means `on_tick` did not publish                    |
+| The extension stopped              | `extensions` says `faulted`; `logs` names the budget, trap, or timeout                  |
+| A payload is ignored               | `logs` for a malformed core payload, which names the topic's section of the wire format |
+| It does not load                   | `bones-develop doctor` for an ABI mismatch between the extension's pin and the engine   |
