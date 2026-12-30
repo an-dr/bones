@@ -793,13 +793,17 @@ Private: it arrives on `ui/<name>/submitted`, where `<name>` is the extension it
 
 ### `ui/key`
 
-A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.
+A key no widget uses, published to the owner of the `screen`. While a widget has the focus: function keys, and combinations with Ctrl, Alt, or Command that a text field does not use itself.
 
 Private: it arrives on `ui/<name>/key`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `key` | `str-rest` | egui's name for the key: `Escape`, `ArrowLeft`, `Enter`, `A` |
+| `ctrl` | `bool` | a Ctrl key is held |
+| `alt` | `bool` | an Alt key is held; not AltGr, whose characters are text |
+| `shift` | `bool` | a Shift key is held |
+| `command` | `bool` | a Command key is held, on a Mac only |
+| `key` | `str-rest` | the key without its Shift: `S`, `1`, `F5`, `Escape`, `Left`, `Enter`, `Space`, `PageUp`, `Comma`, `Plus` |
 
 ### `ui/appeared`
 

@@ -1,8 +1,8 @@
 use crate::{EncodeMessage, Message};
 
 use super::{
-    Appeared, Changed, Clicked, Dropped, KeyPressed, ReachedEnd, Selected, Submitted, Toggled,
-    ValueChanged,
+    Appeared, Changed, Clicked, Dropped, KeyPressed, Modifiers, ReachedEnd, Selected, Submitted,
+    Toggled, ValueChanged,
 };
 
 /// Something a user did to one widget, as the ui module reports it to the
@@ -65,9 +65,12 @@ pub enum Event {
         /// The scroll container's id.
         id: u32,
     },
-    /// A key no widget took, for the `Screen` owner; its id is always 0.
+    /// A key no widget uses, for the `Screen` owner, as [`KeyPressed`]
+    /// describes; its id is always 0.
     KeyPressed {
-        /// The key's name, as egui names it: `Escape`, `ArrowLeft`.
+        /// The modifier keys held with it.
+        modifiers: Modifiers,
+        /// The key's name: `S`, `F5`, `Escape`, `Left`.
         key: String,
     },
 }
@@ -131,7 +134,14 @@ impl Event {
             Event::Submitted { id } => (Submitted::TOPIC, Submitted { id: *id }.encode()),
             Event::Appeared { id } => (Appeared::TOPIC, Appeared { id: *id }.encode()),
             Event::ReachedEnd { id } => (ReachedEnd::TOPIC, ReachedEnd { id: *id }.encode()),
-            Event::KeyPressed { key } => (KeyPressed::TOPIC, KeyPressed { key }.encode()),
+            Event::KeyPressed { modifiers, key } => (
+                KeyPressed::TOPIC,
+                KeyPressed {
+                    modifiers: *modifiers,
+                    key,
+                }
+                .encode(),
+            ),
         }
     }
 }

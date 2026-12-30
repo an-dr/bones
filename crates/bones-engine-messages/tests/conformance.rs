@@ -59,7 +59,7 @@ use bones_engine_messages::tray::{
 };
 use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
 use bones_engine_messages::ui::{
-    Appeared, Changed, Clicked, Dropped, FreeImage, KeyPressed, Layout, Node, PanelSide,
+    Appeared, Changed, Clicked, Dropped, FreeImage, KeyPressed, Layout, Modifiers, Node, PanelSide,
     ReachedEnd, Root, Selected, SetImage, Spec, Submitted, Toggled, ValueChanged, WidgetProps,
 };
 use bones_engine_messages::web::{
@@ -449,7 +449,24 @@ fn vectors() -> Vec<Vector> {
         vector(&Submitted { id: 1 }, "id=1"),
         vector(&Appeared { id: 4 }, "id=4"),
         vector(&ReachedEnd { id: 5 }, "id=5"),
-        vector(&KeyPressed { key: "Escape" }, "key=Escape"),
+        vector(
+            &KeyPressed {
+                modifiers: Modifiers::default(),
+                key: "Escape",
+            },
+            "ctrl=0;alt=0;shift=0;command=0;key=Escape",
+        ),
+        vector(
+            &KeyPressed {
+                modifiers: Modifiers {
+                    ctrl: true,
+                    shift: true,
+                    ..Modifiers::default()
+                },
+                key: "S",
+            },
+            "ctrl=1;alt=0;shift=1;command=0;key=S",
+        ),
         // -- game-ui ----------------------------------------------------
         vector(
             &GameUiShow {

@@ -1304,6 +1304,28 @@ A `Scroll` container with an id reports `ui/reached-end` when the user nears its
 
 A `Tabs` container shows one child at a time behind a row of tabs, each named by its page's first `Strong`. **bones** keeps the chosen page and reports a change as `ui/selected` with the container's id and the page index.
 
+### Use keyboard shortcuts
+
+Every key that no widget uses arrives at the owner of the `Screen` as `KeyPressed`, with the modifiers held:
+
+<!-- generated: snippet examples/guide/guest/src/ui.rs#shortcut -->
+
+```rust
+// in init: bus::subscribe::<KeyPressed>();
+if let Ok(Inbound::KeyPressed(pressed)) = Inbound::decode(topic, payload) {
+    match pressed.key {
+        "S" if pressed.modifiers.primary() => save(),
+        "F5" => refresh(),
+        _ => {}
+    }
+}
+```
+
+<!-- /generated -->
+
+`Modifiers::primary` is Ctrl on Windows and Linux, and Command on a Mac. While a text field has the focus, function keys and combinations with Ctrl, Alt, or Command still arrive, so Save works while the user types. What the field uses itself does not: copy, cut, paste, select all, undo, redo, and moving the cursor. A character typed with AltGr is text, never a shortcut. Leave out combinations with Alt that type a character on a Mac.
+
+A key has the name printed on it, without Shift: `S`, `1`, `F5`, `Escape`, `Left`, `Enter`, `Space`, `PageUp`, `Comma`, `Plus`. The keypad has the same names. These are not the names of `input/key-down`.
 
 ### Use an icon
 
@@ -1331,21 +1353,21 @@ By default the UI follows the desktop: system font, light or dark mode, accent c
 
 <!-- generated: topics ui/ -->
 
-| Topic            | Fields                              | What it does                                                                                                                                                                            |
-| ---------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui/spec`        | `root`, `body`                      | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-082). Not publishing it this frame draws nothing of the owner's. |
-| `ui/clicked`     | `id`                                | Published when a `Button` widget is clicked.                                                                                                                                            |
-| `ui/changed`     | `id`, `text`                        | Published when a `TextEdit` widget changes, with the full new text.                                                                                                                     |
-| `ui/selected`    | `id`, `index`                       | A `select` widget's option was chosen.                                                                                                                                                  |
-| `ui/toggled`     | `id`, `on`                          | A `checkbox` widget was clicked.                                                                                                                                                        |
-| `ui/value`       | `id`, `value`                       | A `slider` widget was dragged.                                                                                                                                                          |
-| `ui/image`       | `handle`, `width`, `height`, `rgba` | Uploads an image the sender's `image` widgets show by handle, so a tree never carries pixels. Handles are per sender; a second upload under a handle replaces the first.                |
-| `ui/image-free`  | `handle`                            | Forgets an image the sender uploaded; widgets still naming it draw an empty box.                                                                                                        |
-| `ui/dropped`     | `id`, `payload`                     | A `draggable` container was dropped on a `drop-target` container.                                                                                                                       |
-| `ui/submitted`   | `id`                                | Enter was pressed in a `text-edit` widget.                                                                                                                                              |
-| `ui/key`         | `key`                               | A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.                                                                           |
-| `ui/appeared`    | `id`                                | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                              |
-| `ui/reached-end` | `id`                                | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                    |
+| Topic            | Fields                                   | What it does                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui/spec`        | `root`, `body`                           | One owner's whole interface for one frame: a root and a widget tree, republished every frame it should be visible (ADR-082). Not publishing it this frame draws nothing of the owner's.       |
+| `ui/clicked`     | `id`                                     | Published when a `Button` widget is clicked.                                                                                                                                                  |
+| `ui/changed`     | `id`, `text`                             | Published when a `TextEdit` widget changes, with the full new text.                                                                                                                           |
+| `ui/selected`    | `id`, `index`                            | A `select` widget's option was chosen.                                                                                                                                                        |
+| `ui/toggled`     | `id`, `on`                               | A `checkbox` widget was clicked.                                                                                                                                                              |
+| `ui/value`       | `id`, `value`                            | A `slider` widget was dragged.                                                                                                                                                                |
+| `ui/image`       | `handle`, `width`, `height`, `rgba`      | Uploads an image the sender's `image` widgets show by handle, so a tree never carries pixels. Handles are per sender; a second upload under a handle replaces the first.                      |
+| `ui/image-free`  | `handle`                                 | Forgets an image the sender uploaded; widgets still naming it draw an empty box.                                                                                                              |
+| `ui/dropped`     | `id`, `payload`                          | A `draggable` container was dropped on a `drop-target` container.                                                                                                                             |
+| `ui/submitted`   | `id`                                     | Enter was pressed in a `text-edit` widget.                                                                                                                                                    |
+| `ui/key`         | `ctrl`, `alt`, `shift`, `command`, `key` | A key no widget uses, published to the owner of the `screen`. While a widget has the focus: function keys, and combinations with Ctrl, Alt, or Command that a text field does not use itself. |
+| `ui/appeared`    | `id`                                     | A `tile` container is on screen for the first time: the moment to start loading its image.                                                                                                    |
+| `ui/reached-end` | `id`                                     | A `scroll` container with a non-zero id was scrolled near its end; once each time its content grows.                                                                                          |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

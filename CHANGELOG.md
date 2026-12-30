@@ -19,6 +19,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: a Lua guest that cannot load with changed permissions stops.** Before, the old instance kept running with the permissions it had.
 - **engine, ABI: each desktop ability has a topic of its own.** `os/clipboard`, `os/open`, `os/dialog`, and `os/fetch` replace `os/request`, with the same payload, so an application can grant the clipboard without the network.
 - **engine, ABI: an answer of the `os` module goes only to the one who asked.** It comes on `os/<name>/reply`, which an extension hears without a grant, instead of `os/reply`, where every extension with that grant could read clipboard text another asked for. `bus::subscribe::<os::Reply>()` subscribes to it. `Reply` has no `requester`, and `os/result` with `os::Result` is removed ([ADR-090](docs/developer-guide/architecture/adr/ADR-090-an-os-answer-goes-only-to-the-guest-that-asked.md)).
+- **engine, ABI: `ui/key` works for shortcuts.** It carries the modifiers held and every common key, not only the few a text field needs, and `Ctrl+S` or `F5` arrive while a text field has the focus. AltGr characters stay text. Ctrl+H, K, U, and W no longer delete text on Windows and Linux.
 - **engine: a consent capability carries permissions,** and `Consent::grants` replaces `Consent::deny_list`.
 - **engine: `test::App::load` and `App::rendered` take the permissions of the extension,** so a check fails where the application would refuse a call.
 - **develop: every kind of project is native, and `--extension` adds a WASM extension to any of them.** `bones-develop new --kind game`, `egui`, and `web` put their content into the application itself instead of a WASM extension, so they need no `wasm32-wasip2` target. `game` now composes the game engine. The kind `embed`, another name for `game`, is gone.
@@ -55,7 +56,10 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: game-UI labels wrap to their width.** A `label` breaks into lines between words and at `\n`, growing vertically a line at a time, while buttons and inputs stay on one line.
 - **engine: WASM extensions can subscribe after `init`.** Calls to `subscribe` during `on_tick` or `on_message` attach immediately to the extension's live endpoint with pattern deduplication.
 - **engine: the system's text input is on only while something uses it.** `ui` and `game-ui` turn it on while a text field has the focus, through `Module::wants_text_input`, and any other endpoint by subscribing to `input/text`. `ui` logs a one-time warning when a widget emits an unsupported `PaintCallback`.
+
 ### Fixed
+
+- **engine: Ctrl with Alt types a character instead of copying, cutting, or pasting,** as AltGr does on many keyboards.
 - **lib-deployment: registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
 
 ## engine 7.0.0-pre.2 - 2026-12-27

@@ -55,3 +55,20 @@ fn on_message(state: &mut State, topic: &str, payload: &[u8]) {
     }
 }
 // guide: end
+
+fn shortcut(topic: &str, payload: &[u8]) {
+    // guide: shortcut
+    // in init: bus::subscribe::<KeyPressed>();
+    if let Ok(Inbound::KeyPressed(pressed)) = Inbound::decode(topic, payload) {
+        match pressed.key {
+            "S" if pressed.modifiers.primary() => save(),
+            "F5" => refresh(),
+            _ => {}
+        }
+    }
+    // guide: end
+}
+
+fn save() {}
+
+fn refresh() {}

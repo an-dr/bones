@@ -133,7 +133,9 @@ ui/appeared 04000000 id=4
 
 ui/reached-end 05000000 id=5
 
-ui/key 457363617065 key=Escape
+ui/key 00000000457363617065 ctrl=0;alt=0;shift=0;command=0;key=Escape
+
+ui/key 0100010053 ctrl=1;alt=0;shift=1;command=0;key=S
 
 game-ui/show 050070617573657b7d screen=pause;document={}
 
