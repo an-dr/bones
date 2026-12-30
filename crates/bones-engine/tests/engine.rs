@@ -43,41 +43,35 @@ fn kernel() -> Kernel {
         .extension_call_timeout(Duration::from_secs(10))
 }
 
-// Built by `cargo xtask test`, or alone by `cargo xtask example hello-demo`.
-const HELLO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/hello-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example keyecho-demo`.
-const KEYECHO_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/keyecho-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example sprite-demo`.
-const SPRITE_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/sprite-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example runaway-demo`.
-const RUNAWAY_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/runaway-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example flood-demo`.
-const FLOOD_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/flood-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example audio-demo`.
-const AUDIO_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/audio-demo/target/wasm32-wasip2/release"
-);
-// Built by `cargo xtask test`, or alone by `cargo xtask example persistence-demo`.
-const PERSISTENCE_DEMO_DIR: &str = concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../examples/extensions/persistence-demo/target/wasm32-wasip2/release"
-);
+/// The `.wasm` of an example extension.
+fn wasm(example: &str) -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/extensions")
+        .join(example)
+        .join("target/wasm32-wasip2/release")
+        .join(format!("{}.wasm", example.replace('-', "_")))
+}
+
+/// A new folder with the `.wasm` of an example extension and nothing else.
+///
+/// - What: built by `cargo xtask fixtures`, or alone by `cargo xtask example`.
+/// - Why: Cargo's own output folder also holds older builds, which a search
+///   finds first.
+fn built(example: &str) -> std::path::PathBuf {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+
+    let from = wasm(example);
+    let folder = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!(
+        "{example}-{}",
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::copy(&from, folder.join(from.file_name().unwrap()))
+        .unwrap_or_else(|error| panic!("cargo xtask fixtures builds {}: {error}", from.display()));
+    folder
+}
+
 #[cfg(all(feature = "web", target_os = "windows"))]
 const DASHBOARD_DEMO_WASM: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -100,7 +94,7 @@ fn build_discovers_loads_and_registers_a_real_extension() {
         modules,
         ..
     } = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .logger(logger)
         .build()
         .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
@@ -138,7 +132,7 @@ fn shutdown_all_calls_cleanup_unregisters_and_publishes_stopped() {
         modules,
         ..
     } = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .logger(Logger::new(Arc::new(sink.clone())))
         .build()
         .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
@@ -182,7 +176,7 @@ fn shutdown_all_calls_cleanup_unregisters_and_publishes_stopped() {
 fn orderly_shutdown_dispatches_close_cleanup_and_stopped_in_order() {
     let module = RecordingModule::default();
     let mut engine = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .module(module.clone())
         .build()
         .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
@@ -241,16 +235,8 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
     let dir = std::env::temp_dir().join("bones-runtime-extension-manager");
     std::fs::create_dir_all(dir.join("core")).unwrap();
     std::fs::create_dir_all(dir.join("levels")).unwrap();
-    std::fs::copy(
-        format!("{HELLO_DIR}/hello_demo.wasm"),
-        dir.join("core/menu.wasm"),
-    )
-    .unwrap();
-    std::fs::copy(
-        format!("{HELLO_DIR}/hello_demo.wasm"),
-        dir.join("levels/later.wasm"),
-    )
-    .unwrap();
+    std::fs::copy(wasm("hello-demo"), dir.join("core/menu.wasm")).unwrap();
+    std::fs::copy(wasm("hello-demo"), dir.join("levels/later.wasm")).unwrap();
 
     let sink = RecordingSink::new();
     let BuiltKernel {
@@ -338,7 +324,7 @@ fn startup_allow_list_and_runtime_commands_control_activation() {
 fn a_missing_startup_extension_is_logged() {
     let sink = RecordingSink::new();
     let _engine = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .startup_extension("typo")
         .logger(Logger::new(Arc::new(sink.clone())))
         .build()
@@ -401,7 +387,7 @@ fn a_required_extension_that_fails_to_load_fails_build() {
 #[test]
 fn a_required_extension_missing_from_the_catalog_fails_build() {
     let result = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .required_extension("typo")
         .build();
 
@@ -419,12 +405,8 @@ fn a_required_extension_missing_from_the_catalog_fails_build() {
 fn a_required_extension_loads_alongside_the_startup_allow_list() {
     let dir = std::env::temp_dir().join("bones-kernel-test-required-loads");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(format!("{HELLO_DIR}/hello_demo.wasm"), dir.join("app.wasm")).unwrap();
-    std::fs::copy(
-        format!("{HELLO_DIR}/hello_demo.wasm"),
-        dir.join("menu.wasm"),
-    )
-    .unwrap();
+    std::fs::copy(wasm("hello-demo"), dir.join("app.wasm")).unwrap();
+    std::fs::copy(wasm("hello-demo"), dir.join("menu.wasm")).unwrap();
 
     let BuiltKernel { registry, .. } = kernel()
         .extensions_dir(&dir)
@@ -451,7 +433,7 @@ sdl_test! { fn a_key_down_envelope_reaches_an_extension_through_a_real_window() 
     let BuiltKernel {
         runner, platform, ..
     } = kernel()
-        .extensions_dir(KEYECHO_DEMO_DIR)
+        .extensions_dir(built("keyecho-demo"))
         .logger(logger)
         .window("test", 64, 64)
         .build()
@@ -485,7 +467,7 @@ sdl_test! { fn a_mouse_down_envelope_reaches_an_extension_through_a_real_window(
     let BuiltKernel {
         runner, platform, ..
     } = kernel()
-        .extensions_dir(KEYECHO_DEMO_DIR)
+        .extensions_dir(built("keyecho-demo"))
         .logger(logger)
         .window("test", 64, 64)
         .build()
@@ -521,7 +503,7 @@ fn audio_demo_loads_plays_music_and_reacts_to_a_key_press_through_a_real_audio_m
     let logger = Logger::new(Arc::new(sink.clone()));
 
     let built = kernel()
-        .extensions_dir(AUDIO_DEMO_DIR)
+        .extensions_dir(built("audio-demo"))
         .logger(logger)
         .module(bones_engine::audio::Audio::new())
         .build();
@@ -584,20 +566,14 @@ fn persistence_demo_state_survives_a_full_engine_rebuild() {
     let BuiltKernel {
         runner: runner_a, ..
     } = kernel()
-        .extensions_dir(PERSISTENCE_DEMO_DIR)
+        .extensions_dir(built("persistence-demo"))
         .logger(Logger::new(Arc::new(sink_a.clone())))
         .saves_dir(&dir)
         .build()
         .expect("build examples/extensions/persistence-demo first: cargo xtask example persistence-demo");
 
-    // dt=1.5 clears the demo's 1-second save throttle in a single tick;
-    // the `persistence/save` it reactively publishes from inside that
-    // tick is deferred-dispatch (ADR-015) though, so an extra cheap step
-    // is what actually delivers it to Persistence's handler and writes
-    // the file — same two-step pattern the sprite/renderer test already
-    // documents for reactively-published messages.
+    // More than the second the demo waits between saves.
     runner_a.step(1.5);
-    runner_a.step(1.0 / 60.0);
 
     let records_a = sink_a.records();
     assert!(
@@ -618,7 +594,7 @@ fn persistence_demo_state_survives_a_full_engine_rebuild() {
     let BuiltKernel {
         runner: runner_b, ..
     } = kernel()
-        .extensions_dir(PERSISTENCE_DEMO_DIR)
+        .extensions_dir(built("persistence-demo"))
         .logger(Logger::new(Arc::new(sink_b.clone())))
         .saves_dir(&dir)
         .build()
@@ -707,7 +683,7 @@ sdl_test! { fn a_real_extension_draws_a_sprite_through_a_real_renderer() {
     let logger = Logger::new(Arc::new(sink.clone()));
 
     let engine = kernel()
-        .extensions_dir(SPRITE_DEMO_DIR)
+        .extensions_dir(built("sprite-demo"))
         .logger(logger)
         .window("test", 400, 300)
         .build()
@@ -747,16 +723,10 @@ sdl_test! { fn a_real_extension_draws_a_sprite_through_a_real_renderer() {
 fn a_runaway_extension_is_quarantined_while_the_engine_keeps_running() {
     let dir = std::env::temp_dir().join("bones-kernel-test-runaway");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(
-        format!("{HELLO_DIR}/hello_demo.wasm"),
-        dir.join("hello.wasm"),
-    )
-    .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
-    std::fs::copy(
-        format!("{RUNAWAY_DEMO_DIR}/runaway_demo.wasm"),
-        dir.join("runaway_demo.wasm"),
-    )
-    .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
+    std::fs::copy(wasm("hello-demo"), dir.join("hello.wasm"))
+        .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
+    std::fs::copy(wasm("runaway-demo"), dir.join("runaway_demo.wasm"))
+        .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
 
     let sink = RecordingSink::new();
     let logger = Logger::new(Arc::new(sink.clone()));
@@ -1006,16 +976,10 @@ sdl_test! { fn dashboard_and_metrics_exchange_push_pull_and_page_ipc() {
 fn a_flooding_extension_is_faulted_without_starving_its_peer() {
     let dir = std::env::temp_dir().join("bones-kernel-test-flood");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(
-        format!("{HELLO_DIR}/hello_demo.wasm"),
-        dir.join("hello.wasm"),
-    )
-    .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
-    std::fs::copy(
-        format!("{FLOOD_DEMO_DIR}/flood_demo.wasm"),
-        dir.join("flood_demo.wasm"),
-    )
-    .expect("build examples/extensions/flood-demo first: cargo xtask example flood-demo");
+    std::fs::copy(wasm("hello-demo"), dir.join("hello.wasm"))
+        .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
+    std::fs::copy(wasm("flood-demo"), dir.join("flood_demo.wasm"))
+        .expect("build examples/extensions/flood-demo first: cargo xtask example flood-demo");
 
     let sink = RecordingSink::new();
     let BuiltKernel {
@@ -1074,7 +1038,7 @@ fn exceeding_the_publish_allowance_quarantines_with_drop_counters() {
         modules,
         ..
     } = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .extension_budget(bones_engine::bus::BudgetLimits {
             max_inbound: 4,
             max_publishes: 0,
@@ -1113,7 +1077,7 @@ fn exceeding_the_inbound_allowance_quarantines_with_drop_counters() {
         modules,
         ..
     } = kernel()
-        .extensions_dir(HELLO_DIR)
+        .extensions_dir(built("hello-demo"))
         .extension_budget(bones_engine::bus::BudgetLimits {
             max_inbound: 1,
             max_publishes: 4,
@@ -1377,7 +1341,7 @@ fn a_changed_wasm_file_is_hot_reloaded_in_place() {
     let dir = std::env::temp_dir().join("bones-kernel-test-hot-reload");
     std::fs::create_dir_all(&dir).unwrap();
     let wasm_path = dir.join("level.wasm");
-    std::fs::copy(format!("{HELLO_DIR}/hello_demo.wasm"), &wasm_path)
+    std::fs::copy(wasm("hello-demo"), &wasm_path)
         .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo");
 
     let sink = RecordingSink::new();
