@@ -211,7 +211,14 @@ impl Request {
 
     fn fill(&self, template: &str) -> String {
         let starter = self.kind.starter();
-        let imports = starter.map_or("use bones_engine::Kernel;\n", |starter| starter.imports);
+        let mut imports = starter
+            .map_or("use bones_engine::Kernel;\n", |starter| starter.imports)
+            .to_string();
+        if self.extension {
+            let kernel = "use bones_engine::Kernel;";
+            let permissions = "use bones_engine::wasm::Permissions;";
+            imports = imports.replace(kernel, &format!("{permissions}\n{kernel}"));
+        }
         let calls = starter.map_or("", |starter| starter.calls);
         let (members, default_members) = match self.extension {
             true => (
@@ -224,7 +231,9 @@ impl Request {
             .replace("{{name}}", &self.name)
             .replace("{{guest_dep}}", &self.dependencies.guest)
             .replace("{{test_dep}}", &self.dependencies.test)
-            .replace("{{imports}}", imports)
+            .replace("{{imports}}", &imports)
+            .replace("{{stem}}", &self.name.replace('-', "_"))
+            .replace("{{grants}}", self.kind.extension_grants())
             .replace("{{calls}}", calls)
             .replace("{{members}}", members)
             .replace("{{default_members}}", default_members)

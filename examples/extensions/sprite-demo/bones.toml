@@ -1,2 +1,5 @@
 extensions_dir = "extensions"
 window_title = "Bones sprite demo"
+
+[permissions.sprite_demo]
+graphics = true

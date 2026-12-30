@@ -3,10 +3,11 @@
 use bones_engine::messages::gfx::DrawRect;
 use bones_engine::messages::input::KeyDown;
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 
 fn app() -> App {
     let wasm = bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
-    App::load(wasm).unwrap()
+    App::load(wasm, Permissions::all()).unwrap()
 }
 
 fn square(rects: &[DrawRect]) -> DrawRect {

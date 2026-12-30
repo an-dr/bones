@@ -32,7 +32,15 @@ extension_max_publishes = 1024
 extension_load_timeout_ms = 1000
 extension_call_timeout_ms = 50
 
-# Topics and endpoints a named extension may not use, for a plugin you did
-# not write. Keys are extension names; entries are exact or end in *.
-# [deny]
-# untrusted_plugin = ["os/*", "files"]
+# What an extension may do. Without a table it runs but reaches nothing, and
+# the log names each missing grant. The name is the stem of the .wasm file;
+# topics and endpoints are exact or end in *.
+# [permissions.my_extension]
+# ui = true            # also graphics, input, audio, saved_state, exit, all
+# publish = ["os/dialog"]
+# subscribe = ["input/key-down"]
+# send = ["files"]
+#
+# The same for every extension without a table of its own.
+# [default_permissions]
+# ui = true

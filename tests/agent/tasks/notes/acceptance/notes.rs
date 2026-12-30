@@ -6,11 +6,14 @@ use bones_engine::Kernel;
 use bones_engine::messages::ui::kinds::{Button, Label, TextEdit};
 use bones_engine::messages::ui::{Changed, Clicked, Root, Spec};
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 
 /// An app saving into its own folder, so runs do not see each other.
 fn app(saves: &PathBuf) -> App {
     let wasm = bones_engine::test::build(concat!(env!("CARGO_MANIFEST_DIR"), "/../extension")).unwrap();
-    App::with_kernel(Kernel::new().saves_dir(saves), wasm).unwrap()
+    App::with_kernel(Kernel::new()
+            .saves_dir(saves)
+            .default_extension_permissions(Permissions::all()), wasm).unwrap()
 }
 
 fn saves(name: &str) -> PathBuf {

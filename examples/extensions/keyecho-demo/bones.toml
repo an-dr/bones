@@ -1,2 +1,5 @@
 extensions_dir = "extensions"
 window_title = "Bones keyecho demo"
+
+[permissions.keyecho_demo]
+input = true

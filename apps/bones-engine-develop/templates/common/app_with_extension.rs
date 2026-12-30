@@ -29,6 +29,12 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
         .window("{{name}}", 800, 600)
         .ui()
 {{calls}}        .extensions_dir(extensions)
+        // What the extension may do; checks/tests/extension.rs repeats it.
+        // The log names a grant that is missing.
+        .extension_permissions(
+            "{{stem}}",
+            Permissions::none(){{grants}},
+        )
         // Lets bones-develop app load, unload, and reload them.
         .extension_controller("devtools")
         .saves_dir(saves)
