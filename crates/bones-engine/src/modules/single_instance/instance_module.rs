@@ -45,7 +45,6 @@ impl InstanceModule {
         bus.publish(Envelope {
             topic: Launched::TOPIC.into(),
             sender: ENDPOINT.into(),
-            correlation: None,
             payload,
         });
     }

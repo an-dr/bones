@@ -10,7 +10,6 @@ fn envelope<M: EncodeMessage + Message>(sender: &str, message: &M) -> Envelope {
     Envelope {
         topic: M::TOPIC.into(),
         sender: sender.into(),
-        correlation: None,
         payload: message.encode(),
     }
 }

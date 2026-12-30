@@ -104,7 +104,6 @@ fn spec_envelope() -> Envelope {
     Envelope {
         topic: Spec::TOPIC.to_string(),
         sender: "notes".to_string(),
-        correlation: None,
         payload: spec.encode(),
     }
 }
@@ -166,7 +165,6 @@ fn tick_envelope() -> Envelope {
     Envelope {
         topic: Tick::TOPIC.to_string(),
         sender: "runner".to_string(),
-        correlation: None,
         payload: tick.encode(),
     }
 }
@@ -259,7 +257,6 @@ fn a_broken_widget_republished_every_frame_is_reported_once() {
         ui.handle(&Envelope {
             topic: Spec::TOPIC.to_string(),
             sender: "game".to_string(),
-            correlation: None,
             payload: spec.encode(),
         });
         ui.update();
@@ -435,7 +432,6 @@ fn images_upload_once_through_either_door_and_draw_by_handle() {
     ui.handle(&Envelope {
         topic: SetImage::TOPIC.to_string(),
         sender: "ext".to_string(),
-        correlation: None,
         payload: SetImage {
             handle: 1,
             width: 1,

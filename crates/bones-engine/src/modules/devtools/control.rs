@@ -36,7 +36,6 @@ pub(crate) fn publish(query: &str, body: &str, state: &State) -> Response {
     bus.publish(Envelope {
         topic: topic.clone(),
         sender: sender.clone(),
-        correlation: None,
         payload,
     });
     Response::text(
@@ -71,7 +70,6 @@ pub(crate) fn command(action: &str, query: &str, state: &State) -> Response {
     bus.publish(Envelope {
         topic: topic.to_string(),
         sender: ENDPOINT.to_string(),
-        correlation: None,
         payload,
     });
     Response::text(

@@ -120,7 +120,6 @@ fn named_event_listener_matches_prefix_and_receives_json_data() {
     world.bus.publish(Envelope {
         topic: bones_engine_messages::game::Event::TOPIC.into(),
         sender: "test".into(),
-        correlation: None,
         payload: event.encode(),
     });
     world.frame();
@@ -159,7 +158,6 @@ fn query_uses_the_game_core_endpoint_and_decodes_its_reply() {
     world.bus.publish(Envelope {
         topic: "test/read".into(),
         sender: "test".into(),
-        correlation: None,
         payload: Vec::new(),
     });
     world.frame();
@@ -293,7 +291,6 @@ fn a_runaway_loop_is_quarantined_and_others_keep_running() {
     world.bus.publish(Envelope {
         topic: "test/go".into(),
         sender: "tester".into(),
-        correlation: None,
         payload: Vec::new(),
     });
     world.frame();
@@ -340,7 +337,6 @@ fn a_runtime_error_names_the_file_and_line() {
     world.bus.publish(Envelope {
         topic: "test/go".into(),
         sender: "tester".into(),
-        correlation: None,
         payload: Vec::new(),
     });
     world.frame();

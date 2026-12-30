@@ -9,7 +9,6 @@ fn envelope(topic: &str, sender: &str) -> Envelope {
     Envelope {
         topic: topic.to_string(),
         sender: sender.to_string(),
-        correlation: None,
         payload: Vec::new(),
     }
 }
@@ -164,7 +163,6 @@ fn envelope_fields_survive_delivery() {
     bus.publish(Envelope {
         topic: "game/spawn".to_string(),
         sender: "core".to_string(),
-        correlation: Some(7),
         payload: vec![1, 2, 3],
     });
     bus.dispatch();
@@ -172,7 +170,6 @@ fn envelope_fields_survive_delivery() {
     let got = received.lock().unwrap();
     let e = &got[0];
     assert_eq!(e.sender, "core");
-    assert_eq!(e.correlation, Some(7));
     assert_eq!(e.payload, vec![1, 2, 3]);
 }
 

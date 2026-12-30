@@ -258,7 +258,6 @@ impl Behaviours {
             bus.publish(Envelope {
                 topic: topic.into(),
                 sender: NAME.into(),
-                correlation: None,
                 payload,
             });
         }

@@ -137,7 +137,6 @@ impl App {
         self.kernel.runner.bus().publish(Envelope {
             topic: topic.to_string(),
             sender: SENDER.to_string(),
-            correlation: None,
             payload,
         });
         self

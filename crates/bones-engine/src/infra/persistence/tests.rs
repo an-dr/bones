@@ -55,7 +55,6 @@ fn envelope(topic: &str, sender: &str, payload: Vec<u8>) -> Envelope {
     Envelope {
         topic: topic.to_string(),
         sender: sender.to_string(),
-        correlation: None,
         payload,
     }
 }
@@ -191,7 +190,6 @@ fn a_save_that_cannot_be_written_is_logged_with_its_sender() {
     persistence.handle(&Envelope {
         topic: "persistence/save".to_string(),
         sender: "score".to_string(),
-        correlation: None,
         payload: b"12".to_vec(),
     });
 

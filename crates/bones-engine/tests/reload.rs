@@ -85,7 +85,6 @@ fn commanded_reload_initialises_then_cleans_up_once_and_preserves_cleanup_messag
     engine.runner.bus().publish(Envelope {
         topic: Reload::TOPIC.into(),
         sender: "app".into(),
-        correlation: None,
         payload: Reload { extension: "app" }.encode(),
     });
     engine.step(0.016);

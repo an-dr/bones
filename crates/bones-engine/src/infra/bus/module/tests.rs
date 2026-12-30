@@ -143,13 +143,11 @@ fn bridge_enforces_topic_namespace_auto_subscribes_and_runs_first_frame_once() {
     bridge.handle(&Envelope {
         topic: "other/topic".into(),
         sender: "guest".into(),
-        correlation: None,
         payload: b"skip".to_vec(),
     });
     bridge.handle(&Envelope {
         topic: "demo/request".into(),
         sender: "guest".into(),
-        correlation: None,
         payload: b"ok".to_vec(),
     });
     assert_eq!(

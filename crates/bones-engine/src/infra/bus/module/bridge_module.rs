@@ -15,11 +15,10 @@ pub struct BridgePublisher {
 
 impl BridgePublisher {
     /// Publishes one result payload on the bridge's declared result topic.
-    pub fn publish(&self, correlation: Option<u64>, payload: Vec<u8>) {
+    pub fn publish(&self, payload: Vec<u8>) {
         self.bus.publish(Envelope {
             topic: self.result_topic.into(),
             sender: self.capability.into(),
-            correlation,
             payload,
         });
     }

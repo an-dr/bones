@@ -182,7 +182,6 @@ impl Areas {
                 bus.publish(Envelope {
                     topic: out.topic.to_string(),
                     sender: NAME.to_string(),
-                    correlation: None,
                     payload: out.payload,
                 });
             }

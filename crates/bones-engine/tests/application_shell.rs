@@ -100,7 +100,6 @@ fn devtools_redacting_keeps_a_matching_payload_out_of_the_env_built_channel() {
     engine.runner.bus().publish(Envelope {
         topic: "test/secret".into(),
         sender: "test".into(),
-        correlation: None,
         payload: b"hunter2".to_vec(),
     });
     engine.step(0.016);

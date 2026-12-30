@@ -504,7 +504,6 @@ impl Ui {
             self.bus.publish(Envelope {
                 topic: topic.to_string(),
                 sender: "ui".to_string(),
-                correlation: None,
                 payload,
             });
         }

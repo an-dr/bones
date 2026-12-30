@@ -67,7 +67,6 @@ fn attached_module_unregisters_and_shuts_down_on_detach() {
     bus.publish(Envelope {
         topic: "test/event".to_string(),
         sender: "test".to_string(),
-        correlation: None,
         payload: Vec::new(),
     });
     bus.dispatch();

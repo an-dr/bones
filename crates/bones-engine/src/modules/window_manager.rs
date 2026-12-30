@@ -322,7 +322,6 @@ impl WindowManager {
             bus.publish(Envelope {
                 topic: M::TOPIC.to_string(),
                 sender: ENDPOINT.to_string(),
-                correlation: None,
                 payload,
             });
         }

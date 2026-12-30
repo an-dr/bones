@@ -445,7 +445,6 @@ fn translate_event(event: &sdl3::event::Event, sender: &str) -> Option<Envelope>
     Some(Envelope {
         topic: topic.to_string(),
         sender: sender.to_string(),
-        correlation: None,
         payload,
     })
 }

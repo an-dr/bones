@@ -171,7 +171,6 @@ impl HostApiImports for State {
         self.bus.publish(Envelope {
             topic,
             sender: self.name.clone(),
-            correlation: None,
             payload,
         });
     }

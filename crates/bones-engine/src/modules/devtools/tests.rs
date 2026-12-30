@@ -56,7 +56,6 @@ fn page_message(json: &str) -> Envelope {
     Envelope {
         topic: PageMessage::TOPIC.to_string(),
         sender: "web".to_string(),
-        correlation: None,
         payload: PageMessage {
             owner: "app",
             panel: "main",
@@ -164,7 +163,6 @@ fn the_frame_tick_is_recorded_only_as_a_heartbeat() {
     let tick = Envelope {
         topic: TICK_TOPIC.to_string(),
         sender: "runner".to_string(),
-        correlation: None,
         payload: vec![0, 1, 2, 3],
     };
 
@@ -182,7 +180,6 @@ fn frame_phases_are_not_recorded() {
     let phase = Envelope {
         topic: PHASE_TOPIC.to_string(),
         sender: "runner".to_string(),
-        correlation: None,
         payload: vec![0; 5],
     };
 
@@ -213,7 +210,6 @@ fn a_redacted_envelope_keeps_its_payload_out_of_the_recording() {
     let secret = Envelope {
         topic: "os/prompt-response".into(),
         sender: "test".into(),
-        correlation: None,
         payload: b"1\nsecret".to_vec(),
     };
 

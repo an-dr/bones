@@ -75,7 +75,6 @@ fn run(requests: &[(u32, Action, &str)]) -> Vec<(u32, bool, String, String)> {
         module.handle(&Envelope {
             topic: Request::TOPIC.into(),
             sender: "test".into(),
-            correlation: Some(u64::from(*request_id)),
             payload: Request {
                 request_id: *request_id,
                 action: *action,
@@ -114,6 +113,7 @@ fn answers_every_action() {
     assert_eq!(find(6).2, "image/png;base64,c3R1Yg==");
 }
 
+#[test]
 #[test]
 fn a_cancelled_dialog_is_refused_without_an_error() {
     let results = run(&[(1, Action::PickFolder, "folder")]);
@@ -165,7 +165,6 @@ fn a_malformed_request_is_ignored_rather_than_answered() {
     module.handle(&Envelope {
         topic: Request::TOPIC.into(),
         sender: "test".into(),
-        correlation: None,
         payload: vec![9, 9],
     });
     bus.dispatch();
@@ -193,7 +192,6 @@ fn ask(module: &mut OsModule, sender: &str, id: u32, action: Action) {
     module.handle(&Envelope {
         topic: Request::TOPIC.into(),
         sender: sender.into(),
-        correlation: None,
         payload: Request {
             request_id: id,
             action,
@@ -264,7 +262,6 @@ fn equal_ids_from_two_callers_keep_identity_when_completed_out_of_order() {
     );
     for event in events.iter() {
         assert_eq!(event.sender, "os");
-        assert_eq!(event.correlation, Some(7));
     }
 }
 
@@ -359,7 +356,6 @@ fn backend_panics_answer_with_a_remedy_and_release_capacity() {
         module.handle(&Envelope {
             topic: Request::TOPIC.into(),
             sender: "caller".into(),
-            correlation: None,
             payload: Request {
                 request_id: id,
                 action: Action::PickFile,

@@ -162,7 +162,6 @@ fn publish(bus: &Bus, requester: &str, request_id: u32, outcome: Result<Option<S
         bus.publish(Envelope {
             topic: topic.into(),
             sender: ENDPOINT.into(),
-            correlation: Some(u64::from(request_id)),
             payload,
         });
     }

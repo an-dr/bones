@@ -55,7 +55,6 @@ impl Fixture {
         self.bus.publish(Envelope {
             topic: Request::TOPIC.into(),
             sender: sender.into(),
-            correlation: None,
             payload: Request {
                 request_id,
                 request,
