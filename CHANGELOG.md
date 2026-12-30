@@ -9,68 +9,105 @@ bones is three main crates and optional libraries (ADR-085). Each has its own ve
 
 An ABI entry concerns every extension in existence, in any language. An engine entry concerns only projects that link the library. Through engine 6.3.0, the engine line covered the developer tool and both libraries as well.
 
-## Unreleased
+## engine 7.0.0-pre.3 - 2026-12-30
 
 ### Changed
 
-- **ABI: `bones:extension` carries the version of `bones-engine-messages`.** It is 4.0.0 instead of 1.0.0, so an extension built for bones 6 is refused at load, with a log line that says to rebuild it. Before, it loaded and misread messages. An extension runs on its own 4.x version and every later one; a pre-release fits only itself ([ADR-092](docs/developer-guide/architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)).
-- **engine: an extension may do only what the application grants.** `Permissions::deny` is gone; `Permissions::none()` with `.ui()`, `.graphics()`, `.input()`, `.audio()`, `.saved_state()`, `.exit()`, `.publish([…])`, `.subscribe([…])`, and `.send([…])` says what a WASM extension or a Lua guest may do, and `Kernel::default_extension_permissions` and `LuaHost::default_permissions` say it for those without an entry. Without a grant an extension runs, logs, hears the tick, and uses the topics under its own name; the log names each missing grant. `Permissions::all()` is the old default. `request-exit`, which no list covered, needs a grant too.
-- **engine: the name of an extension is checked.** It holds only `a` to `z`, `0` to `9`, `_`, and `-`, and an extension named like a part of the engine, a module, another extension, or a Windows device such as `con` is not loaded. Before, `persistence.wasm` replaced the engine's own endpoint, and two names that differ in case shared one file of saved state on Windows.
-- **engine: a Lua guest that cannot load with changed permissions stops.** Before, the old instance kept running with the permissions it had.
+- **An extension may do only what the application grants.** `Permissions::deny` is gone; `Permissions::none()` with `.ui()`, `.graphics()`, `.input()`, `.audio()`, `.saved_state()`, `.exit()`, `.publish([…])`, `.subscribe([…])`, and `.send([…])` says what a WASM extension or a Lua guest may do, and `Kernel::default_extension_permissions` and `LuaHost::default_permissions` say it for those without an entry. Without a grant an extension runs, logs, hears the tick, and uses the topics under its own name; the log names each missing grant. `Permissions::all()` is the old default. `request-exit`, which no list covered, needs a grant too.
+- **The name of an extension is checked.** It holds only `a` to `z`, `0` to `9`, `_`, and `-`, and an extension named like a part of the engine, a module, another extension, or a Windows device such as `con` is not loaded. Before, `persistence.wasm` replaced the engine's own endpoint, and two names that differ in case shared one file of saved state on Windows.
+- **A Lua guest that cannot load with changed permissions stops.** Before, the old instance kept running with the permissions it had.
 - **engine, ABI: each desktop ability has a topic of its own.** `os/clipboard`, `os/open`, `os/dialog`, and `os/fetch` replace `os/request`, with the same payload, so an application can grant the clipboard without the network.
 - **engine, ABI: an answer of the `os` module goes only to the one who asked.** It comes on `os/<name>/reply`, which an extension hears without a grant, instead of `os/reply`, where every extension with that grant could read clipboard text another asked for. `bus::subscribe::<os::Reply>()` subscribes to it. `Reply` has no `requester`, and `os/result` with `os::Result` is removed ([ADR-090](docs/developer-guide/architecture/adr/ADR-090-an-os-answer-goes-only-to-the-guest-that-asked.md)).
 - **engine, ABI: `ui/key` works for shortcuts.** It carries the modifiers held and every common key, not only the few a text field needs, and `Ctrl+S` or `F5` arrive while a text field has the focus. AltGr characters stay text. Ctrl+H, K, U, and W no longer delete text on Windows and Linux.
 - **all libraries: enums that may gain variants are `#[non_exhaustive]`.** A `match` on one, such as `ui::Event`, `Layout`, or `Inbound`, needs a `_` arm, and in return a later 7.x or 4.x may add variants. Closed ones, such as `PanelSide` and `Level`, stay as they are.
-- **engine: a consent capability carries permissions,** and `Consent::grants` replaces `Consent::deny_list`.
-- **engine: `test::App::load` and `App::rendered` take the permissions of the extension,** so a check fails where the application would refuse a call.
-- **develop: every kind of project is native, and `--extension` adds a WASM extension to any of them.** `bones-develop new --kind game`, `egui`, and `web` put their content into the application itself instead of a WASM extension, so they need no `wasm32-wasip2` target. `game` now composes the game engine. The kind `embed`, another name for `game`, is gone.
-- **develop: `bones-develop app` works on a running application, as a debugger does.** Its commands `pause`, `resume`, `step`, `press`, `type`, `click`, `screenshot`, `messages`, `logs`, `frame`, `publish`, `send`, `extensions`, `load`, `unload`, `reload`, and `stop` attach to an application with devtools on, wherever it was started: `bones-develop app step 10`, or `bones-develop app 9000 step 10` for one on another port. A project remembers the port of its last run, and `app default <port>` sets it. `publish --hex` sends a topic of the application's own. `screenshot` no longer builds or starts anything, so its options `--press` and `--frames` are gone: use `app press` and `app step`. The MCP server gains the tools `press`, `type`, and `click`.
-- **develop: `run` replaces `watch`.** It builds the application once and starts it with devtools; it does not rebuild or restart on a save. `run --offscreen` needs no display. `build --extension` builds only the extension, and a running application replaces it.
-- **develop: a project with `--extension` lets devtools control its extensions,** so `app load`, `unload`, and `reload` work in it.
-- **engine: the terminal no longer shows a debug line for every tick.** The tick itself is still on the bus as `core/tick`.
-- **develop: `plugin` is now `ai-plugin`.**
-- **engine: the game engine's modules nest under `bones_engine::game_engine`.** `game_core` becomes `game_engine::core`, `game_ui` becomes `game_engine::ui`, and `input_actions` becomes `game_engine::input`; `gameplay` becomes `game_engine::behaviours`; `area`, `effects`, `inspector`, and `states` keep their names there. [Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) lists every path.
+- **A consent capability carries permissions,** and `Consent::grants` replaces `Consent::deny_list`.
+- **`test::App::load` and `App::rendered` take the permissions of the extension,** so a check fails where the application would refuse a call.
+- **The terminal no longer shows a debug line for every tick.** The tick itself is still on the bus as `core/tick`.
+- **The game engine's modules nest under `bones_engine::game_engine`.** `game_core` becomes `game_engine::core`, `game_ui` becomes `game_engine::ui`, and `input_actions` becomes `game_engine::input`; `gameplay` becomes `game_engine::behaviours`; `area`, `effects`, `inspector`, and `states` keep their names there. [Move from bones 6 to bones 7](docs/user-guide/tools/migrate-to-7.md) lists every path.
 - **engine, ABI: every part of the game engine has one name that starts with `game-`.** The endpoints and topics `actions`, `area`, `effects`, `gameplay`, `inspector`, and `states` become `game-input`, `game-area`, `game-effects`, `game-behaviours`, `game-inspector`, and `game-states`, and the modules of `bones_engine_messages` follow them, such as `game_area`. The features `gameplay`, `area`, and `area-scripts` become `game-behaviours`, `game-area`, and `game-area-scripts`; `GameEngine::gameplay()` becomes `behaviours()`. Extensions that use these topics need a new build, and a game has to rename its saved `area.bin` to `game-area.bin` to keep its save slots ([Move to bones 7](docs/user-guide/tools/migrate-to-7.md#6-keep-the-save-slots-of-a-game)).
-- **engine: the data format schemas are renamed.** `schemas/area.schema.json` is `schemas/game-engine-area.schema.json`, and `schemas/game-ui.schema.json` is `schemas/game-engine-ui.schema.json`. An editor takes them by URL from the tag of the engine version ([schemas](schemas/README.md)).
-- **engine: widgets stay on screen while the simulation is paused,** those of native code and of extensions. Before, they disappeared until the next step, and a click on one was lost.
-- **engine: offscreen pictures show text and shadows as in a window.** SDL's software renderer drew them as solid black blocks.
+- **The data format schemas are renamed.** `schemas/area.schema.json` is `schemas/game-engine-area.schema.json`, and `schemas/game-ui.schema.json` is `schemas/game-engine-ui.schema.json`. An editor takes them by URL from the tag of the engine version ([schemas](schemas/README.md)).
+- **Widgets stay on screen while the simulation is paused,** those of native code and of extensions. Before, they disappeared until the next step, and a click on one was lost.
+- **Offscreen pictures show text and shadows as in a window.** SDL's software renderer drew them as solid black blocks.
 - **engine, develop: a long `step` or `press --frames` runs to its end.** `/step` gave up five seconds after it began; now it does so only when no frame finishes for five seconds.
-- **engine: two modules with one name make `build` fail.** Before, both received messages and only the last one answered direct sends. The names of kernel endpoints, such as `persistence`, are taken as well.
-- **engine: saved state and granted files answer in `init`.** `persistence` and `files` register before every module, so a native module and a Lua guest load while they start, as a WASM extension always could. In `BuiltKernel::modules` they now come first.
-- **engine: an extension that is stopped or reloaded frees its memory,** WASM or Lua. Before, the old instance stayed in memory until the application ended.
-- **engine: `SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
-- **engine: `Envelope::correlation` is removed.** Async replies already carry `request_id` in their payloads, and guests never saw envelope correlation. `BridgePublisher::publish` now takes only the payload.
+- **Two modules with one name make `build` fail.** Before, both received messages and only the last one answered direct sends. The names of kernel endpoints, such as `persistence`, are taken as well.
+- **Saved state and granted files answer in `init`.** `persistence` and `files` register before every module, so a native module and a Lua guest load while they start, as a WASM extension always could. In `BuiltKernel::modules` they now come first.
+- **An extension that is stopped or reloaded frees its memory,** WASM or Lua. Before, the old instance stayed in memory until the application ended.
+- **`SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
+- **`Envelope::correlation` is removed.** Async replies already carry `request_id` in their payloads, and guests never saw envelope correlation. `BridgePublisher::publish` now takes only the payload.
 - **engine, ABI: saved state has one path, and it reports failures.** `bus::load_state` and `bus::save_state` return `StateError`, so a part learns when a file cannot be written or read; before, an unreadable file looked like one that was never saved. The topic `persistence/save` is removed. A native module uses `Registry::load_state` and `save_state`, and a Lua guest `bones.load_state` and `bones.save_state`.
 - **engine, ABI: extension widget events publish on per-owner topics `ui/<owner>/<event>`.** Extensions subscribe to their own prefix (`bus::subscribe::<Clicked>()` puts the name in, or `ui/<owner>/*`) instead of shared `ui/*` topics; `Inbound::decode` decodes per-owner topics automatically. The log names the right topic when an extension subscribes to another one, and `App::send` in tests delivers a widget event on the extension's own topic.
-- **engine: Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
-- **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
-- **ABI: `window_manager::Snapshot` is a reply, not a topic.** It has `encode` and `decode` of its own and is no longer in `TOPICS`.
+- **Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
+- **`LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
 - **engine, ABI: a text field can have several lines.** `TextEdit::multiline(text)` with `.rows(n)` and `.monospace(true)`; Enter adds a line, and the field grows with its text. The props of `text-edit` end with `rows` and `monospace`.
 - **engine, ABI: a save dialog.** `DialogAction::SaveFile` on `os/dialog` suggests a file name and answers the chosen path; an `OsBackend` of your own needs `save_file`.
 
 ### Added
 
-- **ABI: the specification covers every reply and widget.** `wire-format.json` names what each endpoint answers (`persistence/reply`, `files/reply`, `web/reply`, `game-core/reply`, `window-manager/snapshot`) and the properties of each widget kind (`ui/spec:button`), and every payload has a conformance vector.
-- **ABI: private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
-- **ABI: the TypeScript codec covers every message,** tagged unions, lists, and widget trees included. `messageName(topic)` names a received topic for `decode`.
-- **engine: a `UiView` hears the shutdown and may call the ui from an event.** `begin_shutdown` is the place to save, `Frame::owner` says the view's name, and the ui service is free during `on_event`; before, a view that locked it there hung.
-- **ABI: every widget kind has a `new`** and a method for each optional property, and `IconButton::icon` makes a button without a caption.
-- **lib-deployment: `InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
-- **ABI: an extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
+- **A `UiView` hears the shutdown and may call the ui from an event.** `begin_shutdown` is the place to save, `Frame::owner` says the view's name, and the ui service is free during `on_event`; before, a view that locked it there hung.
 - **docs: [native modules](docs/user-guide/extensions/modules.md) are a way to extend the engine,** explained beside WASM extensions and Lua guests: from a first module to messages, services, tests, and a crate of its own.
-- **ai: the rules for agents follow version 7** in what they say of extension names, private topics, and `os` answers.
-- **ai: the agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.
-- **engine: devtools gives input to the window.** `POST /input` presses keys, types text, and uses the mouse as the user does, so widgets and text fields get it before it becomes an `input/*` message. A message published on `input/*` still skips them.
-- **engine: the application's logger is a service.** A module gets it in `init` with `ctx.get_service::<Logger>()`, so its constructor need not take one. Audio now logs a sound that does not load or was never loaded, and `persistence` a save that fails.
-- **engine: `Bus::publish_message(sender, &message)`** publishes a typed message without building an `Envelope`.
-- **engine: game-UI labels wrap to their width.** A `label` breaks into lines between words and at `\n`, growing vertically a line at a time, while buttons and inputs stay on one line.
-- **engine: WASM extensions can subscribe after `init`.** Calls to `subscribe` during `on_tick` or `on_message` attach immediately to the extension's live endpoint with pattern deduplication.
-- **engine: the system's text input is on only while something uses it.** `ui` and `game-ui` turn it on while a text field has the focus, through `Module::wants_text_input`, and any other endpoint by subscribing to `input/text`. `ui` logs a one-time warning when a widget emits an unsupported `PaintCallback`.
+- **Devtools gives input to the window.** `POST /input` presses keys, types text, and uses the mouse as the user does, so widgets and text fields get it before it becomes an `input/*` message. A message published on `input/*` still skips them.
+- **The application's logger is a service.** A module gets it in `init` with `ctx.get_service::<Logger>()`, so its constructor need not take one. Audio now logs a sound that does not load or was never loaded, and `persistence` a save that fails.
+- **`Bus::publish_message(sender, &message)`** publishes a typed message without building an `Envelope`.
+- **Game-UI labels wrap to their width.** A `label` breaks into lines between words and at `\n`, growing vertically a line at a time, while buttons and inputs stay on one line.
+- **WASM extensions can subscribe after `init`.** Calls to `subscribe` during `on_tick` or `on_message` attach immediately to the extension's live endpoint with pattern deduplication.
+- **The system's text input is on only while something uses it.** `ui` and `game-ui` turn it on while a text field has the focus, through `Module::wants_text_input`, and any other endpoint by subscribing to `input/text`. `ui` logs a one-time warning when a widget emits an unsupported `PaintCallback`.
 
 ### Fixed
 
-- **engine: Ctrl with Alt types a character instead of copying, cutting, or pasting,** as AltGr does on many keyboards.
-- **lib-deployment: registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
+- **Ctrl with Alt types a character instead of copying, cutting, or pasting,** as AltGr does on many keyboards.
+
+## ABI 4.0.0-pre.2 - 2026-12-30
+
+The entries of engine 7.0.0-pre.3 marked **ABI** or **all libraries** belong to this version as well. Every extension needs a new build.
+
+### Changed
+
+- **`bones:extension` carries the version of `bones-engine-messages`.** It is 4.0.0 instead of 1.0.0, so an extension built for bones 6 is refused at load, with a log line that says to rebuild it. Before, it loaded and misread messages. An extension runs on its own 4.x version and every later one; a pre-release fits only itself ([ADR-092](docs/developer-guide/architecture/adr/ADR-092-three-main-crates-and-one-version-for-the-extension-contract.md)).
+- **`window_manager::Snapshot` is a reply, not a topic.** It has `encode` and `decode` of its own and is no longer in `TOPICS`.
+
+### Added
+
+- **The specification covers every reply and widget.** `wire-format.json` names what each endpoint answers (`persistence/reply`, `files/reply`, `web/reply`, `game-core/reply`, `window-manager/snapshot`) and the properties of each widget kind (`ui/spec:button`), and every payload has a conformance vector.
+- **Private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
+- **The TypeScript codec covers every message,** tagged unions, lists, and widget trees included. `messageName(topic)` names a received topic for `decode`.
+- **Every widget kind has a `new`** and a method for each optional property, and `IconButton::icon` makes a button without a caption.
+- **An extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
+
+## develop 1.0.0-pre.2 - 2026-12-30
+
+### Changed
+
+- **Every kind of project is native, and `--extension` adds a WASM extension to any of them.** `bones-develop new --kind game`, `egui`, and `web` put their content into the application itself instead of a WASM extension, so they need no `wasm32-wasip2` target. `game` now composes the game engine. The kind `embed`, another name for `game`, is gone.
+- **`bones-develop app` works on a running application, as a debugger does.** Its commands `pause`, `resume`, `step`, `press`, `type`, `click`, `screenshot`, `messages`, `logs`, `frame`, `publish`, `send`, `extensions`, `load`, `unload`, `reload`, and `stop` attach to an application with devtools on, wherever it was started: `bones-develop app step 10`, or `bones-develop app 9000 step 10` for one on another port. A project remembers the port of its last run, and `app default <port>` sets it. `publish --hex` sends a topic of the application's own. `screenshot` no longer builds or starts anything, so its options `--press` and `--frames` are gone: use `app press` and `app step`. The MCP server gains the tools `press`, `type`, and `click`.
+- **`run` replaces `watch`.** It builds the application once and starts it with devtools; it does not rebuild or restart on a save. `run --offscreen` needs no display. `build --extension` builds only the extension, and a running application replaces it.
+- **A project with `--extension` lets devtools control its extensions,** so `app load`, `unload`, and `reload` work in it.
+- **`plugin` is now `ai-plugin`.**
+
+### Added
+
+- **The rules for agents follow version 7** in what they say of extension names, private topics, and `os` answers.
+- **The agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.
+
+## lib-ai 1.0.0-pre.3 - 2026-12-30
+
+### Changed
+
+- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
+- **`wit-bindgen` is a dependency only for WebAssembly.** A native build no longer compiles it.
+
+## lib-deployment 1.0.0-pre.2 - 2026-12-30
+
+### Changed
+
+- **Enums that may gain variants are `#[non_exhaustive]`.** A `match` on one needs a `_` arm.
+
+### Added
+
+- **`InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
+
+### Fixed
+
+- **Registering an application from two threads at once no longer crashes it** on Windows, which happened now and then.
 
 ## engine 7.0.0-pre.2 - 2026-12-27
 

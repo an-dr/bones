@@ -119,7 +119,7 @@ A product keeps its extension (a `cdylib` built for `wasm32-wasip2`) and its tes
 
 ```toml
 [dev-dependencies]
-bones-engine = { version = "7.0.0-pre.2", default-features = false, features = ["test"] }
+bones-engine = { version = "7.0.0-pre.3", default-features = false, features = ["test"] }
 ```
 
 ```rust
@@ -163,7 +163,7 @@ Draw commands say what an extension asked for. Pixels say what the player sees: 
 
 ```toml
 [dev-dependencies]
-bones-engine = { version = "7.0.0-pre.2", default-features = false, features = ["test-render"] }
+bones-engine = { version = "7.0.0-pre.3", default-features = false, features = ["test-render"] }
 ```
 
 ```rust
