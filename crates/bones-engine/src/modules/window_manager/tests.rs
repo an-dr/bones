@@ -9,7 +9,6 @@ use bones_engine_messages::{EncodeMessage, Message};
 use crate::modules::window_manager::model::{Overlay, Rect, Snapshot};
 use crate::modules::window_manager::{Backend, Hotkey, RawEvent, WindowManager};
 use bones_engine_messages::window_manager::{Snapshot as WireSnapshot, ENDPOINT};
-use bones_engine_messages::DecodeMessage;
 
 #[derive(Default)]
 struct Log {

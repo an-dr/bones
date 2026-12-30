@@ -163,20 +163,18 @@ fn every_message_round_trips() {
         },
         &mut b,
     );
-    round_trips(
-        &Snapshot {
-            capabilities: Capabilities {
-                list: true,
-                focus: true,
-                ..Default::default()
-            },
-            platform: "cosmic",
-            windows: vec![window],
-            monitors: vec![monitor],
-            focused: 7,
+    let snapshot = Snapshot {
+        capabilities: Capabilities {
+            list: true,
+            focus: true,
+            ..Default::default()
         },
-        &mut b,
-    );
+        platform: "cosmic",
+        windows: vec![window],
+        monitors: vec![monitor],
+        focused: 7,
+    };
+    assert_eq!(Snapshot::decode(&snapshot.encode()).unwrap(), snapshot);
 }
 
 #[test]

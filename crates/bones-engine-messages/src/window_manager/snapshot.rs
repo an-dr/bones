@@ -1,5 +1,5 @@
 use super::shapes::{count, Monitor, Window};
-use crate::{DecodeError, DecodeMessage, EncodeMessage, Message, Reader, Writer};
+use crate::{DecodeError, Reader, Writer};
 
 /// What the module can do on this desktop. A guest checks before relying on
 /// a request; one the desktop does not allow is ignored.
@@ -38,12 +38,9 @@ pub struct Snapshot<'a> {
     pub focused: u32,
 }
 
-impl Message for Snapshot<'_> {
-    const TOPIC: &'static str = "window-manager/snapshot";
-}
-
-impl EncodeMessage for Snapshot<'_> {
-    fn encode(&self) -> Vec<u8> {
+impl<'a> Snapshot<'a> {
+    /// The payload of the reply.
+    pub fn encode(&self) -> Vec<u8> {
         let c = self.capabilities;
         let mut writer = Writer::new();
         for flag in [
@@ -69,10 +66,9 @@ impl EncodeMessage for Snapshot<'_> {
         }
         writer.u32(self.focused).finish()
     }
-}
 
-impl<'a> DecodeMessage<'a> for Snapshot<'a> {
-    fn decode(payload: &'a [u8]) -> Result<Self, DecodeError> {
+    /// Reads the payload of a reply.
+    pub fn decode(payload: &'a [u8]) -> Result<Self, DecodeError> {
         let mut reader = Reader::new(payload);
         let mut flag = || reader.read_u8().map(|b| b != 0);
         let capabilities = Capabilities {
