@@ -1061,17 +1061,8 @@ export interface OsFetch {
   value: string;
 }
 
-/** `os/result` */
-export interface OsResult {
-  request_id: number;
-  accepted: boolean;
-  value: string;
-  error: string;
-}
-
 /** `os/reply` */
 export interface OsReply {
-  requester: string;
   request_id: number;
   accepted: boolean;
   value: string;
@@ -1258,7 +1249,6 @@ export interface Messages {
   "os/open": OsOpen;
   "os/dialog": OsDialog;
   "os/fetch": OsFetch;
-  "os/result": OsResult;
   "os/reply": OsReply;
   "deployment/request": DeploymentRequest;
   "ai/request": AiRequest;
@@ -1426,8 +1416,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "os/open": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/dialog": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
   "os/fetch": [["request_id", "u32"], ["action", "u8"], ["value", "str"]],
-  "os/result": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
-  "os/reply": [["requester", "str"], ["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
+  "os/reply": [["request_id", "u32"], ["accepted", "bool"], ["value", "str"], ["error", "str"]],
   "deployment/request": [["request_id", "u32"], ["action", "u8"]],
   "ai/request": [["request_id", "u32"], ["request", "str-rest"]],
   "ai/result": [["requester", "str"], ["request_id", "u32"], ["result", "str-rest"]],

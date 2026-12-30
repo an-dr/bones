@@ -1,8 +1,8 @@
 use crate::infra::bus::{Bus, Envelope, Handler, Module, ModuleContext};
 use crate::modules::os::{OsBackend, SystemOsBackend};
 use bones_engine_messages::os::{
-    ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction, FetchRequest,
-    OpenAction, OpenRequest, Reply, Result as OsResult, ENDPOINT,
+    reply_topic, ClipboardAction, ClipboardRequest, DialogAction, DialogRequest, FetchAction,
+    FetchRequest, OpenAction, OpenRequest, Reply, ENDPOINT,
 };
 use bones_engine_messages::{DecodeError, DecodeMessage, EncodeMessage, Message};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -19,6 +19,8 @@ struct WorkState {
     closed: bool,
 }
 
+/// Bounded OS work: a request topic for each ability in, and
+/// the answer out on the topic of the one who asked.
 pub struct OsModule {
     bus: Option<Bus>,
     backend: Arc<dyn OsBackend>,
@@ -135,36 +137,24 @@ impl Drop for OsModule {
     }
 }
 
-/// Both wire contracts describe the same completion; sender remains the OS module.
+/// Answers `requester` alone: an answer can hold clipboard text or a path.
 fn publish(bus: &Bus, requester: &str, request_id: u32, outcome: Result<Option<String>, String>) {
     let (accepted, value, error) = match outcome {
         Ok(Some(value)) => (true, value, String::new()),
         Ok(None) => (false, String::new(), String::new()),
         Err(error) => (false, String::new(), error),
     };
-    let result = OsResult {
-        request_id,
-        accepted,
-        value: &value,
-        error: &error,
-    };
     let reply = Reply {
-        requester,
         request_id,
         accepted,
         value: &value,
         error: &error,
     };
-    for (topic, payload) in [
-        (Reply::TOPIC, reply.encode()),
-        (OsResult::TOPIC, result.encode()),
-    ] {
-        bus.publish(Envelope {
-            topic: topic.into(),
-            sender: ENDPOINT.into(),
-            payload,
-        });
-    }
+    bus.publish(Envelope {
+        topic: reply_topic(requester),
+        sender: ENDPOINT.into(),
+        payload: reply.encode(),
+    });
 }
 
 /// The action of a request, whichever topic it came on.

@@ -45,9 +45,8 @@ fn a_malformed_core_payload_is_an_error_not_other() {
 }
 
 #[test]
-fn os_reply_preserves_the_caller_identity() {
+fn an_os_answer_decodes_from_the_topic_with_the_extensions_name() {
     let reply = OsReply {
-        requester: "editor",
         request_id: 7,
         accepted: true,
         value: "text",
@@ -55,9 +54,15 @@ fn os_reply_preserves_the_caller_identity() {
     };
     let bytes = reply.encode();
     assert_eq!(
-        Inbound::decode(OsReply::TOPIC, &bytes),
+        Inbound::decode(&crate::os::reply_topic("editor"), &bytes),
         Ok(Inbound::OsReply(reply))
     );
+    for topic in ["os//reply", "os/editor/other", "os/editor/reply/more"] {
+        assert!(matches!(
+            Inbound::decode(topic, &bytes),
+            Ok(Inbound::Other { topic: same, .. }) if same == topic
+        ));
+    }
 }
 
 #[test]

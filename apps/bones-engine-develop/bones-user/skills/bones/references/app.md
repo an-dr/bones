@@ -610,19 +610,19 @@ The sandbox that makes an extension safe also cuts it off from the desktop. The 
 flowchart LR
     guest["extension"] -- "request" --> os["os module"]
     os -- "dialog" --> desktop["desktop"]
-    os -- "os/reply" --> guest
+    os -- "answer" --> guest
 ```
 
 Two things follow from how it works:
 
 - **Answers arrive out of order.** A dialog waits for the user and a fetch for the network, so each request runs off the frame thread and is answered when it finishes. Match replies by your own request id.
-- **Replies are broadcast.** Each names the requester the host stamped on the request; check that it is you before matching the id.
+- **An answer reaches only the one who asked.** The host stamps the name on the request, so no other extension hears the answer, and ids need to be unique only among your own requests.
 
 Granting these capabilities is the application's decision: the module is off unless compiled in and composed, and a [deny-list](../extensions/permissions.md) can keep any extension away from `os/*`.
 
 ## Try it
 
-Ask for a file from a Rust extension, then pick its reply out of the broadcast:
+Ask for a file from a Rust extension, then read the answer:
 
 <!-- generated: snippet examples/guide/guest/src/os.rs#ask -->
 
@@ -636,9 +636,9 @@ bus::publish(&DialogRequest {
     value: "Open a level",
 });
 
-// in on_message, for os/reply:
+// in on_message, for os/<name>/reply:
 if let Ok(reply) = Reply::decode(payload) {
-    if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
+    if reply.request_id == 7 && reply.accepted {
         let path = reply.value; // the chosen file
     }
 }
@@ -646,6 +646,7 @@ if let Ok(reply) = Reply::decode(payload) {
 
 <!-- /generated -->
 
+`bus::subscribe::<Reply>()` subscribes to `os/<name>/reply`, where `<name>` is the file name of the `.wasm` without the ending. In another language, or in Lua, put the name into the topic yourself. A native module does the same with `os::reply_topic(name)`.
 A cancelled dialog answers with `accepted: false` and no error.
 
 ## How to
@@ -681,14 +682,13 @@ A `FetchRequest` with `FetchAction::Url` fetches `value` and answers its body in
 
 <!-- generated: topics os/ -->
 
-| Topic          | Fields                                                  | What it does                                                                                                                 |
-| -------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `os/clipboard` | `request_id`, `action`, `value`                         | Asks the os module to read or replace the text on the clipboard; answered on `os/reply` with the same id.                    |
-| `os/open`      | `request_id`, `action`, `value`                         | Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/reply` with the same id. |
-| `os/dialog`    | `request_id`, `action`, `value`                         | Asks the os module to let the user choose in a dialog; answered on `os/reply` with the same id.                              |
-| `os/fetch`     | `request_id`, `action`, `value`                         | Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the same id.                                       |
-| `os/result`    | `request_id`, `accepted`, `value`, `error`              | The answer without the requester, kept for older callers; use `os/reply`.                                                    |
-| `os/reply`     | `requester`, `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to a request, naming who asked and its id.                                            |
+| Topic          | Fields                                     | What it does                                                                                                                        |
+| -------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `os/clipboard` | `request_id`, `action`, `value`            | Asks the os module to read or replace the text on the clipboard; answered on `os/<name>/reply` with the same id.                    |
+| `os/open`      | `request_id`, `action`, `value`            | Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/<name>/reply` with the same id. |
+| `os/dialog`    | `request_id`, `action`, `value`            | Asks the os module to let the user choose in a dialog; answered on `os/<name>/reply` with the same id.                              |
+| `os/fetch`     | `request_id`, `action`, `value`            | Asks the os module to fetch a URL over HTTPS; answered on `os/<name>/reply` with the same id.                                       |
+| `os/reply`     | `request_id`, `accepted`, `value`, `error` | Published by the os module: the answer to a request, on the topic of the one who asked, `os/<name>/reply`.                          |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
@@ -703,7 +703,7 @@ Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/
 ## Go deeper
 
 - [Design: desktop capabilities](../../developer-guide/design/os.md) — correlation, outstanding work, the backend seam.
-- Decisions: [ADR-034](../../developer-guide/architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-045](../../developer-guide/architecture/adr/ADR-045-os-replies-identify-the-caller-and-outstanding-work-is-bounded.md).
+- Decisions: [ADR-034](../../developer-guide/architecture/adr/ADR-034-os-capabilities-are-an-optional-module-splittable-per-capability.md), [ADR-090](../../developer-guide/architecture/adr/ADR-090-an-os-answer-goes-only-to-the-guest-that-asked.md).
 - [The module](../../../crates/bones-engine/src/modules/os/README.md) — working on the module.
 
 

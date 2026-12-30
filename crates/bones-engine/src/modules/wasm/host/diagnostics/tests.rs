@@ -127,6 +127,20 @@ fn core_application_and_prefix_subscriptions_are_quiet() {
 }
 
 #[test]
+fn an_os_reply_without_a_name_is_reported_with_the_extensions_own() {
+    let (logger, sink) = recording();
+    let mut diagnostics = Diagnostics::new();
+    diagnostics.check_subscribe(&logger, "a", "os/a/reply");
+    diagnostics.check_subscribe(&logger, "a", "os/b/reply");
+    assert!(lines(&sink).is_empty(), "{:?}", lines(&sink));
+
+    diagnostics.check_subscribe(&logger, "a", "os/reply");
+    let lines = lines(&sink);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].1.contains("arrives on 'os/a/reply'"), "{lines:?}");
+}
+
+#[test]
 fn a_widget_event_of_another_name_is_reported_and_the_extensions_own_is_not() {
     let (logger, sink) = recording();
     let mut diagnostics = Diagnostics::new();

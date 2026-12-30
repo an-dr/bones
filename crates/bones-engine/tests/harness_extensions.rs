@@ -113,7 +113,6 @@ fn a_private_message_is_found_by_its_type() {
     let mut app = App::load(fixture("sprite-demo", "sprite_demo")).unwrap();
     app.send(&Clicked { id: 4 });
     app.send(&Reply {
-        requester: "sprite_demo",
         request_id: 9,
         accepted: true,
         value: "a.txt",

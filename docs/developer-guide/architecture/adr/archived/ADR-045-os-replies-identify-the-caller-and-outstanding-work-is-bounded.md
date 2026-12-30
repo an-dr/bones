@@ -1,5 +1,7 @@
 # ADR-045: OS replies identify the caller and outstanding work is bounded
 
+Superseded by [ADR-090](../ADR-090-an-os-answer-goes-only-to-the-guest-that-asked.md).
+
 ## Problem
 
 Independent extensions can reuse request IDs, but the legacy OS result does not identify the requester. Detached work per request also lets blocked dialogs accumulate across frames.

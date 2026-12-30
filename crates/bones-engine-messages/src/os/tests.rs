@@ -68,62 +68,9 @@ fn a_request_refuses_trailing_bytes() {
 }
 
 #[test]
-fn result_round_trips_both_outcomes() {
-    for result in [
-        Result {
-            request_id: 3,
-            accepted: true,
-            value: "C:/chosen.txt",
-            error: "",
-        },
-        Result {
-            request_id: 4,
-            accepted: false,
-            value: "",
-            error: "unsafe URL",
-        },
-    ] {
-        assert_eq!(Result::decode(&result.encode()).unwrap(), result);
-    }
-}
-
-#[test]
-fn a_refused_result_is_not_an_error() {
-    // A cancelled dialog: nothing was chosen, and nothing went wrong. The
-    // two are distinguishable only because `accepted` exists.
-    let cancelled = Result {
-        request_id: 5,
-        accepted: false,
-        value: "",
-        error: "",
-    };
-    let bytes = cancelled.encode();
-    let decoded = Result::decode(&bytes).unwrap();
-    assert!(!decoded.accepted);
-    assert!(decoded.error.is_empty());
-}
-
-#[test]
-fn result_refuses_a_non_boolean_accepted() {
-    assert_eq!(
-        Result::decode(&[1, 0, 0, 0, 2, 0, 0, 0, 0]),
-        Err(DecodeError::InvalidTag {
-            message: "os result accepted",
-            tag: 2
-        })
-    );
-}
-
-#[test]
-fn topics_are_the_documented_names() {
-    assert_eq!(Result::TOPIC, "os/result");
-}
-
-#[test]
-fn caller_aware_replies_round_trip_and_reject_malformed_payloads() {
+fn replies_round_trip_and_reject_malformed_payloads() {
     for (accepted, value, error) in [(true, "copied", ""), (false, "", ""), (false, "", "busy")] {
         let reply = Reply {
-            requester: "editor",
             request_id: 7,
             accepted,
             value,
@@ -138,11 +85,12 @@ fn caller_aware_replies_round_trip_and_reject_malformed_payloads() {
         trailing.push(0);
         assert_eq!(Reply::decode(&trailing), Err(DecodeError::TrailingBytes));
         let mut invalid_bool = bytes;
-        invalid_bool[2 + "editor".len() + 4] = 2;
+        invalid_bool[4] = 2;
         assert!(matches!(
             Reply::decode(&invalid_bool),
             Err(DecodeError::InvalidTag { .. })
         ));
     }
     assert_eq!(Reply::TOPIC, "os/reply");
+    assert_eq!(reply_topic("editor"), "os/editor/reply");
 }

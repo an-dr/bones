@@ -8,7 +8,7 @@ use crate::input::{
 };
 use crate::instance::Launched;
 use crate::lifecycle::LifecycleEvent;
-use crate::os::{Reply as OsReply, Result as OsResult};
+use crate::os::Reply as OsReply;
 use crate::renderer::{Captured, DisplayChanged, LogicalCanvas};
 use crate::tick::{Phase, Tick};
 use crate::tray::Selected as TraySelected;
@@ -144,9 +144,7 @@ pub enum Inbound<'a> {
     WmMenuChosen(WmMenuChosen<'a>),
     /// `deployment/result`.
     DeploymentResult(DeploymentResult<'a>),
-    /// `os/result`.
-    OsResult(OsResult<'a>),
-    /// Caller-aware OS completion on os/reply.
+    /// `os/reply`: the answer to an `os` request of this extension.
     OsReply(OsReply<'a>),
     /// Any other topic, or a direct send (empty topic), as delivered.
     Other {
@@ -221,7 +219,6 @@ impl<'a> Inbound<'a> {
             WmOverlayClicked::TOPIC => as_(payload, Self::WmOverlayClicked),
             WmMenuChosen::TOPIC => as_(payload, Self::WmMenuChosen),
             DeploymentResult::TOPIC => as_(payload, Self::DeploymentResult),
-            OsResult::TOPIC => as_(payload, Self::OsResult),
             OsReply::TOPIC => as_(payload, Self::OsReply),
             _ => Ok(Self::Other { topic, payload }),
         }

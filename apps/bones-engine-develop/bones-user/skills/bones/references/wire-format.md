@@ -1977,11 +1977,11 @@ One monitor.
 
 ## `os/*`
 
-Desktop OS capabilities, each with a request topic of its own. Every completion is broadcast on os/reply with host-stamped requester and caller-chosen request_id; match both. The same completion is also sent on legacy os/result, whose IDs need application-wide coordination. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
+Desktop OS capabilities, each with a request topic of its own. The answer goes only to the one who asked, with its name in the topic: `notes_demo` hears `os/notes_demo/reply`. The heading here leaves the name out, `os/reply`, and so do the vectors and codecs. The request_id is chosen by the caller and tells its own requests apart. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
 
 ### `os/clipboard`
 
-Asks the os module to read or replace the text on the clipboard; answered on `os/reply` with the same id.
+Asks the os module to read or replace the text on the clipboard; answered on `os/<name>/reply` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -1991,7 +1991,7 @@ Asks the os module to read or replace the text on the clipboard; answered on `os
 
 ### `os/open`
 
-Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/reply` with the same id.
+Asks the os module to open a URL in the browser or a directory in the file manager; answered on `os/<name>/reply` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2001,7 +2001,7 @@ Asks the os module to open a URL in the browser or a directory in the file manag
 
 ### `os/dialog`
 
-Asks the os module to let the user choose in a dialog; answered on `os/reply` with the same id.
+Asks the os module to let the user choose in a dialog; answered on `os/<name>/reply` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2011,7 +2011,7 @@ Asks the os module to let the user choose in a dialog; answered on `os/reply` wi
 
 ### `os/fetch`
 
-Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the same id.
+Asks the os module to fetch a URL over HTTPS; answered on `os/<name>/reply` with the same id.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -2019,26 +2019,14 @@ Asks the os module to fetch a URL over HTTPS; answered on `os/reply` with the sa
 | `action` | `u8` | `6` fetch URL |
 | `value` | `str` | the URL |
 
-### `os/result`
-
-The answer without the requester, kept for older callers; use `os/reply`.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `request_id` | `u32` | the request this answers |
-| `accepted` | `bool` | whether the action produced an answer; a cancelled dialog is `false` with an empty `error` |
-| `value` | `str` | the answer: clipboard text, a chosen path, or for a fetch `{content-type};base64,{data}` |
-| `error` | `str` | why the action failed; empty unless it did |
-
 ### `os/reply`
 
-Published by the os module: the answer to a request, naming who asked and its id.
+Published by the os module: the answer to a request, on the topic of the one who asked, `os/<name>/reply`.
 
 Private: it arrives on `os/<name>/reply`, where `<name>` is the extension it is for. Nothing is published on the short topic.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `requester` | `str` | host-stamped sender of the request; match this and request_id |
 | `request_id` | `u32` | the request this answers |
 | `accepted` | `bool` | whether the action produced an answer; a cancelled dialog is `false` with an empty `error` |
 | `value` | `str` | the answer: clipboard text, a chosen path, or for a fetch `{content-type};base64,{data}` |

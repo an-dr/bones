@@ -3,8 +3,6 @@
 use bones_engine_messages::guest::bus;
 use bones_engine_messages::DecodeMessage;
 
-const MY_NAME: &str = "editor";
-
 fn ask(payload: &[u8]) {
     // guide: ask
     use bones_engine_messages::os::{DialogAction, DialogRequest, Reply};
@@ -16,9 +14,9 @@ fn ask(payload: &[u8]) {
         value: "Open a level",
     });
 
-    // in on_message, for os/reply:
+    // in on_message, for os/<name>/reply:
     if let Ok(reply) = Reply::decode(payload) {
-        if reply.requester == MY_NAME && reply.request_id == 7 && reply.accepted {
+        if reply.request_id == 7 && reply.accepted {
             let path = reply.value; // the chosen file
         }
     }
