@@ -51,6 +51,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **ABI: private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
 - **engine: a `UiView` hears the shutdown and may call the ui from an event.** `begin_shutdown` is the place to save, `Frame::owner` says the view's name, and the ui service is free during `on_event`; before, a view that locked it there hung.
 - **ABI: every widget kind has a `new`** and a method for each optional property, and `IconButton::icon` makes a button without a caption.
+- **lib-deployment: `InstallConfig` is `Clone`,** so an application can ask for its data folder and hand the same configuration to `.deployment(...)`.
 - **ABI: an extension can ask for its own name** with the host call `name`, so `bus::subscribe` finds the topics addressed to it and a renamed `.wasm` keeps its widget events.
 - **docs: [native modules](docs/user-guide/extensions/modules.md) are a way to extend the engine,** explained beside WASM extensions and Lua guests: from a first module to messages, services, tests, and a crate of its own.
 - **ai: the agent skills say that native behavior goes into a module,** and where a new ability of the engine belongs. Spec-driven development is mandatory for changes to bones: documents first, then code built from them.

@@ -1,6 +1,6 @@
 //! Product-owned application composition, with the extensions it loads.
 
-use bones_engine::deployment::{InstallConfig, Installation, ReleaseSource};
+use bones_engine::deployment::{InstallConfig, Installation};
 {{imports}}
 pub fn run(config: InstallConfig) -> Result<(), String> {
     let project = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -11,13 +11,9 @@ pub fn run(config: InstallConfig) -> Result<(), String> {
         .to_path_buf();
     let bundled_extensions = bundle.join("extensions");
     let (extensions, saves) = if bundled_extensions.is_dir() {
-        let data = Installation::new(InstallConfig::new(
-            config.identity,
-            ReleaseSource::Url(String::new()),
-            env!("CARGO_PKG_VERSION"),
-        ))
-        .shared_path("states")
-        .ok_or("could not resolve persistent application data")?;
+        let data = Installation::new(config.clone())
+            .shared_path("states")
+            .ok_or("could not resolve persistent application data")?;
         (bundled_extensions, data)
     } else {
         (
