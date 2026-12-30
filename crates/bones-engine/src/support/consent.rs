@@ -1,9 +1,9 @@
-//! Turns what a bones guest requests into what it may do (ADR-003).
+//! Turns what a bones guest requests into what it may do (ADR-089).
 //!
 //! The composition root declares capabilities; a guest's manifest requests
 //! some of them by id; the user's answer, stored per guest, decides which
-//! patterns the guest host denies. A guard the guarded code writes guards
-//! nothing (bones ADR-042), so the manifest only asks.
+//! grants the guest gets. A guard the guarded code writes guards nothing
+//! (ADR-089), so the manifest only asks.
 mod setting;
 
 pub use setting::{nest, values, Kind, Setting};
@@ -11,6 +11,7 @@ pub use setting::{nest, values, Kind, Setting};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use crate::infra::permissions::Permissions;
 use bones_engine_messages::ui::kinds::{Button, Label, Strong};
 use bones_engine_messages::ui::{Event, Layout, Node, WidgetProps};
 use serde::{Deserialize, Serialize};
@@ -22,17 +23,17 @@ pub struct Capability {
     pub id: String,
     /// What the user reads, such as "Move and resize windows".
     pub label: String,
-    /// The topics and endpoints it covers, in deny-list syntax.
-    pub patterns: Vec<String>,
+    /// What a guest gets with it.
+    pub grants: Permissions,
 }
 
 impl Capability {
-    /// The capability `id`, shown as `label` and covering `patterns`.
-    pub fn new(id: &str, label: &str, patterns: &[&str]) -> Self {
+    /// The capability `id`, shown as `label` and giving `grants`.
+    pub fn new(id: &str, label: &str, grants: Permissions) -> Self {
         Self {
             id: id.to_string(),
             label: label.to_string(),
-            patterns: patterns.iter().map(|p| p.to_string()).collect(),
+            grants,
         }
     }
 }
@@ -170,17 +171,20 @@ impl Consent {
         self.save()
     }
 
-    /// The patterns of every capability the guest was not granted.
-    pub fn deny_list(&self, guest: &str, manifest: &Manifest) -> Vec<String> {
+    /// The grants of every capability the user allowed; none while the guest
+    /// waits for an answer. Join them to what every guest gets with
+    /// [`Permissions::and`].
+    pub fn grants(&self, guest: &str, manifest: &Manifest) -> Permissions {
         let granted = match self.status(guest, manifest) {
             Status::Answered { granted } => granted,
             Status::Pending => Vec::new(),
         };
         self.capabilities
             .iter()
-            .filter(|capability| !granted.contains(&capability.id))
-            .flat_map(|capability| capability.patterns.clone())
-            .collect()
+            .filter(|capability| granted.contains(&capability.id))
+            .fold(Permissions::none(), |all, capability| {
+                all.and(capability.grants.clone())
+            })
     }
 
     fn save(&self) -> Result<(), String> {

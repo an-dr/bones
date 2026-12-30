@@ -5,7 +5,7 @@
 //! | Part                  | May name                                     |
 //! |-----------------------|----------------------------------------------|
 //! | `infra`               | itself                                       |
-//! | `support/<name>`      | itself                                       |
+//! | `support/<name>`      | itself and `infra::permissions`              |
 //! | `modules/<name>`      | itself and `infra`                           |
 //! | `modules/game_engine/<part>` | itself, `infra`, and `components`     |
 //! | `modules/game_engine/components` | itself                            |
@@ -161,6 +161,9 @@ fn may_name(from: &[String], target: &[String]) -> bool {
         }
         Some("test") => first.is_some_and(|name| !PRIVATE.contains(&name)),
         Some("infra" | "build") => false,
+        Some("support") if part.len() == 2 && part[1] == "consent" => {
+            target.starts_with(&["infra", "permissions"].map(String::from))
+        }
         Some("support") if part.len() == 2 => false,
         _ => true,
     }

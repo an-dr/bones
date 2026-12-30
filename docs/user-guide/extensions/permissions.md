@@ -29,7 +29,16 @@ use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
-    .extension_permissions("plugin", Permissions::deny(["os/*", "deployment/*"]));
+    .extension_permissions("notes", Permissions::none().ui().saved_state())
+    .extension_permissions(
+        "pong",
+        Permissions::none()
+            .graphics()
+            .subscribe(["input/key-down"])
+            .exit(),
+    )
+    // Every other extension in the folder, such as a plugin you do not know.
+    .default_extension_permissions(Permissions::none().ui());
 ```
 
 <!-- /generated -->
@@ -45,7 +54,7 @@ use bones_engine::lua::Permissions;
 
 let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
-    .permissions("greeter", Permissions::deny(["os/*"]));
+    .permissions("greeter", Permissions::none().ui().saved_state());
 ```
 
 <!-- /generated -->
@@ -73,13 +82,23 @@ First, name the powers your application guards. Each has an id, a text for the u
 <!-- generated: snippet examples/guide/app/src/permissions.rs#capabilities -->
 
 ```rust
-use bones_engine::consent::{Capability, Consent};
+use bones_engine::consent::{Capability, Consent, Permissions};
 
 let consent = Consent::open(
     data.join("consent.json"),
     vec![
-        Capability::new("desktop", "use the clipboard, files, and web", &["os/*"]),
-        Capability::new("updates", "install updates", &["deployment/*"]),
+        Capability::new(
+            "windows",
+            "see and move your windows",
+            Permissions::none()
+                .publish(["window-manager/*"])
+                .subscribe(["window-manager/*"]),
+        ),
+        Capability::new(
+            "files",
+            "read the folder you opened",
+            Permissions::none().send(["files"]),
+        ),
     ],
 );
 ```
@@ -99,8 +118,8 @@ Third, apply the answer. A guest that is still waiting is denied every guarded p
 
 ```rust
 let manifest = Manifest::read(&guests.join("tiler"))?;
-let denied = consent.deny_list("tiler", &manifest);
-control.set_permissions("tiler", Permissions::deny(denied));
+let every_guest = Permissions::none().ui().saved_state();
+control.set_permissions("tiler", every_guest.and(consent.grants("tiler", &manifest)));
 
 // Some(prompt) while the user has not answered: place it in your widget tree.
 let prompt = match consent.status("tiler", &manifest) {
@@ -122,8 +141,8 @@ if let Some(answer) = PromptAnswer::from_event(100, event) {
         PromptAnswer::Refuse => Vec::new(),
     };
     consent.answer("tiler", manifest, &granted)?;
-    let denied = consent.deny_list("tiler", manifest);
-    control.set_permissions("tiler", Permissions::deny(denied));
+    let every_guest = Permissions::none().ui().saved_state();
+    control.set_permissions("tiler", every_guest.and(consent.grants("tiler", manifest)));
 }
 ```
 

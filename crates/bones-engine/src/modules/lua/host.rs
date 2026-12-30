@@ -11,7 +11,7 @@ use crate::infra::bus::{
 use crate::infra::logging::Logger;
 use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 
-use crate::infra::permissions::Permissions;
+use crate::infra::permissions::{GuestPermissions, Permissions};
 use crate::modules::lua::control::{Command, GuestState, LuaControl};
 use crate::modules::lua::guest::{Guest, HostApi};
 
@@ -69,7 +69,7 @@ pub struct LuaHost {
     logger: Logger,
     guests_dir: Option<PathBuf>,
     startup: Option<Vec<String>>,
-    permissions: HashMap<String, Permissions>,
+    permissions: GuestPermissions,
     configs: HashMap<String, serde_json::Value>,
     budget_limits: BudgetLimits,
     init_budget: Duration,
@@ -88,7 +88,7 @@ impl LuaHost {
             logger,
             guests_dir: None,
             startup: None,
-            permissions: HashMap::new(),
+            permissions: GuestPermissions::default(),
             configs: HashMap::new(),
             budget_limits: BudgetLimits::default(),
             init_budget: Duration::from_millis(500),
@@ -116,9 +116,16 @@ impl LuaHost {
         self
     }
 
-    /// Denies the guest called `name` the topics and endpoints in `permissions`.
+    /// What the guest called `name` may do.
     pub fn permissions(mut self, name: impl Into<String>, permissions: Permissions) -> Self {
-        self.permissions.insert(name.into(), permissions);
+        self.permissions.named.insert(name.into(), permissions);
+        self
+    }
+
+    /// What a guest without its own [`permissions`](Self::permissions) may
+    /// do. Nothing unless set.
+    pub fn default_permissions(mut self, permissions: Permissions) -> Self {
+        self.permissions.default = permissions;
         self
     }
 
@@ -196,7 +203,7 @@ impl LuaHost {
             registry: registry.clone(),
             subscriptions: endpoint.subscriptions(),
             budget: budget.clone(),
-            permissions: self.permissions.get(name).cloned().unwrap_or_default(),
+            permissions: self.permissions.of(name),
             logger: self.logger.clone(),
             control: self.control.clone(),
         };
@@ -320,7 +327,7 @@ impl LuaHost {
                 }
             }
             Command::SetPermissions(name, permissions) => {
-                self.permissions.insert(name.clone(), permissions);
+                self.permissions.named.insert(name.clone(), permissions);
                 if self.running.contains_key(&name) {
                     self.load(&name);
                 }

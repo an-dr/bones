@@ -38,9 +38,11 @@ function shutdown() end
 <!-- generated: snippet examples/guide/app/src/lua.rs#host -->
 
 ```rust
-use bones_engine::lua::LuaHost;
+use bones_engine::lua::{LuaHost, Permissions};
 
-let lua = LuaHost::new(logger.clone()).guests_dir("guests");
+let lua = LuaHost::new(logger.clone())
+    .guests_dir("guests")
+    .default_permissions(Permissions::all()); // guests you wrote yourself
 Kernel::new().module(lua).run()?;
 ```
 
@@ -55,7 +57,7 @@ The host does not watch the files itself; the application decides when to reload
 <!-- generated: snippet examples/guide/app/src/lua.rs#reload -->
 
 ```rust
-let lua = LuaHost::new(logger.clone()).guests_dir("guests");
+let lua = LuaHost::new(logger.clone()).guests_dir("guests"); // and its permissions
 let control = lua.control(); // cheap to clone; drives the same host
                              // later, on F5:
 control.reload_all();
@@ -145,7 +147,7 @@ use bones_engine::lua::Permissions;
 
 let lua = LuaHost::new(logger.clone())
     .guests_dir("guests")
-    .permissions("greeter", Permissions::deny(["os/*"]));
+    .permissions("greeter", Permissions::none().ui().saved_state());
 ```
 
 <!-- /generated -->

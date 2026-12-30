@@ -77,10 +77,13 @@ Return `Some(reply)` from `on_message`: a direct `send` from another extension o
 <!-- generated: snippet examples/guide/app/src/wasm.rs#host -->
 
 ```rust
+use bones_engine::wasm::Permissions;
+
 Kernel::new()
     .window("App", 800, 600)
     .extensions_dir("extensions")
     .startup_extension("pong")
+    .extension_permissions("pong", Permissions::all()) // written by you
     .run()?;
 ```
 
@@ -97,7 +100,16 @@ use bones_engine::wasm::Permissions;
 
 let kernel = Kernel::new()
     .extensions_dir("extensions")
-    .extension_permissions("plugin", Permissions::deny(["os/*", "deployment/*"]));
+    .extension_permissions("notes", Permissions::none().ui().saved_state())
+    .extension_permissions(
+        "pong",
+        Permissions::none()
+            .graphics()
+            .subscribe(["input/key-down"])
+            .exit(),
+    )
+    // Every other extension in the folder, such as a plugin you do not know.
+    .default_extension_permissions(Permissions::none().ui());
 ```
 
 <!-- /generated -->

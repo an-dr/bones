@@ -40,7 +40,7 @@ fn load_hello(bus: Bus, logger: Logger) -> Host {
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         PATIENT,
-        Permissions::default(),
+        Permissions::all(),
     )
     .expect("build examples/extensions/hello-demo first: cargo xtask example hello-demo")
 }
@@ -59,7 +59,7 @@ fn test_state(name: &str, registry: Registry) -> State {
         exit_requested: ExitRequest::new(),
         display_info: DisplayInfo::default(),
         diagnostics: Diagnostics::new(),
-        permissions: Permissions::default(),
+        permissions: Permissions::all(),
     }
 }
 
@@ -270,7 +270,7 @@ fn a_call_that_never_returns_traps_and_faults_instead_of_hanging_forever() {
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         PATIENT_LOAD,
-        Permissions::default(),
+        Permissions::all(),
     )
     .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
     assert!(!host.is_faulted(), "must not start out faulted");
@@ -304,7 +304,7 @@ fn a_faulted_host_ignores_further_deliveries_instead_of_hanging_again() {
         DisplayInfo::default(),
         EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         PATIENT_LOAD,
-        Permissions::default(),
+        Permissions::all(),
     )
     .expect("build examples/extensions/runaway-demo first: cargo xtask example runaway-demo");
     host.handle(&tick_envelope());
@@ -330,11 +330,11 @@ fn a_budget_converts_to_whole_epoch_ticks_and_never_to_zero() {
 }
 
 #[test]
-fn a_denied_send_fails_as_an_unknown_endpoint_even_when_it_exists() {
+fn a_send_without_a_grant_fails_as_an_unknown_endpoint() {
     let registry = Registry::new();
     registry.insert("files", Arc::new(EchoRespond));
     let mut state = test_state("plugin", registry);
-    state.permissions = Permissions::deny(["files"]);
+    state.permissions = Permissions::none();
 
     assert_eq!(
         state.send("files".to_string(), Vec::new()),
@@ -343,9 +343,9 @@ fn a_denied_send_fails_as_an_unknown_endpoint_even_when_it_exists() {
 }
 
 #[test]
-fn a_denied_publish_is_dropped_and_an_allowed_one_is_not() {
+fn a_publish_without_a_grant_is_dropped_and_the_log_names_the_grant() {
     let mut state = test_state("plugin", Registry::new());
-    state.permissions = Permissions::deny(["os/*"]);
+    state.permissions = Permissions::none();
     let log = crate::infra::logging::RecordingSink::new();
     state.logger = Logger::new(Arc::new(log.clone()));
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -363,19 +363,30 @@ fn a_denied_publish_is_dropped_and_an_allowed_one_is_not() {
     assert!(log
         .records()
         .iter()
-        .any(|(_, _, line)| line.contains("may not publish to 'os/request'")));
+        .any(|(_, _, line)| line.contains(".publish([\"os/fetch\"])")));
 }
 
 #[test]
-fn a_subscription_that_could_reach_a_denied_topic_is_not_requested() {
+fn a_subscription_wider_than_its_grant_is_not_requested() {
     let mut state = test_state("plugin", Registry::new());
-    state.permissions = Permissions::deny(["os/*"]);
+    state.permissions = Permissions::none().subscribe(["gfx/*"]);
 
     state.subscribe("*".to_string());
     state.subscribe("os/other/reply".to_string());
     state.subscribe("core/tick".to_string());
+    state.subscribe("gfx/clear".to_string());
 
-    assert_eq!(state.requested_topics, ["core/tick"]);
+    assert_eq!(state.requested_topics, ["core/tick", "gfx/clear"]);
+}
+
+#[test]
+fn an_exit_without_a_grant_does_not_close_the_application() {
+    let mut state = test_state("plugin", Registry::new());
+    state.permissions = Permissions::none();
+
+    state.request_exit();
+
+    assert!(!state.exit_requested.is_requested());
 }
 
 #[test]

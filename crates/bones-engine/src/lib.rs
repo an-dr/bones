@@ -312,11 +312,12 @@ pub mod deployment {
 }
 
 /// What a guest may do, asked of the user: the capabilities a guest manifest
-/// requests become the deny-list its host enforces, and the settings it
-/// declares become values the host hands it (ADR-050). A plain library with
+/// requests become the permissions its host enforces, and the settings it
+/// declares become values the host hands it (ADR-089). A plain library with
 /// no bus module; the composition root asks and decides.
 #[cfg(feature = "consent")]
 pub mod consent {
+    pub use crate::infra::permissions::Permissions;
     pub use crate::support::consent::{
         nest, values, Capability, Consent, Kind, Manifest, PromptAnswer, Setting, Status,
     };

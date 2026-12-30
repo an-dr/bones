@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use bones_engine::wasm::Permissions;
 use serde::Deserialize;
 
 #[derive(Deserialize, Debug)]
@@ -27,8 +28,52 @@ pub struct Config {
     pub extension_load_timeout_ms: u64,
     /// How long any later call into an extension may take.
     pub extension_call_timeout_ms: u64,
-    /// Topics and endpoints each named extension may not use (ADR-042).
-    pub deny: BTreeMap<String, Vec<String>>,
+    /// What each named extension may do.
+    pub permissions: BTreeMap<String, Grants>,
+    /// What an extension without an entry in `permissions` may do.
+    pub default_permissions: Grants,
+}
+
+/// The builder calls of `Permissions`, as a table: `true` or a list of names.
+#[derive(Deserialize, Debug, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct Grants {
+    pub all: bool,
+    pub ui: bool,
+    pub graphics: bool,
+    pub input: bool,
+    pub audio: bool,
+    pub saved_state: bool,
+    pub exit: bool,
+    pub publish: Vec<String>,
+    pub subscribe: Vec<String>,
+    pub send: Vec<String>,
+}
+
+type Grant = fn(Permissions) -> Permissions;
+
+impl From<Grants> for Permissions {
+    fn from(grants: Grants) -> Self {
+        let named: [(bool, Grant); 6] = [
+            (grants.ui, Permissions::ui),
+            (grants.graphics, Permissions::graphics),
+            (grants.input, Permissions::input),
+            (grants.audio, Permissions::audio),
+            (grants.saved_state, Permissions::saved_state),
+            (grants.exit, Permissions::exit),
+        ];
+        let start = match grants.all {
+            true => Permissions::all(),
+            false => Permissions::none(),
+        };
+        named
+            .into_iter()
+            .filter(|(granted, _)| *granted)
+            .fold(start, |all, (_, grant)| grant(all))
+            .publish(grants.publish)
+            .subscribe(grants.subscribe)
+            .send(grants.send)
+    }
 }
 
 impl Default for Config {
@@ -66,7 +111,8 @@ impl Default for Config {
             // The extension host's own defaults (ExtensionTimeouts).
             extension_load_timeout_ms: 1_000,
             extension_call_timeout_ms: 50,
-            deny: BTreeMap::new(),
+            permissions: BTreeMap::new(),
+            default_permissions: Grants::default(),
         }
     }
 }
@@ -136,18 +182,25 @@ mod tests {
     }
 
     #[test]
-    fn a_deny_table_lists_patterns_per_extension() {
-        let dir = std::env::temp_dir().join("bones-app-test-deny-config");
+    fn a_permissions_table_becomes_the_grants_of_one_extension() {
+        let dir = std::env::temp_dir().join("bones-app-test-permissions-config");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("bones.toml");
-        std::fs::write(&path, "[deny]\nplugin = [\"os/*\", \"files\"]\n").unwrap();
+        std::fs::write(
+            &path,
+            "[permissions.plugin]\nui = true\nsend = [\"files\"]\n",
+        )
+        .unwrap();
 
         let config = Config::load(path.to_str().unwrap());
 
         std::fs::remove_dir_all(&dir).ok();
 
-        let config = config.unwrap();
-        assert_eq!(config.deny["plugin"], ["os/*", "files"]);
+        let plugin = config.unwrap().permissions.remove("plugin").unwrap();
+        assert_eq!(
+            Permissions::from(plugin),
+            Permissions::none().ui().send(["files"])
+        );
     }
 
     #[test]

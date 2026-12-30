@@ -12,7 +12,7 @@ use bones_engine_messages::persistence::ENDPOINT as PERSISTENCE;
 use bones_engine_messages::{DecodeMessage, Message};
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, SerializeOptions, Value, VmState};
 
-use crate::infra::permissions::Permissions;
+use crate::infra::permissions::{Call, Permissions};
 use crate::modules::lua::control::LuaControl;
 
 /// A guest may not allocate more than this.
@@ -340,26 +340,25 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     bones.set("name", api.name.clone())?;
     let warned: Arc<Mutex<HashSet<String>>> = Arc::default();
 
-    let refuse = {
+    // Whether the application granted a call; each refusal is logged once.
+    let granted = {
         let api = api.clone();
-        let warned = warned.clone();
-        move |target: &str| {
-            if warned.lock().unwrap().insert(target.to_string()) {
-                api.log(
-                    "warn",
-                    &format!("permission refused: '{target}' is denied to this guest"),
-                );
+        move |call: Call<'_>| match api.permissions.check(&api.name, call) {
+            Ok(()) => true,
+            Err(refusal) => {
+                if warned.lock().unwrap().insert(refusal.clone()) {
+                    api.log("warn", &refusal);
+                }
+                false
             }
         }
     };
 
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "subscribe",
         lua.create_function(move |_, pattern: String| {
-            if a.permissions.allows_subscription(&pattern) {
-            } else {
-                r(&pattern);
+            if may(Call::Subscribe(&pattern)) {
                 a.subscriptions.add(pattern);
             }
             Ok(())
@@ -367,12 +366,11 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     )?;
 
     bones.set("_event_listeners", lua.create_table()?)?;
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "on_event",
         lua.create_function(move |lua, (pattern, callback): (String, Function)| {
-            if !a.permissions.allows_subscription("game/event") {
-                r("game/event");
+            if !may(Call::Subscribe("game/event")) {
                 return Ok(());
             }
             let bones: mlua::Table = lua.globals().get("bones")?;
@@ -388,12 +386,11 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "publish",
         lua.create_function(move |lua, (topic, payload): (String, Value)| {
-            if !a.permissions.allows(&topic) {
-                r(&topic);
+            if !may(Call::Publish(&topic)) {
                 return Ok(());
             }
             if a.budget.accept_publish() {
@@ -407,13 +404,17 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "query",
         lua.create_function(move |lua, request: Value| {
-            if !a.permissions.allows("game-core") {
-                r("game-core");
-                return Err(mlua::Error::runtime("game-core query is denied"));
+            if !may(Call::Send("game-core")) {
+                // As an absent game-core answers: the log tells the
+                // developer, and the guest learns nothing.
+                return Err(mlua::Error::runtime(format!(
+                    "game-core query failed: {:?}",
+                    SendError::UnknownEndpoint
+                )));
             }
             let payload = payload_bytes(lua, request)?;
             let reply = a
@@ -431,12 +432,11 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "load_state",
         lua.create_function(move |lua, ()| {
-            if !a.permissions.allows(PERSISTENCE) {
-                r(PERSISTENCE);
+            if !may(Call::Send(PERSISTENCE)) {
                 return state_failure(lua, "unknown-endpoint");
             }
             match a.registry.load_state(&a.name) {
@@ -446,12 +446,11 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
-    let (a, r) = (api.clone(), refuse.clone());
+    let (a, may) = (api.clone(), granted.clone());
     bones.set(
         "save_state",
         lua.create_function(move |lua, state: Value| {
-            if !a.permissions.allows(PERSISTENCE) {
-                r(PERSISTENCE);
+            if !may(Call::Send(PERSISTENCE)) {
                 return state_failure(lua, "unknown-endpoint");
             }
             let bytes = payload_bytes(lua, state)?;
@@ -461,12 +460,12 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
             }
         })?,
     )?;
-    let (a, r) = (api.clone(), refuse);
+
+    let (a, may) = (api.clone(), granted);
     bones.set(
         "send",
         lua.create_function(move |lua, (endpoint, payload): (String, Value)| {
-            if !a.permissions.allows(&endpoint) {
-                r(&endpoint);
+            if !may(Call::Send(&endpoint)) {
                 return Ok((Value::Nil, Some("unknown-endpoint".to_string())));
             }
             let bytes = payload_bytes(lua, payload)?;

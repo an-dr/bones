@@ -89,12 +89,23 @@ fn libraries_infra_and_build_name_only_themselves() {
         ),
         []
     );
+    assert_eq!(
+        found(
+            "support::consent",
+            "use crate::infra::permissions::Permissions;"
+        ),
+        []
+    );
     for (module, text) in [
         (
             "support::watch::watcher",
             "use crate::support::launch::launch;",
         ),
         ("support::watch::watcher", "use crate::infra::bus::Bus;"),
+        (
+            "support::watch::watcher",
+            "use crate::infra::permissions::Permissions;",
+        ),
         ("infra::bus", "use crate::modules::tray::Tray;"),
         ("build::native", "use crate::infra::bus::Bus;"),
     ] {
