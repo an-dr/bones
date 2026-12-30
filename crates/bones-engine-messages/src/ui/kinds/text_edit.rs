@@ -1,10 +1,14 @@
 use crate::ui::WidgetProps;
 use crate::{DecodeError, Reader, Writer};
 
-/// A single-line text field. Kind `"text-edit"`; an edit reports `Changed`
-/// with its id and the new text, and Enter reports `Submitted`. Build one
-/// with `TextEdit::new(text)`, then `.hint(...)`, `.disabled(...)`,
-/// `.focused(true)`, or `.error(...)` as needed.
+/// A text field. Kind `"text-edit"`; an edit reports `Changed` with its id
+/// and the whole new text.
+///
+/// - `TextEdit::new(text)` has one line, and Enter reports `Submitted`.
+/// - `TextEdit::multiline(text)` has several, and Enter adds one.
+///
+/// Then `.hint(...)`, `.disabled(...)`, `.focused(true)`, `.error(...)`,
+/// `.rows(...)`, or `.monospace(true)` as needed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextEdit {
     /// The field's current text.
@@ -18,10 +22,15 @@ pub struct TextEdit {
     /// Why the text is refused: the field draws a red outline and shows this
     /// below it. Empty while the text is valid.
     pub error: String,
+    /// 0 for a field of one line; otherwise the field holds several lines,
+    /// and this many are its smallest height.
+    pub rows: u32,
+    /// Drawn in the font whose characters all have one width.
+    pub monospace: bool,
 }
 
 impl TextEdit {
-    /// An enabled, unfocused field holding `text`, with no hint.
+    /// An enabled, unfocused field of one line holding `text`, with no hint.
     pub fn new(text: impl Into<String>) -> Self {
         Self {
             text: text.into(),
@@ -29,7 +38,27 @@ impl TextEdit {
             disabled: false,
             focused: false,
             error: String::new(),
+            rows: 0,
+            monospace: false,
         }
+    }
+
+    /// A field of several lines holding `text`, at least four lines high.
+    pub fn multiline(text: impl Into<String>) -> Self {
+        Self::new(text).rows(4)
+    }
+
+    /// Makes the field at least `rows` lines high; it grows with its text. 0
+    /// makes it a field of one line.
+    pub fn rows(mut self, rows: u32) -> Self {
+        self.rows = rows;
+        self
+    }
+
+    /// Gives every character one width when `monospace`, for code.
+    pub fn monospace(mut self, monospace: bool) -> Self {
+        self.monospace = monospace;
+        self
     }
 
     /// Shows `hint` while the field is empty.
@@ -67,6 +96,8 @@ impl WidgetProps for TextEdit {
             .u8(u8::from(self.disabled))
             .u8(u8::from(self.focused))
             .str(&self.error)
+            .u32(self.rows)
+            .u8(u8::from(self.monospace))
             .finish()
     }
 
@@ -78,6 +109,8 @@ impl WidgetProps for TextEdit {
             disabled: reader.read_u8()? != 0,
             focused: reader.read_u8()? != 0,
             error: reader.read_str()?.to_owned(),
+            rows: reader.read_u32()?,
+            monospace: reader.read_u8()? != 0,
         };
         reader.finish()?;
         Ok(edit)

@@ -43,6 +43,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine, ABI: extension widget events publish on per-owner topics `ui/<owner>/<event>`.** Extensions subscribe to their own prefix (`bus::subscribe::<Clicked>()` puts the name in, or `ui/<owner>/*`) instead of shared `ui/*` topics; `Inbound::decode` decodes per-owner topics automatically. The log names the right topic when an extension subscribes to another one, and `App::send` in tests delivers a widget event on the extension's own topic.
 - **engine: Lua `require` is confined to each guest's folder.** `package` is removed and `require` rejects `..`, absolute paths, and links escaping the guest directory.
 - **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
+- **engine, ABI: a text field can have several lines.** `TextEdit::multiline(text)` with `.rows(n)` and `.monospace(true)`; Enter adds a line, and the field grows with its text. The props of `text-edit` end with `rows` and `monospace`.
 
 ### Added
 

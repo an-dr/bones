@@ -719,6 +719,51 @@ fn a_click_and_typed_text_fill_a_text_field() {
 }
 
 #[test]
+fn enter_adds_a_line_to_a_multiline_field() {
+    use crate::infra::window_input::WindowInput;
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+    let window = WindowInput::default();
+    let mut text = String::new();
+    let mut frame = |ui: &mut Ui| {
+        for event in window.take() {
+            ui.filter_event(&event);
+        }
+        let form = Spec {
+            root: Root::Screen,
+            body: TextEdit::multiline(text.clone()).focused(true).node(1),
+        };
+        port.lock().unwrap().show("app", form);
+        ui.update();
+        let events = port.lock().unwrap().take_events("app");
+        for event in &events {
+            if let Event::Changed { text: new, .. } = event {
+                text = new.clone();
+            }
+        }
+        (text.clone(), events)
+    };
+    frame(&mut ui);
+    frame(&mut ui);
+
+    window.text("one");
+    frame(&mut ui);
+    window.key("Return", true).unwrap();
+    window.key("Return", false).unwrap();
+    let (_, events) = frame(&mut ui);
+    window.text("two");
+    let (text, _) = frame(&mut ui);
+
+    assert!(!events.contains(&Event::Submitted { id: 1 }));
+    assert_eq!(text, "one\ntwo");
+}
+
+#[test]
 fn letting_go_of_ctrl_ends_it() {
     let mut ui = Ui::new(Bus::new(), Logger::default());
     let window = crate::infra::window_input::WindowInput::default();
