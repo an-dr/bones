@@ -32,6 +32,11 @@ test-crate crate *args:
 build-test-extensions:
     cargo xtask fixtures
 
+# Create a project with each starter extension and run its checks.
+[group('test')]
+test-starters:
+    cargo xtask starters
+
 # Check that every crate can be published: pack it and compile it from its archive. Uploads nothing.
 [group('test')]
 check-packages:

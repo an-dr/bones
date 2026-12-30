@@ -14,8 +14,9 @@ It first checks the prerequisites (see [building.md](building.md#checking-prereq
 6. Tests `bones-engine` **on its own, without the `wasm` feature**, and fails if wasmtime is in its dependency tree. Workspace examples can enable WASM, so only this proves guests stay optional (ADR-081).
 7. Compiles `bones-engine` with each of its features alone, because a build with many features hides a part that needs one it does not name.
 8. Runs the same checks for the custom-engine message crate, which has a workspace of its own.
-9. Compiles portable libraries (starting with `bones-engine-lib-ai`) for `wasm32-wasip2` with clippy warnings denied.
-10. Builds the documentation with warnings denied.
+9. Creates a project with each starter extension, as `bones-develop new --extension` does, and runs the checks it comes with.
+10. Compiles portable libraries (starting with `bones-engine-lib-ai`) for `wasm32-wasip2` with clippy warnings denied.
+11. Builds the documentation with warnings denied.
 
 The fixtures are listed in [xtask/src/fixtures.rs](../../../xtask/src/fixtures.rs), and the standalone crates in [xtask/src/standalone.rs](../../../xtask/src/standalone.rs).
 
@@ -26,7 +27,7 @@ cd crates/bones-engine-lib-ai/npm
 npm ci && npm run build && npm test && npm run typecheck
 ```
 
-To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is steps 2 to 4, and `cargo test -p <crate>` tests one crate. `just test-crate <crate>` is the short form of the last.
+To run a part of it: `cargo xtask fixtures` is step 1, `cargo xtask lint` is steps 2 to 4, `cargo xtask starters` is step 9, and `cargo test -p <crate>` tests one crate. `just test-crate <crate>` is the short form of the last.
 
 ## Can every crate be published?
 

@@ -11,7 +11,7 @@ use std::path::Path;
 use crate::prereq::{self, Check};
 use crate::process::{cargo, read_output, repo_root, run_step};
 use crate::standalone::run_in_standalone_crates;
-use crate::{fixtures, lint, Result};
+use crate::{fixtures, lint, starters, Result};
 
 pub fn run() -> Result {
     // The suite exercises everything, so it needs everything.
@@ -34,8 +34,9 @@ pub fn run() -> Result {
     )?;
     check_kernel_without_wasm(&root)?;
     check_each_feature_alone(&root)?;
-    check_portable_libraries_wasm(&root)?;
     run_in_standalone_crates(&root, "Running tests", &["test", "--all-features"])?;
+    starters::check(&root)?;
+    check_portable_libraries_wasm(&root)?;
 
     run_step(
         "Checking the documentation build",
