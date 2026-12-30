@@ -89,6 +89,7 @@ impl Guest {
             _ => Ok(VmState::Continue),
         });
         install_api(&lua, api.clone()).map_err(|err| err.to_string())?;
+        install_confined_require(&lua, dir, &api.name).map_err(|err| err.to_string())?;
         lua.load(include_str!("extensions.lua"))
             .set_name("@bones/extensions")
             .exec()
@@ -506,4 +507,100 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     )?;
     bones.set("messages", messages)?;
     lua.globals().set("bones", bones)
+}
+
+/// Removes `package` and replaces `require` with a loader confined strictly to
+/// canonicalized `.lua` files inside `dir` (blocking `..`, absolute paths,
+/// backslashes, and symlinks escaping `dir`).
+fn install_confined_require(lua: &Lua, dir: &Path, guest_name: &str) -> mlua::Result<()> {
+    let globals = lua.globals();
+    globals.set("package", Value::Nil)?;
+
+    let root = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    let guest_label = guest_name.to_string();
+    let loaded = lua.create_table()?;
+    let loading = std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashSet::<
+        std::path::PathBuf,
+    >::new()));
+
+    globals.set(
+        "require",
+        lua.create_function(move |lua, module_name: String| {
+            let trimmed = module_name.trim();
+            if trimmed.is_empty()
+                || trimmed.starts_with('/')
+                || trimmed.starts_with('\\')
+                || trimmed.contains('\\')
+                || trimmed.contains(':')
+            {
+                return Err(mlua::Error::runtime(format!(
+                    "require '{module_name}' is outside the guest folder"
+                )));
+            }
+            let normalized = trimmed.strip_suffix(".lua").unwrap_or(trimmed);
+            let mut rel = std::path::PathBuf::new();
+            for segment in normalized.split(['/', '.']) {
+                if segment.is_empty() || segment == "." || segment == ".." {
+                    return Err(mlua::Error::runtime(format!(
+                        "require '{module_name}' is outside the guest folder"
+                    )));
+                }
+                rel.push(segment);
+            }
+
+            let file_candidate = root.join(&rel).with_extension("lua");
+            let init_candidate = root.join(&rel).join("init.lua");
+            let candidate = if file_candidate.is_file() {
+                file_candidate
+            } else if init_candidate.is_file() {
+                init_candidate
+            } else {
+                return Err(mlua::Error::runtime(format!(
+                    "module '{module_name}' not found inside guest folder"
+                )));
+            };
+
+            let canonical = std::fs::canonicalize(&candidate)
+                .map_err(|err| mlua::Error::runtime(format!("require '{module_name}': {err}")))?;
+            if !canonical.starts_with(&root) {
+                return Err(mlua::Error::runtime(format!(
+                    "require '{module_name}' resolves outside the guest folder"
+                )));
+            }
+
+            let cache_key = canonical.to_string_lossy().into_owned();
+            let existing: Value = loaded.get(cache_key.as_str())?;
+            if !existing.is_nil() {
+                return Ok(existing);
+            }
+
+            {
+                let mut active = loading.lock().unwrap();
+                if !active.insert(canonical.clone()) {
+                    return Err(mlua::Error::runtime(format!(
+                        "cyclic require of '{module_name}'"
+                    )));
+                }
+            }
+
+            let source = std::fs::read_to_string(&canonical).map_err(|err| {
+                loading.lock().unwrap().remove(&canonical);
+                mlua::Error::runtime(format!("require '{module_name}': {err}"))
+            })?;
+            let chunk_name = format!(
+                "@{guest_label}/{}",
+                canonical.strip_prefix(&root).unwrap_or(&rel).display()
+            );
+            let result = lua.load(&source).set_name(chunk_name).eval::<Value>();
+            loading.lock().unwrap().remove(&canonical);
+            let value = result?;
+            let stored = if value.is_nil() {
+                Value::Boolean(true)
+            } else {
+                value
+            };
+            loaded.set(cache_key.as_str(), stored.clone())?;
+            Ok(stored)
+        })?,
+    )
 }

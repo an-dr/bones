@@ -453,6 +453,58 @@ fn bones_messages_matches_the_conformance_vectors() {
     assert!(checked > 100, "only {checked} vectors were checked");
 }
 
+#[test]
+fn lua_require_loads_from_guest_folder_and_blocks_escape() {
+    let temp = tempfile::tempdir().unwrap();
+    // A Lua file outside the guest's folder that must never be reachable.
+    std::fs::write(temp.path().join("secret.lua"), "return 'escaped'").unwrap();
+    let guest_dir = temp.path().join("guests").join("demo");
+    std::fs::create_dir_all(&guest_dir).unwrap();
+    std::fs::write(
+        guest_dir.join("helpers.lua"),
+        "local count = 0; return { inc = function() count = count + 1; return count end }",
+    )
+    .unwrap();
+    std::fs::write(
+        guest_dir.join("init.lua"),
+        r#"
+function on_message(t, s, p)
+    if p == "local" then
+        local a = require("helpers")
+        local b = require("helpers")
+        return tostring(a.inc()) .. "," .. tostring(b.inc())
+    elseif p == "pkg" then
+        return tostring(package)
+    elseif p == "dotdot" then
+        local ok = pcall(function() return require("../../secret") end)
+        return tostring(ok)
+    elseif p == "abs" then
+        local ok = pcall(function() return require("/etc/passwd") end)
+        return tostring(ok)
+    elseif p == "backslash" then
+        local ok = pcall(function() return require("..\\..\\secret") end)
+        return tostring(ok)
+    end
+end
+"#,
+    )
+    .unwrap();
+
+    let bus = Bus::new();
+    let registry = Registry::new();
+    let mut host = LuaHost::new(Logger::default()).guests_dir(temp.path().join("guests"));
+    let mut services = ServiceRegistry::new();
+    services.provide(bus.clone()).unwrap();
+    services.provide(registry.clone()).unwrap();
+    host.init(&mut ModuleContext::new(&mut services)).unwrap();
+
+    assert_eq!(registry.call("t", "demo", b"local").unwrap(), b"1,2");
+    assert_eq!(registry.call("t", "demo", b"pkg").unwrap(), b"nil");
+    assert_eq!(registry.call("t", "demo", b"dotdot").unwrap(), b"false");
+    assert_eq!(registry.call("t", "demo", b"abs").unwrap(), b"false");
+    assert_eq!(registry.call("t", "demo", b"backslash").unwrap(), b"false");
+}
+
 /// The logger's sink is held by the guest, so its count shows whether the
 /// instance still exists.
 #[test]
@@ -474,4 +526,34 @@ fn a_stopped_guest_is_freed() {
     host.before_tick();
 
     assert_eq!(Arc::strong_count(&sink), before);
+}
+fn text(reply: Vec<u8>) -> String {
+    String::from_utf8(reply).unwrap()
+}
+fn require_refuses_a_cycle_a_drive_and_a_link_out_of_the_folder() {
+    let source = "function on_message(topic, sender, module)
+        local ok, err = pcall(require, module)
+        return tostring(ok) .. ' ' .. tostring(err)
+    end";
+    let world = world(&[("demo", source)], |host| {
+        // Reading files may take longer than a call's budget here.
+        host.budgets(Duration::from_secs(5), Duration::from_secs(5))
+    });
+    write(world.dir(), "demo", "a.lua", "return require('b')");
+    write(world.dir(), "demo", "b.lua", "return require('a')");
+    let ask = |module: &str| text(world.registry.call("t", "demo", module.as_bytes()).unwrap());
+    let cycle = ask("a");
+    assert!(
+        cycle.starts_with("false") && cycle.contains("cyclic"),
+        "{cycle}"
+    );
+    assert!(ask("C:evil").contains("outside the guest folder"));
+
+    #[cfg(unix)]
+    {
+        let secret = world.dir().join("secret.lua");
+        std::fs::write(&secret, "return 'escaped'").unwrap();
+        std::os::unix::fs::symlink(&secret, world.dir().join("demo/link.lua")).unwrap();
+        assert!(ask("link").contains("outside the guest folder"));
+    }
 }

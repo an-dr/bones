@@ -159,7 +159,7 @@ This page shows how to write an extension as a script: a folder of Luau source t
 
 A guest is a folder: its name is the guest's name and bus endpoint, `init.lua` holds the code, and an optional `config.lua` returns a table the guest reads as `config`. The host gives every guest the same contract as a [WASM extension](wasm.md): the four callbacks, a time budget per call, quarantine on a fault, and per-name deny-lists.
 
-Luau has no library for files, processes, or the network, so a guest does its work through the bus. One gap is known: `require` can load Lua source from any folder ([TD-010](../../developer-guide/techdebt.md)). Do not rely on it, and do not run Lua code from strangers yet.
+Luau has no library for files, processes, or the network, so a guest does its work through the bus. `require` loads `.lua` modules only from inside the guest's own folder (rejecting `..`, absolute paths, and links outside it), and `package` is not exposed.
 
 ## Try it
 
