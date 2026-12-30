@@ -759,6 +759,7 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 | `Permissions::deny([…])`, `consent.deny_list(…)`                  | [grants](../extensions/permissions.md): `Permissions::none().ui()…`, `consent.grants(…)`; `Permissions::all()` is the old default   |
 | `os::Request` with `os::Action`                                   | `ClipboardRequest`, `OpenRequest`, `DialogRequest`, or `FetchRequest`, each with its own action and topic                           |
 | `subscribe::<os::Reply>()`, `subscribe::<os::Result>()`           | `subscribe::<os::Reply>()`: answers come on `os/<extension>/reply`, without `requester`; `os/result` is removed                     |
+| `KeyPressed { key }`, `Event::KeyPressed { key }` on `ui/key`     | the same with `modifiers`; `Ctrl+S` and function keys now arrive while a text field has the focus                                   |
 | an extension named `My Game.wasm`, `Hello.wasm`, or `web.wasm`    | the same with a name of `a` to `z`, `0` to `9`, `_`, and `-` that no part of the engine has; its saved state is under the name      |
 | `App::load(&wasm)`, `App::rendered(&wasm, w, h)`                  | `App::load(&wasm, permissions)`, `App::rendered(&wasm, permissions, w, h)`, with the permissions of the application                 |
 | an `OsBackend` of your own                                        | the same with `save_file`                                                                                                           |

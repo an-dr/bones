@@ -5,7 +5,9 @@ use bones_engine_messages::guest::bus;
 
 fn spawn() {
     // guide: spawn
-    use bones_engine_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
+    use bones_engine_messages::game_core::{
+        BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape,
+    };
     use bones_engine_messages::guest::bus;
 
     // A 32 x 32 red box that physics pushes around.

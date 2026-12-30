@@ -14,7 +14,8 @@ use bones_engine_messages::{DecodeMessage, Message};
 use crate::modules::ui::display_scale::display_scale;
 use crate::modules::ui::fonts;
 use crate::modules::ui::input_translation::{
-    compute_modifiers, translate_key, translate_mouse_button,
+    belongs_to_the_application, compute_modifiers, is_shortcut, to_message_modifiers,
+    translate_key, translate_mouse_button, types_a_character,
 };
 use crate::modules::ui::kind::Kind;
 use crate::modules::ui::look::NativeLook;
@@ -77,11 +78,13 @@ pub struct Ui {
 
 impl Ui {
     /// Starts with an empty egui context and no pending specs; `bus` is
-    /// used both to publish `ui/clicked`/`ui/changed` and to register `Self`
+    /// used both to publish widget events to their owners and to register `Self`
     /// as a bus endpoint via `Handler` (the caller's job, not `new`'s).
     pub fn new(bus: Bus, logger: Logger) -> Self {
         let ctx = egui::Context::default();
         ctx.set_fonts(fonts::definitions(None));
+        // Ctrl with plus, minus, and 0 belongs to the application.
+        ctx.options_mut(|options| options.zoom_with_keyboard = false);
         Self {
             ctx,
             bus,
@@ -193,15 +196,20 @@ impl Ui {
                 ..
             } => {
                 // Before the return: letting go of Ctrl itself must end it.
-                self.modifiers = compute_modifiers(*keymod);
+                let altgr = compute_modifiers(*keymod).is_none();
+                self.modifiers = compute_modifiers(*keymod).unwrap_or_default();
                 let Some(mapped) = translate_key(*key) else {
                     return false;
                 };
                 let pressed = matches!(event, E::KeyDown { .. });
+                // The character arrives as text; the key is no shortcut.
+                if pressed && altgr && types_a_character(mapped) {
+                    return self.wants_keyboard_input();
+                }
                 // egui reads the clipboard only through these events.
-                if pressed && self.modifiers.command {
+                if pressed && self.modifiers.command && !self.modifiers.alt {
                     match mapped {
-                        egui::Key::V => {
+                        egui::Key::V if self.wants_keyboard_input() => {
                             if let Some(text) = platform_output::clipboard_text() {
                                 self.events.push(egui::Event::Paste(text));
                             }
@@ -214,7 +222,7 @@ impl Ui {
                 self.events.push(egui::Event::Key {
                     key: mapped,
                     physical_key: None,
-                    pressed: matches!(event, E::KeyDown { .. }),
+                    pressed,
                     repeat: *repeat,
                     modifiers: self.modifiers,
                 });
@@ -244,18 +252,17 @@ impl Ui {
             egui::Pos2::ZERO,
             egui::vec2(screen_width as f32, screen_height as f32) / self.scale,
         );
-        // Keys pressed this frame; those no widget takes go to the Screen
+        // Keys pressed this frame; those no widget uses go to the Screen
         // owner as `KeyPressed`.
-        let pressed: Vec<egui::Key> = self
-            .events
-            .iter()
-            .filter_map(|event| match event {
-                egui::Event::Key {
-                    key, pressed: true, ..
-                } => Some(*key),
-                _ => None,
-            })
-            .collect();
+        let pressed: Vec<(egui::Key, egui::Modifiers)> =
+            self.events.iter().filter_map(pressed_key).collect();
+        self.events.retain(|event| {
+            !pressed_key(event)
+                .is_some_and(|(key, modifiers)| belongs_to_the_application(key, modifiers))
+        });
+        // Before the frame too: Escape and Enter leave a field during it, and
+        // the field is what used them.
+        let focused = self.ctx.wants_keyboard_input();
         let mut raw_input = egui::RawInput {
             screen_rect: Some(screen_rect),
             time: Some(self.start.elapsed().as_secs_f64()),
@@ -304,14 +311,18 @@ impl Ui {
                 look.paint_fade(ctx, time);
             }
         });
-        let keys_free = !self.ctx.wants_keyboard_input();
+        let focused = focused || self.ctx.wants_keyboard_input();
+        let shortcuts: Vec<Event> = pressed
+            .into_iter()
+            .filter(|(key, modifiers)| !focused || is_shortcut(*key, *modifiers))
+            .map(|(key, modifiers)| Event::KeyPressed {
+                modifiers: to_message_modifiers(modifiers),
+                key: key.name().to_string(),
+            })
+            .collect();
         for ((owner, spec, native), mut outcome) in pending.iter().zip(outcomes) {
-            if keys_free && spec.root == Root::Screen {
-                outcome
-                    .events
-                    .extend(pressed.iter().map(|key| Event::KeyPressed {
-                        key: key.name().to_string(),
-                    }));
+            if spec.root == Root::Screen {
+                outcome.events.extend(shortcuts.iter().cloned());
             }
             self.report(owner, *native, outcome);
         }
@@ -397,6 +408,19 @@ impl Ui {
         for id in &full_output.textures_delta.free {
             target.free_ui_texture(compute_texture_key(*id));
         }
+    }
+}
+
+/// The key an event presses, with the modifiers held.
+fn pressed_key(event: &egui::Event) -> Option<(egui::Key, egui::Modifiers)> {
+    match event {
+        egui::Event::Key {
+            key,
+            pressed: true,
+            modifiers,
+            ..
+        } => Some((*key, *modifiers)),
+        _ => None,
     }
 }
 

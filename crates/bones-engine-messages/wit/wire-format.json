@@ -768,8 +768,16 @@
         {
           "topics": ["ui/key"],
           "private": true,
-          "description": "A key no widget took, published to the owner of the `screen`: Escape or an arrow key while nothing has focus.",
-          "payload": { "fields": [{ "name": "key", "type": "str-rest", "meaning": "egui's name for the key: `Escape`, `ArrowLeft`, `Enter`, `A`" }] }
+          "description": "A key no widget uses, published to the owner of the `screen`. While a widget has the focus: function keys, and combinations with Ctrl, Alt, or Command that a text field does not use itself.",
+          "payload": {
+            "fields": [
+              { "name": "ctrl", "type": "bool", "meaning": "a Ctrl key is held" },
+              { "name": "alt", "type": "bool", "meaning": "an Alt key is held; not AltGr, whose characters are text" },
+              { "name": "shift", "type": "bool", "meaning": "a Shift key is held" },
+              { "name": "command", "type": "bool", "meaning": "a Command key is held, on a Mac only" },
+              { "name": "key", "type": "str-rest", "meaning": "the key without its Shift: `S`, `1`, `F5`, `Escape`, `Left`, `Enter`, `Space`, `PageUp`, `Comma`, `Plus`" }
+            ]
+          }
         },
         {
           "topics": ["ui/appeared"],

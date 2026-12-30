@@ -41,7 +41,9 @@ Press H to outline every collider. The heart of it is one spawn and a velocity e
 <!-- generated: snippet examples/guide/guest/src/game_core.rs#spawn -->
 
 ```rust
-use bones_engine_messages::game_core::{BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape};
+use bones_engine_messages::game_core::{
+    BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape,
+};
 use bones_engine_messages::guest::bus;
 
 // A 32 x 32 red box that physics pushes around.

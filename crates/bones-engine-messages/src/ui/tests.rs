@@ -230,6 +230,7 @@ fn every_event_publishes_as_its_own_topic() {
         Event::Appeared { id: 1 },
         Event::ReachedEnd { id: 1 },
         Event::KeyPressed {
+            modifiers: Default::default(),
             key: "Escape".into(),
         },
     ]
@@ -286,4 +287,13 @@ fn a_ui_topic_without_an_owner_name_is_not_a_widget_event() {
             payload: &payload
         })
     );
+}
+
+#[test]
+fn a_key_with_a_bad_or_missing_modifier_is_an_error() {
+    assert!(matches!(
+        KeyPressed::decode(&[0, 2, 0, 0, b'S']),
+        Err(DecodeError::InvalidTag { .. })
+    ));
+    assert!(KeyPressed::decode(&[0, 0, 0]).is_err());
 }

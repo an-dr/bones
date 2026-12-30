@@ -13,7 +13,7 @@ use super::Ui;
 use crate::modules::ui::draw_context::DrawContext;
 use crate::modules::ui::kind::Kind;
 use bones_engine_messages::ui::kinds::{Fit, Image, Select, TextEdit};
-use bones_engine_messages::ui::{Event, SetImage};
+use bones_engine_messages::ui::{Event, Modifiers, SetImage};
 
 /// Everything the ui module asks of a surface, recorded instead of drawn.
 ///
@@ -520,10 +520,87 @@ fn a_key_no_widget_takes_goes_to_the_screen_owner_only() {
     assert_eq!(
         port.take_events("app"),
         [Event::KeyPressed {
+            modifiers: Modifiers::default(),
             key: "Escape".into()
         }]
     );
     assert!(port.take_events("panel").is_empty());
+}
+
+/// Presses and lets go of `key`, as the window reports it.
+fn press(ui: &mut Ui, key: sdl3::keyboard::Keycode, keymod: sdl3::keyboard::Mod) {
+    use sdl3::event::Event as E;
+    ui.feed_event(&E::KeyDown {
+        timestamp: 0,
+        window_id: 0,
+        keycode: Some(key),
+        scancode: None,
+        keymod,
+        repeat: false,
+        which: 0,
+        raw: 0,
+    });
+    ui.update();
+    ui.feed_event(&E::KeyUp {
+        timestamp: 0,
+        window_id: 0,
+        keycode: Some(key),
+        scancode: None,
+        keymod: sdl3::keyboard::Mod::NOMOD,
+        repeat: false,
+        which: 0,
+        raw: 0,
+    });
+}
+
+#[test]
+#[cfg(not(target_os = "macos"))]
+fn a_shortcut_arrives_while_a_text_field_has_the_focus() {
+    use sdl3::keyboard::{Keycode, Mod};
+    let mut ui = Ui::new(Bus::new(), Logger::default());
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+    let field = Spec {
+        root: Root::Screen,
+        body: TextEdit::new("").node(7),
+    };
+    port.lock().unwrap().show("app", field);
+    ui.update();
+    press(&mut ui, Keycode::Tab, Mod::NOMOD);
+    ui.update();
+    assert!(ui.wants_keyboard_input(), "Tab did not reach the field");
+    port.lock().unwrap().take_events("app");
+
+    press(&mut ui, Keycode::S, Mod::LCTRLMOD);
+    press(&mut ui, Keycode::W, Mod::LCTRLMOD);
+    press(&mut ui, Keycode::F5, Mod::NOMOD);
+    // The field's own, an AltGr character, and what leaves the field.
+    press(&mut ui, Keycode::C, Mod::LCTRLMOD);
+    press(&mut ui, Keycode::Q, Mod::LCTRLMOD | Mod::RALTMOD);
+    press(&mut ui, Keycode::Escape, Mod::NOMOD);
+
+    let keys: Vec<(bool, String)> = port
+        .lock()
+        .unwrap()
+        .take_events("app")
+        .into_iter()
+        .filter_map(|event| match event {
+            Event::KeyPressed { modifiers, key } => Some((modifiers.primary(), key)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            (true, "S".to_string()),
+            (true, "W".to_string()),
+            (false, "F5".to_string())
+        ]
+    );
 }
 
 fn widest_drawn(body: Node) -> f32 {
@@ -781,4 +858,22 @@ fn wants_text_input_tracks_focused_text_field() {
     }
     assert_eq!(ui.wants_text_input(), Some(true));
     assert!(ui.filter_event(&typed));
+}
+
+#[test]
+#[cfg(not(target_os = "macos"))]
+fn copy_and_cut_need_ctrl_without_alt() {
+    use sdl3::keyboard::{Keycode, Mod};
+    let copies = |keymod| {
+        let mut ui = Ui::new(Bus::new(), Logger::default());
+        for key in [Keycode::C, Keycode::X] {
+            press(&mut ui, key, keymod);
+        }
+        ui.events
+            .iter()
+            .filter(|event| matches!(event, egui::Event::Copy | egui::Event::Cut))
+            .count()
+    };
+    assert_eq!(copies(Mod::LCTRLMOD), 2);
+    assert_eq!(copies(Mod::LCTRLMOD | Mod::LALTMOD), 0);
 }

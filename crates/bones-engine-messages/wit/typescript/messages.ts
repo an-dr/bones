@@ -385,6 +385,10 @@ export interface UiSubmitted {
 
 /** `ui/key` */
 export interface UiKey {
+  ctrl: boolean;
+  alt: boolean;
+  shift: boolean;
+  command: boolean;
   key: string;
 }
 
@@ -1311,7 +1315,7 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "ui/image-free": [["handle", "u32"]],
   "ui/dropped": [["id", "u32"], ["payload", "u32"]],
   "ui/submitted": [["id", "u32"]],
-  "ui/key": [["key", "str-rest"]],
+  "ui/key": [["ctrl", "bool"], ["alt", "bool"], ["shift", "bool"], ["command", "bool"], ["key", "str-rest"]],
   "ui/appeared": [["id", "u32"]],
   "ui/reached-end": [["id", "u32"]],
   "game-ui/show": [["screen", "str"], ["document", "str-rest"]],

@@ -28,7 +28,9 @@ Drive a whole game's flow with four messages from the controller:
 <!-- generated: snippet examples/guide/guest/src/states.rs#flow -->
 
 ```rust
-use bones_engine_messages::game_states::{Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD};
+use bones_engine_messages::game_states::{
+    Pop, Push, Reset, PAUSE_EFFECTS, PAUSE_SOUND, PAUSE_WORLD,
+};
 
 bus::publish(&Reset {
     pauses: PAUSE_WORLD,
