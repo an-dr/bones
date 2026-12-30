@@ -51,7 +51,7 @@
   ],
   "$defs": {
     "Entry": {
-      "description": "Topics or endpoints that share one payload shape.",
+      "description": "Topics, endpoints, or replies that share one payload shape.",
       "type": "object",
       "properties": {
         "description": {
@@ -62,7 +62,7 @@
           ]
         },
         "endpoints": {
-          "description": "Direct-send endpoints this entry describes. When the entry also\nnames topics, the payload is the topics'; the notes give the\nendpoint's request and reply.",
+          "description": "Direct-send endpoints whose request has this payload.",
           "type": "array",
           "default": [],
           "items": {
@@ -83,6 +83,14 @@
           "description": "Whether the topics carry what the engine addresses to one extension, so\nthat they arrive with its name: `ui/clicked` on `ui/<name>/clicked`.",
           "type": "boolean",
           "default": false
+        },
+        "replies": {
+          "description": "Names for the reply of an endpoint with this payload, such as\n`persistence/reply`. Nothing is published under them.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
         },
         "topics": {
           "description": "Bus topics with this payload.",

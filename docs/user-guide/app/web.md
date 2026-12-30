@@ -90,6 +90,7 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 | `web/panel-failed`                     | `owner`, `panel`, `reason`                    | Published by the web module when opening or operating one of the owner's panels failed.                                                                                            |
 | `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
 | `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
+| `web/reply`                            | none                                          | The reply of `web`: it carries nothing, and a failure is published on `web/panel-failed`.                                                                                          |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

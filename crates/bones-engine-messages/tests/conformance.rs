@@ -57,7 +57,11 @@ use bones_engine_messages::tick::Tick;
 use bones_engine_messages::tray::{
     Item as TrayItem, ItemKind as TrayItemKind, Menu as TrayMenu, Selected as TraySelected,
 };
-use bones_engine_messages::ui::kinds::{Button, Label, TextEdit};
+use bones_engine_messages::ui::kinds::{
+    Button, Checkbox, ColorPicker, EmptyState, Fit, Heading, Hyperlink, Icon, IconButton, Image,
+    Label, Progress, Select, Selectable, Separator, Slider, Space, Spinner, Strong, TextEdit,
+    TitleBar, Toast, Weak,
+};
 use bones_engine_messages::ui::{
     Appeared, Changed, Clicked, Dropped, FreeImage, KeyPressed, Layout, Modifiers, Node, PanelSide,
     ReachedEnd, Root, Selected, SetImage, Spec, Submitted, Toggled, ValueChanged, WidgetProps,
@@ -68,18 +72,22 @@ use bones_engine_messages::web::{
 };
 use bones_engine_messages::window::CloseRequested;
 use bones_engine_messages::window_manager::{
-    Capabilities as WmCapabilities, Dragging as WmDragging, HotkeyPressed as WmHotkeyPressed,
-    Menu as WmMenu, MenuChosen as WmMenuChosen, MenuItem as WmMenuItem, Monitor,
-    MonitorsChanged as WmMonitorsChanged, Move as WmMove, Point, Rect,
-    RegisterHotkey as WmRegisterHotkey, SetOverlay as WmSetOverlay, Snapshot as WmSnapshot, Window,
-    WindowClosed as WmWindowClosed, WindowMaximized as WmWindowMaximized,
-    WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
+    Capabilities as WmCapabilities, ClearOverlay as WmClearOverlay, DragEnded as WmDragEnded,
+    DragStarted as WmDragStarted, Dragging as WmDragging, Focus as WmFocus,
+    HotkeyPressed as WmHotkeyPressed, Menu as WmMenu, MenuChosen as WmMenuChosen,
+    MenuItem as WmMenuItem, Minimize as WmMinimize, Monitor, MonitorsChanged as WmMonitorsChanged,
+    Move as WmMove, OverlayClicked as WmOverlayClicked, Point, Rect,
+    RegisterHotkey as WmRegisterHotkey, Restore as WmRestore, SetOverlay as WmSetOverlay,
+    Snapshot as WmSnapshot, Trace as WmTrace, UnregisterHotkey as WmUnregisterHotkey, Window,
+    WindowClosed as WmWindowClosed, WindowFocused as WmWindowFocused,
+    WindowMaximized as WmWindowMaximized, WindowMinimized as WmWindowMinimized,
+    WindowMoved as WmWindowMoved, WindowOpened as WmWindowOpened, WindowSettled as WmWindowSettled,
 };
 use bones_engine_messages::EncodeMessage;
 
 /// One vector as this crate encodes it.
 struct Vector {
-    topic: &'static str,
+    name: String,
     fields: String,
     hex: String,
 }
@@ -88,16 +96,21 @@ struct Vector {
 /// than from a string a refactor could leave stale.
 fn vector<M: EncodeMessage>(message: &M, fields: &str) -> Vector {
     Vector {
-        topic: M::TOPIC,
+        name: M::TOPIC.to_string(),
         fields: fields.to_string(),
         hex: hex(&message.encode()),
     }
 }
 
-/// A direct-send payload, which has an endpoint rather than a topic.
-fn send_vector(endpoint: &'static str, payload: Vec<u8>, fields: &str) -> Vector {
+/// The properties of a widget kind, a payload inside `ui/spec`.
+fn props<P: WidgetProps>(props: &P, fields: &str) -> Vector {
+    send_vector(&format!("ui/spec:{}", P::KIND), props.encode(), fields)
+}
+
+/// A direct send or its reply, which has a name but no topic.
+fn send_vector(name: &str, payload: Vec<u8>, fields: &str) -> Vector {
     Vector {
-        topic: endpoint,
+        name: name.to_string(),
         fields: fields.to_string(),
         hex: hex(&payload),
     }
@@ -115,6 +128,13 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn vectors() -> Vec<Vector> {
+    let moved = Rect {
+        x: -10,
+        y: 20,
+        w: 800,
+        h: 600,
+    };
+    let held = Point { x: -5, y: 30 };
     vec![
         // -- core -------------------------------------------------------
         vector(&Tick { dt: 0.5 }, "dt=0.5"),
@@ -1126,6 +1146,92 @@ fn vectors() -> Vec<Vector> {
             "tag=1;bytes=010203",
         ),
         send_vector("files", b"config/theme.json".to_vec(), "path=config/theme.json"),
+        send_vector("files/reply", b"{}".to_vec(), "bytes=7b7d"),
+        send_vector("web/reply", Vec::new(), "(no fields)"),
+        send_vector(
+            "persistence/reply",
+            StateReply::State(&[1, 2, 3]).encode(),
+            "tag=0;bytes=010203",
+        ),
+        send_vector("persistence/reply", StateReply::Saved.encode(), "tag=1"),
+        send_vector(
+            "persistence/reply",
+            StateReply::Failed("disk full").encode(),
+            "tag=2;reason=disk full",
+        ),
+        send_vector("game-core", b"{\"entity\":7}".to_vec(), "query={\"entity\":7}"),
+        send_vector("game-core/reply", b"[3,7]".to_vec(), "result=[3,7]"),
+        send_vector("window-manager", Vec::new(), "(no fields)"),
+        // -- the properties of each widget kind -------------------------
+        props(&Label::new("name"), "text=name"),
+        props(
+            &TextEdit::multiline("ada")
+                .hint("Name")
+                .focused(true)
+                .error("Taken")
+                .monospace(true),
+            "text=ada;hint=Name;disabled=false;focused=true;error=Taken;rows=4;monospace=true",
+        ),
+        props(&Button::new("Save").disabled(true), "label=Save;disabled=true"),
+        props(&Heading::new("Library"), "text=Library"),
+        props(&Weak::new("12 items"), "text=12 items"),
+        props(&Strong::new("Ada"), "text=Ada"),
+        props(&Selectable::new("Groups", true), "label=Groups;selected=true"),
+        props(
+            &Select::new(["Local", "Remote"]).selected(Some(1)).placeholder("Source"),
+            "selected=1;placeholder=Source;options=Local,Remote",
+        ),
+        props(&Checkbox::new("Log", true), "label=Log;checked=true"),
+        props(
+            &Slider::new(1.25, 0.5, 2.0).suffix(" px"),
+            "value=1.25;min=0.5;max=2;suffix= px",
+        ),
+        props(&ColorPicker::new("#00bcd4").alpha(true), "color=#00bcd4;alpha=true"),
+        props(&Separator, "(no fields)"),
+        props(
+            &Hyperlink::new("Site", "https://example.com"),
+            "label=Site;url=https://example.com",
+        ),
+        props(&Spinner, "(no fields)"),
+        props(&Space::new(8.0), "amount=8"),
+        props(
+            &Image::new(7).size(120.0, 0.0).fit(Fit::Cover).corner(6.0),
+            "handle=7;width=120;height=0;fit=1;corner=6",
+        ),
+        props(&Icon::new("trash-2").size(24.0), "name=trash-2;size=24"),
+        props(
+            &EmptyState::new("No images").icon("image").detail("Add some"),
+            "icon=image;title=No images;detail=Add some",
+        ),
+        props(&Progress::new(0.5).text("Loading"), "fraction=0.5;text=Loading"),
+        props(
+            &IconButton::new("download", "Save").primary(true),
+            "icon=download;label=Save;primary=true;disabled=false",
+        ),
+        props(&Toast::new("Saved"), "text=Saved"),
+        props(&TitleBar::new("Library").icon(1), "title=Library;icon=1"),
+        // -- window-manager, the rest -----------------------------------
+        vector(&WmWindowFocused { id: 7 }, "id=7"),
+        vector(&WmWindowMinimized { id: 7 }, "id=7"),
+        vector(&WmFocus { id: 7 }, "id=7"),
+        vector(&WmMinimize { id: 7 }, "id=7"),
+        vector(&WmRestore { id: 7 }, "id=7"),
+        vector(
+            &WmWindowMoved { id: 7, rect: moved },
+            "id=7;x=-10;y=20;w=800;h=600",
+        ),
+        vector(
+            &WmDragStarted { id: 7, cursor: held },
+            "id=7;cursor_x=-5;cursor_y=30",
+        ),
+        vector(
+            &WmDragEnded { id: 7, rect: moved, cursor: held },
+            "id=7;x=-10;y=20;w=800;h=600;cursor_x=-5;cursor_y=30",
+        ),
+        vector(&WmOverlayClicked { owner: "tiler", id: "badge" }, "owner=tiler;id=badge"),
+        vector(&WmTrace { on: true }, "on=true"),
+        vector(&WmUnregisterHotkey { id: "left" }, "id=left"),
+        vector(&WmClearOverlay { id: "border" }, "id=border"),
     ]
 }
 
@@ -1138,7 +1244,7 @@ fn this_crate_encodes_exactly_the_vectors_of_the_contract() {
         .collect();
     let encoded: BTreeSet<String> = vectors()
         .iter()
-        .map(|vector| format!("{} {} {}", vector.topic, vector.hex, vector.fields))
+        .map(|vector| format!("{} {} {}", vector.name, vector.hex, vector.fields))
         .collect();
 
     let missing: Vec<_> = contract.difference(&encoded).collect();

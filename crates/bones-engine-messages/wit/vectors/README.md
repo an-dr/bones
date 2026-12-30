@@ -9,7 +9,7 @@ Conformance vectors for the [core message wire format](../docs/wire-format.md). 
 Each vector is one line of three space-separated fields:
 
 ```text
-<topic-or-endpoint> <payload-as-lowercase-hex> <field>=<value>;<field>=<value>
+<name> <payload-as-lowercase-hex> <field>=<value>;<field>=<value>
 ```
 
 - Blank lines separate vectors and `#` lines are comments; skip both.
@@ -17,7 +17,11 @@ Each vector is one line of three space-separated fields:
 - Byte-slice values are written as hex themselves, so `bytes=010203` means three bytes.
 - Lists of strings are comma-separated (`args=--x,y`), so an item cannot contain `,`.
 - Structured values (lists of shapes and nested unions) written by `cargo wit add-vector` use compact JSON (`items=[{...}]`, `body={...}`); earlier entries may use shorter human-readable forms.
-- The first field is a **topic** for published messages and an **endpoint name** for the three direct-send calls (`web`, `persistence`, `files`).
+- The first field names the payload as the specification does:
+  - a **topic**, for a published message;
+  - an **endpoint**, for a direct send, such as `persistence`;
+  - a **reply**, for what the endpoint answers, such as `persistence/reply`;
+  - **`<name>:<type>`**, for a payload carried inside another one, such as `ui/spec:button` for the `props` of a `button`. Encode and decode it on its own.
 
 ## Being conformant
 
@@ -28,7 +32,7 @@ For every vector, both directions must hold:
 
 Encoding alone is not enough. A decoder that ignores trailing bytes or accepts a short payload passes an encode-only check and then silently misreads the first message a future version sends.
 
-The vectors cover every core-owned topic, both branches of the optional sprite in `game-core/entity-op`'s spawn, every tag of every tagged union, and the empty-payload cases. They do not cover malformed input: the four failure modes are described in [wire-format.md](../docs/wire-format.md) and are worth testing against, but a vector file of valid payloads cannot express them.
+Every payload in the specification has a vector, and so has every tag of every tagged union; `cargo wit` fails while one is missing. Both branches of the optional sprite in `game-core/entity-op`'s spawn and the empty payloads are there too. The vectors do not cover malformed input: the five failure modes are described in [wire-format.md](../docs/wire-format.md) and are worth testing against, but a vector file of valid payloads cannot express them.
 
 ## Adding one
 

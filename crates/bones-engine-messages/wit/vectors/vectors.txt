@@ -428,3 +428,87 @@ persistence 00 tag=0
 persistence 01010203 tag=1;bytes=010203
 
 files 636f6e6669672f7468656d652e6a736f6e path=config/theme.json
+
+ui/spec:label 04006e616d65 text=name
+
+ui/spec:text-edit 030061646104004e616d650001050054616b656e0400000001 text=ada;hint=Name;disabled=false;focused=true;error=Taken;rows=4;monospace=true
+
+ui/spec:button 04005361766501 label=Save;disabled=true
+
+ui/spec:heading 07004c696272617279 text=Library
+
+ui/spec:weak 08003132206974656d73 text=12 items
+
+ui/spec:strong 0300416461 text=Ada
+
+ui/spec:selectable 060047726f75707301 label=Groups;selected=true
+
+ui/spec:select 010000000600536f75726365020005004c6f63616c060052656d6f7465 selected=1;placeholder=Source;options=Local,Remote
+
+ui/spec:checkbox 03004c6f6701 label=Log;checked=true
+
+ui/spec:slider 0000a03f0000003f000000400300207078 value=1.25;min=0.5;max=2;suffix= px
+
+ui/spec:color-picker 07002330306263643401 color=#00bcd4;alpha=true
+
+ui/spec:separator - (no fields)
+
+ui/spec:hyperlink 040053697465130068747470733a2f2f6578616d706c652e636f6d label=Site;url=https://example.com
+
+ui/spec:spinner - (no fields)
+
+ui/spec:space 00000041 amount=8
+
+ui/spec:image 070000000000f04200000000010000c040 handle=7;width=120;height=0;fit=1;corner=6
+
+ui/spec:icon 070074726173682d320000c041 name=trash-2;size=24
+
+ui/spec:empty-state 0500696d61676509004e6f20696d61676573080041646420736f6d65 icon=image;title=No images;detail=Add some
+
+ui/spec:progress 0000003f07004c6f6164696e67 fraction=0.5;text=Loading
+
+ui/spec:icon-button 0800646f776e6c6f61640400536176650100 icon=download;label=Save;primary=true;disabled=false
+
+ui/spec:toast 05005361766564 text=Saved
+
+ui/spec:title-bar 07004c69627261727901000000 title=Library;icon=1
+
+window-manager/window-focused 07000000 id=7
+
+window-manager/window-minimized 07000000 id=7
+
+window-manager/focus 07000000 id=7
+
+window-manager/minimize 07000000 id=7
+
+window-manager/restore 07000000 id=7
+
+window-manager/window-moved 07000000f6ffffff140000002003000058020000 id=7;x=-10;y=20;w=800;h=600
+
+window-manager/drag-started 07000000fbffffff1e000000 id=7;cursor_x=-5;cursor_y=30
+
+window-manager/drag-ended 07000000f6ffffff140000002003000058020000fbffffff1e000000 id=7;x=-10;y=20;w=800;h=600;cursor_x=-5;cursor_y=30
+
+window-manager/overlay-clicked 050074696c657205006261646765 owner=tiler;id=badge
+
+window-manager/trace 01 on=true
+
+window-manager/unregister-hotkey 04006c656674 id=left
+
+window-manager/clear-overlay 0600626f72646572 id=border
+
+game-core 7b22656e74697479223a377d query={"entity":7}
+
+game-core/reply 5b332c375d result=[3,7]
+
+persistence/reply 00010203 tag=0;bytes=010203
+
+persistence/reply 01 tag=1
+
+persistence/reply 026469736b2066756c6c tag=2;reason=disk full
+
+files/reply 7b7d bytes=7b7d
+
+web/reply - (no fields)
+
+window-manager - (no fields)

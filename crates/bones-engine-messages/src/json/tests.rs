@@ -17,9 +17,9 @@ fn field_types(catalogue: &Catalogue, topic: &str) -> Map<String, Value> {
             types.insert(name, field["type"].clone());
         }
     }
-    let entry = catalogue.layout(topic).unwrap();
+    let (entry, payload) = catalogue.layout(topic).unwrap();
     let mut types = Map::new();
-    collect(&entry["payload"], &mut types);
+    collect(payload, &mut types);
     for ty in items(&entry["types"]) {
         collect(&ty["payload"], &mut types);
     }

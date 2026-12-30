@@ -139,6 +139,18 @@ fn an_unknown_type_and_a_missing_count_are_errors() {
 }
 
 #[test]
+fn a_payload_without_a_vector_is_named() {
+    let spec = spec_with(
+        "t/x",
+        r#"{"fields": [{"name": "props", "type": "str"}]}"#,
+        r#"{"name": "inside", "payload": {"fields": [{"name": "a", "type": "u8"}]}}"#,
+    );
+    let vectors = vector::parse("t/x 0000 props=\n");
+    let error = check::check_coverage(&spec, &vectors).unwrap_err();
+    assert!(error.contains("for t/x:inside;"), "{error}");
+}
+
+#[test]
 fn a_vector_for_an_unspecified_topic_is_an_error() {
     let spec = spec_with("t/x", r#"{"fields": []}"#, "");
     let error = check::check(&spec, &vector::parse("t/y - (no fields)\n")).unwrap_err();

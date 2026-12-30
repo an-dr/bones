@@ -49,38 +49,47 @@ impl Catalogue {
             })
     }
 
-    /// The entry whose payload `name` carries: a topic it lists, or an
-    /// endpoint of an entry without topics. An endpoint that shares an
-    /// entry with a topic (`persistence`) has a request shape of its own,
-    /// given only in prose.
-    fn layout(&self, name: &str) -> Option<&Value> {
-        self.entries().map(|(_, entry)| entry).find(|entry| {
-            let has = |key: &str| strings(&entry[key]).any(|n| n == name);
-            has("topics") || (strings(&entry["topics"]).next().is_none() && has("endpoints"))
-        })
+    /// The entry and the payload `name` stands for: a topic, also a private one
+    /// with the name of an extension (`ui/notes/clicked`), an endpoint, the
+    /// reply of one, or `<name>:<type>` for a type the entry defines.
+    fn layout(&self, name: &str) -> Option<(&Value, &Value)> {
+        let (name, ty) = match name.split_once(':') {
+            Some((name, ty)) => (name, Some(ty)),
+            None => (name, None),
+        };
+        let name = crate::private_topic::short(name);
+        let (_, entry) = self
+            .entries()
+            .find(|(_, entry)| names(entry).any(|n| n == name))?;
+        match ty {
+            Some(ty) => items(&entry["types"])
+                .find(|defined| defined["name"] == ty)
+                .map(|defined| (entry, &defined["payload"])),
+            None => Some((entry, &entry["payload"])),
+        }
     }
 
-    /// The bytes of `topic` with these field values.
-    pub fn encode(&self, topic: &str, values: &Map<String, Value>) -> Result<Vec<u8>, String> {
-        let entry = self.layout(topic).ok_or_else(|| {
-            format!(
-                "{topic} is not a core topic in wit/wire-format.json; it has no specified layout"
-            )
+    /// The bytes of `name` with these field values. `name` is a topic, an
+    /// endpoint, a reply such as `persistence/reply`, or the properties of a
+    /// widget kind, such as `ui/spec:button`.
+    pub fn encode(&self, name: &str, values: &Map<String, Value>) -> Result<Vec<u8>, String> {
+        let (entry, payload) = self.layout(name).ok_or_else(|| {
+            format!("{name} is not a core topic, endpoint, or reply; it has no specified layout")
         })?;
         let mut bytes = Vec::new();
         Shape { entry }
-            .write_payload(&entry["payload"], values, &mut bytes)
-            .map_err(|error| format!("{topic}{error}"))?;
+            .write_payload(payload, values, &mut bytes)
+            .map_err(|error| format!("{name}{error}"))?;
         Ok(bytes)
     }
 
-    /// The fields of a `topic` payload, or `None` when the bytes do not
-    /// decode as the specification says.
-    pub fn decode(&self, topic: &str, bytes: &[u8]) -> Option<Value> {
-        let entry = self.layout(topic)?;
+    /// The fields of a payload of `name`, named as for [`Self::encode`], or
+    /// `None` when the bytes do not decode as the specification says.
+    pub fn decode(&self, name: &str, bytes: &[u8]) -> Option<Value> {
+        let (entry, payload) = self.layout(name)?;
         let mut cursor = bytes;
         let mut object = Map::new();
-        Shape { entry }.read_payload(&entry["payload"], &mut cursor, &mut object)?;
+        Shape { entry }.read_payload(payload, &mut cursor, &mut object)?;
         cursor.is_empty().then_some(Value::Object(object))
     }
 
@@ -89,11 +98,7 @@ impl Catalogue {
     pub fn describe(&self, prefix: &str) -> Value {
         let list: Vec<Value> = self
             .entries()
-            .filter(|(_, entry)| {
-                strings(&entry["topics"])
-                    .chain(strings(&entry["endpoints"]))
-                    .any(|name| name.starts_with(prefix))
-            })
+            .filter(|(_, entry)| names(entry).any(|name| name.starts_with(prefix)))
             .map(|(group, entry)| {
                 let mut described = entry.clone();
                 described["group"] = group["name"].clone();
@@ -102,6 +107,13 @@ impl Catalogue {
             .collect();
         Value::Array(list)
     }
+}
+
+/// Every name with the entry's payload.
+fn names(entry: &Value) -> impl Iterator<Item = &str> {
+    ["topics", "endpoints", "replies"]
+        .into_iter()
+        .flat_map(|key| strings(&entry[key]))
 }
 
 /// The string items of a JSON array, or nothing.

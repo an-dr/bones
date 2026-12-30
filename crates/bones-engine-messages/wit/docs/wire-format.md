@@ -12,8 +12,8 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.
-- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
+- **Core-owned topics** — `core/*`, `window/*`, `input/*`, `gfx/*`, `renderer/*`, `ui/*`, `game-ui/*`, `game/*`, `game-behaviours/*`, `game-area/*`, `game-states/*`, `game-inspector/*`, `game-input/*`, `game-effects/*`, `audio/*`, `game-core/*`, `web/*`, `instance/*`, `tray/*`, `window-manager/*`, `os/*`, `deployment/*`, `ai/*`. Encoded exactly as below.
+- **Direct sends to core endpoints** — `game-core`, `persistence`, `files`, `web`, `window-manager`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
 ## Versioning
@@ -439,6 +439,8 @@ The reply to `renderer/capture`: for the canvas, published once that frame is dr
 | `png` | `rest` | the frame as a PNG file; empty when the capture failed |
 
 ## `ui/*`
+
+Widget events are published to the extension that owns the widget, with its name in the topic: a click in `notes_demo` arrives on `ui/notes_demo/clicked`. The headings here leave the name out, `ui/clicked`, and so do the vectors and codecs. An extension learns its own name from the host call `name`. What an extension publishes itself, such as `ui/spec`, has no name in the topic.
 
 ### `ui/spec`
 
@@ -1920,60 +1922,6 @@ One menu entry.
 | `checked` | `bool` | marked as the current choice |
 | `window` | `u32` | the window it stands for, whose icon and program it shows; 0 for none |
 
-### `window-manager/snapshot`
-
-The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `list` | `bool` | capability: reports windows |
-| `move_windows` | `bool` | capability: moves and resizes windows |
-| `focus` | `bool` | capability: gives a window the focus |
-| `minimize` | `bool` | capability: minimizes and restores |
-| `hotkeys` | `bool` | capability: global hotkeys |
-| `overlays` | `bool` | capability: overlays |
-| `menus` | `bool` | capability: popup menus |
-| `platform` | `str` | the backend, such as windows, x11, kde, or cosmic; none with every capability off |
-| `window_count` | `u16` | |
-| `windows` | `window_count` × window | every top-level window |
-| `monitor_count` | `u16` | |
-| `monitors` | `monitor_count` × monitor | every monitor |
-| `focused` | `u32` | the focused window; 0 for none |
-
-#### window
-
-One top-level window.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | `u32` | stable while the window exists |
-| `title` | `str` | |
-| `class` | `str` | the program's window class, or app id on Wayland |
-| `x` | `i32` | the frame: left edge, in screen pixels |
-| `y` | `i32` | top edge |
-| `w` | `i32` | width |
-| `h` | `i32` | height |
-| `monitor` | `u32` | the monitor holding most of it |
-| `minimized` | `bool` | |
-| `maximized` | `bool` | |
-
-#### monitor
-
-One monitor.
-
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `id` | `u32` | |
-| `x` | `i32` | the whole monitor: left edge, in screen pixels |
-| `y` | `i32` | top edge |
-| `w` | `i32` | width |
-| `h` | `i32` | height |
-| `work_x` | `i32` | the part panels and taskbars leave free |
-| `work_y` | `i32` | |
-| `work_w` | `i32` | |
-| `work_h` | `i32` | |
-| `corner_radius` | `i32` | how round the desktop draws window corners here, in pixels; 0 where square |
-
 ## `os/*`
 
 Desktop OS capabilities, each with a request topic of its own. The answer goes only to the one who asked, with its name in the topic: `notes_demo` hears `os/notes_demo/reply`. The heading here leaves the name out, `os/reply`, and so do the vectors and codecs. The request_id is chosen by the caller and tells its own requests apart. Replies may arrive out of order. At most 16 requests run at once, with no queue; excess requests receive an actionable busy error. Shutdown suppresses late replies without waiting for native operations.
@@ -2098,17 +2046,25 @@ Published by the ai module: the answer to an `ai/request`, naming who asked and 
 
 ## Direct-send endpoints
 
-A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.
+A direct `send` (ADR-088) names an endpoint rather than a topic, and completes within the call with a reply. A reply has a name of its own here, such as `persistence/reply`, for the vectors and codecs; it is not a topic, and nothing is published under it.
 
 ### `game-core`
 
-Queries named entity components and world geometry.
+Asks about the components of entities and about the geometry of the world.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `query` | `str-rest` | JSON query object |
 
-An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string.
+The object has one member: `{"entity": 7}` for an entity's components, `{"component": "health"}` for the entities that have one, or one of the geometry queries `raycast`, `overlap_rect`, `overlap_circle`, and `entities_in_radius`. The user guide describes their members.
+
+### `game-core/reply`
+
+The reply of `game-core`: an object of components, a sorted array of entity ids, or what the geometry query found.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `result` | `str-rest` | JSON; an object with the one member `error` when the query is not valid |
 
 ### `persistence`
 
@@ -2119,15 +2075,17 @@ Loads or replaces the sender's own saved state, which is kept across runs.
 | 0 | load | none |
 | 1 | save | `bytes`: `rest` — the whole state to keep, opaque to the engine |
 
-The reply is a tagged union as well:
-
-| Tag | Reply | Fields |
-| --- | --- | --- |
-| 0 | `state`: the answer to `load` | `bytes`: the rest of the payload, empty when nothing was saved |
-| 1 | `saved`: the answer to `save` | none |
-| 2 | `failed`: the state could not be read or written, or the application made the store read-only | `reason`: a string to the end of the payload |
-
 The sender's own name selects the state; an extension can neither read nor write another's.
+
+### `persistence/reply`
+
+The reply of `persistence`.
+
+| Tag | Variant | Fields after the tag |
+| ---: | --- | --- |
+| 0 | state: the answer to `load` | `bytes`: `rest` — what was saved; empty when nothing was |
+| 1 | saved: the answer to `save` | none |
+| 2 | failed: the state could not be read or written, or the application made the store read-only | `reason`: `str-rest` |
 
 ### `files`
 
@@ -2137,7 +2095,13 @@ The sender's own name selects the state; an extension can neither read nor write
 | --- | --- | --- |
 | `path` | `str-rest` | relative to a directory the embedder granted |
 
-The reply is the file's raw bytes, or empty.
+### `files/reply`
+
+The reply of `files`: the file as it is.
+
+| Field | Type |
+| --- | --- |
+| `bytes` | `rest` |
 
 Empty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root. The extension is never told the root and cannot escape it.
 
@@ -2151,6 +2115,72 @@ Commands to the web module, by direct send with a tagged-union payload: open, cl
 | 1 | close | `panel`: `str-rest` |
 | 2 | navigate | `panel`: `str`; `url`: `str-rest` |
 | 3 | send-json | `panel`: `str`; `json`: `str-rest` |
+
+### `web/reply`
+
+The reply of `web`: it carries nothing, and a failure is published on `web/panel-failed`.
+
+Empty payload, zero bytes.
+
+### `window-manager`
+
+Asks for every window and monitor, and for what the module can do on this desktop.
+
+Empty payload, zero bytes.
+
+### `window-manager/snapshot`
+
+The reply of `window-manager`: everything at once, for a guest starting up.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `list` | `bool` | capability: reports windows |
+| `move_windows` | `bool` | capability: moves and resizes windows |
+| `focus` | `bool` | capability: gives a window the focus |
+| `minimize` | `bool` | capability: minimizes and restores |
+| `hotkeys` | `bool` | capability: global hotkeys |
+| `overlays` | `bool` | capability: overlays |
+| `menus` | `bool` | capability: popup menus |
+| `platform` | `str` | the backend, such as windows, x11, kde, or cosmic; none with every capability off |
+| `window_count` | `u16` | |
+| `windows` | `window_count` × window | every top-level window |
+| `monitor_count` | `u16` | |
+| `monitors` | `monitor_count` × monitor | every monitor |
+| `focused` | `u32` | the focused window; 0 for none |
+
+#### window
+
+One top-level window.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | stable while the window exists |
+| `title` | `str` | |
+| `class` | `str` | the program's window class, or app id on Wayland |
+| `x` | `i32` | the frame: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `monitor` | `u32` | the monitor holding most of it |
+| `minimized` | `bool` | |
+| `maximized` | `bool` | |
+
+#### monitor
+
+One monitor.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | `u32` | |
+| `x` | `i32` | the whole monitor: left edge, in screen pixels |
+| `y` | `i32` | top edge |
+| `w` | `i32` | width |
+| `h` | `i32` | height |
+| `work_x` | `i32` | the part panels and taskbars leave free |
+| `work_y` | `i32` | |
+| `work_w` | `i32` | |
+| `work_h` | `i32` | |
+| `corner_radius` | `i32` | how round the desktop draws window corners here, in pixels; 0 where square |
 
 ## Conformance
 

@@ -8,8 +8,8 @@ use super::vector::Vector;
 use super::Result;
 
 /// Fails with every problem found: a type that names nothing, a count that
-/// is not an earlier `u16`, a duplicate tag, a vector for a topic the
-/// specification lacks, or field names that differ from a vector's.
+/// is not an earlier `u16`, a duplicate tag, a vector for a name
+/// the specification lacks, or field names that differ from a vector's.
 pub fn check(spec: &Spec, vectors: &HashMap<String, Vec<Vector>>) -> Result {
     let mut problems = Vec::new();
     for entry in spec.entries() {
@@ -19,10 +19,15 @@ pub fn check(spec: &Spec, vectors: &HashMap<String, Vec<Vector>>) -> Result {
         for ty in &entry.types {
             check_payload(spec, entry, &ty.payload, &mut report);
         }
-        check_vectors(entry, vectors, &mut report);
     }
-    let named: HashSet<&String> = spec.entries().flat_map(Entry::names).collect();
-    let mut unknown: Vec<&String> = vectors.keys().filter(|t| !named.contains(t)).collect();
+    let mut named = HashSet::new();
+    for (name, entry, payload) in spec.layouts() {
+        check_vectors(&name, entry, payload, vectors, &mut |problem| {
+            problems.push(format!("{name}: {problem}"))
+        });
+        named.insert(name);
+    }
+    let mut unknown: Vec<&String> = vectors.keys().filter(|t| !named.contains(*t)).collect();
     unknown.sort();
     for topic in unknown {
         problems.push(format!(
@@ -34,6 +39,22 @@ pub fn check(spec: &Spec, vectors: &HashMap<String, Vec<Vector>>) -> Result {
         false => Err(format!(
             "wit/wire-format.json is inconsistent:\n  {}",
             problems.join("\n  ")
+        )),
+    }
+}
+
+/// Fails when a layout has no vector, naming each.
+pub fn check_coverage(spec: &Spec, vectors: &HashMap<String, Vec<Vector>>) -> Result {
+    let missing: Vec<String> = spec
+        .layouts()
+        .map(|(name, _, _)| name)
+        .filter(|name| !vectors.contains_key(name))
+        .collect();
+    match missing.is_empty() {
+        true => Ok(()),
+        false => Err(format!(
+            "no conformance vector for {}; add one with `cargo wit add-vector`",
+            missing.join(", ")
         )),
     }
 }
@@ -83,41 +104,36 @@ fn check_fields(spec: &Spec, entry: &Entry, fields: &[Field], report: &mut impl 
     }
 }
 
-/// Compares the entry's field names with each of its vectors, in order.
+/// Compares the field names of the layout `name` with each of its vectors, in
+/// order.
 ///
 /// - A count is framing rather than a value, so a vector may list it or
 ///   leave it out.
 /// - A union's fields follow its tag, for the variant the vector's tag
 ///   names.
-/// - An entry that names topics is checked against their vectors only; an
-///   endpoint sharing it has a request shape of its own, given in prose.
 fn check_vectors(
+    name: &str,
     entry: &Entry,
+    payload: &Payload,
     vectors: &HashMap<String, Vec<Vector>>,
     report: &mut impl FnMut(String),
 ) {
-    let checked = match entry.topics.is_empty() {
-        true => &entry.endpoints,
-        false => &entry.topics,
-    };
     let counts = count_fields(entry);
-    for topic in checked {
-        for vector in vectors.get(topic).into_iter().flatten() {
-            let actual: Vec<&str> = vector
-                .values
-                .iter()
-                .map(|(name, _)| name.as_str())
-                .filter(|name| !counts.contains(name))
-                .collect();
-            match wire_names(entry, &entry.payload, vector) {
-                Ok(expected) if expected == actual => {}
-                Ok(expected) => report(format!(
-                    "{topic}: the specification lists [{}], the vector has [{}]",
-                    expected.join(", "),
-                    actual.join(", ")
-                )),
-                Err(problem) => report(format!("{topic}: {problem}")),
-            }
+    for vector in vectors.get(name).into_iter().flatten() {
+        let actual: Vec<&str> = vector
+            .values
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .filter(|name| !counts.contains(name))
+            .collect();
+        match wire_names(entry, payload, vector) {
+            Ok(expected) if expected == actual => {}
+            Ok(expected) => report(format!(
+                "the specification lists [{}], the vector has [{}]",
+                expected.join(", "),
+                actual.join(", ")
+            )),
+            Err(problem) => report(problem),
         }
     }
 }

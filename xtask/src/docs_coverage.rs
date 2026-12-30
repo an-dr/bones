@@ -19,7 +19,7 @@ use crate::metadata::GUIDE;
 /// Names the guide may leave out, each with the reason.
 pub const NOT_IN_GUIDE: [(&str, &str); 0] = [];
 
-/// Every topic and endpoint the wire format specifies.
+/// Every topic, endpoint, and reply the wire format specifies.
 pub fn wire_names(root: &Path) -> Vec<String> {
     let text =
         std::fs::read_to_string(root.join("crates/bones-engine-messages/wit/wire-format.json"))
@@ -29,7 +29,7 @@ pub fn wire_names(root: &Path) -> Vec<String> {
     let mut names = Vec::new();
     for group in spec["groups"].as_array().into_iter().flatten() {
         for entry in group["entries"].as_array().into_iter().flatten() {
-            for key in ["topics", "endpoints"] {
+            for key in ["topics", "endpoints", "replies"] {
                 let listed = entry[key].as_array().into_iter().flatten();
                 names.extend(listed.filter_map(Value::as_str).map(str::to_string));
             }
