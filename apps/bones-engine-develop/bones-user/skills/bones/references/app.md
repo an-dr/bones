@@ -520,7 +520,7 @@ Subscribe to the `input/*` topics you need. Keys arrive by SDL's name — `A`, `
 
 ### Let the player type
 
-`input/text` carries the characters the keyboard layout and input method produce, `é` and `Ж` included, separately from the keys. Use it for text fields, and `input/key-down` for `Backspace` and `Return`.
+`input/text` carries the characters the keyboard layout and input method produce, `é` and `Ж` included, separately from the keys. Use it for text fields, and `input/key-down` for `Backspace` and `Return`. Subscribe while the player types and not all the time: the subscription turns on the system's text input, which can open an input method or an on-screen keyboard. A subscription to `*` alone does not turn it on.
 
 ### Save before the window closes
 

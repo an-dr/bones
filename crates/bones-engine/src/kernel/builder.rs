@@ -30,6 +30,8 @@ use crate::modules::wasm::host::ExtensionTimeouts;
 
 use crate::infra::runner::Runner;
 
+#[cfg(feature = "presentation")]
+use super::built_kernel::needs_text_input;
 use super::built_kernel::{run_frame_phases, run_shutdown, step_frame, BuiltKernel, ENGINE_SENDER};
 use super::register_module::register_module;
 
@@ -991,6 +993,11 @@ impl Kernel {
             // does the frame flip — layering that comes from the order
             // modules were composed in, not from naming any of them here.
             run_frame_phases(&modules);
+
+            #[cfg(feature = "presentation")]
+            if let Some(platform) = &mut platform {
+                platform.set_text_input(needs_text_input(runner.bus(), &modules));
+            }
 
             let elapsed = now.elapsed();
             if elapsed < period {

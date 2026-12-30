@@ -131,4 +131,4 @@ The system itself delivers events over a web panel to the page. The other layers
 - Web panels are always on top: neither widgets nor drawing can cover one.
 - A web page loads only while the frame thread is free. Every way of serving a page behaves the same, so a long step leaves a new panel blank until it ends ([roadmap](../roadmap.md)).
 - On Linux, web panels need X11 or Xwayland, and an application that starts GTK itself must do it on the frame thread with an X11 display.
-- Custom GPU code inside a widget is not drawn.
+- Custom GPU code inside a widget (`PaintCallback`) is skipped and logged once as a warning.

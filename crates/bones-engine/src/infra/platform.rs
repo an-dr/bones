@@ -27,6 +27,8 @@ pub struct Platform {
     // `Option` so the window can be handed to a renderer later (`take_window`)
     // — event polling only needs the `Sdl` context, not this value itself.
     window: Option<sdl3::video::Window>,
+    window_id: u32,
+    text_input_active: bool,
     events: sdl3::EventPump,
     // Input a tool gives in the user's place, read beside `events`.
     input: crate::infra::window_input::WindowInput,
@@ -72,12 +74,7 @@ impl Platform {
             builder.borderless();
         }
         let window = builder.build().map_err(|e| e.to_string())?;
-        // Started unconditionally, before the window can be handed away via
-        // `take_window` — text input has no per-window "focused a text
-        // field" signal yet, so this just keeps `input/text` flowing for
-        // whichever module wants to consume it. TODO: gate on focus
-        // once one exists, for IME/mobile-keyboard hygiene.
-        video.text_input().start(&window);
+        let window_id = window.id();
         let events = sdl.event_pump().map_err(|e| e.to_string())?;
         let gamepad_subsystem = sdl.gamepad().map_err(|e| e.to_string())?;
 
@@ -102,6 +99,8 @@ impl Platform {
         Ok(Self {
             sdl,
             window: Some(window),
+            window_id,
+            text_input_active: false,
             events,
             input: Default::default(),
             quit_requested: false,
@@ -110,6 +109,29 @@ impl Platform {
             display_modes,
             native_display_mode,
         })
+    }
+
+    /// Enables or disables SDL text input (and OS IME / on-screen keyboards)
+    /// for the window, calling SDL only when `active` changes.
+    pub fn set_text_input(&mut self, active: bool) {
+        if self.text_input_active == active {
+            return;
+        }
+        self.text_input_active = active;
+        use sdl3::sys::keyboard::{SDL_StartTextInput, SDL_StopTextInput};
+        use sdl3::sys::video::{SDL_GetWindowFromID, SDL_WindowID};
+        // SAFETY: called on the frame thread that owns SDL video, and checked
+        // for null in case the window has already been destroyed.
+        unsafe {
+            let window = SDL_GetWindowFromID(SDL_WindowID(self.window_id));
+            if !window.is_null() {
+                if active {
+                    SDL_StartTextInput(window);
+                } else {
+                    SDL_StopTextInput(window);
+                }
+            }
+        }
     }
 
     /// Floors how small the window can be resized, in addition to whatever

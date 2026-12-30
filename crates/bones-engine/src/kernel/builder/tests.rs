@@ -138,3 +138,40 @@ fn a_relative_path_resolves_against_the_test_binarys_own_directory() {
     assert!(resolved.is_absolute());
     assert!(resolved.ends_with("saves"));
 }
+
+#[cfg(feature = "presentation")]
+#[test]
+fn text_input_follows_a_modules_answer_or_else_a_subscription() {
+    use crate::infra::bus::{Bus, Envelope, Handler, Module};
+    use std::sync::{Arc, Mutex};
+
+    struct Field(Option<bool>);
+    impl Handler for Field {
+        fn handle(&mut self, _: &Envelope) {}
+    }
+    impl Module for Field {
+        fn name(&self) -> &str {
+            "field"
+        }
+        fn init(&mut self, _: &mut crate::infra::bus::ModuleContext) -> Result<(), String> {
+            Ok(())
+        }
+        fn wants_text_input(&self) -> Option<bool> {
+            self.0
+        }
+    }
+
+    let needed = |answer: Option<bool>, endpoint: &str, pattern: &str| {
+        let bus = Bus::new();
+        let endpoint = bus.register(endpoint, |_: &Envelope| {});
+        endpoint.subscribe(pattern);
+        let field: Box<dyn Module> = Box::new(Field(answer));
+        super::needs_text_input(&bus, &[Arc::new(Mutex::new(field))])
+    };
+    assert!(needed(Some(true), "guest", "core/tick"));
+    assert!(!needed(Some(false), "field", "input/text"));
+    assert!(needed(None, "field", "input/text"));
+    assert!(needed(Some(false), "guest", "input/text"));
+    assert!(needed(Some(false), "guest", "input/*"));
+    assert!(!needed(Some(false), "devtools", "*"));
+}

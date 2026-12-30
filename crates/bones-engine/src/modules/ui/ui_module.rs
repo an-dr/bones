@@ -70,6 +70,7 @@ pub struct Ui {
     // than leaving it unset — the surface is a hard requirement, not an
     // optional enhancement.
     target: Option<DrawTargetService>,
+    wants_text_input: bool,
 }
 
 impl Ui {
@@ -100,6 +101,7 @@ impl Ui {
             start: Instant::now(),
             logger,
             target: None,
+            wants_text_input: false,
         }
     }
 
@@ -173,7 +175,7 @@ impl Ui {
             }
             E::TextInput { text, .. } => {
                 self.events.push(egui::Event::Text(text.clone()));
-                true
+                self.wants_text_input
             }
             E::KeyDown {
                 keycode: Some(key),
@@ -311,6 +313,7 @@ impl Ui {
             self.report(owner, *native, outcome);
         }
 
+        self.wants_text_input = full_output.platform_output.ime.is_some();
         platform_output::apply(&full_output.platform_output, &self.logger);
         let ppp = full_output.pixels_per_point;
         let clipped = self.ctx.tessellate(full_output.shapes, ppp);
@@ -555,6 +558,10 @@ impl Module for Ui {
     /// inform egui's next frame, they simply also reach `input/*`.
     fn filter_event(&mut self, event: &sdl3::event::Event) -> bool {
         self.feed_event(event)
+    }
+
+    fn wants_text_input(&self) -> Option<bool> {
+        Some(self.wants_text_input)
     }
 
     /// Draws this frame's egui output above every `gfx/*` batch the target

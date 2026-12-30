@@ -122,6 +122,27 @@ pub(super) fn run_frame_phases(modules: &[Arc<Mutex<Box<dyn Module>>>]) {
     }
 }
 
+/// Whether the system's text input is needed: a module says so, or an endpoint
+/// that does not decide for itself subscribes to `input/text`.
+#[cfg(feature = "presentation")]
+pub(super) fn needs_text_input(
+    bus: &crate::infra::bus::Bus,
+    modules: &[Arc<Mutex<Box<dyn Module>>>],
+) -> bool {
+    use bones_engine_messages::{input::Text, Message};
+
+    let mut decided = Vec::new();
+    for module in modules {
+        let module = module.lock().unwrap();
+        match module.wants_text_input() {
+            Some(true) => return true,
+            Some(false) => decided.push(module.name().to_string()),
+            None => {}
+        }
+    }
+    bus.is_requested(Text::TOPIC, &decided)
+}
+
 /// `before_tick`, the tick itself, and `after_tick`, over every module in
 /// registration order.
 pub(super) fn step_frame(runner: &Runner, modules: &[Arc<Mutex<Box<dyn Module>>>], dt: f32) {

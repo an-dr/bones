@@ -36,6 +36,8 @@ pub struct GameUi {
     images: Images,
     /// Where the pointer last was, in UI units; the wheel turns there.
     pointer: (i32, i32),
+    /// Whether an input had the focus when the last frame was drawn.
+    typing: bool,
 }
 
 impl GameUi {
@@ -48,6 +50,7 @@ impl GameUi {
             white_uploaded: false,
             images: Images::default(),
             pointer: (0, 0),
+            typing: false,
         }
     }
 
@@ -182,6 +185,11 @@ impl Module for GameUi {
         if let Err(err) = self.draw() {
             eprintln!("game-ui: {err}");
         }
+        self.typing = self.screens.typing();
+    }
+
+    fn wants_text_input(&self) -> Option<bool> {
+        Some(self.typing)
     }
 }
 

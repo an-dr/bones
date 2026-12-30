@@ -333,3 +333,17 @@ fn selecting_x11_leaves_the_process_environment_as_the_user_set_it() {
     assert_eq!(std::env::var_os("GDK_BACKEND"), gdk);
     assert_eq!(std::env::var_os("SDL_VIDEO_DRIVER"), sdl);
 }
+
+sdl_test! { fn text_input_follows_what_was_asked_last() {
+    let mut platform = Platform::new("test", 64, 64).expect("needs a real display");
+    for active in [true, true, false, true] {
+        platform.set_text_input(active);
+        // SAFETY: the window lives, and this is the thread that owns SDL.
+        let on = unsafe {
+            let id = sdl3::sys::video::SDL_WindowID(platform.window_id);
+            let window = sdl3::sys::video::SDL_GetWindowFromID(id);
+            sdl3::sys::keyboard::SDL_TextInputActive(window)
+        };
+        assert_eq!(on, active);
+    }
+}}

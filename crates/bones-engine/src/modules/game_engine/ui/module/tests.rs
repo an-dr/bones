@@ -313,3 +313,28 @@ fn letters_go_into_an_input_and_strings_follow_the_language() {
         text(frames.len() - 1)
     );
 }
+
+#[test]
+fn a_focused_input_asks_for_typed_text_and_a_button_does_not() {
+    let mut h = harness();
+    assert_eq!(h.module.wants_text_input(), Some(false));
+    for (document, typing) in [
+        (
+            r#"{"root":{"type":"button","text":"Play","action":"play"}}"#,
+            false,
+        ),
+        (r#"{"root":{"type":"input","value":"name"}}"#, true),
+    ] {
+        h.module.handle(&Envelope {
+            topic: Show::TOPIC.into(),
+            sender: "game".into(),
+            payload: Show {
+                screen: "s",
+                document,
+            }
+            .encode(),
+        });
+        h.module.render();
+        assert_eq!(h.module.wants_text_input(), Some(typing), "{document}");
+    }
+}
