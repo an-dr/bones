@@ -193,7 +193,7 @@ impl LuaHost {
             name: name.to_string(),
             bus: bus.clone(),
             registry: registry.clone(),
-            endpoint: endpoint.clone(),
+            subscriptions: endpoint.subscriptions(),
             budget: budget.clone(),
             permissions: self.permissions.get(name).cloned().unwrap_or_default(),
             logger: self.logger.clone(),

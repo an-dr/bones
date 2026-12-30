@@ -67,3 +67,36 @@ fn find_wasm_files_does_not_follow_directory_symlinks() {
 fn derive_extension_name_is_the_file_stem() {
     assert_eq!(derive_extension_name(Path::new("/a/b/hello.wasm")), "hello");
 }
+
+/// The logger's sink is held by the extension's state, so its count shows
+/// whether the instance still exists.
+#[test]
+fn a_released_extension_is_freed() {
+    let sink = Arc::new(crate::infra::logging::RecordingSink::new());
+    let logger = Logger::new(sink.clone());
+    let (bus, registry) = (Bus::new(), Registry::new());
+    let engine = crate::modules::wasm::host::new_engine().unwrap();
+    let before = Arc::strong_count(&sink);
+
+    let (endpoint, shared, _budget, _topics) = attach_extension(
+        &engine,
+        &bus,
+        &registry,
+        &logger,
+        &Path::new(HELLO_DIR).join("hello_demo.wasm"),
+        "hello_demo",
+        &ExitRequest::default(),
+        &DisplayInfo::default(),
+        BudgetLimits::default(),
+        ExtensionTimeouts::default(),
+        &Permissions::default(),
+    )
+    .unwrap();
+    assert!(Arc::strong_count(&sink) > before);
+
+    bus.unregister(&endpoint);
+    registry.remove("hello_demo");
+    drop((endpoint, shared));
+
+    assert_eq!(Arc::strong_count(&sink), before);
+}
