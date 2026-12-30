@@ -56,7 +56,7 @@ impl Guest for Component {
         // Published, not sent: a widget spec is a broadcast to whichever ui
         // module is composed, which may be none. Core vocabulary this time,
         // to show both kinds of message in one extension.
-        let label = |text: &str| Label { text: text.into() }.node(0);
+        let label = |text: &str| Label::new(text).node(0);
         let spec = Spec {
             root: Root::Window {
                 title: "host facts".into(),

@@ -12,6 +12,29 @@ pub struct Select {
     pub options: Vec<String>,
 }
 
+impl Select {
+    /// A choice of `options` with nothing chosen.
+    pub fn new<T: Into<String>>(options: impl IntoIterator<Item = T>) -> Self {
+        Self {
+            selected: None,
+            placeholder: String::new(),
+            options: options.into_iter().map(Into::into).collect(),
+        }
+    }
+
+    /// Chooses the option at this index; `None` for none.
+    pub fn selected(mut self, selected: Option<u32>) -> Self {
+        self.selected = selected;
+        self
+    }
+
+    /// Shows `placeholder` while nothing is chosen.
+    pub fn placeholder(mut self, placeholder: impl Into<String>) -> Self {
+        self.placeholder = placeholder.into();
+        self
+    }
+}
+
 impl WidgetProps for Select {
     const KIND: &'static str = "select";
 

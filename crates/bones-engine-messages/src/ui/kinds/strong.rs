@@ -8,6 +8,13 @@ pub struct Strong {
     pub text: String,
 }
 
+impl Strong {
+    /// Emphasised `text`.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
 impl WidgetProps for Strong {
     const KIND: &'static str = "strong";
 

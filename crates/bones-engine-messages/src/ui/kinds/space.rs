@@ -8,6 +8,13 @@ pub struct Space {
     pub amount: f32,
 }
 
+impl Space {
+    /// Room of `amount` points.
+    pub fn new(amount: f32) -> Self {
+        Self { amount }
+    }
+}
+
 impl WidgetProps for Space {
     const KIND: &'static str = "space";
 

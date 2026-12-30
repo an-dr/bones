@@ -8,6 +8,13 @@ pub struct Weak {
     pub text: String,
 }
 
+impl Weak {
+    /// De-emphasised `text`.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
 impl WidgetProps for Weak {
     const KIND: &'static str = "weak";
 

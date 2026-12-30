@@ -42,7 +42,7 @@ impl Guest for Component {
                 Button::new("Add").node(ADD_ID),
             ];
             for note in &state.notes {
-                widgets.push(Label { text: note.clone() }.node(0));
+                widgets.push(Label::new(note.clone()).node(0));
             }
             let spec = Spec {
                 root: Root::Window {

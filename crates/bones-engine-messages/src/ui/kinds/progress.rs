@@ -13,6 +13,22 @@ pub struct Progress {
     pub text: String,
 }
 
+impl Progress {
+    /// A bar filled by `fraction`, from 0 to 1, without a caption.
+    pub fn new(fraction: f32) -> Self {
+        Self {
+            fraction,
+            text: String::new(),
+        }
+    }
+
+    /// Shows `text` under the bar.
+    pub fn text(mut self, text: impl Into<String>) -> Self {
+        self.text = text.into();
+        self
+    }
+}
+
 impl WidgetProps for Progress {
     const KIND: &'static str = "progress";
 

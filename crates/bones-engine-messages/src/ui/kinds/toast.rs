@@ -10,6 +10,13 @@ pub struct Toast {
     pub text: String,
 }
 
+impl Toast {
+    /// A message showing `text`.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
 impl WidgetProps for Toast {
     const KIND: &'static str = "toast";
 

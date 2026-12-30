@@ -33,7 +33,7 @@ fn on_tick(state: &State) {
         Button::new("Add").node(ADD_ID),
     ];
     for note in &state.notes {
-        widgets.push(Label { text: note.clone() }.node(0));
+        widgets.push(Label::new(note.clone()).node(0));
     }
     bus::publish(&Spec {
         root: Root::Window {

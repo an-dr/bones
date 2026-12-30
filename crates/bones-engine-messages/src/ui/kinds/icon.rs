@@ -12,6 +12,22 @@ pub struct Icon {
     pub size: f32,
 }
 
+impl Icon {
+    /// The icon `name` at the size of body text.
+    pub fn new(name: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            size: 0.0,
+        }
+    }
+
+    /// Makes the icon `size` points high.
+    pub fn size(mut self, size: f32) -> Self {
+        self.size = size;
+        self
+    }
+}
+
 impl WidgetProps for Icon {
     const KIND: &'static str = "icon";
 

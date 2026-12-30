@@ -15,6 +15,22 @@ pub struct TitleBar {
     pub icon: u32,
 }
 
+impl TitleBar {
+    /// A bar showing `title`, without an icon.
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            icon: 0,
+        }
+    }
+
+    /// Shows the image uploaded under this handle before the title.
+    pub fn icon(mut self, icon: u32) -> Self {
+        self.icon = icon;
+        self
+    }
+}
+
 impl WidgetProps for TitleBar {
     const KIND: &'static str = "title-bar";
 
