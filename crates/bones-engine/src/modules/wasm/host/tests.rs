@@ -54,6 +54,7 @@ fn test_state(name: &str, registry: Registry) -> State {
         wasi: wasmtime_wasi::WasiCtxBuilder::new().build(),
         table: wasmtime_wasi::ResourceTable::new(),
         requested_topics: Vec::new(),
+        subscriptions: None,
         budget: EndpointBudget::new(crate::infra::bus::BudgetLimits::default()),
         exit_requested: ExitRequest::new(),
         display_info: DisplayInfo::default(),
@@ -393,4 +394,30 @@ fn another_load_failure_keeps_its_own_message() {
     let other = wasmtime::Error::msg("the component imports an unknown interface");
     let message = name_load_timeout(other, Duration::from_millis(1_000)).to_string();
     assert_eq!(message, "the component imports an unknown interface");
+}
+
+#[test]
+fn subscribe_after_attach_reaches_the_live_endpoint_without_duplicates() {
+    let mut state = test_state("plugin", Registry::new());
+    let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+    let seen_clone = seen.clone();
+    let ep = state.bus.register("plugin", move |env: &Envelope| {
+        seen_clone.lock().unwrap().push(env.topic.clone());
+    });
+    state.subscribe("custom/early".to_string());
+    state.attach(&ep);
+
+    state.subscribe("custom/late".to_string());
+    state.subscribe("custom/late".to_string());
+    assert!(state.requested_topics.is_empty());
+
+    for topic in ["custom/early", "custom/late"] {
+        state.bus.publish(Envelope {
+            topic: topic.to_string(),
+            sender: "app".to_string(),
+            payload: Vec::new(),
+        });
+    }
+    state.bus.dispatch();
+    assert_eq!(*seen.lock().unwrap(), ["custom/early", "custom/late"]);
 }

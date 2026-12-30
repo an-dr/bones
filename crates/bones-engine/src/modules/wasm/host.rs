@@ -2,8 +2,8 @@
 //! contract (`wit/extension.wit`) and calls its exports. Registers as an ordinary
 //! bus endpoint: modules and extensions are indistinguishable
 //! on the bus. Topic subscriptions (including `core/tick`) are opt-in,
-//! requested by the extension itself via the `subscribe` import during
-//! `init` (Docs: Messaging design).
+//! requested by the extension itself via the `subscribe` import, in `init`
+//! or later (Docs: Messaging design).
 
 mod diagnostics;
 mod extension_timeouts;
@@ -16,7 +16,9 @@ use std::time::Duration;
 use diagnostics::Diagnostics;
 pub use extension_timeouts::ExtensionTimeouts;
 
-use crate::infra::bus::{Bus, EndpointBudget, Envelope, Handler, Registry};
+use crate::infra::bus::{
+    Bus, Endpoint, EndpointBudget, Envelope, Handler, Registry, Subscriptions,
+};
 use crate::infra::logging::Logger;
 use crate::infra::permissions::Permissions;
 use crate::modules::wasm::contract::bones::extension::host_api::{
@@ -123,6 +125,9 @@ struct State {
     wasi: wasmtime_wasi::WasiCtx,
     table: wasmtime_wasi::ResourceTable,
     requested_topics: Vec<String>,
+    /// Attached once the extension is registered on the bus, so `subscribe`
+    /// calls during `on_tick` or `on_message` take effect immediately.
+    subscriptions: Option<Subscriptions>,
     budget: EndpointBudget,
     /// Shared with whoever runs the engine's own loop (`the kernel's `Kernel::run``)
     /// — set here, read there. Not `Host`'s to act on: closing the app is
@@ -133,6 +138,16 @@ struct State {
     /// What this extension may not publish, subscribe to, or send to
     /// (ADR-042).
     permissions: Permissions,
+}
+
+impl State {
+    fn attach(&mut self, endpoint: &Endpoint) {
+        let subscriptions = endpoint.subscriptions();
+        for topic in self.requested_topics.drain(..) {
+            subscriptions.add(topic);
+        }
+        self.subscriptions = Some(subscriptions);
+    }
 }
 
 impl HostApiImports for State {
@@ -154,7 +169,11 @@ impl HostApiImports for State {
         }
         self.diagnostics
             .check_subscribe(&self.logger, &self.name, &topic);
-        self.requested_topics.push(topic);
+        if let Some(subscriptions) = &self.subscriptions {
+            subscriptions.add(topic);
+        } else {
+            self.requested_topics.push(topic);
+        }
     }
 
     fn publish(&mut self, topic: String, payload: Vec<u8>) {
@@ -238,8 +257,8 @@ pub struct Host {
 impl Host {
     /// Loads `wasm_path`, links the `log`/`subscribe`/`publish`/`send`/
     /// `request-exit`/`list-display-modes`/`native-display-mode` imports,
-    /// and calls `init` once — under the same time budget as any other
-    /// call, so a hanging `init` faults instead of blocking `load` forever.
+    /// and calls `init` once — under the budget for loading, so a hanging
+    /// `init` faults instead of blocking `load` forever.
     /// `name` is this extension's bus endpoint id — the `sender` on
     /// envelopes it publishes and the name `send` (ADR-010) reaches it by;
     /// `bus` is what `publish` reaches, `registry` is what `send` reaches,
@@ -277,6 +296,7 @@ impl Host {
                 wasi: wasmtime_wasi::WasiCtxBuilder::new().build(),
                 table: wasmtime_wasi::ResourceTable::new(),
                 requested_topics: Vec::new(),
+                subscriptions: None,
                 budget,
                 exit_requested,
                 display_info,
@@ -303,10 +323,15 @@ impl Host {
         })
     }
 
-    /// Topics the extension asked for via `subscribe` during `init`. TODO:
-    /// `init` is the only opportunity to subscribe today — no way to
-    /// subscribe again later. Drains the list; meant to be read once, right
-    /// after `load`, by whoever registers this `Host` on the bus.
+    /// Connects to the bus `Endpoint` after registration so `subscribe` calls
+    /// made during `on_tick` or `on_message` subscribe immediately.
+    pub fn attach_endpoint(&mut self, endpoint: &Endpoint) {
+        self.store.get_mut().unwrap().data_mut().attach(endpoint);
+    }
+
+    /// Topics the extension asked for via `subscribe` during `init`.
+    /// Drains the list; meant to be read once, right after `load`, by whoever
+    /// registers this `Host` on the bus.
     pub fn requested_topics(&mut self) -> Vec<String> {
         std::mem::take(&mut self.store.get_mut().unwrap().data_mut().requested_topics)
     }
