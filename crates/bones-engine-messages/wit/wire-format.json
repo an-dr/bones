@@ -5,7 +5,7 @@
   "sections": [
     {
       "heading": "Scope",
-      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
+      "markdown": "The bus itself is untyped. A payload is a byte string, and an extension may put anything in one for topics it owns — bones neither inspects nor constrains those (ADR-016). What is specified here is only the set of topics bones itself defines, because those are the ones both sides must agree on.\n\nSo there are three kinds of traffic, and only the first is in scope:\n\n- **Core-owned topics** — `core/*`, `window/*`, `input/*`, `gfx/*`, `renderer/*`, `ui/*`, `game-ui/*`, `game/*`, `game-behaviours/*`, `game-area/*`, `game-states/*`, `game-inspector/*`, `game-input/*`, `game-effects/*`, `audio/*`, `game-core/*`, `web/*`, `instance/*`, `tray/*`, `window-manager/*`, `os/*`, `deployment/*`, `ai/*`. Encoded exactly as below.\n- **Direct sends to core endpoints** — `game-core`, `persistence`, `files`, `web`, `window-manager`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).\n- **Everything else** — opaque application payloads between extensions. Not specified, deliberately."
     },
     {
       "heading": "Versioning",
@@ -460,6 +460,7 @@
     },
     {
       "name": "ui/*",
+      "description": "Widget events are published to the extension that owns the widget, with its name in the topic: a click in `notes_demo` arrives on `ui/notes_demo/clicked`. The headings here leave the name out, `ui/clicked`, and so do the vectors and codecs. An extension learns its own name from the host call `name`. What an extension publishes itself, such as `ui/spec`, has no name in the topic.",
       "entries": [
         {
           "topics": ["ui/spec"],
@@ -2232,196 +2233,6 @@
               }
             }
           ]
-        },
-        {
-          "topics": [
-            "window-manager/snapshot"
-          ],
-          "description": "The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.",
-          "payload": {
-            "fields": [
-              {
-                "name": "list",
-                "type": "bool",
-                "meaning": "capability: reports windows"
-              },
-              {
-                "name": "move_windows",
-                "type": "bool",
-                "meaning": "capability: moves and resizes windows"
-              },
-              {
-                "name": "focus",
-                "type": "bool",
-                "meaning": "capability: gives a window the focus"
-              },
-              {
-                "name": "minimize",
-                "type": "bool",
-                "meaning": "capability: minimizes and restores"
-              },
-              {
-                "name": "hotkeys",
-                "type": "bool",
-                "meaning": "capability: global hotkeys"
-              },
-              {
-                "name": "overlays",
-                "type": "bool",
-                "meaning": "capability: overlays"
-              },
-              {
-                "name": "menus",
-                "type": "bool",
-                "meaning": "capability: popup menus"
-              },
-              {
-                "name": "platform",
-                "type": "str",
-                "meaning": "the backend, such as windows, x11, kde, or cosmic; none with every capability off"
-              },
-              {
-                "name": "window_count",
-                "type": "u16"
-              },
-              {
-                "name": "windows",
-                "type": {
-                  "list": "window",
-                  "count": "window_count"
-                },
-                "meaning": "every top-level window"
-              },
-              {
-                "name": "monitor_count",
-                "type": "u16"
-              },
-              {
-                "name": "monitors",
-                "type": {
-                  "list": "monitor",
-                  "count": "monitor_count"
-                },
-                "meaning": "every monitor"
-              },
-              {
-                "name": "focused",
-                "type": "u32",
-                "meaning": "the focused window; 0 for none"
-              }
-            ]
-          },
-          "types": [
-            {
-              "name": "window",
-              "description": "One top-level window.",
-              "payload": {
-                "fields": [
-                  {
-                    "name": "id",
-                    "type": "u32",
-                    "meaning": "stable while the window exists"
-                  },
-                  {
-                    "name": "title",
-                    "type": "str"
-                  },
-                  {
-                    "name": "class",
-                    "type": "str",
-                    "meaning": "the program's window class, or app id on Wayland"
-                  },
-                  {
-                    "name": "x",
-                    "type": "i32",
-                    "meaning": "the frame: left edge, in screen pixels"
-                  },
-                  {
-                    "name": "y",
-                    "type": "i32",
-                    "meaning": "top edge"
-                  },
-                  {
-                    "name": "w",
-                    "type": "i32",
-                    "meaning": "width"
-                  },
-                  {
-                    "name": "h",
-                    "type": "i32",
-                    "meaning": "height"
-                  },
-                  {
-                    "name": "monitor",
-                    "type": "u32",
-                    "meaning": "the monitor holding most of it"
-                  },
-                  {
-                    "name": "minimized",
-                    "type": "bool"
-                  },
-                  {
-                    "name": "maximized",
-                    "type": "bool"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "monitor",
-              "description": "One monitor.",
-              "payload": {
-                "fields": [
-                  {
-                    "name": "id",
-                    "type": "u32"
-                  },
-                  {
-                    "name": "x",
-                    "type": "i32",
-                    "meaning": "the whole monitor: left edge, in screen pixels"
-                  },
-                  {
-                    "name": "y",
-                    "type": "i32",
-                    "meaning": "top edge"
-                  },
-                  {
-                    "name": "w",
-                    "type": "i32",
-                    "meaning": "width"
-                  },
-                  {
-                    "name": "h",
-                    "type": "i32",
-                    "meaning": "height"
-                  },
-                  {
-                    "name": "work_x",
-                    "type": "i32",
-                    "meaning": "the part panels and taskbars leave free"
-                  },
-                  {
-                    "name": "work_y",
-                    "type": "i32"
-                  },
-                  {
-                    "name": "work_w",
-                    "type": "i32"
-                  },
-                  {
-                    "name": "work_h",
-                    "type": "i32"
-                  },
-                  {
-                    "name": "corner_radius",
-                    "type": "i32",
-                    "meaning": "how round the desktop draws window corners here, in pixels; 0 where square"
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -2610,9 +2421,39 @@
     },
     {
       "name": "Direct-send endpoints",
-      "description": "A direct `send` (ADR-010) names an endpoint rather than a topic, and completes within the call with a reply.",
+      "description": "A direct `send` (ADR-088) names an endpoint rather than a topic, and completes within the call with a reply. A reply has a name of its own here, such as `persistence/reply`, for the vectors and codecs; it is not a topic, and nothing is published under it.",
       "entries": [
-        { "endpoints": ["game-core"], "description": "Queries named entity components and world geometry.", "payload": { "fields": [{ "name": "query", "type": "str-rest", "meaning": "JSON query object" }] }, "notes": "An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string." },
+        {
+          "endpoints": [
+            "game-core"
+          ],
+          "description": "Asks about the components of entities and about the geometry of the world.",
+          "payload": {
+            "fields": [
+              {
+                "name": "query",
+                "type": "str-rest",
+                "meaning": "JSON query object"
+              }
+            ]
+          },
+          "notes": "The object has one member: `{\"entity\": 7}` for an entity's components, `{\"component\": \"health\"}` for the entities that have one, or one of the geometry queries `raycast`, `overlap_rect`, `overlap_circle`, and `entities_in_radius`. The user guide describes their members."
+        },
+        {
+          "replies": [
+            "game-core/reply"
+          ],
+          "description": "The reply of `game-core`: an object of components, a sorted array of entity ids, or what the geometry query found.",
+          "payload": {
+            "fields": [
+              {
+                "name": "result",
+                "type": "str-rest",
+                "meaning": "JSON; an object with the one member `error` when the query is not valid"
+              }
+            ]
+          }
+        },
         {
           "endpoints": ["persistence"],
           "description": "Loads or replaces the sender's own saved state, which is kept across runs.",
@@ -2625,7 +2466,21 @@
               ]
             }
           },
-          "notes": "The reply is a tagged union as well:\n\n| Tag | Reply | Fields |\n| --- | --- | --- |\n| 0 | `state`: the answer to `load` | `bytes`: the rest of the payload, empty when nothing was saved |\n| 1 | `saved`: the answer to `save` | none |\n| 2 | `failed`: the state could not be read or written, or the application made the store read-only | `reason`: a string to the end of the payload |\n\nThe sender's own name selects the state; an extension can neither read nor write another's."
+          "notes": "The sender's own name selects the state; an extension can neither read nor write another's."
+        },
+        {
+          "replies": ["persistence/reply"],
+          "description": "The reply of `persistence`.",
+          "payload": {
+            "union": {
+              "tag": "tag",
+              "variants": [
+                { "tag": 0, "name": "state: the answer to `load`", "fields": [{ "name": "bytes", "type": "rest", "meaning": "what was saved; empty when nothing was" }] },
+                { "tag": 1, "name": "saved: the answer to `save`", "fields": [] },
+                { "tag": 2, "name": "failed: the state could not be read or written, or the application made the store read-only", "fields": [{ "name": "reason", "type": "str-rest" }] }
+              ]
+            }
+          }
         },
         {
           "endpoints": ["files"],
@@ -2634,8 +2489,13 @@
             "fields": [
               { "name": "path", "type": "str-rest", "meaning": "relative to a directory the embedder granted" }
             ]
-          },
-          "notes": "The reply is the file's raw bytes, or empty.\n\nEmpty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root. The extension is never told the root and cannot escape it."
+          }
+        },
+        {
+          "replies": ["files/reply"],
+          "description": "The reply of `files`: the file as it is.",
+          "payload": { "fields": [{ "name": "bytes", "type": "rest" }] },
+          "notes": "Empty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root. The extension is never told the root and cannot escape it."
         },
         {
           "endpoints": ["web"],
@@ -2651,6 +2511,206 @@
               ]
             }
           }
+        },
+        {
+          "replies": ["web/reply"],
+          "description": "The reply of `web`: it carries nothing, and a failure is published on `web/panel-failed`.",
+          "payload": {}
+        },
+        {
+          "endpoints": ["window-manager"],
+          "description": "Asks for every window and monitor, and for what the module can do on this desktop.",
+          "payload": {}
+        },
+        {
+          "replies": [
+            "window-manager/snapshot"
+          ],
+          "description": "The reply of `window-manager`: everything at once, for a guest starting up.",
+          "payload": {
+            "fields": [
+              {
+                "name": "list",
+                "type": "bool",
+                "meaning": "capability: reports windows"
+              },
+              {
+                "name": "move_windows",
+                "type": "bool",
+                "meaning": "capability: moves and resizes windows"
+              },
+              {
+                "name": "focus",
+                "type": "bool",
+                "meaning": "capability: gives a window the focus"
+              },
+              {
+                "name": "minimize",
+                "type": "bool",
+                "meaning": "capability: minimizes and restores"
+              },
+              {
+                "name": "hotkeys",
+                "type": "bool",
+                "meaning": "capability: global hotkeys"
+              },
+              {
+                "name": "overlays",
+                "type": "bool",
+                "meaning": "capability: overlays"
+              },
+              {
+                "name": "menus",
+                "type": "bool",
+                "meaning": "capability: popup menus"
+              },
+              {
+                "name": "platform",
+                "type": "str",
+                "meaning": "the backend, such as windows, x11, kde, or cosmic; none with every capability off"
+              },
+              {
+                "name": "window_count",
+                "type": "u16"
+              },
+              {
+                "name": "windows",
+                "type": {
+                  "list": "window",
+                  "count": "window_count"
+                },
+                "meaning": "every top-level window"
+              },
+              {
+                "name": "monitor_count",
+                "type": "u16"
+              },
+              {
+                "name": "monitors",
+                "type": {
+                  "list": "monitor",
+                  "count": "monitor_count"
+                },
+                "meaning": "every monitor"
+              },
+              {
+                "name": "focused",
+                "type": "u32",
+                "meaning": "the focused window; 0 for none"
+              }
+            ]
+          },
+          "types": [
+            {
+              "name": "window",
+              "description": "One top-level window.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32",
+                    "meaning": "stable while the window exists"
+                  },
+                  {
+                    "name": "title",
+                    "type": "str"
+                  },
+                  {
+                    "name": "class",
+                    "type": "str",
+                    "meaning": "the program's window class, or app id on Wayland"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the frame: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "monitor",
+                    "type": "u32",
+                    "meaning": "the monitor holding most of it"
+                  },
+                  {
+                    "name": "minimized",
+                    "type": "bool"
+                  },
+                  {
+                    "name": "maximized",
+                    "type": "bool"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "monitor",
+              "description": "One monitor.",
+              "payload": {
+                "fields": [
+                  {
+                    "name": "id",
+                    "type": "u32"
+                  },
+                  {
+                    "name": "x",
+                    "type": "i32",
+                    "meaning": "the whole monitor: left edge, in screen pixels"
+                  },
+                  {
+                    "name": "y",
+                    "type": "i32",
+                    "meaning": "top edge"
+                  },
+                  {
+                    "name": "w",
+                    "type": "i32",
+                    "meaning": "width"
+                  },
+                  {
+                    "name": "h",
+                    "type": "i32",
+                    "meaning": "height"
+                  },
+                  {
+                    "name": "work_x",
+                    "type": "i32",
+                    "meaning": "the part panels and taskbars leave free"
+                  },
+                  {
+                    "name": "work_y",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_w",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "work_h",
+                    "type": "i32"
+                  },
+                  {
+                    "name": "corner_radius",
+                    "type": "i32",
+                    "meaning": "how round the desktop draws window corners here, in pixels; 0 where square"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     }

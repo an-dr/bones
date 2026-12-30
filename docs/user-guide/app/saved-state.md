@@ -150,6 +150,8 @@ To let the user pick any file instead, ask for a [file dialog](os.md).
 | `persistence`  | `save`: tag 1 and the whole state | tag 1 when written; or tag 2 and the reason                                     |
 | `files`        | a path in the granted folder      | the content, or empty; `UnknownEndpoint` when none is granted                   |
 
+The bytes of the replies are specified as `persistence/reply` and `files/reply`.
+
 | Call                                                              | In               | Returns                                     |
 | ----------------------------------------------------------------- | ---------------- | ------------------------------------------- |
 | `bus::load_state()`, `bus::save_state(bytes)`                     | a WASM extension | the bytes, or `StateError`                  |

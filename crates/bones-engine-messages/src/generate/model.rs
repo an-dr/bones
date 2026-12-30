@@ -66,18 +66,20 @@ pub struct Group {
     pub entries: Vec<Entry>,
 }
 
-/// Topics or endpoints that share one payload shape.
+/// Topics, endpoints, or replies that share one payload shape.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Entry {
     /// Bus topics with this payload.
     #[serde(default)]
     pub topics: Vec<String>,
-    /// Direct-send endpoints this entry describes. When the entry also
-    /// names topics, the payload is the topics'; the notes give the
-    /// endpoint's request and reply.
+    /// Direct-send endpoints whose request has this payload.
     #[serde(default)]
     pub endpoints: Vec<String>,
+    /// Names for the reply of an endpoint with this payload, such as
+    /// `persistence/reply`. Nothing is published under them.
+    #[serde(default)]
+    pub replies: Vec<String>,
     /// Whether the topics carry what the engine addresses to one extension, so
     /// that they arrive with its name: `ui/clicked` on `ui/<name>/clicked`.
     #[serde(default)]
@@ -181,9 +183,26 @@ pub struct EnumValue {
 }
 
 impl Entry {
-    /// What the entry's heading names: endpoints first, then topics.
+    /// Every name with this payload.
     pub fn names(&self) -> impl Iterator<Item = &String> {
-        self.endpoints.iter().chain(&self.topics)
+        self.endpoints
+            .iter()
+            .chain(&self.topics)
+            .chain(&self.replies)
+    }
+
+    /// The types no field of the entry has: bytes that travel inside a field
+    /// as a payload of their own, such as the properties of a widget kind.
+    pub fn enclosed_types(&self) -> impl Iterator<Item = &TypeDef> {
+        self.types.iter().filter(|ty| {
+            !std::iter::once(&self.payload)
+                .chain(self.types.iter().map(|ty| &ty.payload))
+                .flat_map(Payload::all_fields)
+                .any(|field| match &field.ty {
+                    FieldType::Named(name) => *name == ty.name,
+                    FieldType::List(list) => list.list == ty.name,
+                })
+        })
     }
 
     /// The type this entry defines under `name`.
@@ -192,7 +211,33 @@ impl Entry {
     }
 }
 
+impl Payload {
+    /// The fields of the payload and of every variant of its union.
+    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+        let variants = self.union.iter().flat_map(|union| &union.variants);
+        self.fields
+            .iter()
+            .chain(variants.flat_map(|variant| &variant.fields))
+    }
+}
+
 impl Spec {
+    /// Every payload a program encodes or decodes, by its name: a topic, an
+    /// endpoint, a reply, or `<name>:<type>` for a type enclosed in a field.
+    pub fn layouts(&self) -> impl Iterator<Item = (String, &Entry, &Payload)> {
+        self.entries().flat_map(|entry| {
+            let own = entry
+                .names()
+                .map(move |name| (name.clone(), entry, &entry.payload));
+            let enclosed = entry.names().flat_map(move |name| {
+                entry
+                    .enclosed_types()
+                    .map(move |ty| (format!("{name}:{}", ty.name), entry, &ty.payload))
+            });
+            own.chain(enclosed)
+        })
+    }
+
     pub fn primitives(&self) -> impl Iterator<Item = &Primitive> {
         self.sections.iter().flat_map(|section| &section.primitives)
     }

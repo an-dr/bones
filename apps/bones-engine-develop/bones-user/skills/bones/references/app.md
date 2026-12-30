@@ -973,6 +973,8 @@ To let the user pick any file instead, ask for a [file dialog](os.md).
 | `persistence`  | `save`: tag 1 and the whole state | tag 1 when written; or tag 2 and the reason                                     |
 | `files`        | a path in the granted folder      | the content, or empty; `UnknownEndpoint` when none is granted                   |
 
+The bytes of the replies are specified as `persistence/reply` and `files/reply`.
+
 | Call                                                              | In               | Returns                                     |
 | ----------------------------------------------------------------- | ---------------- | ------------------------------------------- |
 | `bus::load_state()`, `bus::save_state(bytes)`                     | a WASM extension | the bytes, or `StateError`                  |
@@ -1573,6 +1575,7 @@ With [devtools](../tools/devtools.md) on, `POST /page-message?owner=<owner>&pane
 | `web/panel-failed`                     | `owner`, `panel`, `reason`                    | Published by the web module when opening or operating one of the owner's panels failed.                                                                                            |
 | `web/page-message`                     | `owner`, `panel`, `json`                      | Published by the web module with JSON a panel's page posted to its owner.                                                                                                          |
 | `web`                                  | then one of: open, close, navigate, send-json | Commands to the web module, by direct send with a tagged-union payload: open, close, or navigate one of the sender's panels, or send its page JSON. Panels report back on `web/*`. |
+| `web/reply`                            | none                                          | The reply of `web`: it carries nothing, and a failure is published on `web/panel-failed`.                                                                                          |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 
@@ -1676,7 +1679,8 @@ Give the module a `Trace` with `WindowManager::trace`, and a guest turns it on w
 | `window-manager/unregister-hotkey`, `window-manager/clear-overlay`                                 | `id`                                                                                                                      | Removes one of the sender's hotkeys or overlays.                                                                                                       |
 | `window-manager/set-overlay`                                                                       | `id`, `x`, `y`, `w`, `h`, `color`, `width`, `fill`, `radius`, `badge`, `attach`, `fade_in`                                | Draws or replaces one of the sender's overlays: a border, optionally filled, or a round badge, above the windows, taking no input but a badge's click. |
 | `window-manager/menu`                                                                              | `id`, `at_x`, `at_y`, `accent`, `items`                                                                                   | Opens a popup menu for the sender at a screen position.                                                                                                |
-| `window-manager/snapshot`                                                                          | `list`, `move_windows`, `focus`, `minimize`, `hotkeys`, `overlays`, `menus`, `platform`, `windows`, `monitors`, `focused` | The reply to a direct send to the `window-manager` endpoint with an empty payload: everything at once, for a guest starting up. Never published.       |
+| `window-manager`                                                                                   | none                                                                                                                      | Asks for every window and monitor, and for what the module can do on this desktop.                                                                     |
+| `window-manager/snapshot`                                                                          | `list`, `move_windows`, `focus`, `minimize`, `hotkeys`, `overlays`, `menus`, `platform`, `windows`, `monitors`, `focused` | The reply of `window-manager`: everything at once, for a guest starting up.                                                                            |
 
 Byte layouts are in the [wire format](../../../crates/bones-engine-messages/wit/docs/wire-format.md).
 

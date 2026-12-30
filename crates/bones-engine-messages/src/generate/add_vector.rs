@@ -34,9 +34,9 @@ fn fields(
     mut given: Map<String, Value>,
     decoded: &Value,
 ) -> Result<String> {
-    let entry = spec
-        .entries()
-        .find(|entry| entry.names().any(|name| name == topic))
+    let (_, entry, payload) = spec
+        .layouts()
+        .find(|(name, _, _)| name == topic)
         .ok_or_else(|| format!("{topic} is not in the specification"))?;
     // Only a union's tag decides which names follow.
     let vector = Vector {
@@ -46,7 +46,7 @@ fn fields(
             .map(|(name, value)| (name.clone(), value.to_string()))
             .collect(),
     };
-    let names = check::wire_names(entry, &entry.payload, &vector)?;
+    let names = check::wire_names(entry, payload, &vector)?;
     let mut parts = Vec::new();
     let mut shape = None;
     for name in names {

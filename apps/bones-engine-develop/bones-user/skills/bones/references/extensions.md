@@ -1356,7 +1356,7 @@ The raw host imports are in `guest::bindings::bones::extension::host_api`; guest
 - `gfx` — `Clear`, `LoadSprite`, `DrawSprite`, `DrawRect`, `DrawLine`, `DrawCircle`, `DrawTriangle`, and `DrawText`, plus the wildcard-friendly `Command` dispatcher used by the renderer.
 - `game_core` — `EntityOp` simulation/presentation operations, tilemap loads, and collision events. Existing operation tags and payloads remain stable; richer behavior is added with new tags (ADR-023). Its non-wire `ObjectFacing` helper classifies 2D velocity into either four cardinal or eight octagonal directions for host and guest gameplay code.
 
-With the `json` feature, `json::Catalogue` encodes and decodes every core topic between payload bytes and one JSON object of named fields, read from `wit/wire-format.json`: for tools that speak to the bus in JSON and for extension hosts whose extensions read tables.
+With the `json` feature, `json::Catalogue` encodes and decodes every core topic, direct send, reply, and widget (`ui/spec:<kind>`) between payload bytes and one JSON object of named fields, read from `wit/wire-format.json`: for tools that speak to the bus in JSON and for extension hosts whose extensions read tables.
 
 `ABI_VERSION` is the version of the ABI line: what an extension built with this crate is built against.
 

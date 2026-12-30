@@ -52,7 +52,7 @@ interface extension-api {
     // Called once before a running extension is unloaded.
     shutdown: func();
     on-tick: func(dt: f32);
-    // Topic is empty for a direct send (ADR-010) - it has no topic, only a
+    // Topic is empty for a direct send (ADR-088) - it has no topic, only a
     // sender and payload. The returned payload is the reply; only read for
     // direct sends, ignored for pub/sub deliveries.
     on-message: func(topic: string, sender: string, payload: list<u8>) -> option<list<u8>>;

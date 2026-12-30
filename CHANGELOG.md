@@ -50,6 +50,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 
 ### Added
 
+- **ABI: the specification covers every reply and widget.** `wire-format.json` names what each endpoint answers (`persistence/reply`, `files/reply`, `web/reply`, `game-core/reply`, `window-manager/snapshot`) and the properties of each widget kind (`ui/spec:button`), and every payload has a conformance vector.
 - **ABI: private topics are part of the specification.** `wire-format.json` marks the messages that arrive with an extension's name in the topic, and `private_topic` in `bones-engine-messages` converts between the two forms. Lua's `messages.decode`, the MCP server, and `App::published` read them as well.
 - **engine: a `UiView` hears the shutdown and may call the ui from an event.** `begin_shutdown` is the place to save, `Frame::owner` says the view's name, and the ui service is free during `on_event`; before, a view that locked it there hung.
 - **ABI: every widget kind has a `new`** and a method for each optional property, and `IconButton::icon` makes a button without a caption.
