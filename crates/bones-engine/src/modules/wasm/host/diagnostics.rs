@@ -93,23 +93,10 @@ impl Diagnostics {
         }
     }
 
-    /// Reports a call the extension's deny-list refused (ADR-042), once per
-    /// call kind and target.
-    pub(crate) fn report_denied(
-        &mut self,
-        logger: &Logger,
-        extension: &str,
-        action: &str,
-        target: &str,
-    ) {
-        if self.first_time(action, target) {
-            logger.warn(
-                extension,
-                &format!(
-                    "denied: may not {action} '{target}'; the application's deny-list for \
-                     this extension refuses it"
-                ),
-            );
+    /// Reports a call the application did not grant, each one once.
+    pub(crate) fn report_refused(&mut self, logger: &Logger, extension: &str, refusal: String) {
+        if self.reported.insert(refusal.clone()) {
+            logger.warn(extension, &refusal);
         }
     }
 

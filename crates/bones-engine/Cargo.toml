@@ -100,12 +100,12 @@ devtools = ["dep:serde_json"]
 launch = ["dep:dirs"]
 watch = ["dep:notify"]
 # What a guest may do, asked of the user: requests in a guest manifest become
-# the deny-list its host enforces (ADR-050).
+# the permissions its host enforces (ADR-089).
 consent = ["dep:serde", "dep:serde_json", "dep:toml"]
 # Off by default (ADR-040): the extension host and the WASM runtime it brings.
 # An application with no extensions leaves it off and links no wasmtime.
 wasm = ["dep:wasmtime", "dep:wasmtime-wasi"]
-# Off by default (ADR-051): the Lua guest host and the Luau engine it builds.
+# Off by default (ADR-091): the Lua guest host and the Luau engine it builds.
 lua = ["bones-engine-messages/json", "dep:mlua", "dep:serde_json"]
 # For build scripts and development tools: builds an application and its
 # extensions with Cargo (ADR-043). An application does not need it.
@@ -141,7 +141,7 @@ glam = { version = "0.30", optional = true }
 hecs = { version = "0.10", optional = true }
 kira = { version = "0.10", optional = true }
 # Luau: no file, process, or network library, and an interrupt callback the
-# watchdog stops a runaway script with (ADR-051).
+# watchdog stops a runaway script with (ADR-091).
 mlua = { version = "0.10", features = ["luau", "send", "serialize"], optional = true }
 native-tls = { version = "0.2", optional = true }
 notify = { version = "8.2", optional = true }

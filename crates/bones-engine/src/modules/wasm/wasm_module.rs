@@ -9,7 +9,7 @@ use crate::infra::logging::Logger;
 use crate::infra::paths::resolve_relative_to_exe;
 use bones_engine_messages::extension_control::Command;
 
-use crate::infra::permissions::Permissions;
+use crate::infra::permissions::{GuestPermissions, Permissions};
 use crate::modules::wasm::host::{new_engine, ExtensionTimeouts};
 use crate::modules::wasm::lifecycle::{self, Event};
 use crate::modules::wasm::loading::{
@@ -39,7 +39,7 @@ pub struct Wasm {
     timeouts: ExtensionTimeouts,
     commands: Arc<Mutex<Vec<OwnedCommand>>>,
     supervisor: Option<Supervisor>,
-    permissions: HashMap<String, Permissions>,
+    permissions: GuestPermissions,
 }
 
 impl Wasm {
@@ -56,7 +56,7 @@ impl Wasm {
             timeouts: ExtensionTimeouts::default(),
             commands: Arc::new(Mutex::new(Vec::new())),
             supervisor: None,
-            permissions: HashMap::new(),
+            permissions: GuestPermissions::default(),
         }
     }
 
@@ -112,10 +112,17 @@ impl Wasm {
         self
     }
 
-    /// Denies the extension called `name` the topics and endpoints in
-    /// `permissions` (ADR-042), for every instance loaded under that name.
+    /// What the extension called `name` may do, in every instance loaded
+    /// under that name.
     pub fn permissions(mut self, name: impl Into<String>, permissions: Permissions) -> Self {
-        self.permissions.insert(name.into(), permissions);
+        self.permissions.named.insert(name.into(), permissions);
+        self
+    }
+
+    /// What an extension without its own [`permissions`](Self::permissions)
+    /// may do. Nothing unless set.
+    pub fn default_permissions(mut self, permissions: Permissions) -> Self {
+        self.permissions.default = permissions;
         self
     }
 
@@ -228,7 +235,7 @@ impl Module for Wasm {
                 &display_info,
                 self.budget,
                 self.timeouts,
-                &self.permissions.get(&name).cloned().unwrap_or_default(),
+                &self.permissions.of(&name),
             ) {
                 Ok((endpoint, shared, budget, topics)) => {
                     self.logger.info(

@@ -10,6 +10,7 @@ use std::time::Duration;
 use bones_engine::messages::gfx::DrawRect;
 use bones_engine::messages::input::KeyDown;
 use bones_engine::test::App;
+use bones_engine::wasm::Permissions;
 use bones_engine::Kernel;
 
 fn app() -> App {
@@ -19,7 +20,8 @@ fn app() -> App {
     // and its first calls are slower than a Rust guest's.
     let kernel = Kernel::new()
         .extension_load_timeout(Duration::from_secs(30))
-        .extension_call_timeout(Duration::from_millis(500));
+        .extension_call_timeout(Duration::from_millis(500))
+        .default_extension_permissions(Permissions::none().graphics().input());
     App::with_kernel(kernel, wasm).unwrap()
 }
 

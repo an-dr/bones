@@ -13,8 +13,9 @@ pub mod files;
 pub mod frame_control;
 pub mod logging;
 pub(crate) mod paths;
-/// What a guest may name on the bus, which each guest host enforces.
-#[cfg(any(feature = "wasm", feature = "lua"))]
+/// What a guest may do on the bus: each guest host enforces it, and `consent`
+/// hands it out.
+#[cfg(any(feature = "wasm", feature = "lua", feature = "consent"))]
 pub mod permissions;
 pub mod persistence;
 pub mod runner;

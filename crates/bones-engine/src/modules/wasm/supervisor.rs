@@ -18,7 +18,7 @@ use crate::modules::wasm::host::{DisplayInfo, ExtensionTimeouts};
 use crate::modules::wasm::lifecycle;
 use crate::modules::wasm::lifecycle::Event;
 
-use crate::infra::permissions::Permissions;
+use crate::infra::permissions::GuestPermissions;
 use crate::modules::wasm::loading::{attach_extension, read_file_mtime, ENGINE_SENDER};
 use quarantine_message::quarantine_message;
 
@@ -54,14 +54,8 @@ pub struct Supervisor {
     /// Hot reload re-runs `instantiate` + `init`, so it needs the same
     /// wall-clock budget the initial load was given.
     timeouts: ExtensionTimeouts,
-    /// Deny-lists by extension name (ADR-042), applied to every instance
-    /// loaded under that name, including reloads.
-    permissions: HashMap<String, Permissions>,
-}
-
-/// The deny-list for `name`; one with no entry may use everything.
-fn permissions_of(permissions: &HashMap<String, Permissions>, name: &str) -> Permissions {
-    permissions.get(name).cloned().unwrap_or_default()
+    /// Applied to every instance loaded under a name, including reloads.
+    permissions: GuestPermissions,
 }
 
 impl Supervisor {
@@ -78,7 +72,7 @@ impl Supervisor {
         display_info: DisplayInfo,
         budget_limits: BudgetLimits,
         timeouts: ExtensionTimeouts,
-        permissions: HashMap<String, Permissions>,
+        permissions: GuestPermissions,
     ) -> Self {
         Self {
             wasm_engine,
@@ -202,7 +196,7 @@ impl Supervisor {
             &self.display_info,
             self.budget_limits,
             self.timeouts,
-            &permissions_of(&self.permissions, name),
+            &self.permissions.of(name),
         ) {
             Ok((endpoint, shared, budget, topics)) => {
                 self.tracked.retain(|extension| extension.name != name);
@@ -269,7 +263,7 @@ impl Supervisor {
             &self.display_info,
             self.budget_limits,
             self.timeouts,
-            &permissions_of(&self.permissions, name),
+            &self.permissions.of(name),
         ) {
             Ok((endpoint, shared, budget, topics)) => {
                 let extension = &mut self.tracked[index];

@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use crate::bus::Envelope;
 use crate::logging::{Logger, RecordingSink};
+use crate::wasm::Permissions;
 use crate::{BuiltKernel, Kernel};
 use bones_engine_messages::gfx::Command;
 use bones_engine_messages::private_topic;
@@ -42,12 +43,16 @@ pub struct App {
 
 impl App {
     /// Loads the `.wasm` at `path` into a headless kernel and runs its
-    /// `init`. Its name is the file stem, as in the engine. It saves into an
+    /// `init`. Give it the `permissions` the application gives it, so a
+    /// missing grant fails the test and not the product. Its name is the file stem, as in the engine. It saves into an
     /// empty directory of its own, removed when the `App` is dropped, so
     /// tests running side by side never see each other's state.
-    pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
+    pub fn load(path: impl AsRef<Path>, permissions: Permissions) -> Result<Self, Error> {
         let saves = scratch_saves_dir();
-        let mut app = Self::with_kernel(Kernel::new().saves_dir(&saves), path)?;
+        let kernel = Kernel::new()
+            .saves_dir(&saves)
+            .default_extension_permissions(permissions);
+        let mut app = Self::with_kernel(kernel, path)?;
         app.scratch_saves = Some(saves);
         Ok(app)
     }
@@ -60,7 +65,12 @@ impl App {
     /// second one waits until the first is dropped. SDL's offscreen driver
     /// is selected for the whole test process.
     #[cfg(feature = "test-render")]
-    pub fn rendered(path: impl AsRef<Path>, width: u32, height: u32) -> Result<Self, Error> {
+    pub fn rendered(
+        path: impl AsRef<Path>,
+        permissions: Permissions,
+        width: u32,
+        height: u32,
+    ) -> Result<Self, Error> {
         static RENDERING: Mutex<()> = Mutex::new(());
         // A test that panicked while rendering left nothing to recover.
         let turn = RENDERING
@@ -69,6 +79,7 @@ impl App {
         let saves = scratch_saves_dir();
         let kernel = Kernel::new()
             .saves_dir(&saves)
+            .default_extension_permissions(permissions)
             .window("bones-test", width, height)
             .offscreen();
         let mut app = Self::with_kernel(kernel, path)?;
@@ -77,7 +88,7 @@ impl App {
         Ok(app)
     }
 
-    /// As [`App::load`], on a kernel you configured: permissions, budgets,
+    /// As [`App::load`], on a kernel you configured, with its permissions, budgets,
     /// timeouts, or native modules. A window must be `.offscreen()`, as
     /// [`App::rendered`] makes it; without the `test-render` feature there is
     /// none. Its logger is replaced so [`App::logs`] can read the log.

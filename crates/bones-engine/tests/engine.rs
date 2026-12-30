@@ -16,6 +16,7 @@ use std::time::Duration;
 
 use bones_engine::bus::{Envelope, Handler, Module, ModuleContext, Registry};
 use bones_engine::logging::{Logger, RecordingSink};
+use bones_engine::wasm::Permissions;
 use bones_engine::{BuiltKernel, Kernel};
 
 /// The extension host's per-frame supervision, which `BuiltKernel::step`
@@ -41,6 +42,7 @@ fn kernel() -> Kernel {
     Kernel::new()
         .extension_load_timeout(Duration::from_secs(60))
         .extension_call_timeout(Duration::from_secs(10))
+        .default_extension_permissions(Permissions::all())
 }
 
 /// The `.wasm` of an example extension.

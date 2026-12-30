@@ -11,7 +11,7 @@
 //! - `loading` attaches a component to the bus and discovers files.
 //! - `supervisor` quarantines, reloads, and applies runtime commands.
 //! - `lifecycle` publishes state transitions.
-//! - [`Permissions`] is one extension's deny-list (ADR-042).
+//! - [`Permissions`] is what the application grants one extension.
 //! - [`Wasm`] is the module that composes them, and the only type most
 //!   callers name.
 

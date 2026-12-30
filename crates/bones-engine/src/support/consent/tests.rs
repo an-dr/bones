@@ -1,11 +1,22 @@
 use bones_engine_messages::ui::Event;
 
+use crate::infra::permissions::Permissions;
 use crate::support::consent::{Capability, Consent, Manifest, PromptAnswer, Status};
+
+fn windows() -> Permissions {
+    Permissions::none()
+        .publish(["desktop/windows/*"])
+        .send(["desktop"])
+}
 
 fn capabilities() -> Vec<Capability> {
     vec![
-        Capability::new("windows", "Move and resize windows", &["desktop/windows/*"]),
-        Capability::new("hotkeys", "Global hotkeys", &["desktop/hotkeys/*"]),
+        Capability::new("windows", "Move and resize windows", windows()),
+        Capability::new(
+            "hotkeys",
+            "Global hotkeys",
+            Permissions::none().publish(["desktop/hotkeys/*"]),
+        ),
     ]
 }
 
@@ -22,15 +33,12 @@ fn manifest(requests: &[&str]) -> Manifest {
 }
 
 #[test]
-fn a_new_request_is_pending_and_denied_everything() {
+fn a_new_request_is_pending_and_granted_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let consent = Consent::open(dir.path().join("consent.json"), capabilities());
     let wants = manifest(&["windows"]);
     assert_eq!(consent.status("t", &wants), Status::Pending);
-    assert_eq!(
-        consent.deny_list("t", &wants),
-        vec!["desktop/windows/*", "desktop/hotkeys/*"]
-    );
+    assert_eq!(consent.grants("t", &wants), Permissions::none());
 }
 
 #[test]
@@ -48,7 +56,7 @@ fn an_answer_is_remembered_across_opens_until_the_request_changes() {
             granted: vec!["windows".into()]
         }
     );
-    assert_eq!(consent.deny_list("t", &wants), vec!["desktop/hotkeys/*"]);
+    assert_eq!(consent.grants("t", &wants), windows());
     assert_eq!(
         consent.status("t", &manifest(&["windows"])),
         Status::Pending
@@ -63,7 +71,7 @@ fn only_requested_ids_can_be_granted() {
     consent
         .answer("t", &wants, &["windows".into(), "hotkeys".into()])
         .unwrap();
-    assert_eq!(consent.deny_list("t", &wants), vec!["desktop/hotkeys/*"]);
+    assert_eq!(consent.grants("t", &wants), windows());
 }
 
 #[test]

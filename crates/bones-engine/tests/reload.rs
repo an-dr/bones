@@ -4,6 +4,7 @@
 use bones_engine::{
     bus::Envelope,
     logging::{Logger, RecordingSink},
+    wasm::Permissions,
     Kernel,
 };
 use bones_engine_messages::{extension_control::Reload, EncodeMessage, Message};
@@ -22,6 +23,7 @@ fn kernel() -> Kernel {
     Kernel::new()
         .extension_load_timeout(Duration::from_secs(60))
         .extension_call_timeout(Duration::from_secs(10))
+        .default_extension_permissions(Permissions::all())
 }
 
 const HELLO: &str = concat!(

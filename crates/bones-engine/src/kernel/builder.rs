@@ -128,6 +128,8 @@ pub struct Kernel {
     extension_timeouts: ExtensionTimeouts,
     #[cfg(feature = "wasm")]
     extension_permissions: Vec<(String, crate::modules::wasm::Permissions)>,
+    #[cfg(feature = "wasm")]
+    default_extension_permissions: crate::modules::wasm::Permissions,
 }
 
 impl Kernel {
@@ -189,6 +191,8 @@ impl Kernel {
             extension_timeouts: ExtensionTimeouts::default(),
             #[cfg(feature = "wasm")]
             extension_permissions: Vec::new(),
+            #[cfg(feature = "wasm")]
+            default_extension_permissions: crate::modules::wasm::Permissions::none(),
         }
     }
 
@@ -550,11 +554,12 @@ impl Kernel {
     }
 
     #[cfg(feature = "wasm")]
-    /// Denies the extension called `name` the topics and endpoints in
-    /// `permissions` (ADR-042).
+    /// What the extension called `name` may do on the bus. Without this and
+    /// without [`default_extension_permissions`](Self::default_extension_permissions)
+    /// it runs but reaches nothing, and the log names each missing grant.
     ///
-    /// - For an extension the application did not write: a plugin, or code
-    ///   nobody has reviewed yet.
+    /// - [`Permissions::all`](crate::wasm::Permissions::all) suits an
+    ///   extension you wrote yourself.
     /// - Applies to every instance loaded under that name, including hot
     ///   reloads and runtime loads.
     pub fn extension_permissions(
@@ -563,6 +568,15 @@ impl Kernel {
         permissions: crate::wasm::Permissions,
     ) -> Self {
         self.extension_permissions.push((name.into(), permissions));
+        self
+    }
+
+    #[cfg(feature = "wasm")]
+    /// What every extension without its own
+    /// [`extension_permissions`](Self::extension_permissions) may do, such as
+    /// a plugin the application does not know. Nothing unless set.
+    pub fn default_extension_permissions(mut self, permissions: crate::wasm::Permissions) -> Self {
+        self.default_extension_permissions = permissions;
         self
     }
 
@@ -877,7 +891,8 @@ impl Kernel {
                 .startup_extensions(self.startup_extensions.drain(..))
                 .required_extensions(self.required_extensions.drain(..))
                 .budget(self.extension_budget)
-                .timeouts(self.extension_timeouts);
+                .timeouts(self.extension_timeouts)
+                .default_permissions(self.default_extension_permissions.clone());
             for (name, permissions) in self.extension_permissions.drain(..) {
                 wasm = wasm.permissions(name, permissions);
             }

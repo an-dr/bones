@@ -9,7 +9,7 @@ use bones_engine::bus::{Endpoint, Envelope};
 use bones_engine::game_engine::behaviours::{Behaviour, BehaviourCtx, VelocityProposal};
 use bones_engine::game_engine::GameEngine;
 use bones_engine::logging::Logger;
-use bones_engine::lua::LuaHost;
+use bones_engine::lua::{LuaHost, Permissions};
 use bones_engine::messages::game::Event;
 use bones_engine::messages::game_core::{
     BodyKind, EntityOp, EntityOpMessage, PhysicsWorlds, Shape, Sprite,
@@ -101,7 +101,11 @@ fn game() -> Game {
         .unwrap();
     let kernel = Kernel::new()
         .game_engine(engine)
-        .module(LuaHost::new(Logger::default()).guests_dir(guests.path()))
+        .module(
+            LuaHost::new(Logger::default())
+                .guests_dir(guests.path())
+                .default_permissions(Permissions::all()),
+        )
         .build()
         .unwrap();
     let heard = Arc::new(Mutex::new(Vec::new()));
@@ -436,7 +440,11 @@ fn a_lua_guest_loads_its_saved_state_in_init() {
 
     let kernel = Kernel::new()
         .saves_dir(&saves)
-        .module(LuaHost::new(Logger::default()).guests_dir(dir.path()))
+        .module(
+            LuaHost::new(Logger::default())
+                .guests_dir(dir.path())
+                .default_permissions(Permissions::none().saved_state()),
+        )
         .build()
         .unwrap();
     let heard = Arc::new(Mutex::new(Vec::new()));

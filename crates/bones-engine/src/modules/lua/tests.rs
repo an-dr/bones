@@ -46,6 +46,7 @@ fn world(guests: &[(&str, &str)], configure: impl FnOnce(LuaHost) -> LuaHost) ->
     let mut host = configure(
         LuaHost::new(Logger::default())
             .guests_dir(dir.path())
+            .default_permissions(Permissions::all())
             .budgets(Duration::from_millis(200), Duration::from_millis(50)),
     );
     let control = host.control();
@@ -347,7 +348,7 @@ fn a_runtime_error_names_the_file_and_line() {
 }
 
 #[test]
-fn denied_topics_and_endpoints_are_refused() {
+fn only_granted_topics_and_endpoints_are_reached() {
     let world_source = "function init()
         bones.publish('test/secret', 'x')
         bones.publish('test/open', 'y')
@@ -359,7 +360,7 @@ fn denied_topics_and_endpoints_are_refused() {
             ("echo", "function on_message() return 'e' end"),
             ("z", world_source),
         ],
-        |host| host.permissions("z", Permissions::deny(["test/secret", "echo"])),
+        |host| host.permissions("z", Permissions::none().publish(["test/open", "test/send"])),
     );
     world.frame();
     let heard = world.heard.lock().unwrap().clone();
@@ -570,7 +571,7 @@ fn text(reply: Vec<u8>) -> String {
 
 #[test]
 fn a_guest_saves_and_loads_its_state() {
-    let (registry, _world) = with_saves(SAVES, false, Permissions::default());
+    let (registry, _world) = with_saves(SAVES, false, Permissions::none().saved_state());
     assert_eq!(text(registry.call("t", "demo", b"load").unwrap()), " nil");
     assert_eq!(
         text(registry.call("t", "demo", b"save").unwrap()),
@@ -584,14 +585,14 @@ fn a_guest_saves_and_loads_its_state() {
 
 #[test]
 fn a_guest_learns_why_its_state_is_not_saved() {
-    let (registry, _world) = with_saves(SAVES, true, Permissions::default());
+    let (registry, _world) = with_saves(SAVES, true, Permissions::none().saved_state());
     let reply = text(registry.call("t", "demo", b"save").unwrap());
     assert!(
         reply.starts_with("nil") && reply.contains("read-only"),
         "{reply}"
     );
 
-    let (registry, _world) = with_saves(SAVES, false, Permissions::deny(["persistence"]));
+    let (registry, _world) = with_saves(SAVES, false, Permissions::none());
     for request in [&b"save"[..], b"load"] {
         let reply = text(registry.call("t", "demo", request).unwrap());
         assert_eq!(reply, "nil unknown-endpoint");

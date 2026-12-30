@@ -79,9 +79,9 @@ fn run() -> Result<(), String> {
     if bones_engine::devtools::Devtools::requested(DEVTOOLS_ENV_VAR) {
         engine = engine.extension_controller("devtools");
     }
-    for (name, patterns) in config.deny {
-        engine =
-            engine.extension_permissions(name, bones_engine::wasm::Permissions::deny(patterns));
+    engine = engine.default_extension_permissions(config.default_permissions.into());
+    for (name, grants) in config.permissions {
+        engine = engine.extension_permissions(name, grants.into());
     }
     if config.persistence_read_only {
         engine = engine.read_only_persistence();

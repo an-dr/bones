@@ -60,7 +60,7 @@ pub(crate) enum Command {
     ReloadAll,
     Start(String),
     Stop(String),
-    /// Replace a guest's deny-list; a running guest is reloaded to apply it.
+    /// Replace a guest's permissions; a running guest is reloaded to apply it.
     SetPermissions(String, Permissions),
     /// Replace a guest's settings, the `config` table's values; a running
     /// guest is reloaded to apply them.
@@ -95,7 +95,7 @@ impl LuaControl {
         self.push(Command::Stop(name.to_string()));
     }
 
-    /// Replaces a guest's deny-list. A running guest reloads with it.
+    /// Replaces a guest's permissions. A running guest reloads with it.
     pub fn set_permissions(&self, name: &str, permissions: Permissions) {
         self.push(Command::SetPermissions(name.to_string(), permissions));
     }

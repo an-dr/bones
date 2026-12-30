@@ -21,7 +21,7 @@ use crate::infra::bus::{
     Bus, Endpoint, EndpointBudget, Envelope, Handler, Registry, Subscriptions,
 };
 use crate::infra::logging::Logger;
-use crate::infra::permissions::Permissions;
+use crate::infra::permissions::{Call, Permissions};
 use crate::modules::wasm::contract::bones::extension::host_api::{
     DisplayMode, Host as HostApiImports, Level, SendError,
 };
@@ -136,12 +136,23 @@ struct State {
     exit_requested: ExitRequest,
     display_info: DisplayInfo,
     diagnostics: Diagnostics,
-    /// What this extension may not publish, subscribe to, or send to
-    /// (ADR-042).
+    /// What the application granted this extension.
     permissions: Permissions,
 }
 
 impl State {
+    /// Whether the application granted `call`; a refusal is logged.
+    fn may(&mut self, call: Call<'_>) -> bool {
+        match self.permissions.check(&self.name, call) {
+            Ok(()) => true,
+            Err(refusal) => {
+                self.diagnostics
+                    .report_refused(&self.logger, &self.name, refusal);
+                false
+            }
+        }
+    }
+
     fn attach(&mut self, endpoint: &Endpoint) {
         let subscriptions = endpoint.subscriptions();
         for topic in self.requested_topics.drain(..) {
@@ -167,9 +178,7 @@ impl HostApiImports for State {
     }
 
     fn subscribe(&mut self, topic: String) {
-        if !self.permissions.allows_subscription(&topic) {
-            self.diagnostics
-                .report_denied(&self.logger, &self.name, "subscribe to", &topic);
+        if !self.may(Call::Subscribe(&topic)) {
             return;
         }
         self.diagnostics
@@ -182,9 +191,7 @@ impl HostApiImports for State {
     }
 
     fn publish(&mut self, topic: String, payload: Vec<u8>) {
-        if !self.permissions.allows(&topic) {
-            self.diagnostics
-                .report_denied(&self.logger, &self.name, "publish to", &topic);
+        if !self.may(Call::Publish(&topic)) {
             return;
         }
         if !self.budget.accept_publish() {
@@ -200,11 +207,9 @@ impl HostApiImports for State {
     }
 
     fn send(&mut self, endpoint: String, payload: Vec<u8>) -> Result<Vec<u8>, SendError> {
-        if !self.permissions.allows(&endpoint) {
-            self.diagnostics
-                .report_denied(&self.logger, &self.name, "send to", &endpoint);
-            // As if the endpoint did not exist: the extension learns nothing
-            // about what it was denied (ADR-042).
+        if !self.may(Call::Send(&endpoint)) {
+            // As if the endpoint did not exist: the log tells the developer,
+            // and the extension learns nothing (ADR-081).
             return Err(SendError::UnknownEndpoint);
         }
         self.registry
@@ -213,7 +218,9 @@ impl HostApiImports for State {
     }
 
     fn request_exit(&mut self) {
-        self.exit_requested.request();
+        if self.may(Call::Exit) {
+            self.exit_requested.request();
+        }
     }
 
     fn list_display_modes(&mut self) -> Vec<DisplayMode> {
