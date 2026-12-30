@@ -271,20 +271,30 @@ fn paint_node(
             if faded {
                 color[3] /= 2;
             }
-            let (text_w, text_h) = fonts.measure(font, size, &text);
-            let x = match style.text_align.unwrap_or(TextAlign::Left) {
-                TextAlign::Left => content.x as f32,
-                TextAlign::Center => content.x as f32 + (content.w as f32 - text_w) / 2.0,
-                TextAlign::Right => content.x as f32 + content.w as f32 - text_w,
+            // A label breaks into lines to fit its box; other text is one line.
+            let lines = if node.kind == Kind::Label {
+                fonts.wrap(font, size, &text, Some(content.w as f32))
+            } else {
+                vec![text]
             };
-            let y = content.y as f32 + (content.h as f32 - text_h) / 2.0;
-            for glyph in fonts.layout_line(font, size, &text, x.round(), y.round()) {
-                commands.push(DrawCommand::Sprite {
-                    source: SpriteSource::Atlas(glyph.atlas),
-                    src: glyph.src,
-                    dst: glyph.dst,
-                    tint: color,
-                });
+            let line_h = fonts.line_height(font, size);
+            let mut y = content.y as f32 + (content.h as f32 - line_h * lines.len() as f32) / 2.0;
+            for line in &lines {
+                let text_w = fonts.measure(font, size, line).0;
+                let x = match style.text_align.unwrap_or(TextAlign::Left) {
+                    TextAlign::Left => content.x as f32,
+                    TextAlign::Center => content.x as f32 + (content.w as f32 - text_w) / 2.0,
+                    TextAlign::Right => content.x as f32 + content.w as f32 - text_w,
+                };
+                for glyph in fonts.layout_line(font, size, line, x.round(), y.round()) {
+                    commands.push(DrawCommand::Sprite {
+                        source: SpriteSource::Atlas(glyph.atlas),
+                        src: glyph.src,
+                        dst: glyph.dst,
+                        tint: color,
+                    });
+                }
+                y += line_h;
             }
         }
         Kind::Bar | Kind::Slider => {

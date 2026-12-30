@@ -329,6 +329,60 @@ fn label_box_fits_its_measured_text() {
 }
 
 #[test]
+fn a_label_wraps_inside_its_column_and_a_button_does_not() {
+    let words = "a line of words long enough to need several lines in a narrow column";
+    let mut ui = Ui::from_json(&format!(
+        r#"{{ "root": {{ "type": "column", "width": 160, "children": [
+        {{ "type": "label", "id": "one", "text": "one" }},
+        {{ "type": "label", "id": "many", "text": "{words}" }},
+        {{ "type": "button", "id": "button", "text": "{words}", "action": "go" }}
+    ] }} }}"#
+    ))
+    .unwrap();
+    let dump = ui.layout_dump(800, 600);
+    let one = rect_of(line(&dump, "#one"));
+    let many = rect_of(line(&dump, "#many"));
+    assert!(many.2 <= 160, "the label keeps to the column: {dump}");
+    assert!(
+        many.3 >= one.3 * 3,
+        "the label grows a line at a time: {dump}"
+    );
+    assert_eq!(
+        rect_of(line(&dump, "#button")).3,
+        one.3,
+        "a button stays one line"
+    );
+}
+
+#[test]
+fn a_line_break_starts_a_new_line_of_a_label() {
+    let mut ui = Ui::from_json(
+        r#"{ "root": { "type": "column", "children": [
+        { "type": "label", "id": "one", "text": "first" },
+        { "type": "label", "id": "two", "text": "first\nsecond" }
+    ] } }"#,
+    )
+    .unwrap();
+    let dump = ui.layout_dump(800, 600);
+    let (one, two) = (rect_of(line(&dump, "#one")), rect_of(line(&dump, "#two")));
+    assert_eq!(two.3, one.3 * 2, "{dump}");
+    let glyph_rows: std::collections::BTreeSet<i32> = ui
+        .paint(800, 600)
+        .commands
+        .iter()
+        .filter_map(|c| match c {
+            DrawCommand::Sprite {
+                source: SpriteSource::Atlas(_),
+                dst,
+                ..
+            } if dst.y >= two.1 => Some(dst.y / one.3 as i32),
+            _ => None,
+        })
+        .collect();
+    assert!(glyph_rows.len() >= 2, "drawn on two rows: {glyph_rows:?}");
+}
+
+#[test]
 fn images_draw_their_registered_sprite() {
     let mut ui = Ui::from_json(r#"{ "root": { "type": "image", "image": "coin" } }"#).unwrap();
     ui.register_image(
@@ -488,4 +542,34 @@ fn the_committed_schema_is_current() {
         committed.replace("\r\n", "\n") == schema,
         "schemas/game-engine-ui.schema.json is stale: run cargo xtask schemas"
     );
+}
+
+#[test]
+fn a_label_wraps_beside_others_in_a_row() {
+    let mut ui = Ui::from_json(
+        r#"{ "root": { "type": "row", "width": 160, "children": [
+        { "type": "label", "id": "one", "text": "one" },
+        { "type": "label", "id": "many", "text": "a line of words long enough to need several lines" }
+    ] } }"#,
+    )
+    .unwrap();
+    let dump = ui.layout_dump(800, 600);
+    let one = rect_of(line(&dump, "#one"));
+    let many = rect_of(line(&dump, "#many"));
+    assert!(
+        many.0 + many.2 as i32 <= one.0 + 160,
+        "it stays in the row: {dump}"
+    );
+    assert!(many.3 >= 60, "it takes several lines: {dump}");
+}
+
+#[test]
+fn a_windows_line_ending_breaks_a_text_as_a_plain_one_does() {
+    let fonts = super::fonts::Fonts::new();
+    for width in [None, Some(500.0)] {
+        assert_eq!(
+            fonts.wrap("", 16.0, "first\r\nsecond", width),
+            ["first", "second"]
+        );
+    }
 }

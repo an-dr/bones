@@ -2179,7 +2179,7 @@ The JSON Schema [`game-engine-ui.schema.json`](../../../schemas/game-engine-ui.s
 | `column` | `children`                       | children top to bottom                                                                               |
 | `row`    | `children`                       | children left to right                                                                               |
 | `stack`  | `children`                       | children on top of each other, each filling it: backgrounds and overlays                             |
-| `label`  | `text`                           | text, with bindings                                                                                  |
+| `label`  | `text`                           | text, with bindings; wraps between words and at `\n` to fit its width                                |
 | `button` | `text`, `action`, `disabled`     | focusable; sends `action` when activated                                                             |
 | `bar`    | `value`, `max`, `fill`           | a progress or health bar                                                                             |
 | `slider` | `value`, `max`, `fill`, `action` | a focusable bar; left and right move it by a tenth, a click sets it; sends `action:value`            |
