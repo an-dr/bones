@@ -30,6 +30,7 @@ An ABI entry concerns every extension in existence, in any language. An engine e
 - **engine: an extension that is stopped or reloaded frees its memory,** WASM or Lua. Before, the old instance stayed in memory until the application ended.
 - **engine: `SendError::Timeout` is removed (ADR-088).** Direct sends remain single-threaded and synchronous without a separate native deadline, and fail only with `UnknownEndpoint` and `Cycle`.
 - **engine: `Envelope::correlation` is removed.** Async replies already carry `request_id` in their payloads, and guests never saw envelope correlation. `BridgePublisher::publish` now takes only the payload.
+- **engine: `LuaHost::guests_dir`, `Areas::new`, and `Areas::assets` resolve relative paths against the executable folder,** matching `Kernel::extensions_dir`, `saves_dir`, and `files_root`.
 
 ### Added
 

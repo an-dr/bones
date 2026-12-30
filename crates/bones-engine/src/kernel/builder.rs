@@ -6,7 +6,7 @@
 //! included, lives in `infra`, and this is the part that names concrete
 //! module types.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use std::time::Duration;
 
@@ -39,22 +39,9 @@ use super::register_module::register_module;
 #[cfg(feature = "presentation")]
 type RegisterKind = Box<dyn FnOnce(&mut Ui) + Send>;
 
-const DEFAULT_TICK_HZ: f64 = 60.0;
+use crate::infra::paths::resolve_relative_to_exe;
 
-/// A relative `extensions_dir`/`saves_dir` resolves against the running
-/// executable's own directory, not the process's current working
-/// directory -- so a shipped build behaves the same whether launched by
-/// double-click, shortcut, or from an arbitrary shell. Absolute paths
-/// pass through unchanged.
-fn resolve_relative_to_exe(path: PathBuf) -> PathBuf {
-    if path.is_absolute() {
-        return path;
-    }
-    match exe_dir() {
-        Some(dir) => dir.join(path),
-        None => path,
-    }
-}
+const DEFAULT_TICK_HZ: f64 = 60.0;
 
 /// The frame period `run` sleeps to, or an error naming the offending rate.
 ///
@@ -77,13 +64,6 @@ fn tick_period(tick_hz: f64) -> crate::Result<Duration> {
             "tick_hz {tick_hz} is too small to be a frame period: {err}"
         ))
     })
-}
-
-fn exe_dir() -> Option<PathBuf> {
-    std::env::current_exe()
-        .ok()?
-        .parent()
-        .map(Path::to_path_buf)
 }
 
 /// The composition root: everything the engine will be made of, before it is
@@ -903,10 +883,10 @@ impl Kernel {
                 wasm = wasm.permissions(name, permissions);
             }
             if let Some(dir) = &self.extensions_dir {
-                wasm = wasm.extensions_dir(resolve_relative_to_exe(dir.clone()));
+                wasm = wasm.extensions_dir(dir.clone());
             }
             for (name, path) in self.catalog_extensions.drain(..) {
-                wasm = wasm.catalog_extension(name, resolve_relative_to_exe(path));
+                wasm = wasm.catalog_extension(name, path);
             }
             if let Some(controller) = self.extension_controller.take() {
                 wasm = wasm.controller(controller);

@@ -185,7 +185,6 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 
 | Call                 | Does                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------- |
-| `Areas::new(folder)` | the folder of area folders; a relative path starts at the current folder of the process |
 | `.assets(folder)`    | where `assets:` paths resolve                                                           |
 | `.controller(name)`  | the only sender allowed to load and unload areas, clear flags, and use save slots       |
 | `.follow(entity)`    | the entity of yours the camera follows and triggers watch, usually the player           |
@@ -193,6 +192,8 @@ Pass the Lua host's control to `Areas::scripts(control)`, with the areas folder 
 | `.watch(seconds)`    | reloads the loaded area when its files change                                           |
 | `.scripts(control)`  | runs each area's `init.lua` on the Lua host                                             |
 | `.check()`           | validates every area and returns each one's problem                                     |
+| `Areas::new(folder)` | the folder of area folders; a relative path starts at the folder of the executable    |
+| `.assets(folder)`    | where `assets:` paths resolve; a relative path starts at the folder of the executable |
 
 ### Topics
 

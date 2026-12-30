@@ -12,6 +12,7 @@ pub mod exit;
 pub mod files;
 pub mod frame_control;
 pub mod logging;
+pub(crate) mod paths;
 /// What a guest may name on the bus, which each guest host enforces.
 #[cfg(any(feature = "wasm", feature = "lua"))]
 pub mod permissions;
