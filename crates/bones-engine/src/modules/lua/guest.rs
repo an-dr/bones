@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use crate::infra::bus::{Bus, EndpointBudget, Envelope, Registry, SendError, Subscriptions};
 use crate::infra::logging::Logger;
+use bones_engine_messages::persistence::ENDPOINT as PERSISTENCE;
 use bones_engine_messages::{DecodeMessage, Message};
 use mlua::{Function, Lua, LuaSerdeExt, MultiValue, SerializeOptions, Value, VmState};
 
@@ -430,6 +431,36 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
         })?,
     )?;
 
+    let (a, r) = (api.clone(), refuse.clone());
+    bones.set(
+        "load_state",
+        lua.create_function(move |lua, ()| {
+            if !a.permissions.allows(PERSISTENCE) {
+                r(PERSISTENCE);
+                return state_failure(lua, "unknown-endpoint");
+            }
+            match a.registry.load_state(&a.name) {
+                Ok(state) => Ok((Value::String(lua.create_string(&state)?), Value::Nil)),
+                Err(error) => state_failure(lua, &error.to_string()),
+            }
+        })?,
+    )?;
+
+    let (a, r) = (api.clone(), refuse.clone());
+    bones.set(
+        "save_state",
+        lua.create_function(move |lua, state: Value| {
+            if !a.permissions.allows(PERSISTENCE) {
+                r(PERSISTENCE);
+                return state_failure(lua, "unknown-endpoint");
+            }
+            let bytes = payload_bytes(lua, state)?;
+            match a.registry.save_state(&a.name, &bytes) {
+                Ok(()) => Ok((Value::Boolean(true), Value::Nil)),
+                Err(error) => state_failure(lua, &error.to_string()),
+            }
+        })?,
+    )?;
     let (a, r) = (api.clone(), refuse);
     bones.set(
         "send",
@@ -507,6 +538,11 @@ fn install_api(lua: &Lua, api: HostApi) -> mlua::Result<()> {
     )?;
     bones.set("messages", messages)?;
     lua.globals().set("bones", bones)
+}
+
+/// What `load_state` and `save_state` return on a failure: `nil`, reason.
+fn state_failure(lua: &Lua, reason: &str) -> mlua::Result<(Value, Value)> {
+    Ok((Value::Nil, Value::String(lua.create_string(reason)?)))
 }
 
 /// Removes `package` and replaces `require` with a loader confined strictly to

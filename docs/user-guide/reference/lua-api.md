@@ -23,6 +23,8 @@ The global `config` holds what `config.lua` returned, with the settings the appl
 | `subscribe(pattern)`                                                         | a topic, or a prefix ending in `*`                                                                                  |
 | `publish(topic, payload)`                                                    | publishes a string, or a table as JSON                                                                              |
 | `send(endpoint, payload)`                                                    | asks an endpoint; returns the reply, or `nil` and `unknown-endpoint` or `cycle`                                     |
+| `load_state()`                                                               | the guest's [saved state](../app/saved-state.md), `""` when nothing was saved; or `nil` and the reason              |
+| `save_state(state)`                                                          | replaces it with a string, or a table as JSON; returns `true`, or `nil` and the reason                              |
 | `on_event(pattern, callback)`                                                | calls back for `game/event` by exact name or `prefix.*`, with `{ name, entity, data }`                              |
 | `query(request)`                                                             | sends a [game core](../game-engine/game-core.md) query and returns the decoded reply; raises an error when it fails |
 | `behaviour(name, spec)`                                                      | implements a [behaviour](#behaviours)                                                                               |

@@ -1,5 +1,6 @@
 //! Snippets of Docs: Saved state and files
 
+use bones_engine_messages::guest::bindings::bones::extension::host_api::{log, Level};
 use bones_engine_messages::guest::bus;
 
 fn state(notes: &mut Vec<String>) {
@@ -14,7 +15,9 @@ fn state(notes: &mut Vec<String>) {
     }
 
     // after every change worth keeping
-    bus::save_state(notes.join("\n").as_bytes());
+    if let Err(err) = bus::save_state(notes.join("\n").as_bytes()) {
+        log(Level::Warn, &format!("the notes are not saved: {err}"));
+    }
     // guide: end
 }
 

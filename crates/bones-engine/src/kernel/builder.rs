@@ -486,8 +486,7 @@ impl Kernel {
         self
     }
 
-    /// Extensions can still load previously-saved state, but any new
-    /// `persistence/save` is silently dropped — a policy choice (an
+    /// State can still be loaded, but every save fails — a policy choice (an
     /// audited or locked-down extension sandbox), not a resource one; see
     /// `persistence`'s own doc comment for why disabling it outright
     /// wouldn't save anything.

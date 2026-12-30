@@ -50,7 +50,7 @@ use bones_engine_messages::lifecycle::{Event, LifecycleEvent};
 use bones_engine_messages::os::{
     Action as OsAction, Reply as OsReply, Request as OsRequest, Result as OsResult,
 };
-use bones_engine_messages::persistence::Save;
+use bones_engine_messages::persistence::{Reply as StateReply, Request as StateRequest};
 use bones_engine_messages::renderer::{Capture, Captured, DisplayChanged, LogicalCanvas, Scope};
 use bones_engine_messages::tick::Tick;
 use bones_engine_messages::tray::{
@@ -883,8 +883,6 @@ fn vectors() -> Vec<Vector> {
             },
             "owner=dashboard;panel=main;json={\"a\":1}",
         ),
-        // -- persistence ------------------------------------------------
-        vector(&Save { bytes: &[1, 2, 3] }, "bytes=010203"),
         // -- instance -----------------------------------------------------
         vector(
             &Launched {
@@ -1088,7 +1086,12 @@ fn vectors() -> Vec<Vector> {
             .encode(),
             "tag=3;panel=main;json={\"b\":2}",
         ),
-        send_vector("persistence", Vec::new(), "(empty request: load)"),
+        send_vector("persistence", StateRequest::Load.encode(), "tag=0"),
+        send_vector(
+            "persistence",
+            StateRequest::Save(&[1, 2, 3]).encode(),
+            "tag=1;bytes=010203",
+        ),
         send_vector("files", b"config/theme.json".to_vec(), "path=config/theme.json"),
     ]
 }

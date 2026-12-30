@@ -1,33 +1,23 @@
-//! Lets a sandboxed WASM extension — which has no OS/file API of its own,
-//! by design (the module-vs-extension trust split) — save and restore
-//! state across a reload, mediated through this trusted native module and
-//! the bus instead of a filesystem capability grant per extension.
+//! Keeps the state of every part across runs: a native module, a WASM
+//! extension, or a Lua guest saves its own bytes and loads them again. A
+//! guest has no file API, so this trusted endpoint writes the file for it.
 //!
-//! Save (`persistence/save`, pub/sub) writes `<sender>.bin`; load is a
-//! direct `send` (ADR-010, `Module::respond`) to the well-known
-//! `persistence` endpoint with an empty payload, replying with the raw
-//! saved bytes or an empty reply if there's nothing saved — see
-//! `bones_engine_messages::persistence`'s doc comment for why that's an accepted
-//! ambiguity for now.
+//! Loading and saving are direct sends (ADR-010) to the `persistence`
+//! endpoint, answered with the state or the reason of a failure
+//! (`bones_engine_messages::persistence`). The state of `<sender>` is the file
+//! `<sender>.bin`.
 //!
-//! Unconditional, unlike `audio`/`renderer`/`ui`: `Kernel::build` always
-//! registers this, with no call to skip it — disabling it saves
-//! no dependency weight (`std::fs` only) and its resource, a writable
-//! directory, exists on every environment bones targets. What *is*
-//! configurable is read-only mode (`Kernel::read_only_persistence`):
-//! extensions can still load previously-saved state, but new saves are
-//! silently dropped — a policy choice (e.g. an audited/locked-down
-//! extension sandbox), not a resource one.
-//!
-//! A save that cannot be written is logged; its sender does not learn of it,
-//! because a published message has no reply.
+//! `Kernel::build` always registers it, before every module, so any part can
+//! load in `init`. A guest reaches it only when the application grants
+//! `Permissions::saved_state`. With `Kernel::read_only_persistence` state is
+//! still loaded, and every save fails.
 
-use std::path::PathBuf;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
 
 use crate::infra::bus::{Envelope, Handler, Module, ModuleContext};
 use crate::infra::logging::Logger;
-use bones_engine_messages::persistence::Save;
-use bones_engine_messages::{DecodeMessage, Message};
+use bones_engine_messages::persistence::{Reply, Request, ENDPOINT};
 
 pub struct Persistence {
     dir: PathBuf,
@@ -36,11 +26,9 @@ pub struct Persistence {
 }
 
 impl Persistence {
-    /// `dir` is where `<sender>.bin` save files live, one per extension
-    /// name — relative to the process's cwd if not absolute, the same
-    /// convention `extensions/` and `dist/` already use. Explicit rather
-    /// than a hardcoded default so tests can point it at a scratch
-    /// directory instead of the real one.
+    /// `dir` is where the `<sender>.bin` files live, one for each part.
+    /// `Kernel::build` resolves a relative one against the folder of the
+    /// executable before it gets here.
     pub fn new(dir: impl Into<PathBuf>, read_only: bool) -> Self {
         Self {
             dir: dir.into(),
@@ -63,34 +51,52 @@ impl Persistence {
         }
         Some(self.dir.join(format!("{sender}.bin")))
     }
+
+    /// The saved bytes; empty when nothing was saved, an error when a file
+    /// is there but cannot be read.
+    fn load(&self, sender: &str) -> Result<Vec<u8>, String> {
+        let path = self.path_of(sender)?;
+        match std::fs::read(&path) {
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(Vec::new()),
+            read => read.map_err(|error| self.report(sender, "loaded", &path, &error)),
+        }
+    }
+
+    fn save(&self, sender: &str, bytes: &[u8]) -> Result<(), String> {
+        if self.read_only {
+            return Err("saved state is read-only in this application".to_string());
+        }
+        let path = self.path_of(sender)?;
+        std::fs::write(&path, bytes).map_err(|error| self.report(sender, "saved", &path, &error))
+    }
+
+    fn path_of(&self, sender: &str) -> Result<PathBuf, String> {
+        self.resolve_path(sender)
+            .ok_or_else(|| format!("'{sender}' is not a name state can be saved under"))
+    }
+
+    /// Logs a failure and gives its reason for the caller.
+    fn report(&self, sender: &str, done: &str, path: &Path, error: &std::io::Error) -> String {
+        if let Some(logger) = &self.logger {
+            logger.error(
+                ENDPOINT,
+                &format!(
+                    "the state of '{sender}' is not {done}: {}: {error}",
+                    path.display()
+                ),
+            );
+        }
+        error.to_string()
+    }
 }
 
 impl Handler for Persistence {
-    fn handle(&mut self, envelope: &Envelope) {
-        if envelope.topic != Save::TOPIC || self.read_only {
-            return;
-        }
-        let Ok(save) = Save::decode(&envelope.payload) else {
-            return;
-        };
-        if let Some(path) = self.resolve_path(&envelope.sender) {
-            if let (Err(error), Some(logger)) = (std::fs::write(&path, save.bytes), &self.logger) {
-                logger.error(
-                    "persistence",
-                    &format!(
-                        "the state of '{}' is not saved: {}: {error}",
-                        envelope.sender,
-                        path.display()
-                    ),
-                );
-            }
-        }
-    }
+    fn handle(&mut self, _envelope: &Envelope) {}
 }
 
 impl Module for Persistence {
     fn name(&self) -> &str {
-        "persistence"
+        ENDPOINT
     }
 
     /// Ensures the save directory exists — even in read-only mode, since a
@@ -99,20 +105,27 @@ impl Module for Persistence {
     /// `window-surface` or audio's missing device), not something
     /// read-only mode should paper over.
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-        ctx.subscribe("persistence/*");
         self.logger = ctx.get_service::<Logger>().cloned();
         std::fs::create_dir_all(&self.dir)
             .map_err(|e| format!("creating save directory {}: {e}", self.dir.display()))?;
         Ok(())
     }
 
-    /// Loads `sender`'s own save file — a direct call, not pub/sub,
-    /// because unlike save, load actually needs a reply. `payload` is
-    /// ignored (nothing to configure about a load beyond "whose"). Always
-    /// allowed, even in read-only mode: that mode blocks new writes, not
-    /// reading what's already there.
-    fn respond(&mut self, sender: &str, _payload: &[u8]) -> Option<Vec<u8>> {
-        std::fs::read(self.resolve_path(sender)?).ok()
+    /// Loads or saves `sender`'s own state file.
+    fn respond(&mut self, sender: &str, payload: &[u8]) -> Option<Vec<u8>> {
+        let answer = match Request::decode(payload) {
+            Ok(Request::Load) => match self.load(sender) {
+                Ok(state) => return Some(Reply::State(&state).encode()),
+                Err(reason) => Err(reason),
+            },
+            Ok(Request::Save(bytes)) => self.save(sender, bytes),
+            Ok(_) => Err("persistence does not know this request".into()),
+            Err(error) => Err(error.to_string()),
+        };
+        Some(match answer {
+            Ok(()) => Reply::Saved.encode(),
+            Err(reason) => Reply::Failed(&reason).encode(),
+        })
     }
 }
 

@@ -527,9 +527,77 @@ fn a_stopped_guest_is_freed() {
 
     assert_eq!(Arc::strong_count(&sink), before);
 }
+
+/// Runs `source` as the guest `demo` beside a real `persistence` endpoint.
+fn with_saves(source: &str, read_only: bool, permissions: Permissions) -> (Registry, World) {
+    let saves = tempfile::tempdir().unwrap();
+    let mut services = ServiceRegistry::new();
+    let mut persistence = crate::infra::persistence::Persistence::new(saves.path(), read_only);
+    persistence
+        .init(&mut ModuleContext::new(&mut services))
+        .unwrap();
+    let world = world(&[("demo", source)], |host| {
+        host.permissions("demo", permissions)
+            .budgets(Duration::from_secs(5), Duration::from_secs(5))
+    });
+    let registry = world.registry.clone();
+    registry.insert("persistence", Arc::new(Answering(Mutex::new(persistence))));
+    std::mem::forget(saves);
+    (registry, world)
+}
+
+struct Answering(Mutex<crate::infra::persistence::Persistence>);
+
+impl crate::infra::bus::Respond for Answering {
+    fn respond(&self, sender: &str, payload: &[u8]) -> Option<Vec<u8>> {
+        self.0.lock().unwrap().respond(sender, payload)
+    }
+}
+
+const SAVES: &str = "function on_message(topic, sender, payload)
+    if payload == 'save' then
+        local ok, err = bones.save_state('level 3')
+        return tostring(ok) .. ' ' .. tostring(err)
+    end
+    local state, err = bones.load_state()
+    return tostring(state) .. ' ' .. tostring(err)
+end";
+
 fn text(reply: Vec<u8>) -> String {
     String::from_utf8(reply).unwrap()
 }
+
+#[test]
+fn a_guest_saves_and_loads_its_state() {
+    let (registry, _world) = with_saves(SAVES, false, Permissions::default());
+    assert_eq!(text(registry.call("t", "demo", b"load").unwrap()), " nil");
+    assert_eq!(
+        text(registry.call("t", "demo", b"save").unwrap()),
+        "true nil"
+    );
+    assert_eq!(
+        text(registry.call("t", "demo", b"load").unwrap()),
+        "level 3 nil"
+    );
+}
+
+#[test]
+fn a_guest_learns_why_its_state_is_not_saved() {
+    let (registry, _world) = with_saves(SAVES, true, Permissions::default());
+    let reply = text(registry.call("t", "demo", b"save").unwrap());
+    assert!(
+        reply.starts_with("nil") && reply.contains("read-only"),
+        "{reply}"
+    );
+
+    let (registry, _world) = with_saves(SAVES, false, Permissions::deny(["persistence"]));
+    for request in [&b"save"[..], b"load"] {
+        let reply = text(registry.call("t", "demo", request).unwrap());
+        assert_eq!(reply, "nil unknown-endpoint");
+    }
+}
+
+#[test]
 fn require_refuses_a_cycle_a_drive_and_a_link_out_of_the_folder() {
     let source = "function on_message(topic, sender, module)
         local ok, err = pcall(require, module)

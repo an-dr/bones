@@ -1076,11 +1076,6 @@ export interface AiResult {
   result: string;
 }
 
-/** `persistence/save` */
-export interface PersistenceSave {
-  bytes: Uint8Array;
-}
-
 /** Every topic with a plain field list, by name. */
 export interface Messages {
   "core/tick": CoreTick;
@@ -1244,7 +1239,6 @@ export interface Messages {
   "deployment/request": DeploymentRequest;
   "ai/request": AiRequest;
   "ai/result": AiResult;
-  "persistence/save": PersistenceSave;
 }
 
 /** Each topic's fields, in payload order. */
@@ -1410,5 +1404,4 @@ export const FIELDS: { [T in keyof Messages]: ReadonlyArray<readonly [string, Fi
   "deployment/request": [["request_id", "u32"], ["action", "u8"]],
   "ai/request": [["request_id", "u32"], ["request", "str-rest"]],
   "ai/result": [["requester", "str"], ["request_id", "u32"], ["result", "str-rest"]],
-  "persistence/save": [["bytes", "rest"]],
 };

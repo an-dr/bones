@@ -427,7 +427,7 @@ fn a_lua_guest_loads_its_saved_state_in_init() {
     std::fs::create_dir(&guest).unwrap();
     std::fs::write(
         guest.join("init.lua"),
-        r#"function init() bones.publish("counter/loaded", bones.send("persistence", "")) end"#,
+        r#"function init() bones.publish("counter/loaded", bones.load_state()) end"#,
     )
     .unwrap();
     let saves = dir.path().join("states");

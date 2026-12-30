@@ -65,7 +65,6 @@ A topic's prefix says who owns its meaning:
 | `audio/*`                                                                           | audio                                       | in: sounds and volumes; out: volumes                 |
 | `os/*`, `deployment/*`, `ai/*`                                                      | the module of that name                     | in: requests; out: results                           |
 | `tray/*`, `instance/*`, `window-manager/*`                                          | the module of that name                     | both, except `instance/*`, which is out only         |
-| `persistence/save`                                                                  | persistence                                 | in; loading is a direct send to `persistence`        |
 | `game-core/*`, `game-behaviours/*`, `game-area/*`, `game-input/*`, `game-effects/*` | that game engine part                       | both                                                 |
 | `game-states/*`, `game-inspector/*`, `game-ui/*`                                    | that game engine part                       | both                                                 |
 | `game/event`                                                                        | nobody: named events between a game's parts | both                                                 |

@@ -54,20 +54,21 @@ Bones 6 built the launcher as a second program of `app/`. It is now a package, s
 
 ## 4. Rename in the source
 
-| In **bones** 6                                                | In **bones** 7                                                          |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `bones_kernel::`                                              | `bones_engine::`                                                        |
-| `bones_messages::`                                            | `bones_engine_messages::`                                               |
-| `bones_test::App`, `bones_test::build`                        | `bones_engine::test::App`, `bones_engine::test::build`                  |
-| `bones_test::messages::`                                      | `bones_engine::messages::`                                              |
-| `bones_build::`                                               | `bones_engine::build::`                                                 |
-| `bones_execs::launcher::`                                     | `bones_engine_lib_deployment::launcher::`                               |
-| `bones_ai::`                                                  | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine          |
-| `bones-ai` CLI executable                                     | removed; use `bones-engine-lib-ai` in Rust or `@bones-engine/lib-ai`    |
-| `InstallModule` / `InstallModule::new(config).install()`      | `DeploymentModule` for the bus; `Installation::new(config).install()` … |
-| `bones_engine_messages::install::` / `Inbound::InstallResult` | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`     |
-| `install/request`, `install/result`, endpoint `"install"`     | `deployment/request`, `deployment/result`, endpoint `"deployment"`      |
-| `Permissions::deny(["install/*"])`                            | `Permissions::deny(["deployment/*"])`                                   |
+| In **bones** 6                                                    | In **bones** 7                                                                                                                      |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `bones_kernel::`                                                  | `bones_engine::`                                                                                                                    |
+| `bones_messages::`                                                | `bones_engine_messages::`                                                                                                           |
+| `bones_test::App`, `bones_test::build`                            | `bones_engine::test::App`, `bones_engine::test::build`                                                                              |
+| `bones_test::messages::`                                          | `bones_engine::messages::`                                                                                                          |
+| `bones_build::`                                                   | `bones_engine::build::`                                                                                                             |
+| `bones_execs::launcher::`                                         | `bones_engine_lib_deployment::launcher::`                                                                                           |
+| `bones_ai::`                                                      | `bones_engine_lib_ai::`, or `bones_engine::ai::` in the engine                                                                      |
+| `bones-ai` CLI executable                                         | removed; use `bones-engine-lib-ai` in Rust or `@bones-engine/lib-ai`                                                                |
+| `InstallModule` / `InstallModule::new(config).install()`          | `DeploymentModule` for the bus; `Installation::new(config).install()` …                                                             |
+| `bones_engine_messages::install::` / `Inbound::InstallResult`     | `bones_engine_messages::deployment::` / `Inbound::DeploymentResult`                                                                 |
+| `install/request`, `install/result`, endpoint `"install"`         | `deployment/request`, `deployment/result`, endpoint `"deployment"`                                                                  |
+| a message on `persistence/save`; an empty send to `persistence`   | `bus::save_state`, `bus::load_state`; `Registry::save_state`, `Registry::load_state`; in Lua `bones.save_state`, `bones.load_state` |
+| a `match` on `ui::Event`, `Layout`, or another enum that may grow | the same with a `_` arm                                                                                                             |
 
 `Installation`, in `bones_engine::deployment`, does the work that needs no running kernel. On the builder, `.install(config)` is renamed to `.deployment(config)` (feature `deployment`, and `deployment-download` for built-in HTTPS).
 

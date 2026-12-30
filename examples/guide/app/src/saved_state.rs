@@ -15,14 +15,13 @@ fn folders(config: InstallConfig) -> Result<Kernel, String> {
 }
 
 // guide: native
-use bones_engine::bus::{Bus, Envelope, Handler, Module, ModuleContext, Registry};
-use bones_engine::messages::persistence::Save;
+use bones_engine::bus::{Envelope, Handler, Module, ModuleContext, Registry};
 
 const NAME: &str = "score";
 
 #[derive(Default)]
 struct Score {
-    bus: Option<Bus>,
+    registry: Option<Registry>,
     best: u32,
 }
 
@@ -32,14 +31,14 @@ impl Module for Score {
     }
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
-        self.bus = ctx.get_service::<Bus>().cloned(); // to publish
         ctx.subscribe("score/reached");
-        let saved = ctx
-            .get_service::<Registry>() // for direct sends
-            .and_then(|registry| registry.call(NAME, "persistence", &[]).ok());
-        self.best = saved
-            .and_then(|bytes| String::from_utf8(bytes).ok()?.parse().ok())
-            .unwrap_or(0); // nothing was saved yet
+        let registry = ctx.get_service::<Registry>().ok_or("no registry")?;
+        let saved = registry
+            .load_state(NAME)
+            .map_err(|error| error.to_string())?;
+        // Empty when nothing was saved yet.
+        self.best = String::from_utf8_lossy(&saved).parse().unwrap_or(0);
+        self.registry = Some(registry.clone());
         Ok(())
     }
 }
@@ -49,14 +48,9 @@ impl Handler for Score {
         if envelope.topic == "score/reached" {
             let reached = std::str::from_utf8(&envelope.payload).unwrap_or("0");
             self.best = self.best.max(reached.parse().unwrap_or(0));
-            if let Some(bus) = &self.bus {
-                let bytes = self.best.to_string();
-                bus.publish_message(
-                    NAME, // whose state it is
-                    &Save {
-                        bytes: bytes.as_bytes(),
-                    },
-                );
+            if let Some(registry) = &self.registry {
+                // A failure is in the log already.
+                let _ = registry.save_state(NAME, self.best.to_string().as_bytes());
             }
         }
     }

@@ -15,7 +15,9 @@ mod handler;
 mod module;
 mod registry;
 mod respond;
+mod saved_state;
 mod send_error;
+mod state_error;
 mod subscriptions;
 
 pub use budget::{BudgetLimits, DropCounters, EndpointBudget};
@@ -32,6 +34,7 @@ pub use module::{
 pub use registry::Registry;
 pub use respond::Respond;
 pub use send_error::SendError;
+pub use state_error::StateError;
 #[cfg(any(feature = "wasm", feature = "lua"))]
 pub(crate) use subscriptions::Subscriptions;
 

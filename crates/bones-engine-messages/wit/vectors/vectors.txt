@@ -341,8 +341,6 @@ web/panel-failed 090064617368626f61726404006d61696e6e6f2077656276696577 owner=da
 
 web/page-message 090064617368626f61726404006d61696e7b2261223a317d owner=dashboard;panel=main;json={"a":1}
 
-persistence/save 010203 bytes=010203
-
 instance/launched 08002f686f6d652f6d65020003002d2d78010079 cwd=/home/me;count=2;args=--x,y
 
 window-manager/window-opened 0700000001007401006301000000020000000300000004000000090000000001 id=7;title=t;class=c;x=1;y=2;w=3;h=4;monitor=9;minimized=0;maximized=1
@@ -419,6 +417,8 @@ web 0204006d61696e68747470733a2f2f6578616d706c652e746573742f6e657874 tag=2;panel
 
 web 0304006d61696e7b2262223a327d tag=3;panel=main;json={"b":2}
 
-persistence - (empty request: load)
+persistence 00 tag=0
+
+persistence 01010203 tag=1;bytes=010203
 
 files 636f6e6669672f7468656d652e6a736f6e path=config/theme.json

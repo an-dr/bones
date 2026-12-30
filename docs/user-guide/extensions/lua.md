@@ -82,20 +82,21 @@ Your own topics carry whatever you publish: `bones.publish("score/changed", { sc
 
 ### Keep state between runs
 
-Publish the whole state on `persistence/save`, and read it back in `init` with an empty send to `persistence`:
+`bones.load_state()` gives what was saved, and `bones.save_state(text)` replaces it. Load in `init`:
 
 ```lua
 local count = 0
 
 function init()
   bones.subscribe("input/key-down")
-  count = tonumber(bones.send("persistence", "")) or 0 -- "" when nothing was saved
+  count = tonumber(bones.load_state()) or 0 -- "" when nothing was saved
 end
 
 function on_message(topic, sender, payload)
   if topic == "input/key-down" and bones.messages.decode(topic, payload).key == "Space" then
     count = count + 1
-    bones.publish("persistence/save", tostring(count))
+    local saved, reason = bones.save_state(tostring(count))
+    if not saved then bones.warn("the count is not saved: " .. reason) end
   end
 end
 ```

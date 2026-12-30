@@ -1554,12 +1554,13 @@ impl Module for LoadsInInit {
 
     fn init(&mut self, ctx: &mut ModuleContext) -> Result<(), String> {
         let registry = ctx.get_service::<Registry>().ok_or("no registry")?;
-        for (endpoint, payload) in [("persistence", &b""[..]), ("files", b"level.txt")] {
-            let reply = registry
-                .call("loads-in-init", endpoint, payload)
-                .map_err(|error| format!("{endpoint}: {error:?}"))?;
-            self.0.lock().unwrap().push(reply);
-        }
+        let state = registry
+            .load_state(self.name())
+            .map_err(|error| error.to_string())?;
+        let file = registry
+            .call(self.name(), "files", b"level.txt")
+            .map_err(|error| format!("files: {error:?}"))?;
+        self.0.lock().unwrap().extend([state, file]);
         Ok(())
     }
 }

@@ -12,7 +12,7 @@ The bus itself is untyped. A payload is a byte string, and an extension may put 
 
 So there are three kinds of traffic, and only the first is in scope:
 
-- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `persistence/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.
+- **Core-owned topics** — `core/*`, `input/*`, `gfx/*`, `ui/*`, `audio/*`, `game-core/*`, `web/*`, `renderer/*`, `window/*`, `instance/*`, `tray/*`, `window-manager/*`, `deployment/*`, `ai/*`, `os/*`. Encoded exactly as below.
 - **Direct sends to core endpoints** — `persistence`, `files`, `web`. Their request and reply shapes are in [Direct-send endpoints](#direct-send-endpoints).
 - **Everything else** — opaque application payloads between extensions. Not specified, deliberately.
 
@@ -2064,18 +2064,24 @@ Queries named entity components and world geometry.
 
 An entity query returns a JSON object of components; a component query returns a sorted JSON array of entity ids. Raycast, overlap_rect, overlap_circle and entities_in_radius query the world snapshot. See the game-core README for their parameters. Invalid requests return an object containing an error string.
 
-### `persistence`, `persistence/save`
+### `persistence`
 
-Keeps a part's own state across runs, keyed by who saved it; a direct send to `persistence` reads it back.
+Loads or replaces the sender's own saved state, which is kept across runs.
 
-| Field | Type | Meaning |
+| Tag | Variant | Fields after the tag |
+| ---: | --- | --- |
+| 0 | load | none |
+| 1 | save | `bytes`: `rest` — the whole state to keep, opaque to the engine |
+
+The reply is a tagged union as well:
+
+| Tag | Reply | Fields |
 | --- | --- | --- |
-| `bytes` | `rest` | the whole state to keep, opaque to the engine |
+| 0 | `state`: the answer to `load` | `bytes`: the rest of the payload, empty when nothing was saved |
+| 1 | `saved`: the answer to `save` | none |
+| 2 | `failed`: the state could not be read or written, or the application made the store read-only | `reason`: a string to the end of the payload |
 
-- **Save** — publish to the topic `persistence/save` with the payload above. The sender's own name selects the slot; an extension cannot write another's.
-- **Load** — `send` to `persistence` with an empty payload. The reply is the previously saved bytes, or empty if there is nothing saved.
-
-An empty reply is not distinguishable from an empty saved state. That is deliberate: the caller's next move is the same either way.
+The sender's own name selects the state; an extension can neither read nor write another's.
 
 ### `files`
 
@@ -2087,7 +2093,7 @@ An empty reply is not distinguishable from an empty saved state. That is deliber
 
 The reply is the file's raw bytes, or empty.
 
-Empty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root — for the same reason as `persistence`. The extension is never told the root and cannot escape it.
+Empty covers every failure — no such file, not a file, over the size limit, or a path that resolved outside the granted root. The extension is never told the root and cannot escape it.
 
 ### `web`
 
