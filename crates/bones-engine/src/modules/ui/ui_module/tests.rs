@@ -654,6 +654,50 @@ fn letting_go_of_ctrl_ends_it() {
 }
 
 #[test]
+fn paint_callback_is_skipped_and_warned_once() {
+    struct GpuKind;
+    impl crate::modules::ui::Kind for GpuKind {
+        type Props = Label;
+        fn draw(
+            &self,
+            ui: &mut egui::Ui,
+            _id: u32,
+            _props: Self::Props,
+            _cx: &mut crate::modules::ui::DrawContext<'_>,
+        ) {
+            let rect = ui.allocate_space(egui::vec2(20.0, 20.0)).1;
+            ui.painter().add(egui::Shape::Callback(egui::PaintCallback {
+                rect,
+                callback: Arc::new(()),
+            }));
+        }
+    }
+
+    let sink = RecordingSink::new();
+    let mut ui = Ui::new(Bus::new(), Logger::new(Arc::new(sink.clone())));
+    ui.register(GpuKind);
+    let mut services = ServiceRegistry::new();
+    services
+        .provide::<DrawTargetService>(Box::new(SharedTarget::default()))
+        .unwrap();
+    ui.init(&mut ModuleContext::new(&mut services)).unwrap();
+    let port: UiService = services.get::<UiService>().unwrap().clone();
+
+    let spec = Spec {
+        root: Root::Screen,
+        body: Label { text: "gpu".into() }.node(1),
+    };
+    for _ in 0..2 {
+        port.lock().unwrap().show("app", spec.clone());
+        ui.update();
+    }
+
+    let warns = warnings(&sink);
+    assert_eq!(warns.len(), 1, "{warns:?}");
+    assert!(warns[0].contains("PaintCallback"), "{warns:?}");
+}
+
+#[test]
 fn wants_text_input_tracks_focused_text_field() {
     use crate::infra::window_input::WindowInput;
 
