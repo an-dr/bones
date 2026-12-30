@@ -35,7 +35,7 @@ impl Guest for Component {
             body: Node::container(
                 Layout::Vertical,
                 vec![
-                    Label { text: label }.node(0),
+                    Label::new(label).node(0),
                     Button::new("Click").node(BUTTON),
                 ],
             ),

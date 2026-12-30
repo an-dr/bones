@@ -51,6 +51,38 @@ pub struct Image {
     pub corner: f32,
 }
 
+impl Image {
+    /// The image uploaded under `handle`, in its own size.
+    pub fn new(handle: u32) -> Self {
+        Self {
+            handle,
+            width: 0.0,
+            height: 0.0,
+            fit: Fit::Contain,
+            corner: 0.0,
+        }
+    }
+
+    /// Gives it a box of `width` by `height` points; 0 takes the image's own.
+    pub fn size(mut self, width: f32, height: f32) -> Self {
+        self.width = width;
+        self.height = height;
+        self
+    }
+
+    /// Says how the image fills a box of another shape.
+    pub fn fit(mut self, fit: Fit) -> Self {
+        self.fit = fit;
+        self
+    }
+
+    /// Rounds the corners by `corner` points.
+    pub fn corner(mut self, corner: f32) -> Self {
+        self.corner = corner;
+        self
+    }
+}
+
 impl WidgetProps for Image {
     const KIND: &'static str = "image";
 

@@ -10,6 +10,16 @@ pub struct Selectable {
     pub selected: bool,
 }
 
+impl Selectable {
+    /// A label showing `label`, drawn as chosen when `selected`.
+    pub fn new(label: impl Into<String>, selected: bool) -> Self {
+        Self {
+            label: label.into(),
+            selected,
+        }
+    }
+}
+
 impl WidgetProps for Selectable {
     const KIND: &'static str = "selectable";
 

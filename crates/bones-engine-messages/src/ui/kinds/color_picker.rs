@@ -12,6 +12,22 @@ pub struct ColorPicker {
     pub alpha: bool,
 }
 
+impl ColorPicker {
+    /// A swatch of `color`, `#rrggbb`, without an opacity slider.
+    pub fn new(color: impl Into<String>) -> Self {
+        Self {
+            color: color.into(),
+            alpha: false,
+        }
+    }
+
+    /// Offers an opacity slider when `alpha`.
+    pub fn alpha(mut self, alpha: bool) -> Self {
+        self.alpha = alpha;
+        self
+    }
+}
+
 impl WidgetProps for ColorPicker {
     const KIND: &'static str = "color-picker";
 

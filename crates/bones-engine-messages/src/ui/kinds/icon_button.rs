@@ -28,6 +28,11 @@ impl IconButton {
         }
     }
 
+    /// An enabled button that shows `icon` alone, for a toolbar.
+    pub fn icon(icon: impl Into<String>) -> Self {
+        Self::new(icon, "")
+    }
+
     /// Marks it as the screen's main action.
     pub fn primary(mut self, primary: bool) -> Self {
         self.primary = primary;

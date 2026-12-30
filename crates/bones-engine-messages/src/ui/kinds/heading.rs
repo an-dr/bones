@@ -8,6 +8,13 @@ pub struct Heading {
     pub text: String,
 }
 
+impl Heading {
+    /// A title showing `text`.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
 impl WidgetProps for Heading {
     const KIND: &'static str = "heading";
 

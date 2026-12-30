@@ -23,10 +23,7 @@ impl Handler for Notes {
                 vec![
                     TextEdit::new("buy milk").node(1),
                     Button::new("Add").node(2),
-                    Label {
-                        text: "existing note".into(),
-                    }
-                    .node(0),
+                    Label::new("existing note").node(0),
                 ],
             ),
         };

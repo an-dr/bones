@@ -8,6 +8,13 @@ pub struct Label {
     pub text: String,
 }
 
+impl Label {
+    /// A label showing `text`.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
 impl WidgetProps for Label {
     const KIND: &'static str = "label";
 

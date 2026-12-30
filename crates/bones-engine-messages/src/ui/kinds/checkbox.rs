@@ -10,6 +10,16 @@ pub struct Checkbox {
     pub checked: bool,
 }
 
+impl Checkbox {
+    /// A box captioned `label`, ticked when `checked`.
+    pub fn new(label: impl Into<String>, checked: bool) -> Self {
+        Self {
+            label: label.into(),
+            checked,
+        }
+    }
+}
+
 impl WidgetProps for Checkbox {
     const KIND: &'static str = "checkbox";
 

@@ -13,6 +13,29 @@ pub struct EmptyState {
     pub detail: String,
 }
 
+impl EmptyState {
+    /// Says that `title` is missing, without an icon or a detail.
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            icon: String::new(),
+            title: title.into(),
+            detail: String::new(),
+        }
+    }
+
+    /// Shows this lucide.dev icon above the title.
+    pub fn icon(mut self, icon: impl Into<String>) -> Self {
+        self.icon = icon.into();
+        self
+    }
+
+    /// Shows `detail`, what to do about it, below the title.
+    pub fn detail(mut self, detail: impl Into<String>) -> Self {
+        self.detail = detail.into();
+        self
+    }
+}
+
 impl WidgetProps for EmptyState {
     const KIND: &'static str = "empty-state";
 

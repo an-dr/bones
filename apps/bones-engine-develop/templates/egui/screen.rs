@@ -30,7 +30,7 @@ impl UiView for Screen {
         let content = Node::container(
             Layout::Centred,
             vec![
-                Label { text: self.text() }.node(0),
+                Label::new(self.text()).node(0),
                 Button::new("Click").node(BUTTON),
             ],
         );

@@ -10,6 +10,16 @@ pub struct Hyperlink {
     pub url: String,
 }
 
+impl Hyperlink {
+    /// A link showing `label` that opens `url`.
+    pub fn new(label: impl Into<String>, url: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            url: url.into(),
+        }
+    }
+}
+
 impl WidgetProps for Hyperlink {
     const KIND: &'static str = "hyperlink";
 
